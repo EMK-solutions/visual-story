@@ -1,8 +1,9 @@
 import { outputLayers } from '../staging/speaker';
+import { DRAFT_RUN_WORDS } from './draft-words';
 import type { RunJoint, RunScene, SceneRun } from './scene-run';
 import { segmentRange } from './scene-run-merge';
 import { KEY_FRAME_LIMITS, type KeyVisual } from './types';
-import { changesAnswerLines, FIXED_LINE, fixedLines, oneLine, type FixedHintWords } from './update';
+import { changesAnswerLines, FIXED_LINE, fixedLines, inStoryWords, oneLine, type FixedHintWords } from './update';
 
 /**
  * The request of a run of scenes (SS P5): the user turn after the reduced storyboard (`scene-run.ts`). It names the
@@ -61,9 +62,9 @@ function visualLines({ held, fixed, reuse }: SceneRun): string[] {
 }
 
 /** A kept key frame that needs a new hint, and what it comes after. */
-function jointLine({ held, labels, scenes }: SceneRun, { frameId, before }: RunJoint): string {
+function jointLine({ held, labels, scenes }: SceneRun, { frameId, before, sceneId: opened }: RunJoint): string {
   const row = held.sheet.rows.find(({ snapshotId }) => snapshotId === frameId);
-  const sceneNumber = scenes.findIndex(({ sceneId }) => sceneId === row?.sceneId) + 1;
+  const sceneNumber = scenes.findIndex(({ sceneId }) => sceneId === (opened ?? row?.sceneId)) + 1;
   const place = before === null ? `after scene ${sceneNumber - 1}` : `after key frame ${before}`;
   return `- ${frameId} (${labels.get(frameId) ?? '?'} "${oneLine(row?.title ?? frameId)}"), ${place}`;
 }
@@ -81,9 +82,26 @@ const hintWords = ({ joints }: SceneRun): FixedHintWords =>
 const example = ({ joints }: SceneRun): string =>
   `{ "elements": [ … ], "snapshots": [ … ], "keyVisuals": [ … ], "scenes": [ … ], "remove": { "snapshots": [], "elements": [], "keyVisuals": [] }${joints.length > 0 ? HINTS_EXAMPLE : ''} }`;
 
+/** What is said about the moves of kept key frames of a draft: only the joints get a new one. */
+const moveWords = ({ joints }: SceneRun): FixedHintWords =>
+  joints.length > 0 ? { frames: DRAFT_RUN_WORDS.framesButJoints, takesOver: DRAFT_RUN_WORDS.takesOverButJoints } : { frames: DRAFT_RUN_WORDS.frames, takesOver: DRAFT_RUN_WORDS.takesOver };
+
+/** The parts of the request on an animated draft (ADR-022): moves in place of hints, and no key visuals. */
+function draftParts(run: SceneRun, request: SceneRunRequest): string[][] {
+  return [
+    [DRAFT_RUN_WORDS.lead, ...makeLines(run.scenes)],
+    [leftOutLine(request.leftOut).replace('key frames later', 'pictures later')].filter((line) => line !== ''),
+    [DRAFT_RUN_WORDS.how, DRAFT_RUN_WORDS.moves],
+    [inStoryWords(FIXED_LINE), ...fixedLines(run.fixed, run.labels, moveWords(run), outputLayers(run.held.project).includes('speaker'), false)],
+    listed(DRAFT_RUN_WORDS.joints, run.joints.map((joint) => jointLine(run, joint))),
+    listed(NOTES, request.storyNotes.map((note) => `- ${oneLine(note)}`)),
+    [...changesAnswerLines(DRAFT_RUN_WORDS.example).map((line) => inStoryWords(line).replace('"keyVisuals" and "scenes"', '"scenes" and "transitions"')), BEATS_LINE],
+  ];
+}
+
 /** The user turn after the reduced storyboard. Parts without content are left out. */
 export function sceneRunRequest(run: SceneRun, request: SceneRunRequest): string {
-  const parts: string[][] = [
+  const parts: string[][] = run.isDraft === true ? draftParts(run, request) : [
     [LEAD, ...makeLines(run.scenes)],
     [leftOutLine(request.leftOut)].filter((line) => line !== ''),
     [HOW],
@@ -104,4 +122,5 @@ const RETRY_LINE =
   'Nothing of your last answer was taken over. Fix the faults and send all your changes to the storyboard you are updating again, also those without a fault: the new and changed entries only, each complete, "remove" when something goes, and "hints". A fault can name an entry you did not send: then change what causes it, or send that entry too. Answer with the JSON object, nothing else.';
 
 /** The user turn after an answer with faults. Every answer is checked against the same reduced storyboard, so all changes are asked for again. */
-export const sceneRunRetryNote = (faults: readonly string[]): string => `## Faults of your last answer\n\n${faults.join('\n')}\n\n${RETRY_LINE}`;
+export const sceneRunRetryNote = (faults: readonly string[], isDraft = false): string =>
+  `## Faults of your last answer\n\n${faults.join('\n')}\n\n${isDraft ? inStoryWords(RETRY_LINE).replace('"remove" when something goes, and "hints"', 'and "remove" when something goes') : RETRY_LINE}`;

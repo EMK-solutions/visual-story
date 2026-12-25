@@ -33,4 +33,5 @@ Each decision is recorded in its own file with the following structure:
 | ADR-019 | 2026-12-24 | [Sign-in from a shared package, with email codes](./adr-019-shared-sign-in.md) | Accepted |
 | ADR-020 | 2026-12-24 | [Organizations and workspaces from a shared package](./adr-020-shared-accounts.md) | Accepted |
 | ADR-021 | 2026-12-24 | [Credits, and a limit for paid requests](./adr-021-usage-limits.md) | Accepted |
+| ADR-022 | 2026-12-25 | [Notes and updates on animated drafts](./adr-022-notes-on-animated-drafts.md) | Accepted |
 | ADR-023 | 2026-12-25 | [Stories in the database, and the hosted site](./adr-023-hosted-stories.md) | Accepted |

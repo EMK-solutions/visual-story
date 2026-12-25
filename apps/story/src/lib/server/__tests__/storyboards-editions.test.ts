@@ -9,7 +9,7 @@ type Store = typeof import('../storyboards');
 
 const NOW = new Date('2026-12-23T10:00:00.000Z');
 const AT = NOW.toISOString();
-const input = { schema: 1 as const, made: 'model' as const, format: 'v3' as const, script: { segments: ['One.'] } };
+const input = { schema: 1 as const, made: 'model' as const, format: 'key-frames' as const, script: { segments: ['One.'] } };
 const newVersion = (patch: Partial<NewVersion> = {}): NewVersion => ({ mode: 'storyboard', input, answer: '{"scenes":[]}', project: beyondSlidesStory(), costUsd: 0.5, seconds: 4, ...patch });
 const prompt = { guideVersion: 'abc', system: 'S', user: 'U' };
 
@@ -78,18 +78,25 @@ describe('createEdition', () => {
     await add(newVersion({ prompt }));
     const note = { id: 'n-1', scope: 'story' as const, versionId: 'v1', text: 'Calmer', at: AT };
     await store.updateStoryboard(id, { ...edited(await docOf('e1')), notes: [note], approvals: [{ versionId: 'v1', frameId: 'p1', at: AT }] }, NOW);
-    await add(newVersion({ mode: 'animated' }));
 
     const { doc, editions } = await variant({ name: 'Bold', shape: '16:9', start: 'copy' });
-    expect(doc.versions).toMatchObject([{ id: 'v3', mode: 'copy', copiedFrom: 'v1', costUsd: 0, seconds: 0 }]);
-    expect(doc.currentVersionId).toBe('v3');
-    expect(doc.notes).toMatchObject([{ versionId: 'v3', text: 'Calmer' }]);
+    expect(doc.versions).toMatchObject([{ id: 'v2', mode: 'copy', copiedFrom: 'v1', costUsd: 0, seconds: 0 }]);
+    expect(doc.currentVersionId).toBe('v2');
+    expect(doc.notes).toMatchObject([{ versionId: 'v2', text: 'Calmer' }]);
     expect(doc.notes[0]?.id).not.toBe('n-1');
-    expect(doc.approvals).toEqual([{ versionId: 'v3', frameId: 'p1', at: AT }]);
-    for (const part of ['answer', 'project', 'prompt']) expect(readFileSync(file(`v3.${part}.json`), 'utf8')).toBe(readFileSync(file(`v1.${part}.json`), 'utf8'));
-    expect((await store.readVersion(id, 'v3'))?.version).toEqual(doc.versions[0]);
+    expect(doc.approvals).toEqual([{ versionId: 'v2', frameId: 'p1', at: AT }]);
+    for (const part of ['answer', 'project', 'prompt']) expect(readFileSync(file(`v2.${part}.json`), 'utf8')).toBe(readFileSync(file(`v1.${part}.json`), 'utf8'));
+    expect((await store.readVersion(id, 'v2'))?.version).toEqual(doc.versions[0]);
     expect((await docOf('e1')).notes).toEqual([note]);
     expect(editions).toHaveLength(2);
+  });
+
+  it('starts with a copy of the current animated draft, which stays a draft', async () => {
+    await add(newVersion({ prompt }));
+    await add(newVersion({ mode: 'animated', input: { ...input, format: 'v3' } }));
+    const { doc, editions } = await variant({ name: 'Bold', shape: '16:9', start: 'copy' });
+    expect(doc.versions).toMatchObject([{ id: 'v3', mode: 'copy', copiedFrom: 'v2', input: { format: 'v3' } }]);
+    expect(editions.map(({ keyFramesId, keyFramesShape }) => [keyFramesId, keyFramesShape])).toEqual([['v2', '16:9'], ['v3', '16:9']]);
   });
 
   it('copies an update without its base and its record', async () => {

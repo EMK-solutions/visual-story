@@ -1,6 +1,7 @@
 import type { Project, Snapshot } from '../types';
 import { moveHolds, staysInMove } from './checks';
 import { inBeatOrder, mergeUpdateAnswer, type MergedUpdate } from './merge';
+import { frameOfStep } from './moves';
 import { shownBeats } from './read';
 import type { RunJoint, RunScene, SceneRun } from './scene-run';
 import { moveCombinationFaults, type KeyFrameHint } from './types';
@@ -133,9 +134,74 @@ function takenFrameFaults(run: SceneRun, changes: Json, answer: Json): string[] 
   return run.fixed.frames.filter((id) => sent.has(id) && shown.has(id)).map((id) => `Key frame id "${id}" is taken by a kept key frame: give the new key frame another id.`);
 }
 
+/**
+ * The sent transitions of a run on a draft. One into a kept frame that is no joint is left out: that move stays. One
+ * with the id of a kept move it does not replace gets another id.
+ */
+function withFreeMoves(run: SceneRun, sent: unknown): unknown {
+  if (!Array.isArray(sent)) return sent;
+  const joints = new Set(run.joints.map(({ frameId }) => frameId));
+  const shown = new Set(shownBeats(run.answer).map(({ snapshotId }) => snapshotId));
+  const isKeptMove = ({ toSnapshotId }: Json): boolean => {
+    const frame = typeof toSnapshotId === 'string' ? frameOfStep(toSnapshotId) : '';
+    return shown.has(frame) && !joints.has(frame);
+  };
+  const keptMoves = new Set(recordsOf(run.answer.transitions).map(idIn));
+  const taken = new Set([...keptMoves, ...recordsOf(sent).map(idIn)]);
+  return sent
+    .filter((move: unknown) => !isRecord(move) || !isKeptMove(move))
+    .map((move: unknown) => {
+      if (!isRecord(move) || !keptMoves.has(idIn(move))) return move;
+      const id = freeId(idIn(move), taken);
+      taken.add(id);
+      return { ...move, id };
+    });
+}
+
+/**
+ * The ids of sent snapshots that are not taken: one that only a kept scene sent again would show, and a kept interim
+ * picture with a beat of its own, which no comparison of the key frames sees.
+ */
+function unwantedSnapshots(run: SceneRun, scenes: unknown, kept: ReadonlySet<string>): Set<string> {
+  const framesOf = (list: Json[]): string[] => shownBeats({ scenes: list }).map(({ snapshotId }) => snapshotId);
+  const isKeptScene = (scene: Json): boolean => kept.has(idIn(scene));
+  const sent = recordsOf(scenes);
+  const needed = new Set([...framesOf(sent.filter((scene) => !isKeptScene(scene))), ...recordsOf(run.answer.snapshots).map(idIn)]);
+  const interim = shownBeats(run.answer).map(({ snapshotId }) => snapshotId).filter((id) => !run.fixed.frames.includes(id));
+  return new Set([...framesOf(sent.filter(isKeptScene)).filter((id) => !needed.has(id)), ...interim]);
+}
+
+/** The changes of the model in the reduced draft: its kept scenes and their moves are left as they are, whatever is sent for them. */
+function mergeDraftRun(run: SceneRun, changes: Json): MergedUpdate {
+  const { hints: _hints, notApplied: _notApplied, keyVisuals: _keyVisuals, transitions, scenes, remove, ...rest } = changes;
+  const kept = new Set(run.scenes.flatMap((scene) => (scene.kind === 'keep' ? [scene.sceneId] : [])));
+  const free = withFreeBeatIds(run, scenes);
+  const sentScenes = Array.isArray(free) ? free.filter((scene: unknown) => !isRecord(scene) || !kept.has(idIn(scene))) : free;
+  const sentIds = new Set(recordsOf(sentScenes).map(idIn));
+  const unwanted = unwantedSnapshots(run, scenes, kept);
+  const written = new Set(recordsOf(run.answer.snapshots).map(idIn));
+  const isExtra = (id: unknown): boolean => typeof id === 'string' && unwanted.has(id) && !written.has(id);
+  const without = (list: unknown, isOut: (entry: Json) => boolean): unknown => (Array.isArray(list) ? list.filter((entry: unknown) => !isRecord(entry) || !isOut(entry)) : list);
+  const sent = {
+    ...rest,
+    ...(rest.snapshots === undefined ? {} : { snapshots: without(rest.snapshots, (snapshot) => unwanted.has(idIn(snapshot))) }),
+    ...(scenes === undefined ? {} : { scenes: sentScenes }),
+    ...(transitions === undefined ? {} : { transitions: withFreeMoves(run, without(transitions, (move) => isExtra(move.fromSnapshotId) || isExtra(move.toSnapshotId))) }),
+    // The model can only name moves of kept scenes there.
+    ...(remove === undefined ? {} : { remove: isRecord(remove) ? Object.fromEntries(Object.entries(remove).filter(([field]) => field !== 'transitions')) : remove }),
+  };
+  // Every scene in its place from the start: which moves are played follows from the order of the beats.
+  const keptScenes = new Map(recordsOf(run.answer.scenes).map((scene) => [idIn(scene), scene]));
+  const base = { ...run.answer, scenes: run.scenes.flatMap(({ kind, sceneId }) => keptScenes.get(sceneId) ?? (kind === 'make' && sentIds.has(sceneId) ? [{ id: sceneId, beats: [] }] : [])) };
+  const merged = mergeUpdateAnswer(base, sent, { isDraft: true });
+  if (merged.answer === null) return merged;
+  return { answer: withKeptWords(run, merged.answer), faults: [...sceneFaults(run, merged.answer), ...takenFrameFaults(run, rest, merged.answer), ...merged.faults] };
+}
+
 /** The changes of the model in the reduced storyboard. Null when they are not one object; every other fault leaves the merge as far as it goes. */
 export function mergeSceneRun(run: SceneRun, changes: unknown): MergedUpdate {
   if (!isRecord(changes)) return mergeUpdateAnswer(run.answer, changes);
+  if (run.isDraft === true) return mergeDraftRun(run, changes);
   const { hints, notApplied: _notApplied, ...sent } = changes;
   const rest = 'scenes' in sent ? { ...sent, scenes: withFreeBeatIds(run, sent.scenes) } : sent;
   const merged = mergeUpdateAnswer(run.answer, rest);

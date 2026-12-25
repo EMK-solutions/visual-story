@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createElement } from 'react';
@@ -6,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { StoryboardStudio } from '../StoryboardStudio';
 import { ANIMATED, answer, baseRoutes, button, clearPage, CREATE, create, current, defer, ESTIMATE, estimateRoute, failedResponse, GET, keptDoc, POST, posts, PUT, readyDoc, savedResponse, show, stepButtons, stubPage, VERSION, waitForCreate } from './create-host';
 import { DOC_ID, fakeApi, jsonResponse, openRun } from './fake-api';
-import { PARCEL_ANSWER, PARCEL_NOTES, PARCEL_PROJECT, parcelDoc } from './parcel-versions';
+import { PARCEL_ANSWER, PARCEL_NOTES, PARCEL_PROJECT, parcelDoc, asDraft } from './parcel-versions';
 import { startUpdate } from './review-page';
 
 beforeEach(stubPage);
@@ -85,15 +86,15 @@ describe('step 3: the run', () => {
     const api = fakeApi(
       baseRoutes({
         [POST]: () => jsonResponse(savedResponse('animated')),
-        [VERSION]: () => jsonResponse({ version: { ...(keptDoc().versions[0] as object), mode: 'animated' }, answer: PARCEL_ANSWER, project: PARCEL_PROJECT }),
+        [VERSION]: () => jsonResponse({ version: asDraft(keptDoc().versions[0] as StoryboardVersion), answer: PARCEL_ANSWER, project: PARCEL_PROJECT }),
       }),
     );
     const user = userEvent.setup();
     show();
     await create(user, ANIMATED);
     await waitFor(() => expect(current()).toBe(4));
-    const draft = await screen.findByRole('region', { name: 'Animated draft' });
-    expect(within(draft).getByRole('button', { name: 'Play' })).toBeTruthy();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'With speech timing' }).getAttribute('title')).toMatch(/^The moves/));
+    expect(await screen.findByRole('button', { name: 'Play' })).toBeTruthy();
     expect(posts(api)[0]?.body).toEqual({ mode: 'animated', storyboardId: DOC_ID, editionId: 'e1', stream: true });
   });
 
@@ -167,7 +168,7 @@ describe('step 3: the place of a run', () => {
     await startUpdate(user);
     await screen.findByText('Writing the changes');
     await user.click(stepButtons()[2] as HTMLElement);
-    const title = await screen.findByRole('heading', { name: 'Updating the storyboard' });
+    const title = await screen.findByRole('heading', { name: 'Updating from your notes' });
     expect(document.activeElement).not.toBe(title);
   });
 

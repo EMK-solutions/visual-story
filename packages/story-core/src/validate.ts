@@ -165,6 +165,7 @@ export const elementSchema = z.object({
   id,
   content: slotContent,
   focusSnapshotId: id.optional(),
+  colorSlot: z.number().int().min(0).optional(),
   fit: z.enum(['scale', 'reflow']).optional(),
   tone: tone.optional(),
   look: z

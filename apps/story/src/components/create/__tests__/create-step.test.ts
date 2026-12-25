@@ -9,7 +9,7 @@ import type { StoryFormat } from '@/lib/story-format';
 import { sheetOfVersion, storyboardView } from '../storyboard-view';
 import { ANIMATED, answer, baseRoutes, button, clearPage, CREATE, create, current, ESTIMATE, estimateRoute, failedResponse, GET, POST, posts, PUT, readyDoc, SCENES, scenesAnswer, show, stepButtons, stubPage, VERSION, waitForCreate } from './create-host';
 import { DOC_ID, fakeApi, jsonResponse } from './fake-api';
-import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_V1, parcelDoc } from './parcel-versions';
+import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_V1, asDraft, parcelDoc } from './parcel-versions';
 import { tickAll } from './review-page';
 
 type FakeApi = ReturnType<typeof fakeApi>;
@@ -56,12 +56,13 @@ describe('step 3: the scenes', () => {
     });
   });
 
-  it('shows the storyboard before an animated draft that is the current version', async () => {
-    const draft = { ...PARCEL_V1, id: 'v2', mode: 'animated' as const, answerFile: 'v2.answer.json', projectFile: 'v2.project.json' };
-    const api = fakeApi(baseRoutes({ [GET]: () => jsonResponse({ doc: parcelDoc({ versions: [PARCEL_V1, draft], currentVersionId: 'v2' }) }) }));
+  it('shows the animated draft that is the current version, not the storyboard before it', async () => {
+    const draft = asDraft({ ...PARCEL_V1, id: 'v2', answerFile: 'v2.answer.json', projectFile: 'v2.project.json' });
+    const api = fakeApi(baseRoutes({ [GET]: () => jsonResponse({ doc: parcelDoc({ versions: [PARCEL_V1, draft], currentVersionId: 'v2' }) }), [VERSION.replace(/v1$/, 'v2')]: () => jsonResponse({ version: draft, answer: PARCEL_ANSWER, project: PARCEL_PROJECT }) }));
     show();
     await waitFor(() => expect(listed()[0]?.textContent).toContain('2 key frames'));
-    expect(versionCalls(api).map((call) => call.path)).toEqual([VERSION.replace('GET ', '')]);
+    expect(listed()[0]?.textContent).not.toContain('No key frames yet');
+    expect(versionCalls(api).map((call) => call.path)).toEqual([VERSION.replace('GET ', '').replace(/v1$/, 'v2')]);
   });
 
   it('says why a version cannot be read and reads it again; a scene can be ticked meanwhile', async () => {

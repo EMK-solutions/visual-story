@@ -8,7 +8,7 @@ import type { SceneView } from './storyboard-view';
 
 /** The scenes of the script on the *Create* page, each with its scene in the storyboard. Pure. */
 
-/** The storyboard or update whose pictures *Create* shows: the version shown in Review, or the newest one when that is an animated draft; null without any. */
+/** The version whose pictures *Create* shows, a storyboard or an animated draft: the one shown in Review, else the newest one; null without any. */
 export function keptStoryboard(versions: readonly StoryboardVersion[], shownVersionId: string | null): StoryboardVersion | null {
   return keyFramesVersion(versions, shownVersionId);
 }

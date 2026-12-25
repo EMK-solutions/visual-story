@@ -10,11 +10,11 @@ import type { CreateRunState } from '../use-create-run';
 import { DOC_ID, fakeApi, jsonResponse } from './fake-api';
 import { NOTED_NOW as NOW, useNoteState } from './note-state';
 import { applyTo, noteField, openFrame, openTab } from './review-page';
-import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_V1 } from './parcel-versions';
+import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_V1, asDraft } from './parcel-versions';
 
 const versionOf = (id: string, mode: StoryboardVersion['mode'], createdAt: string): StoryboardVersion => ({ ...PARCEL_V1, id, mode, createdAt, answerFile: `${id}.answer.json`, projectFile: `${id}.project.json` });
 const V2 = versionOf('v2', 'storyboard', '2026-12-02T11:00:00.000Z');
-const ANIMATED = versionOf('v3', 'animated', '2026-12-03T11:00:00.000Z');
+const ANIMATED = asDraft(versionOf('v3', 'animated', '2026-12-03T11:00:00.000Z'));
 const VERSION_URL = (id: string) => `GET /api/storyboards/${DOC_ID}/versions/${id}`;
 const routes = {
   [VERSION_URL('v1')]: () => jsonResponse({ version: PARCEL_V1, answer: PARCEL_ANSWER, project: PARCEL_PROJECT }),
@@ -337,11 +337,17 @@ describe('while a run is under way and in other views', () => {
     expect(screen.queryByRole('textbox')).toBeNull();
   });
 
-  it('shows the animated line on an animated version, without notes', async () => {
+  it('keeps notes and approvals on an animated draft, and offers to update it', async () => {
+    const user = userEvent.setup();
     render(createElement(Harness, { versionId: 'v3' }));
-    expect(await screen.findByText('Notes and updates are for storyboards. Make a new animated draft in step 3.')).toBeTruthy();
-    expect(screen.queryByRole('textbox')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Approve frame' })).toBeNull();
+    await screen.findByRole('navigation', { name: 'Frames' });
+    await user.click(approve());
+    await open(user, '1.2');
+    await user.type(noteField(), 'Slower move');
+    expect(held.approvals.map(({ versionId }) => versionId)).toEqual(['v3']);
+    expect(held.notes).toMatchObject([{ versionId: 'v3', text: 'Slower move' }]);
+    await user.click(screen.getByRole('button', { name: 'Update draft · 1 note' }));
+    expect((screen.getByRole('button', { name: 'Start update' }) as HTMLButtonElement).disabled).toBe(false);
   });
 });
 

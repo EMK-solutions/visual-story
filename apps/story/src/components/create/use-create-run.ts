@@ -41,7 +41,7 @@ export interface CreateRun {
   /** How many versions this run kept so far; the estimates refresh on it. */
   kept: number;
   start(mode: StoryboardMode, estimateSeconds?: number): Promise<void>;
-  /** Key frames for the scenes of `ask`, as `start` does. */
+  /** Key frames, or animated scenes, for the scenes of `ask`, as `start` does. */
   startScenes(ask: ScenesAsk, estimateSeconds?: number): Promise<void>;
   /** *Update storyboard*: the notes of version `basedOn`, as `start` does (save first, refuse when not saved). */
   update(basedOn: string): Promise<void>;
@@ -108,7 +108,7 @@ export function useCreateRun(options: CreateRunOptions): CreateRun {
 
   const start = useCallback((mode: StoryboardMode, estimateSeconds?: number) => run(mode, (id, editionId, onAnswer) => createVersion(id, editionId, mode, onAnswer), { estimateSeconds }), [run]);
   const startScenes = useCallback(
-    (ask: ScenesAsk, estimateSeconds?: number) => run('key-frames', (id, editionId, onAnswer) => createScenes(id, editionId, ask, onAnswer), { estimateSeconds, scenes: ask.sceneIds.length }),
+    (ask: ScenesAsk, estimateSeconds?: number) => run(ask.mode, (id, editionId, onAnswer) => createScenes(id, editionId, ask, onAnswer), { estimateSeconds, scenes: ask.sceneIds.length }),
     [run],
   );
   const update = useCallback((basedOn: string) => run('update', (id, editionId, onAnswer) => updateVersion(id, editionId, basedOn, onAnswer)), [run]);

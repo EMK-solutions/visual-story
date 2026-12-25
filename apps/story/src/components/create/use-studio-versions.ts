@@ -26,9 +26,9 @@ export type SetTickChoice = (change: TickChoice | null | ((choice: TickChoice | 
 export interface StudioVersions {
   /** The version shown in Review; null: there is none. */
   shownVersionId: string | null;
-  /** The storyboard whose stills Create shows and its runs start from; null: there is none. */
+  /** The version whose stills Create shows and its runs start from; null: there is none. */
   base: StoryboardVersion | null;
-  /** The newest version that has key frames. */
+  /** The newest version. */
   newestId: string | null;
   view: (versionId: string) => void;
   /** Makes an earlier version the current one. */
@@ -110,5 +110,5 @@ export function useStudioVersions({ doc, editionId, state, step, onMade, onDelet
     clear();
     onDeleted();
   }, [adopt, doc.id, editionId, lastId, clear, onDeleted]);
-  return { shownVersionId, base, newestId: keptStoryboard(doc.versions, null)?.id ?? null, view: setViewedVersionId, restore, deleteAll, run, newLook, tickChoice, setTickChoice };
+  return { shownVersionId, base, newestId: lastId, view: setViewedVersionId, restore, deleteAll, run, newLook, tickChoice, setTickChoice };
 }

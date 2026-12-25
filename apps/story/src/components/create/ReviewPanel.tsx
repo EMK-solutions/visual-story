@@ -40,6 +40,8 @@ export interface ReviewPanelProps {
   onTab: (tab: ReviewTab) => void;
   onOpen: (frameId: string) => void;
   onPlayMove: () => void;
+  /** An animated draft: its moves have no hints. */
+  isAnimated?: boolean;
   /** The *Update* tab; null: the version shows none. */
   update: UpdateTabInfo | null;
 }
@@ -84,7 +86,7 @@ function TabList({ tabs, tab, onTab, idOf, panelId }: { tabs: readonly (typeof R
   );
 }
 
-function TabBody({ project, view, scene, frame, review, selection, note, groups, onLeave, hasEditor, change, status, tab, onOpen, onPlayMove, update, onGotIt }: Omit<ReviewPanelProps, 'onTab'> & { onGotIt: () => void }) {
+function TabBody({ project, view, scene, frame, review, selection, note, groups, onLeave, hasEditor, change, status, tab, onOpen, onPlayMove, isAnimated, update, onGotIt }: Omit<ReviewPanelProps, 'onTab'> & { onGotIt: () => void }) {
   const isStill = status === 'still';
   switch (tab) {
     case 'notes':
@@ -92,7 +94,7 @@ function TabBody({ project, view, scene, frame, review, selection, note, groups,
     case 'script':
       return <ScriptTab frames={view.scenes.flatMap((one) => one.frames)} frame={frame} change={change} />;
     case 'motion':
-      return <MotionTab frame={frame} onPlayMove={onPlayMove} />;
+      return <MotionTab frame={frame} onPlayMove={onPlayMove} isAnimated={isAnimated} />;
     case 'blocks':
       // No note shows while the story plays.
       return <BlocksTab project={project} view={view} frame={frame} review={isStill ? review : undefined} onOpen={onOpen} />;

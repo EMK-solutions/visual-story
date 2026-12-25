@@ -3,11 +3,14 @@ import {
   frameDifferences,
   NO_KEY_VISUAL,
   keptSceneFits,
+  mergeSceneRun,
   newAnswerSceneId,
   parseAnswer,
   sceneRunOf,
   sceneRunRequest,
   settleJoints,
+  silenceBefore,
+  tornScenes,
   type ChatMessage,
   type KeyFramesSide,
   type FreeSegment,
@@ -21,14 +24,16 @@ import type { PromptRecord } from '@/lib/generation-input';
 import { layoutOfVersion, stagingAt, stagingOfScene, storyLayout, type StoryLayout } from '@/lib/story-format';
 import type { NewVersion, StoryboardDoc, StoryboardVersion } from '@/lib/storyboard-doc';
 import { approvalsOf, storyNotesOf } from '@/lib/storyboard-notes';
+import { versionKind } from '@/lib/version-kind';
 import { lookOfVersion } from '@/lib/version-look';
 import { sceneStats } from '@/lib/storyboard-scenes';
 import { fitsSegments, versionKeptSchema, type VersionKept, type VersionScene } from '@/lib/version-record';
 import { matchScenes, scenesOfVersion } from '@/lib/version-scenes';
 import type { Built } from './agent-rounds';
+import { checkDraftValue, draftSide, type DraftSide } from './draft-side';
 import { isKnownIcon } from './icons';
 import { assembleStoryboard, checkKeyFramesValue } from './key-frames-story';
-import { isAllSpeaker, leftOutOf, newVersionOf, NOTHING_TO_DRAW, runFromDoc, storySizeError, titledScenes, wordsToMake, type NewVersionArgs, type RunSettings, type StoryboardPrompt, type StoryboardRun, type WordsToMake } from './storyboard-run';
+import { isAllSpeaker, leftOutOf, newVersionOf, NOTHING_TO_DRAW, runFromDoc, storySizeError, titledScenes, wordsToMake, type NewVersionArgs, type RunSettings, type StoryboardMode, type StoryboardPrompt, type StoryboardRun, type WordsToMake } from './storyboard-run';
 import type { ScenesResult } from './storyboard-scenes-check';
 import { baseInput, baseSide, segmentsOf, settingsOn, STORY_ID } from './storyboard-update';
 
@@ -36,7 +41,8 @@ import { baseInput, baseSide, segmentsOf, settingsOn, STORY_ID } from './storybo
  * Key frames for chosen scenes (SS P5, ADR-014): the scenes the author ticked are made from the script, those with
  * key frames in the base stay as they are, the others are only named to the model. This file plans the run (every
  * refusal comes before the model is paid), writes its messages and the version kept; the check of an answer is in
- * `storyboard-scenes-check.ts`. The same merge, comparison, rounds and saving as an update (`storyboard-update.ts`).
+ * `storyboard-scenes-check.ts`. An animated draft is cut and completed the same way, with its moves, and stays one
+ * (ADR-022, DN5). The same merge, comparison, rounds and saving as an update (`storyboard-update.ts`).
  */
 
 export interface ScenesPlan {
@@ -46,6 +52,8 @@ export interface ScenesPlan {
   scenes: VersionScene[];
   sceneRun: SceneRun;
   request: SceneRunRequest;
+  /** Of an animated draft: the base assembled again, which its checks need. Null: the base is a storyboard. */
+  draft: DraftSide | null;
   /** Faults the kept key frames have already, all of them, as the checks of the new story word them. */
   baseFaults: readonly string[];
   /** Kept key frames the engine draws otherwise now than in the stored project the author saw: their approvals are not copied. */
@@ -68,11 +76,13 @@ interface ReadBase {
   version: StoryboardVersion;
   stored: Project | null;
   side: NonNullable<ReturnType<typeof baseSide>>;
+  /** The same as `side` when it is an animated draft; null for a storyboard. */
+  draft: DraftSide | null;
   made: readonly VersionScene[];
 }
 
 const refuse = (status: 400 | 404, error: string): ScenesPlanResult => ({ ok: false, status, error });
-const unreadable = (basedOn: string): ScenesPlanResult => refuse(400, `Version ${basedOn} can no longer be read as a storyboard, so it cannot be updated.`);
+const unreadable = (basedOn: string, isDraft: boolean): ScenesPlanResult => refuse(400, `Version ${basedOn} can no longer be read as ${isDraft ? 'an animated draft' : 'a storyboard'}, so it cannot be updated.`);
 
 /** A scene of the new story with its words. */
 interface StoryScene {
@@ -122,10 +132,10 @@ const layoutOfStory = ({ settings: { format } }: StoryboardDoc, story: readonly 
   storyLayout(format.shape, story.map(({ scene: { first, last }, staging }) => ({ first, last, staging })));
 
 /** The settings' run for this story, in the theme that leaves the kept key frames their colours. */
-function runOfStory(doc: StoryboardDoc, settings: RunSettings, { version, side }: ReadBase, story: readonly StoryScene[]): StoryboardRun {
+function runOfStory(doc: StoryboardDoc, settings: RunSettings, { version, side, draft }: ReadBase, story: readonly StoryScene[]): StoryboardRun {
   const layout = layoutOfStory(doc, story);
   return {
-    mode: 'key-frames',
+    mode: draft === null ? 'key-frames' : 'animated',
     segments: story.flatMap(({ words }) => words),
     scenes: story.map(({ scene: { title, shows, first, last } }) => ({ title, description: shows, first, last })),
     ...(layout === undefined ? {} : { layout }),
@@ -140,8 +150,18 @@ export const keptOf = ({ scenes, fixed }: SceneRun): VersionKept => ({ scenes: s
 const keptSegments = (run: StoryboardRun, story: readonly StoryScene[]): FreeSegment[] =>
   segmentsOf(run).filter((_segment, index) => story.some(({ scene, isKept }) => isKept && scene.first <= index + 1 && index + 1 <= scene.last));
 
+/** The kept scenes of a draft, checked, with the plain moves that code makes for its joints. */
+function checkReducedDraft(run: StoryboardRun, sceneRun: SceneRun, story: readonly StoryScene[], draft: DraftSide) {
+  const { answer } = mergeSceneRun({ ...sceneRun, scenes: sceneRun.scenes.filter(({ kind }) => kind === 'keep') }, {});
+  return checkDraftValue(draft, answer, keptSegments(run, story), { isKnownIcon, font: run.font, theme: run.theme, ...(run.layout === undefined ? {} : { layout: run.layout }) });
+}
+
 /** The kept scenes only, assembled; null when they do not stand without the others. */
-function reducedSide(run: StoryboardRun, sceneRun: SceneRun, story: readonly StoryScene[]): KeyFramesSide | null {
+function reducedSide(run: StoryboardRun, sceneRun: SceneRun, story: readonly StoryScene[], draft: DraftSide | null): KeyFramesSide | null {
+  if (draft !== null) {
+    const { project, sheet } = checkReducedDraft(run, sceneRun, story, draft);
+    return project === null || sheet === null ? null : { project, sheet };
+  }
   const { project, sheet } = assembleStoryboard(sceneRun.answer, keptSegments(run, story), STORY_ID, { font: run.font, ...(run.layout === undefined ? {} : { layout: run.layout }) });
   return project === null || sheet === null ? null : { project, sheet };
 }
@@ -150,6 +170,16 @@ function reducedSide(run: StoryboardRun, sceneRun: SceneRun, story: readonly Sto
 function driftingScenes(run: SceneRun, reduced: KeyFramesSide | null): string[] {
   if (reduced === null) return keptOf(run).scenes;
   return keptSceneFits(run, reduced).flatMap(({ sceneId, drifting }) => (drifting.length > 0 ? [sceneId] : []));
+}
+
+/** Of a draft that does not stand without the scenes that go: the first kept scene without which it does; else all of them. */
+function scenesThatDoNotStand(run: StoryboardRun, answer: unknown, story: readonly StoryScene[], draft: DraftSide, approved: readonly string[]): string[] {
+  const kept = story.filter(({ isKept }) => isKept).map(({ scene }) => scene.answerSceneId);
+  const culprit = kept.find((id) => {
+    const others = story.map((one) => (one.scene.answerSceneId === id ? { ...one, isKept: false } : one));
+    return reducedSide(run, sceneRunOf({ side: draft, answer }, others.map(runSceneOf), approved, { isDraft: true }), others, draft) !== null;
+  });
+  return culprit === undefined || kept.length === 1 ? kept : [culprit];
 }
 
 const listed = (names: readonly string[]): string => (names.length === 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
@@ -164,18 +194,24 @@ function waysOut(found: readonly { name: string; hasWords: boolean }[]): string[
   return ['Tick them too.', `Scene${isOne ? '' : 's'} ${listed(silent)} cannot be ticked without words: g${way}`];
 }
 
+const DRIFT_WORDS = {
+  drift: {
+    one: 'takes parts of its picture from the scene before it, which is no longer the same.',
+    several: 'take parts of their pictures from the scenes before them, which are no longer the same.',
+  },
+  torn: { one: 'shows a picture of a scene that is made again or left out.', several: 'show pictures of scenes that are made again or left out.' },
+} as const;
+
 /** Why the kept scenes cannot stay exactly, with their number and title in the script; null when they can. */
-function driftError(doc: StoryboardDoc, scenes: readonly VersionScene[], drifting: readonly string[]): string | null {
+function driftError(doc: StoryboardDoc, scenes: readonly VersionScene[], drifting: readonly string[], reason: keyof typeof DRIFT_WORDS = 'drift'): string | null {
   const found = titledScenes(doc.scenes).flatMap((scene, index) => {
     const answerId = scenes.find(({ sceneId }) => sceneId === scene.id)?.answerSceneId;
     return answerId !== undefined && drifting.includes(answerId) ? [{ name: `${index + 1} "${scene.title}"`, hasWords: sceneStats(scene).segments.length > 0 }] : [];
   });
   if (found.length === 0) return null;
   const names = found.map(({ name }) => name);
-  const why =
-    names.length === 1
-      ? `Scene ${names[0]} takes parts of its picture from the scene before it, which is no longer the same.`
-      : `Scenes ${listed(names)} take parts of their pictures from the scenes before them, which are no longer the same.`;
+  const words = DRIFT_WORDS[reason];
+  const why = names.length === 1 ? `Scene ${names[0]} ${words.one}` : `Scenes ${listed(names)} ${words.several}`;
   return [why, ...waysOut(found)].join(' ');
 }
 
@@ -196,6 +232,19 @@ export function withoutUnusedVisuals({ reuse }: SceneRun, answer: Record<string,
   return used.length === elements.length ? answer : { ...answer, elements: used };
 }
 
+const isMotionFault = (fault: string): boolean => fault.startsWith('Motion: ');
+
+/**
+ * The faults a kept draft has already. Faults of motion are those of the draft as it was, and silences before joints are
+ * none: between kept scenes that others stood between, code has only put plain moves, which the model replaces.
+ */
+function faultsOfKeptDraft(run: StoryboardRun, sceneRun: SceneRun, story: readonly StoryScene[], draft: DraftSide, input: ReturnType<typeof baseInput>): string[] {
+  const joints = new Set(sceneRun.joints.map(({ frameId }) => frameId));
+  const own = checkReducedDraft(run, sceneRun, story, draft).faults.filter((fault) => !isMotionFault(fault) && !joints.has(silenceBefore(fault)?.replace(/--step-\d+$/, '') ?? ''));
+  const before = checkDraftValue(draft, parseAnswer(draft.answerText), segmentsOf(input), { isKnownIcon, font: input.font, ...(input.layout === undefined ? {} : { layout: input.layout }) });
+  return [...own, ...before.faults.filter(isMotionFault)];
+}
+
 /**
  * The faults of the kept scenes alone, in the new story and under the settings of the run; null when they do not read
  * with their scenes. What the model can put right is none of them: the hints of joints (settled here, as code does it
@@ -209,72 +258,87 @@ function faultsOfKept(run: StoryboardRun, sceneRun: SceneRun, reduced: KeyFrames
   return project === null ? null : faults.filter((fault) => fault !== NO_KEY_VISUAL);
 }
 
+/** An animated draft assembled again; null when it cannot be, or without its project. */
+const readDraft = (input: ReturnType<typeof baseInput>, answer: string | null, stored: Project | null): DraftSide | null =>
+  stored === null ? null : draftSide(answer, segmentsOf(input), stored, { font: input.font, ...(input.layout === undefined ? {} : { layout: input.layout }) });
+
 /**
  * The key frames that an older engine drew otherwise. The base is assembled in the font it was stored in, so a new font
  * or theme is no difference; what the run makes of these frames is held to the base by `fixedFrameFaults`.
  */
-function redrawnFrames({ version, side, stored }: ReadBase, frames: readonly string[]): string[] {
+function redrawnFrames({ version, side, stored, draft }: ReadBase, { fixed: { frames }, joints }: SceneRun): string[] {
   if (stored === null) return [];
-  const now = baseSide(baseInput(version, fontOf(stored.theme).id), side.answerText) ?? side;
-  return frames.filter((id) => frameDifferences({ project: stored, sheet: now.sheet }, now, id).length > 0);
+  const input = baseInput(version, fontOf(stored.theme).id);
+  const now = (draft === null ? baseSide(input, side.answerText) : readDraft(input, side.answerText, stored)) ?? side;
+  // The move into a joint is a new one anyway.
+  const isNewMove = (id: string): boolean => joints.some(({ frameId }) => frameId === id);
+  return frames.filter((id) => frameDifferences({ project: stored, sheet: now.sheet }, now, id, { moves: draft !== null }).some((found) => found.kind !== 'move' || found.reveal || !isNewMove(id)));
 }
 
 /** The plan of a run that keeps scenes, or why they cannot stay as they are; null when they cannot be read. */
 function keepingPlan(doc: StoryboardDoc, settings: RunSettings, base: ReadBase, story: readonly StoryScene[]): ScenesPlanResult | null {
-  const { version, side } = base;
+  const { version, side, draft } = base;
   const run = runOfStory(doc, settings, base, story);
   const approved = approvalsOf(doc.approvals, version.id).map(({ frameId }) => frameId);
-  const sceneRun = sceneRunOf({ side, answer: parseAnswer(side.answerText) }, story.map(runSceneOf), approved);
+  const answer = parseAnswer(side.answerText);
   const scenes = story.map(({ scene }) => scene);
+  const torn = draft === null ? null : driftError(doc, scenes, tornScenes(answer, story.map(runSceneOf)), 'torn');
+  if (torn !== null) return refuse(400, torn);
+  const sceneRun = sceneRunOf({ side, answer }, story.map(runSceneOf), approved, { isDraft: draft !== null });
   const kept = keptOf(sceneRun);
   // What the version will say of itself is known now: it must be fit to keep before anything is paid.
-  const isWhole = kept.scenes.every((id) => side.sheet.rows.some((row) => row.sceneId === id));
+  // A scene of a draft can show only pictures of an earlier one: it has no row of its own.
+  const isWhole = kept.scenes.every((id) => (draft === null ? side.sheet.rows.some((row) => row.sceneId === id) : side.project.story.sceneIds.includes(id)));
   if (!isWhole || !fitsSegments(scenes, run.segments.length) || !versionKeptSchema.safeParse(kept).success) return null;
-  const reduced = reducedSide(run, sceneRun, story);
-  const drift = driftError(doc, scenes, driftingScenes(sceneRun, reduced));
+  const reduced = reducedSide(run, sceneRun, story, draft);
+  const drifting = draft !== null && reduced === null ? scenesThatDoNotStand(run, answer, story, draft, approved) : driftingScenes(sceneRun, reduced);
+  const drift = driftError(doc, scenes, drifting);
   if (drift !== null) return refuse(400, drift);
-  const baseFaults = reduced === null ? null : faultsOfKept(run, sceneRun, reduced, story);
+  const baseFaults = reduced === null ? null : draft === null ? faultsOfKept(run, sceneRun, reduced, story) : faultsOfKeptDraft(run, sceneRun, story, draft, baseInput(version, settings.font));
   if (baseFaults === null) return null;
   const inRun = new Set(scenes.map(({ sceneId }) => sceneId));
   const leftOut = leftOutOf(titledScenes(doc.scenes), ({ id }) => inRun.has(id));
   const request: SceneRunRequest = { leftOut, storyNotes: storyNotesOf(doc.versions, version.id) };
-  return { ok: true, kind: 'scenes', plan: { run, basedOn: version.id, scenes, sceneRun, request, baseFaults, redrawn: redrawnFrames(base, kept.frames) } };
+  return { ok: true, kind: 'scenes', plan: { run, basedOn: version.id, scenes, sceneRun, request, draft, baseFaults, redrawn: redrawnFrames(base, sceneRun) } };
 }
 
-/** The first run, or one that keeps nothing: an ordinary storyboard of the ticked scenes. */
-function createRun(doc: StoryboardDoc, settings: RunSettings, sceneIds: readonly string[]): ScenesPlanResult {
-  const made = runFromDoc(doc, 'key-frames', sceneIds);
+/** The first run, or one that keeps nothing: an ordinary storyboard, or animated draft, of the ticked scenes. */
+function createRun(doc: StoryboardDoc, settings: RunSettings, sceneIds: readonly string[], mode: StoryboardMode = 'key-frames'): ScenesPlanResult {
+  const made = runFromDoc(doc, mode, sceneIds);
   return made.ok ? { ok: true, kind: 'create', run: { ...made.run, ...settings } } : refuse(400, made.error);
 }
 
 /**
  * Pure. What a run of the ticked scenes makes, keeps and leaves out, or why it cannot run. `settings`:
- * `runSettings(doc)`, model override applied by the route. `basedOn`: the storyboard shown, null when there is none;
+ * `runSettings(doc)`, model override applied by the route. `basedOn`: the version shown, null when there is none;
  * `base`: what `readVersion` gave for it, null when none. A kept scene that cannot stay exactly is refused, never sent
- * to the model. The number of versions, and the room for copied notes and approvals, are the route's to check.
+ * to the model. An animated draft gets animated scenes. The number of versions, and the room for copied notes and approvals, are the route's to check.
  */
 export function planScenes(doc: StoryboardDoc, settings: RunSettings, sceneIds: readonly string[], basedOn: string | null, base: Base | null): ScenesPlanResult {
   const made = wordsToMake(doc, sceneIds);
   if (!made.ok) return refuse(400, made.error);
   if (basedOn === null) {
-    if (doc.versions.some(({ mode }) => mode !== 'animated')) return refuse(400, 'This storyboard has key frames by now. Reload the page.');
+    if (doc.versions.length > 0) return refuse(400, 'This storyboard has key frames by now. Reload the page.');
     return createRun(doc, settings, sceneIds);
   }
   if (base === null) return refuse(404, 'No such version.');
   const { version } = base;
-  if (version.mode === 'animated') return refuse(400, `Only a storyboard can be updated; version ${basedOn} is an animated draft.`);
+  const isDraft = versionKind(version) === 'animated';
+  const create = (): ScenesPlanResult => createRun(doc, settings, sceneIds, isDraft ? 'animated' : 'key-frames');
   // Every picture is laid out for the shape of its story, so none can stay in another one.
-  if (layoutOfVersion(version).shape !== doc.settings.format.shape) return createRun(doc, settings, sceneIds);
-  if (doc.scenes.every(({ id }) => sceneIds.includes(id))) return createRun(doc, settings, sceneIds);
+  if (layoutOfVersion(version).shape !== doc.settings.format.shape) return create();
+  if (doc.scenes.every(({ id }) => sceneIds.includes(id))) return create();
   // Only scenes without words are left: they stay when they can be read, and never keep the others from being made.
   const isAllWords = doc.scenes.every((scene) => sceneIds.includes(scene.id) || sceneStats(scene).segments.length === 0);
-  const cannotRead = (): ScenesPlanResult => (isAllWords ? createRun(doc, settings, sceneIds) : unreadable(basedOn));
-  const side = baseSide(baseInput(version, settings.font), base.answer);
+  const cannotRead = (): ScenesPlanResult => (isAllWords ? create() : unreadable(basedOn, isDraft));
+  const input = baseInput(version, settings.font);
+  const draft = isDraft ? readDraft(input, base.answer, base.project) : null;
+  const side = isDraft ? draft : baseSide(input, base.answer);
   const scenes = side === null ? null : scenesOfVersion(version, side.project);
   if (side === null || scenes === null) return cannotRead();
-  const read: ReadBase = { version, stored: base.project, side, made: scenes };
+  const read: ReadBase = { version, stored: base.project, side, draft, made: scenes };
   const story = newStory(doc, made.words, read);
-  if (!story.some(({ isKept }) => isKept)) return createRun(doc, settings, sceneIds);
+  if (!story.some(({ isKept }) => isKept)) return create();
   const tooLarge = storySizeError(story.at(-1)?.scene.last ?? 0, story.length);
   if (tooLarge !== null) return refuse(400, tooLarge);
   if (isAllSpeaker(layoutOfStory(doc, story))) return refuse(400, NOTHING_TO_DRAW);
@@ -303,9 +367,10 @@ export function scenesPromptRecord(plan: ScenesPlan, prompt: StoryboardPrompt): 
 
 const plural = (count: number, word: string): string => `${count} ${word}${count === 1 ? '' : 's'}`;
 
-/** `New key frames for 2 scenes on v3; kept: 1 scene, 4 key frames.` */
+/** `New key frames for 2 scenes on v3; kept: 1 scene, 4 key frames.`; of a draft `New animated scenes: 2 on v3; …`. */
 function scenesNote(plan: ScenesPlan, kept: VersionKept): string {
-  return `New key frames for ${plural(plan.scenes.length - kept.scenes.length, 'scene')} on ${plan.basedOn}; kept: ${plural(kept.scenes.length, 'scene')}, ${plural(kept.frames.length, 'key frame')}.`;
+  const count = plan.scenes.length - kept.scenes.length;
+  return `${plan.draft === null ? `New key frames for ${plural(count, 'scene')}` : `New animated scenes: ${count}`} on ${plan.basedOn}; kept: ${plural(kept.scenes.length, 'scene')}, ${plural(kept.frames.length, 'key frame')}.`;
 }
 
 export interface ScenesVersionArgs extends Omit<NewVersionArgs, 'built' | 'run'> {

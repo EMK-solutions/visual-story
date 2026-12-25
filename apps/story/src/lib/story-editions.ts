@@ -95,7 +95,7 @@ export interface EditionSummary {
   /** False: the look is the one the variants share. */
   hasOwnLook: boolean;
   versions: number;
-  /** The storyboard a new variant can start with; null: it has no key frames yet. */
+  /** The version a new variant can start with; null: it has no key frames yet. */
   keyFramesId: string | null;
   /** Their shape, which may be another than `shape` when the format was changed since. */
   keyFramesShape: StoryShape | null;
@@ -109,10 +109,9 @@ export interface EditionState extends EditionSummary {
   isLookNew: boolean | null;
 }
 
-/** The storyboard of these versions that has key frames: the wanted one, or the newest; null without any. */
-export function keyFramesVersion<V extends Pick<StoryboardVersion, 'id' | 'mode'>>(versions: readonly V[], wantedId: string | null): V | null {
-  const storyboards = versions.filter(({ mode }) => mode !== 'animated');
-  return storyboards.find(({ id }) => id === wantedId) ?? storyboards.at(-1) ?? null;
+/** The version whose key frames count: the wanted one, or the newest; null without any. An animated draft has key frames too (ADR-022). */
+export function keyFramesVersion<V extends Pick<StoryboardVersion, 'id'>>(versions: readonly V[], wantedId: string | null): V | null {
+  return versions.find(({ id }) => id === wantedId) ?? versions.at(-1) ?? null;
 }
 
 export const isActive = ({ archivedAt }: StoryEdition): boolean => archivedAt === undefined;

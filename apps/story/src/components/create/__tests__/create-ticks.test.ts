@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { StoryboardDoc, StoryboardScene } from '@/lib/storyboard-doc';
 import { ESTIMATE, GET, POST, PUT, VERSION, answer, baseRoutes, button, clearPage, current, defer, estimateRoute, failedResponse, posts, scenesAnswer, show, stepButtons, stubPage } from './create-host';
 import { DOC_ID, fakeApi, jsonResponse, savedIn } from './fake-api';
-import { HALL_SCENE, PARCEL_APPROVALS, PARCEL_NOTES, PARCEL_PROJECT, PARCEL_SCENES, SCENES_ANSWER, SCENES_PROJECT, parcelDoc, scenesVersion } from './parcel-versions';
+import { asDraft, HALL_SCENE, PARCEL_ANSWER, PARCEL_APPROVALS, PARCEL_NOTES, PARCEL_PROJECT, PARCEL_SCENES, SCENES_ANSWER, SCENES_PROJECT, parcelDoc, scenesVersion } from './parcel-versions';
 
 /** *Create* after a first run: which scenes are ticked, what the run would do, and what is sent (AC-SB-003-8, 9, 10). */
 
@@ -40,6 +40,34 @@ function open(doc: StoryboardDoc = grownDoc(), over: Parameters<typeof baseRoute
 
 beforeEach(stubPage);
 afterEach(clearPage);
+
+describe('on an animated draft', () => {
+  const [v1] = grownDoc().versions;
+  if (v1 === undefined) throw new Error('The grown storyboard has a version.');
+  const draft = asDraft({ ...v1, id: 'v2', answerFile: 'v2.answer.json', projectFile: 'v2.project.json' });
+  const draftRoute = { [VERSION.replace(/v1$/, 'v2')]: () => jsonResponse({ version: draft, answer: PARCEL_ANSWER, project: PARCEL_PROJECT }) };
+  const both = () => ({ ...grownDoc(), versions: [v1, draft], currentVersionId: 'v2' });
+
+  it('ticks what is new or changed, says what stays, and animates it', async () => {
+    const { api, user } = open(both(), { ...draftRoute, [POST]: () => defer().promise });
+    await enabled('Animate 2 scenes');
+    expect(ticks()).toEqual([false, true, true, false]);
+    expect(panel().getByText('1 scene keeps its key frames, moves, notes and approvals.')).toBeTruthy();
+    await user.click(button('Animate 2 scenes'));
+    expect(await screen.findByRole('heading', { name: 'Animating 2 scenes' })).toBeTruthy();
+    expect(posts(api).map(({ body }) => body)).toMatchObject([{ mode: 'animated', sceneIds: [HALL_SCENE.id, ROAD.id], basedOn: 'v2' }]);
+  });
+
+  it('offers key frames of the whole story under the other options', async () => {
+    const { api, user } = open(both(), { ...draftRoute, [POST]: () => defer().promise });
+    await enabled('Animate 2 scenes');
+    await user.click(button('Other options'));
+    expect(screen.queryByRole('button', { name: 'Create animated draft' })).toBeNull();
+    await user.click(button('Create key frames only'));
+    await waitFor(() => expect(posts(api).map(({ body }) => body)).toEqual([expect.objectContaining({ mode: 'key-frames' })]));
+    expect(posts(api)[0]?.body).not.toHaveProperty('sceneIds');
+  });
+});
 
 describe('the scenes to make', () => {
   it('ticks the new and the changed scene, and shows how each stands', async () => {

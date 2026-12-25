@@ -1,8 +1,8 @@
-import { KEY_FRAMES_FIXTURES, VERTICAL_FRAME, assembleKeyFrames, withFont, withThemePreset, type FrameDifference, type KeyFramesComparison, type Project } from '@visual-flow/story-core';
+import { DRAFT_UPDATE, KEY_FRAMES_FIXTURES, VERTICAL_FRAME, assembleFreeStory, assembleKeyFrames, mergeUpdateAnswer, withFont, withThemePreset, type FrameDifference, type KeyFramesComparison, type Project } from '@visual-flow/story-core';
 import { describe, expect, it } from 'vitest';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import { compareCandidates, compareSummary, compareVersions, defaultCompareWith, differenceText, type CompareSide } from '../storyboard-compare';
-import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_V1, SCENES_ANSWER, SCENES_PROJECT, UPDATE_ANSWER, UPDATE_PROJECT, scenesVersion, updateVersion } from './parcel-versions';
+import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_V1, SCENES_ANSWER, SCENES_PROJECT, UPDATE_ANSWER, UPDATE_PROJECT, scenesVersion, updateVersion, asDraft } from './parcel-versions';
 
 type Json = Record<string, unknown>;
 const { parcel } = KEY_FRAMES_FIXTURES;
@@ -28,6 +28,33 @@ function withoutP4(): CompareSide {
 }
 
 const marks = (left: CompareSide, right: CompareSide) => compareVersions(left, right).rows.map((row) => [row.label, row.change]);
+
+describe('compareVersions of animated drafts', () => {
+  const sideOf = (id: string, changes: unknown): CompareSide => {
+    const merged = mergeUpdateAnswer(DRAFT_UPDATE.answer, changes, { isDraft: true }).answer;
+    const { project } = assembleFreeStory(merged, DRAFT_UPDATE.segments, 'v3-story', { requirePanelTypes: false });
+    if (project === null) throw new Error('The draft did not assemble.');
+    return { version: asDraft({ ...PARCEL_V1, id }), project, answer: JSON.stringify(merged) };
+  };
+
+  it('marks a frame whose move alone changed', () => {
+    const { rows } = compareVersions(sideOf('v1', {}), sideOf('v2', DRAFT_UPDATE.goodChanges));
+    expect(rows.map(({ change }) => change)).toEqual(['same', 'same', 'changed', 'same']);
+    expect(rows[2]?.lines).toEqual(['The move into it changed']);
+  });
+
+  it('compares a draft with a storyboard by its pictures only', () => {
+    const storyboard: CompareSide = { ...sideOf('v1', {}), version: PARCEL_V1 };
+    expect(compareVersions(storyboard, sideOf('v2', DRAFT_UPDATE.goodChanges)).rows.every(({ change }) => change === 'same')).toBe(true);
+  });
+
+  it.each(['left', 'right'] as const)('leaves out hints and key visuals, which only the storyboard has: draft on the %s', (at) => {
+    const draft: CompareSide = { ...V1, version: asDraft({ ...PARCEL_V1, id: 'v9' }), answer: null };
+    const comparison = at === 'left' ? compareVersions(draft, V1) : compareVersions(V1, draft);
+    expect(comparison.rows.map(({ change, lines }) => [change, lines])).toEqual([['same', []], ['same', []], ['same', []], ['same', []]]);
+    expect([comparison.keyVisualLines, comparison.summary]).toEqual([[], 'No key frame changed']);
+  });
+});
 
 describe('compareVersions', () => {
   it('marks the update fixture against the parcel: only 2.1 changed, with the truck in place of the house', () => {
@@ -159,25 +186,31 @@ describe('compareVersions: key visuals', () => {
 describe('compare candidates', () => {
   const v1 = versionOf('v1', 'storyboard');
   const v2 = versionOf('v2', 'update', { basedOn: 'v1' });
-  const v3 = versionOf('v3', 'animated');
+  const v3 = asDraft(versionOf('v3', 'animated'));
   const v4 = versionOf('v4', 'storyboard');
 
-  it('leaves out animated versions and the shown one, newest first', () => {
-    expect(compareCandidates([v1, v2, v3, v4], 'v2').map((one) => one.id)).toEqual(['v4', 'v1']);
+  it('are all versions but the shown one, animated drafts too, newest first', () => {
+    expect(compareCandidates([v1, v2, v3, v4], 'v2').map((one) => one.id)).toEqual(['v4', 'v3', 'v1']);
   });
 
   it('compares with the version it was made from by default', () => {
     expect(defaultCompareWith([v1, v2, v3, v4], v2)).toBe('v1');
   });
 
-  it('else with the newest earlier storyboard or update, else the newest other one', () => {
+  it('else with the newest earlier one of its kind, else the newest of its kind, else any', () => {
     const v5 = versionOf('v5', 'storyboard');
     expect(defaultCompareWith([v1, v2, v3, v4, v5], v5)).toBe('v4');
     expect(defaultCompareWith([v1, v2, v3, v4], v1)).toBe('v4');
+    expect(defaultCompareWith([v1, v3, v4], v4)).toBe('v1');
+    expect(defaultCompareWith([v1, v3, v4], v3)).toBe('v1');
+    const draft = asDraft(versionOf('v5', 'animated'));
+    expect(defaultCompareWith([v1, v2, v3, v4, draft], v1)).toBe('v4');
+    expect(defaultCompareWith([v3, v1, v4], v1)).toBe('v4');
+    expect(defaultCompareWith([v1, v3, v4, draft], draft)).toBe('v3');
   });
 
-  it('is null when there is no other storyboard', () => {
-    expect(defaultCompareWith([v1, v3], v1)).toBeNull();
+  it('is null when there is no other version', () => {
+    expect(defaultCompareWith([v1], v1)).toBeNull();
   });
 });
 

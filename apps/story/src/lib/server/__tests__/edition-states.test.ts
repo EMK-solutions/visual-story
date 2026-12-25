@@ -57,6 +57,14 @@ describe('editionStates', () => {
     expect(await counts()).toEqual([['e1', 1], ['e2', 1], ['e3', null]]);
   });
 
+  it('counts them for an animated draft too', async () => {
+    const { input, costUsd, seconds, scenes } = PARCEL_V1;
+    await store.addVersion(id, { mode: 'animated', input: { ...input, format: 'v3' }, costUsd, seconds, scenes, answer: PARCEL_ANSWER, project: PARCEL_PROJECT });
+    expect((await editionStates(id))?.map(({ keyFramesId, outdated }) => [keyFramesId, outdated])).toEqual([['v2', 0]]);
+    await save([...PARCEL_SCENES, HALL_SCENE]);
+    expect(await counts()).toEqual([['e1', 1]]);
+  });
+
   it('still counts the others when the files of one cannot be read', async () => {
     await store.createEdition(id, { name: 'Bold', from: 'e1', shape: '16:9', start: 'copy', look: 'shared' });
     writeFileSync(path.join(root, 'storyboards', id, 'v2.project.json'), 'broken');

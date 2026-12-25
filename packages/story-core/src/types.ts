@@ -82,6 +82,11 @@ export interface Element {
   id: string;
   content: SlotContent;
   focusSnapshotId?: string;
+  /**
+   * The position an element without a tone takes its colour from, where that is not its own place in the list:
+   * an updated animated draft keeps the colours it had (`key-frames/colour-slots.ts`).
+   */
+  colorSlot?: number;
   fit?: ElementFit;
   /** Colour role from `Project.theme`. Omitted means the renderer's default for the kind. */
   tone?: ToneRole;

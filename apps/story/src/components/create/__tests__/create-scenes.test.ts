@@ -6,7 +6,7 @@ import { createSceneRows, keptStoryboard, type SceneBase } from '../create-scene
 import { canTick, isTickedAtFirst } from '../scene-ticks';
 import type { LoadedBoard } from '../loaded-board';
 import { sheetOfVersion, storyboardView } from '../storyboard-view';
-import { PARCEL_ANSWER, PARCEL_APPROVALS, PARCEL_NOTES, PARCEL_PROJECT, PARCEL_SCENES, PARCEL_SEGMENTS, PARCEL_V1, updateVersion } from './parcel-versions';
+import { PARCEL_ANSWER, PARCEL_APPROVALS, PARCEL_NOTES, PARCEL_PROJECT, PARCEL_SCENES, PARCEL_SEGMENTS, PARCEL_V1, asDraft, updateVersion } from './parcel-versions';
 
 const project = PARCEL_PROJECT as Project;
 const SHEET = sheetOfVersion(project, PARCEL_ANSWER);
@@ -16,25 +16,25 @@ const NEW_SCENE: StoryboardScene = { id: 'scene-cccc3333', title: 'At the door',
 
 describe('keptStoryboard', () => {
   const v2 = updateVersion();
-  const v3: StoryboardVersion = { ...PARCEL_V1, id: 'v3', mode: 'animated' };
+  const v3: StoryboardVersion = asDraft({ ...PARCEL_V1, id: 'v3' });
 
   it('gives the storyboard or the update that is shown', () => {
     expect(keptStoryboard([PARCEL_V1, v2, v3], 'v1')).toBe(PARCEL_V1);
     expect(keptStoryboard([PARCEL_V1, v2, v3], 'v2')).toBe(v2);
   });
 
-  it('gives the newest storyboard or update for an animated draft', () => {
-    expect(keptStoryboard([PARCEL_V1, v2, v3], 'v3')).toBe(v2);
-    expect(keptStoryboard([PARCEL_V1, v3], 'v3')).toBe(PARCEL_V1);
+  it('gives an animated draft that is shown, as it has key frames too', () => {
+    expect(keptStoryboard([PARCEL_V1, v2, v3], 'v3')).toBe(v3);
+    expect(keptStoryboard([v3], 'v3')).toBe(v3);
   });
 
   it('gives the newest one for an unknown id and for none', () => {
     expect(keptStoryboard([PARCEL_V1, v2], 'v9')).toBe(v2);
     expect(keptStoryboard([PARCEL_V1, v2], null)).toBe(v2);
+    expect(keptStoryboard([PARCEL_V1, v3], null)).toBe(v3);
   });
 
-  it('gives null without a storyboard', () => {
-    expect(keptStoryboard([v3], 'v3')).toBeNull();
+  it('gives null without a version', () => {
     expect(keptStoryboard([], null)).toBeNull();
   });
 });
@@ -46,7 +46,7 @@ describe('createSceneRows', () => {
     { sceneId: WAREHOUSE.id, title: 'In the warehouse', shows: '', first: 1, last: 2, answerSceneId: 'warehouse' },
     { sceneId: ROAD.id, title: 'On the road', shows: '', first: 3, last: 4, answerSceneId: 'delivery' },
   ];
-  const boardOf = (over: Partial<StoryboardVersion> = {}): LoadedBoard => ({ version: { ...PARCEL_V1, ...over }, project, answer: PARCEL_ANSWER, sheet: SHEET, view: VIEW });
+  const boardOf = (over: Partial<StoryboardVersion> = {}): LoadedBoard => ({ version: { ...PARCEL_V1, ...over }, kind: 'storyboard', project, answer: PARCEL_ANSWER, sheet: SHEET, view: VIEW });
   /** A version with its scenes stored, and one from before versions stored them. */
   const NEW = boardOf({ scenes: STORED });
   const OLD = boardOf();

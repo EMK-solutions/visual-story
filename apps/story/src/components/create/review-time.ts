@@ -16,6 +16,9 @@ export interface ReviewStop {
   /** Only with a voice: where the words of this frame begin, and where they end inside its hold. */
   enterSeconds?: number;
   restSeconds?: number;
+  /** Only with steps of a reveal (interim pictures): where the first step to this frame begins, and where each step stands. */
+  leadSeconds?: number;
+  stepHolds?: readonly { startSeconds: number; endSeconds: number }[];
 }
 
 /** The outline Review plays by. With a voice every key frame is a stop, also one the voice runs across. */
@@ -33,7 +36,9 @@ const endOf = ({ startSeconds, durationSeconds }: OutlineBeat): number => startS
 
 export function stopsOfOutline(outline: StorylineOutline): ReviewStop[] {
   const sceneStarts = new Map(outline.scenes.map((scene) => [scene.sceneId, scene.startSeconds]));
+  const steps = stepsBefore(outline);
   return outline.stops.map((stop, index) => ({
+    ...stepTimes(steps[index] ?? [], index === outline.stops.length - 1 ? (steps[index + 1] ?? []) : []),
     frameId: stop.snapshotId,
     sceneId: stop.sceneId,
     startSeconds: stop.startSeconds,
@@ -43,18 +48,34 @@ export function stopsOfOutline(outline: StorylineOutline): ReviewStop[] {
   }));
 }
 
+/** The interim pictures (the steps of a reveal) that lead to each stop; the last entry holds those after the last stop. */
+function stepsBefore(outline: StorylineOutline): OutlineBeat[][] {
+  const groups: OutlineBeat[][] = [[]];
+  for (const beat of outline.scenes.flatMap((scene) => scene.beats)) {
+    if (beat.isStop) groups.push([]);
+    else if (beat.kind === 'interim') groups.at(-1)?.push(beat);
+  }
+  return groups;
+}
+
+/** Where the steps to a stop begin, and every time a step stands. */
+function stepTimes(leading: readonly OutlineBeat[], trailing: readonly OutlineBeat[]): Pick<ReviewStop, 'leadSeconds' | 'stepHolds'> {
+  const holds = [...leading, ...trailing].map((beat) => ({ startSeconds: beat.startSeconds, endSeconds: endOf(beat) }));
+  return holds.length === 0 ? {} : { ...(leading[0] ? { leadSeconds: leading[0].startSeconds } : {}), stepHolds: holds };
+}
+
 /** With a voice: what an interim picture says before a frame belongs to that frame, but not what the scene before says. */
 const enterOf = (before: OutlineBeat | undefined, sceneStart = 0): number => (before ? Math.max(endOf(before), sceneStart) : 0);
 
 /** The last stop whose hold has started, with a voice the last one whose words have; 0 before the first; -1 without stops. */
 export function stopIndexAt(stops: readonly ReviewStop[], seconds: number): number {
-  const started = stops.filter((stop) => (stop.enterSeconds ?? stop.startSeconds) <= seconds + TOLERANCE).length;
+  const started = stops.filter((stop) => (stop.enterSeconds ?? stop.leadSeconds ?? stop.startSeconds) <= seconds + TOLERANCE).length;
   return stops.length === 0 ? -1 : Math.max(0, started - 1);
 }
 
-/** Inside a hold, both ends included. */
+/** Inside a hold of a frame or of a step to one, both ends included. */
 export function isHeldAt(stops: readonly ReviewStop[], seconds: number): boolean {
-  return stops.some((stop) => seconds >= stop.startSeconds - TOLERANCE && seconds <= stop.endSeconds + TOLERANCE);
+  return stops.some((stop) => [stop, ...(stop.stepHolds ?? [])].some((hold) => seconds >= hold.startSeconds - TOLERANCE && seconds <= hold.endSeconds + TOLERANCE));
 }
 
 /** Where *Play this move* starts: just before the hold before ends, never before that frame's still. With a voice: at the first word of the frame. */
