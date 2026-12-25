@@ -9,8 +9,9 @@ describe('isConfigured', () => {
     expect(isConfigured('google', { GOOGLE_API_KEY: 'test' })).toBe(true);
   });
 
-  it('always offers Ollama', () => {
-    expect(isConfigured('ollama', {})).toBe(true);
+  it('uses Ollama only when local models are chosen', () => {
+    expect(isConfigured('ollama', {})).toBe(false);
+    expect(isConfigured('ollama', { STORY_MODEL_PROVIDER: 'ollama' })).toBe(true);
   });
 
   it('treats Anthropic as usable when it is chosen explicitly (signed in with `ant auth login`)', () => {
@@ -39,19 +40,24 @@ describe('priceOf', () => {
 });
 
 describe('defaultChoice', () => {
-  it('falls back to Ollama when no key is set', () => {
-    expect(defaultChoice({})).toEqual({ provider: 'ollama', model: 'qwen3.5:9b' });
+  it('is GPT-6.2 Sol, also when no key is set', () => {
+    expect(defaultChoice({})).toEqual({ provider: 'openai', model: 'gpt-6.2-sol' });
   });
 
-  it('picks the first provider with a key: Anthropic, OpenAI, Google, then Ollama', () => {
-    expect(defaultChoice({ GEMINI_API_KEY: 'g', OPENAI_API_KEY: 'o' }).provider).toBe('openai');
+  it('never takes a small or unlisted model from the model variables', () => {
+    for (const OPENAI_MODEL of ['gpt-6-luna', 'gpt-x']) expect(defaultChoice({ OPENAI_API_KEY: 'o', OPENAI_MODEL }).model).toBe('gpt-6.2-sol');
+    expect(defaultChoice({ GEMINI_API_KEY: 'g', GEMINI_MODEL: 'gemini-2.5-flash' }).model).toBe('gemini-2.5-pro');
+  });
+
+  it('picks the first provider with a key: OpenAI, Anthropic, Google', () => {
+    expect(defaultChoice({ ANTHROPIC_API_KEY: 'a', GEMINI_API_KEY: 'g', OPENAI_API_KEY: 'o' }).provider).toBe('openai');
     expect(defaultChoice({ GEMINI_API_KEY: 'g', ANTHROPIC_API_KEY: 'a' }).provider).toBe('anthropic');
   });
 
   it('honours STORY_MODEL_PROVIDER and STORY_MODEL', () => {
     expect(
-      defaultChoice({ ANTHROPIC_API_KEY: 'a', GEMINI_API_KEY: 'g', STORY_MODEL_PROVIDER: 'google', STORY_MODEL: 'gemini-x' }),
-    ).toEqual({ provider: 'google', model: 'gemini-x' });
+      defaultChoice({ ANTHROPIC_API_KEY: 'a', OPENAI_API_KEY: 'o', STORY_MODEL_PROVIDER: 'openai', STORY_MODEL: 'gpt-6.1-terra' }),
+    ).toEqual({ provider: 'openai', model: 'gpt-6.1-terra' });
   });
 
   it('ignores STORY_MODEL_PROVIDER when that provider has no key', () => {
@@ -59,8 +65,8 @@ describe('defaultChoice', () => {
   });
 
   it('uses the per-provider model variable, and the older Ollama one', () => {
-    expect(defaultChoice({ OPENAI_API_KEY: 'o', OPENAI_MODEL: 'gpt-x' }).model).toBe('gpt-x');
-    expect(defaultChoice({ STORY_AGENT_MODEL: 'llama' }).model).toBe('llama');
+    expect(defaultChoice({ OPENAI_API_KEY: 'o', OPENAI_MODEL: 'gpt-6.1-terra' }).model).toBe('gpt-6.1-terra');
+    expect(defaultChoice({ STORY_MODEL_PROVIDER: 'ollama', STORY_AGENT_MODEL: 'llama' }).model).toBe('llama');
   });
 });
 
@@ -73,11 +79,12 @@ describe('resolveChoice', () => {
     expect(resolveChoice({ provider: 'google' }, {})).toBeNull();
   });
 
-  it('keeps the requested model, or uses the provider default', () => {
-    expect(resolveChoice({ provider: 'anthropic', model: 'claude-haiku-5-5' }, { ANTHROPIC_API_KEY: 'a' })).toEqual({
+  it('keeps the requested model, or uses the provider default, also for a small one', () => {
+    expect(resolveChoice({ provider: 'anthropic', model: 'claude-sonnet-5-5' }, { ANTHROPIC_API_KEY: 'a' })).toEqual({
       provider: 'anthropic',
-      model: 'claude-haiku-5-5',
+      model: 'claude-sonnet-5-5',
     });
+    expect(resolveChoice({ provider: 'anthropic', model: 'claude-haiku-5-5' }, { ANTHROPIC_API_KEY: 'a' })?.model).toBe('claude-opus-5-5');
     expect(resolveChoice({ provider: 'anthropic' }, { ANTHROPIC_API_KEY: 'a' })?.model).toBe('claude-opus-5-5');
   });
 });

@@ -26,7 +26,7 @@ vi.mock('@/lib/server/storyboards', async (importOriginal) => ({
 }));
 
 const PLACE = { workspace_id: '3f0c2f0e-7a3b-4c57-9d0e-0a4b7a1c5d11', tenant_id: '8b1f6f52-2c4d-4e0a-8a51-6d9c1f3e7b22' };
-const askRoute = (route: Route, body: Body, model = 'gpt-6-luna') => {
+const askRoute = (route: Route, body: Body, model = 'gpt-6.1-terra') => {
   const chosen = body === JUDGE_BODY ? { provider: 'openai', model } : { model: { provider: 'openai', model } };
   return route(new NextRequest('http://localhost/api/agent', { method: 'POST', body: JSON.stringify({ ...body, ...chosen }) }));
 };

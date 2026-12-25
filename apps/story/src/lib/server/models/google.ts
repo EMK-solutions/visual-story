@@ -54,14 +54,3 @@ export const googleChat: ChatFactory = ({ model, schema, usage }) => {
     }
   };
 };
-
-/** Live Gemini model ids that can generate content, for the picker. */
-export async function listGoogleModels(): Promise<string[]> {
-  const ids: string[] = [];
-  const pager = await client().models.list();
-  for await (const model of pager) {
-    const id = model.name?.replace(/^models\//, '') ?? '';
-    if (id.startsWith('gemini') && (model.supportedActions ?? []).includes('generateContent')) ids.push(id);
-  }
-  return ids.sort();
-}

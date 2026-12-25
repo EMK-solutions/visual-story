@@ -65,15 +65,3 @@ export const openAiChat: ChatFactory = ({ model, schema, usage }) => {
     }
   };
 };
-
-const NOT_CHAT = /(audio|realtime|transcribe|tts|image|embedding|moderation|search|whisper|dall-e|davinci|babbage|instruct)/;
-
-/** Live chat model ids for the picker. */
-export async function listOpenAiModels(): Promise<string[]> {
-  const client = new OpenAI();
-  const ids: string[] = [];
-  for await (const model of client.models.list()) {
-    if (/^(gpt-|o\d)/.test(model.id) && !NOT_CHAT.test(model.id)) ids.push(model.id);
-  }
-  return ids.sort();
-}

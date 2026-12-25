@@ -33,7 +33,7 @@ export function useModelChoice(): ModelChoiceState {
       .then((data) => {
         setProviders(data.providers);
         const previous = stored();
-        const usable = previous && data.providers.some((provider) => provider.id === previous.provider && provider.hasKey);
+        const usable = previous && data.providers.some((provider) => provider.hasKey && provider.id === previous.provider && provider.models.some(({ id }) => id === previous.model));
         setChoiceState(usable ? previous : data.defaultChoice);
       })
       .catch((failure: unknown) => setError(failure instanceof Error ? failure.message : String(failure)));

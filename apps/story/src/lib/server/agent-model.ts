@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { costOf, ModelError, resolveChoice, type ModelChoice, type ModelUsage } from './models';
-import { CATALOG } from './models/catalog';
+import { CATALOG, isSmall } from './models/catalog';
 import { PROVIDERS } from './models/types';
 import { usageFailure } from './usage/usage-meter';
 
@@ -10,8 +10,19 @@ export const modelField = z
   .object({ provider: z.enum(PROVIDERS), model: z.string().trim().max(120).optional() })
   .optional();
 
-/** The model to call, or a 400 response when the request names a provider that has no key. */
-export function chooseModel(requested: z.infer<typeof modelField>): ModelChoice | NextResponse {
+type RequestedModel = z.infer<typeof modelField>;
+
+const isSmallRequest = (requested: RequestedModel): boolean => requested?.model !== undefined && isSmall({ provider: requested.provider, model: requested.model });
+
+/** The model of a storyboard as it is asked for: one that is too small to be used any more gives way to the default. */
+export const storedModel = (requested: RequestedModel): RequestedModel => (isSmallRequest(requested) ? undefined : requested);
+
+/**
+ * The model to call, or a 400 response when the request names a provider that has no key, or a small model: another one
+ * in its place would cost many times as much without a word.
+ */
+export function chooseModel(requested: RequestedModel): ModelChoice | NextResponse {
+  if (isSmallRequest(requested)) return NextResponse.json({ error: `"${requested?.model}" is too small to make a usable animation. Choose a larger model.` }, { status: 400 });
   const choice = resolveChoice(requested, process.env);
   if (choice) return choice;
   const label = requested ? CATALOG[requested.provider].label : 'This provider';
