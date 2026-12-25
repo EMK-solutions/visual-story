@@ -3,7 +3,7 @@ import { textVersionBase } from '../areas/texts';
 import { isSpeakerOnly, sameStaging, stagingOf } from '../staging/types';
 import { viewOf } from '../staging/viewport';
 import { contentChanges } from './content-change';
-import { movesInto } from './moves';
+import { movesInto, sameMove } from './moves';
 import { SEEN_OPACITY, type KeyFramesSheet } from './sheet';
 
 /**
@@ -378,8 +378,8 @@ function moveDifferences(before: Project, after: Project, frameId: string, optio
   const [was, is] = [before, after].map((project) => movesInto(project, frameId, (id) => matchKey(project, id)));
   if (was === undefined || is === undefined) return [];
   // A move that is gone is no difference: the frames no longer follow each other, so another move comes in.
-  const from = [...is.into].filter(([source, move]) => stableJson(move) !== stableJson(was.into.get(source))).map(([source]) => source);
-  const reveal = stableJson(was.reveal) !== stableJson(is.reveal);
+  const from = [...is.into].filter(([source, move]) => !sameMove(move, was.into.get(source))).map(([source]) => source);
+  const reveal = !sameMove(was.reveal, is.reveal);
   return from.length === 0 && !reveal ? [] : [{ kind: 'move', from, reveal }];
 }
 

@@ -54,7 +54,6 @@ function FrameHead({ title, isEnlarged, onEnlarge, button, action }: { title: st
   );
 }
 
-
 const FRAME_STEPS = { back: 'Previous frame', on: 'Next frame' } as const;
 
 /** The player's controls, for a storyboard: its frames by their names, simulated moves, and the scenes they cover. */

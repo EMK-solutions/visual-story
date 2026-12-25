@@ -64,12 +64,12 @@ function sheetRows(project: Project, hints: KeyFramesRead['hints']): KeyFrameRow
     shown.set(row.snapshotId, first ? { ...first, segmentIds: [...first.segmentIds, ...row.segmentIds] } : row);
   }
   return [...shown.values()].map(({ snapshotId, sceneId, segmentIds }, index) => ({
-      snapshotId,
-      sceneId,
-      title: snapshots.find((one) => one.id === snapshotId)?.title ?? snapshotId,
-      segmentIds,
-      hint: index === 0 ? null : (hints[snapshotId] ?? null),
-    }));
+    snapshotId,
+    sceneId,
+    title: snapshots.find((one) => one.id === snapshotId)?.title ?? snapshotId,
+    segmentIds,
+    hint: index === 0 ? null : (hints[snapshotId] ?? null),
+  }));
 }
 
 /** The sheet of an assembled animated draft (ADR-022): no hints and no key visuals; `answer`: its spec v3 answer. Pure. */

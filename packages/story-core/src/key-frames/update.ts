@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { outputLayers } from '../staging/speaker';
-import { frameLabels, type CompareOptions, type FixedInput, type KeyFramesComparison, type KeyFramesSide } from './compare';
+import { frameDifferences, frameLabels, type CompareOptions, type FixedInput, type KeyFramesComparison, type KeyFramesSide } from './compare';
 import { frameParts, partInAnswer, partPath, type FramePart, type FramePartRef, type NoteOrigin } from './parts';
 import { isMoveWrittenAlike } from './moves';
 import { partIsSame } from './part-change';
@@ -200,8 +200,8 @@ function earlierLine(base: KeyFramesSide, note: EarlierNote, labels: ReadonlyMap
 }
 
 /** The section of the earlier notes with the empty line after it; nothing without them. */
-function earlierLines(base: KeyFramesSide, earlier: readonly EarlierNote[], labels: ReadonlyMap<string, string>): string[] {
-  return earlier.length === 0 ? [] : [EARLIER_LINE, ...earlier.map((note) => earlierLine(base, note, labels)), ''];
+function earlierLines(base: KeyFramesSide, earlier: readonly EarlierNote[], labels: ReadonlyMap<string, string>, head: string): string[] {
+  return earlier.length === 0 ? [] : [head, ...earlier.map((note) => earlierLine(base, note, labels)), ''];
 }
 
 /** Your own icons and the palette are drawn once for the whole storyboard. */
@@ -260,6 +260,9 @@ const PART_LINE =
 const EXAMPLE_LINE =
   '- "as an example" names where the author wrote the note: it is about everything like it in the key frames the note is on, not about that one alone.';
 
+/** The guide of a draft speaks of a story, never of a storyboard. */
+export const inStoryWords = (line: string): string => line.replaceAll('storyboard', 'story');
+
 /** `HOW_TO`, and what a note on a part or with an example needs, only when there is one. */
 const howTo = ({ notes }: UpdateRequest, lines: readonly string[]): string[] => [...lines, ...(notes.some(isPartNote) ? [PART_LINE] : []), ...(notes.some(isExampleNote) ? [EXAMPLE_LINE] : [])];
 
@@ -281,13 +284,13 @@ export function keyFramesUpdateRequest(base: KeyFramesSide, request: UpdateReque
   const labels = frameLabels(base.sheet);
   const notes = request.notes.map((note) => `- ${note.handle} · ${notePlace(base, note, labels)}: ${oneLine(note.text)}`);
   return [
-    'Update the storyboard of your answer above. Carry out each note below and change nothing the notes do not ask for.',
+    `Update the ${isDraft ? 'story' : 'storyboard'} of your answer above. Carry out each note below and change nothing the notes do not ask for.`,
     '',
     'Notes of the author:',
     ...notes,
     '',
-    ...earlierLines(base, request.earlier ?? [], labels),
-    FIXED_LINE,
+    ...earlierLines(base, request.earlier ?? [], labels, isDraft ? inStoryWords(EARLIER_LINE) : EARLIER_LINE),
+    isDraft ? inStoryWords(FIXED_LINE) : FIXED_LINE,
     ...fixedLines(fixed, labels, isDraft ? DRAFT_FIXED_WORDS : UPDATE_HINTS, outputLayers(base.project).includes('speaker'), !isDraft),
     '',
     ...howTo(request, isDraft ? DRAFT_HOW_TO : HOW_TO),
@@ -370,7 +373,8 @@ export function withoutEngineMoves(comparison: KeyFramesComparison, before: unkn
   const frames = comparison.frames.map((frame) => {
     const [only] = frame.differences;
     if (frame.differences.length !== 1 || only?.kind !== 'move' || !isMoveWrittenAlike(before, after, frame.frameId)) return frame;
-    // A hidden place written on the frame before shows nowhere but in the move.
+    // A hidden place written on this frame or the one before shows nowhere but in the move.
+    if (written(before, frame.frameId) !== written(after, frame.frameId)) return frame;
     if (only.from.some((source) => looksSame(source) && written(before, source) !== written(after, source))) return frame;
     return { ...frame, change: 'same' as const, differences: [] };
   });
@@ -411,9 +415,14 @@ interface SentUpdate {
 
 /** The handles of the notes written on a part that came back the same, though nobody listed them (ADR-012 Decision 5), in note order. A part of a fixed key frame had to stay, so its notes are left out. */
 export function notesToCheck(base: KeyFramesSide, after: KeyFramesSide, { request, fixed, notApplied }: SentUpdate, options: CompareOptions = {}): string[] {
+  // A draft: when only the move into the frame changed, its note was about motion, which a part does not show.
+  const isMotionOnly = (frameId: string): boolean => {
+    const differences = options.moves === true ? frameDifferences(base, after, frameId, options) : [];
+    return differences.length > 0 && differences.every(({ kind }) => kind === 'move');
+  };
   return request.notes
     .filter(({ handle, on }) => {
-      if (on?.part === undefined || notApplied.includes(handle) || fixed.frames.includes(on.frameId)) return false;
+      if (on?.part === undefined || notApplied.includes(handle) || fixed.frames.includes(on.frameId) || isMotionOnly(on.frameId)) return false;
       return partIsSame(base, after, on.frameId, on.part, options);
     })
     .map(({ handle }) => handle);

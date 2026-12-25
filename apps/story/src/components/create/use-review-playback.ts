@@ -202,6 +202,12 @@ function playVoice(now: Now): void {
   playOn(now, next.toSeconds);
 }
 
+/** The first frame covered rests whole, though its reveal has not played: *Play* starts with its first step. */
+function isBeforeReveal({ clock, stops, range, index }: Now): boolean {
+  const stop = stops[index];
+  return index === range.firstStop && stop?.leadSeconds !== undefined && Math.abs(clock.timeSeconds - stop.stillSeconds) <= TOLERANCE;
+}
+
 function togglePlay(now: Now): void {
   const { clock, range, status, isReady, index, choices } = now;
   if (!isReady) return;
@@ -209,7 +215,7 @@ function togglePlay(now: Now): void {
   if (choices.playAs === 'voice') return playVoice(now);
   if (!choices.isPlayAll) return index === range.lastStop ? restAt(now, range.firstStop) : stepBy(now, 1);
   const { timeSeconds } = clock;
-  if (timeSeconds >= range.endSeconds - TOLERANCE || index < range.firstStop) return restartRange(now);
+  if (timeSeconds >= range.endSeconds - TOLERANCE || index < range.firstStop || isBeforeReveal(now)) return restartRange(now);
   playOn(now);
 }
 
@@ -338,9 +344,7 @@ export function useReviewPlayback(project: Project, startFrameId?: string, voice
   const start = stops.find((stop) => stop.frameId === startFrameId) ?? stops[0];
   const [sceneId, setSceneId] = useState(start?.sceneId ?? null);
   const range = useMemo(() => sceneRange(outline, sceneId, choices.scope), [outline, sceneId, choices.scope]);
-  // A story that begins with a reveal opens on its first step, not behind it.
-  const openSeconds = (start === stops[0] ? start?.leadSeconds : undefined) ?? start?.stillSeconds ?? 0;
-  const clock = useStoryClock(isWithVoice && voice ? voice.media : null, durationSeconds, openSeconds);
+  const clock = useStoryClock(isWithVoice && voice ? voice.media : null, durationSeconds, start?.stillSeconds ?? 0);
   const areMapsReady = useMapOutlines(project).status === 'ready';
   const isReady = areMapsReady && (!isWithVoice || voice?.isReady === true);
   const [course, setCourse] = useState<Course>(FREE);

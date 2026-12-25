@@ -4,9 +4,9 @@ import { assembleFreeStory } from '../free/story';
 import { withColourSlots } from '../key-frames/colour-slots';
 import { compareKeyFrames, fixedFrameFaults, type CompareOptions, type KeyFramesSide } from '../key-frames/compare';
 import { mergeUpdateAnswer } from '../key-frames/merge';
-import { writtenMoveInto } from '../key-frames/moves';
+import { sameMove, writtenMoveInto } from '../key-frames/moves';
 import { draftSheet } from '../key-frames/sheet';
-import { fixedInputOf, ignoredNotes, keyFramesUpdateRequest, withoutEngineMoves } from '../key-frames/update';
+import { fixedInputOf, ignoredNotes, keyFramesUpdateRequest, notesToCheck, withoutEngineMoves } from '../key-frames/update';
 import type { Project } from '../types';
 
 const { answer, segments, request, goodChanges, movesFixedFrame } = DRAFT_UPDATE;
@@ -106,6 +106,27 @@ describe('moves in the comparison', () => {
     expect(comparison.frames[1]?.differences).toEqual([{ kind: 'move', from: ['p1'], reveal: false }]);
   });
 
+  it('sees where a hidden child of a panel waits, and no rounding of the engine', () => {
+    const move = (x: number) => ({ hidden: { 'from child': { x, y: 0.2, width: 0.1, height: 0.1, opacity: 0 } }, move: { durationSeconds: 2.4 } });
+    expect(sameMove(move(0.2), move(0.4))).toBe(false);
+    expect(sameMove({ states: { a: { x: 100 } } }, { states: { a: { x: 100.3 } } })).toBe(true);
+    expect(sameMove({ durationSeconds: 2.4 }, { durationSeconds: 2.6 })).toBe(false);
+  });
+
+  it('puts a new still that a move passes through before the frame it leads to', () => {
+    const still = { ...(answer.snapshots as Json[])[1], id: 'w', kind: 'interim' };
+    const result = merged({ snapshots: [still], transitions: [{ ...movesOf(answer)[1], via: [{ snapshotId: 'w', durationSeconds: 0.5 }] }] });
+    expect((result.snapshots as Json[]).map((one) => one.id)).toEqual(['p1', 'p2', 'w', 'p3', 'p4']);
+  });
+
+  it('does not ask to check a note on a part when only the motion changed', () => {
+    const part = { kind: 'element' as const, id: Object.keys(base.project.story.snapshots[2]?.states ?? {})[0] ?? '' };
+    const onPart = { ...request, notes: request.notes.map((note) => ({ ...note, on: { frameId: 'p3', part } })) };
+    const after = sideOf(merged(goodChanges));
+    expect(notesToCheck(base, after, { request: onPart, fixed, notApplied: [] }, options)).toEqual([]);
+    expect(notesToCheck(base, after, { request: onPart, fixed, notApplied: [] })).toEqual(['N1']);
+  });
+
   it('counts no move that only the engine changed as carrying out a note', () => {
     const comparison = compareKeyFrames(base, sideOf(merged(goodChanges)), options);
     expect(withoutEngineMoves(comparison, answer, merged(goodChanges)).frames[2]?.change).toBe('changed');
@@ -129,7 +150,7 @@ describe('the request of a draft', () => {
   it('asks for transitions and says nothing of hints or key visuals', () => {
     expect(text).toContain('"transitions"');
     expect(text).toContain('A note about motion');
-    expect(text).not.toMatch(/hint|key visual/i);
+    expect(text).not.toMatch(/hint|key visual|storyboard/i);
   });
 });
 

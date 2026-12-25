@@ -336,10 +336,11 @@ describe('useReviewPlayback for a draft with reveals', () => {
     return { now, pass, call: (run: () => void) => act(run) };
   }
 
-  it('opens on the first step and plays its own times to the end', () => {
+  it('opens on the whole first frame, and plays its own times from its first step to the end', () => {
     const { now, pass, call } = open();
-    expect(now().timeSeconds).toBe(stops[0]?.leadSeconds);
+    expect(now()).toMatchObject({ timeSeconds: stops[0]?.stillSeconds, frameId: stops[0]?.frameId });
     call(() => now().toggle());
+    expect(now().timeSeconds).toBe(0);
     pass(now().durationSeconds + 1);
     expect(now()).toMatchObject({ status: 'still', timeSeconds: now().durationSeconds, frameId: stops.at(-1)?.frameId });
     expect(now().choices.playAs).toBe('speech');

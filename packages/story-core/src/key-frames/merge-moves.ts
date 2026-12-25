@@ -53,7 +53,8 @@ export function withPlayedMoves(base: Json, merged: Json, sent: unknown): Json {
 
 /**
  * The snapshots of a merged draft: the base's in their order, stills that no beat shows where they were (headers and
- * changed words follow the written order), each new key frame before the next frame the beats show.
+ * changed words follow the written order), each new key frame before the next frame the beats show, and each new still
+ * that a move passes through before the frame that move leads to.
  */
 export function withNewFramesPlaced(base: Json, merged: Json): Json {
   if (!Array.isArray(merged.snapshots)) return merged;
@@ -70,5 +71,15 @@ export function withNewFramesPlaced(base: Json, merged: Json): Json {
     },
     merged.snapshots.filter((one) => !isNew(one)),
   );
-  return { ...merged, snapshots };
+  return { ...merged, snapshots: withCrossedPlaced(merged, old, snapshots) };
+}
+
+/** The new stills no beat shows, each before the frame its transition leads to. */
+function withCrossedPlaced(merged: Json, old: ReadonlySet<unknown>, snapshots: readonly unknown[]): unknown[] {
+  const leadsTo = new Map(recordsOf(merged.transitions).flatMap((move) => recordsOf(move.via).map((stop) => [stop.snapshotId, move.toSnapshotId] as const)));
+  const shown = new Set<unknown>(shownBeats(merged).map((beat) => beat.snapshotId));
+  const isCrossed = (one: unknown): one is Json => isRecord(one) && !old.has(one.id) && !shown.has(one.id) && leadsTo.has(one.id);
+  const crossed = snapshots.filter(isCrossed);
+  const rest = snapshots.filter((one) => !isCrossed(one));
+  return rest.flatMap((one) => [...(isRecord(one) ? crossed.filter((still) => leadsTo.get(still.id) === one.id) : []), one]).concat(crossed.filter((still) => !rest.some((one) => isRecord(one) && one.id === leadsTo.get(still.id))));
 }

@@ -1,5 +1,4 @@
 import type { ElementState, Project, Snapshot, Transition } from '../types';
-import { segmentIdsOf } from '../speech';
 
 /**
  * The move into a key frame of an animated draft (ADR-022), as the player plays it: one move from every frame
@@ -24,16 +23,13 @@ const renamed = <T>(record: Readonly<Record<string, T>>, keyOf: (id: string) => 
 
 const picture = (snapshot: Snapshot, keyOf: (id: string) => string) => ({ camera: snapshot.camera, staging: snapshot.staging, states: renamed(snapshot.states, keyOf) });
 
-/** The place an element that is not seen has at one end of a move: where it comes from, or where it goes. */
-const hiddenPlace = ({ x, y, width, height, value, draw }: ElementState) => ({ x: Math.round(x), y: Math.round(y), width: Math.round(width), height: Math.round(height), value, draw });
-
-/** The hidden places at both ends of the elements seen at the other end. */
+/** The states at both ends of the elements seen only at the other end: where they come from, or where they go. */
 function hiddenPlaces(from: Snapshot, to: Snapshot, keyOf: (id: string) => string): Json {
   const isSeen = (state: ElementState | undefined): boolean => state !== undefined && state.opacity > SEEN;
   const found: Json = {};
   for (const [side, still, other] of [['from', from, to], ['to', to, from]] as const) {
     for (const [id, state] of Object.entries(still.states)) {
-      if (!isSeen(state) && isSeen(other.states[id])) found[`${side} ${keyOf(id)}`] = hiddenPlace(state);
+      if (!isSeen(state) && isSeen(other.states[id])) found[`${side} ${keyOf(id)}`] = state;
     }
   }
   return found;
@@ -41,7 +37,7 @@ function hiddenPlaces(from: Snapshot, to: Snapshot, keyOf: (id: string) => strin
 
 /** The snapshots the beats show, in order of play. */
 const shownInPlay = (project: Project): string[] =>
-  project.story.sceneIds.flatMap((sceneId) => (project.story.scenes[sceneId]?.beats ?? []).filter((beat) => segmentIdsOf(beat).length > 0).map((beat) => beat.snapshotId));
+  project.story.sceneIds.flatMap((sceneId) => (project.story.scenes[sceneId]?.beats ?? []).map((beat) => beat.snapshotId));
 
 export interface FrameMoves {
   /** By the frame the move comes from. */
@@ -111,4 +107,20 @@ export function writtenMoveInto(answer: unknown): (frameId: string) => string | 
 }
 
 /** Whether two answers write the move into a frame the same. */
-export const isMoveWrittenAlike = (before: unknown, after: unknown, frameId: string): boolean => JSON.stringify(writtenFor(before, frameId)) === JSON.stringify(writtenFor(after, frameId));
+export const isMoveWrittenAlike = (before: unknown, after: unknown, frameId: string): boolean => sameMove(writtenFor(before, frameId), writtenFor(after, frameId));
+
+const BOX_FIELDS: ReadonlySet<string> = new Set(['x', 'y', 'width', 'height']);
+
+/**
+ * Two moves alike within the tolerances of a still (`compare.ts`), so an engine's rounding is no difference. A box of
+ * an attached child is in fractions of its parent, told by its small numbers. A field left out counts as `undefined`.
+ */
+export function sameMove(a: unknown, b: unknown, field = ''): boolean {
+  if (typeof a === 'number' && typeof b === 'number') {
+    const isPixels = BOX_FIELDS.has(field) && Math.max(Math.abs(a), Math.abs(b)) > 2;
+    return Math.abs(a - b) <= (isPixels ? 0.5 : 0.0005);
+  }
+  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((one, index) => sameMove(one, b[index]));
+  if (isRecord(a) && isRecord(b)) return [...new Set([...Object.keys(a), ...Object.keys(b)])].every((key) => sameMove(a[key], b[key], key));
+  return a === b;
+}
