@@ -71,6 +71,8 @@ export function differenceText(difference: FrameDifference, names: ReadonlyMap<s
       return 'The view changed';
     case 'hint':
       return 'The move into it changed';
+    case 'move':
+      return 'The move into it changed';
     case 'title':
       return 'Its title changed';
     case 'shown':

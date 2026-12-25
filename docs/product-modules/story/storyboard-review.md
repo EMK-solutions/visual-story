@@ -195,9 +195,9 @@ A story that was animated straight from the script is reviewed and changed like 
 | AC-DN-2 | I write notes and approvals on a draft's frames, scenes, parts and building blocks, and they are kept with the version | auto | `review-notes.test.ts` |
 | AC-DN-3 | A frame of a draft shows all the words spoken on it, also when it is revealed in steps | auto | `key-frames-sheet.test.ts` |
 | AC-DN-4 | *Update* on a draft gives a new version that is animated | auto | — |
-| AC-DN-5 | A frame without a note looks and moves as before; the move into it may change only when the frame before it changed | auto | — |
+| AC-DN-5 | A frame without a note looks and moves as before; the move into it may change only when the frame before it changed | auto | `draft-update.test.ts` |
 | AC-DN-6 | A note that asks only for another move is carried out, or listed as not applied with a reason | auto, a paid run | — |
-| AC-DN-7 | Storyboards of key frames behave as before; their requests to the model are byte-identical | auto | — |
+| AC-DN-7 | Storyboards of key frames behave as before; their requests to the model are byte-identical | auto | `key-frames-golden-update.test.ts` |
 
 ## What the code did before
 

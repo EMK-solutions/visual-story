@@ -3,6 +3,7 @@ import { textVersionBase } from '../areas/texts';
 import { isSpeakerOnly, sameStaging, stagingOf } from '../staging/types';
 import { viewOf } from '../staging/viewport';
 import { contentChanges } from './content-change';
+import { movesInto } from './moves';
 import { SEEN_OPACITY, type KeyFramesSheet } from './sheet';
 
 /**
@@ -46,7 +47,12 @@ export type FrameDifference =
   /** Its look in this still: the variant it shows (`ElementState.look`, TT P5); null is its own look. The same name on both sides: that variant looks different. */
   | { kind: 'look'; elementId: string; before: string | null; after: string | null }
   /** Its record: content, tone, look, …, the drawing of a `custom:` icon it uses, and with `palette` the colours of its tones. */
-  | { kind: 'element'; elementId: string };
+  | { kind: 'element'; elementId: string }
+  /**
+   * The move into it, only with `CompareOptions.moves` (animated drafts): `from` names the frames it comes from whose
+   * move into it differs or is new (the transition, the stills it crosses, hidden places); `reveal`: its steps differ.
+   */
+  | { kind: 'move'; from: string[]; reveal: boolean };
 
 export interface FrameChange {
   frameId: string;
@@ -98,6 +104,10 @@ export interface CompareOptions {
   labels?: ReadonlyMap<string, string>;
   /** For the faults' words only: why input is fixed. `notes` (omitted): no note is about it; `scenes`: it belongs to kept scenes (a run of scenes, `scene-run.ts`). */
   fixedBy?: FixedBy;
+  /** An animated draft (ADR-022): the move into a frame is part of it. Omitted: false, a storyboard's moves are made by code. */
+  moves?: boolean;
+  /** For the faults' words only: the move into a frame as the base answer writes it (`writtenMoveInto`). */
+  writtenMove?: (frameId: string) => string | undefined;
 }
 
 type FixedBy = 'notes' | 'scenes';
@@ -191,7 +201,7 @@ function usesOf(project: Project, record: Json): { icons: string[]; tones: ToneR
  * would fault a fixed one (a known leak, in the phase file's Risks).
  */
 function ownRecord(element: Element): Json {
-  const { id: _id, focusSnapshotId: _focus, anchor: _anchor, template: _template, ...record } = element;
+  const { id: _id, focusSnapshotId: _focus, anchor: _anchor, template: _template, colorSlot: _slot, ...record } = element;
   return { ...record, content: withDefaultDecimals(element.content) };
 }
 
@@ -362,7 +372,18 @@ function rowDifferences(beforeRow: SheetRow | undefined, afterRow: SheetRow): Fr
   return differences;
 }
 
-/** [] when the frame is the same (Decision 4); `[{ kind: 'missing' }]` when `after` has no row for it. With another layout the elements are compared by their content alone (`contentChanges`); with another shape, or a speaker who fills one of the two, not at all. Order: segments, hint, title, staging or camera, then per element (by id; an engine-numbered one by its base and record) shown, hidden, state, look, element. */
+/** The move into the frame, when moves count and both sides have the frame's row. */
+function moveDifferences(before: Project, after: Project, frameId: string, options: CompareOptions): FrameDifference[] {
+  if (options.moves !== true) return [];
+  const [was, is] = [before, after].map((project) => movesInto(project, frameId, (id) => matchKey(project, id)));
+  if (was === undefined || is === undefined) return [];
+  // A move that is gone is no difference: the frames no longer follow each other, so another move comes in.
+  const from = [...is.into].filter(([source, move]) => stableJson(move) !== stableJson(was.into.get(source))).map(([source]) => source);
+  const reveal = stableJson(was.reveal) !== stableJson(is.reveal);
+  return from.length === 0 && !reveal ? [] : [{ kind: 'move', from, reveal }];
+}
+
+/** [] when the frame is the same (Decision 4); `[{ kind: 'missing' }]` when `after` has no row for it. With another layout the elements are compared by their content alone (`contentChanges`); with another shape, or a speaker who fills one of the two, not at all. Order: segments, hint, title, staging or camera, then per element (by id; an engine-numbered one by its base and record) shown, hidden, state, look, element, and last the move (`options.moves`). */
 export function frameDifferences(before: KeyFramesSide, after: KeyFramesSide, frameId: string, options: CompareOptions = {}): FrameDifference[] {
   const beforeRow = before.sheet.rows.find((row) => row.snapshotId === frameId);
   const afterRow = after.sheet.rows.find((row) => row.snapshotId === frameId);
@@ -370,14 +391,15 @@ export function frameDifferences(before: KeyFramesSide, after: KeyFramesSide, fr
   const afterStill = snapshotOf(after.project, frameId);
   if (afterRow === undefined || afterStill === undefined) return [{ kind: 'missing' }];
   const differences = rowDifferences(beforeRow, afterRow);
-  if (beforeStill === undefined) return [...differences, { kind: 'camera' }];
+  const moves = beforeRow === undefined ? [] : moveDifferences(before.project, after.project, frameId, options);
+  if (beforeStill === undefined) return [...differences, { kind: 'camera' }, ...moves];
   const views = viewDifferences(before.project, after.project, beforeStill, afterStill);
-  if (!sameOutput(before.project, after.project)) return [...differences, ...views];
+  if (!sameOutput(before.project, after.project)) return [...differences, ...views, ...moves];
   if (views.some(({ kind }) => kind === 'staging')) {
     const isCovered = isSpeakerOnly(beforeStill) || isSpeakerOnly(afterStill);
-    return [...differences, ...views, ...(isCovered ? [] : contentChanges(before.project, after.project, beforeStill, afterStill))];
+    return [...differences, ...views, ...(isCovered ? [] : contentChanges(before.project, after.project, beforeStill, afterStill)), ...moves];
   }
-  return [...differences, ...views, ...stillDifferences(before, after, { was: beforeStill, is: afterStill }, options)];
+  return [...differences, ...views, ...stillDifferences(before, after, { was: beforeStill, is: afterStill }, options), ...moves];
 }
 
 /** A key visual is the same when `after` has it with the same name, role and element, and that element's record is equal. */
@@ -464,6 +486,8 @@ function differencePart(difference: FrameDifference, before: KeyFramesSide, opti
       return `"${difference.elementId}" has another place or size`;
     case 'look':
       return lookPart(difference);
+    case 'move':
+      return 'the move into it changed';
     case 'element':
       return `"${difference.elementId}" looks different (an element, its own icon and the colours of its tones look the same in every key frame: change them only when the element is in no fixed key frame)`;
   }
@@ -475,15 +499,35 @@ interface FaultContext {
   options: CompareOptions;
 }
 
+/** Whether the move from `source` may change: the pair is new, or that frame looks different (ADR-022). */
+function isMoveFree(before: KeyFramesSide, after: KeyFramesSide, frameId: string, source: string, options: CompareOptions): boolean {
+  if (!movesInto(before.project, frameId, (id) => matchKey(before.project, id)).into.has(source)) return true;
+  return frameDifferences(before, after, source, { ...options, moves: false }).some((difference) => difference.kind !== 'hint' && difference.kind !== 'title');
+}
+
+/** The difference with the moves that may change taken out; the reveal of a fixed frame always stays. */
+function keptMove(before: KeyFramesSide, after: KeyFramesSide, frameId: string, difference: FrameDifference, options: CompareOptions): FrameDifference[] {
+  if (difference.kind !== 'move') return [difference];
+  const from = difference.from.filter((source) => !isMoveFree(before, after, frameId, source, options));
+  return from.length === 0 && !difference.reveal ? [] : [{ ...difference, from }];
+}
+
+/** How to keep the move, in words for the model. */
+function moveAdvice(frameId: string, options: CompareOptions): string {
+  const written = options.writtenMove?.(frameId);
+  return written === undefined ? ' Keep its transition and its reveal as they were.' : ` Keep it as it was: ${written}`;
+}
+
 function fixedFrameFault(before: KeyFramesSide, after: KeyFramesSide, frameId: string, context: FaultContext): string | null {
   const { fixed, labels } = context;
   // Decision 4: the hint into a fixed frame may change (the frame before it may have changed), and so may its title.
-  const differences = frameDifferences(before, after, frameId, context.options).filter((difference) => difference.kind !== 'hint' && difference.kind !== 'title');
+  const found = frameDifferences(before, after, frameId, context.options).filter((difference) => difference.kind !== 'hint' && difference.kind !== 'title');
+  const differences = found.flatMap((difference) => keptMove(before, after, frameId, difference, context.options));
   if (differences.length === 0) return null;
   const why = fixed.approved.includes(frameId) ? 'approved' : fixedWords(context.options).frame;
   const head = `Key frame "${frameId}" (${labels.get(frameId) ?? '?'}) is fixed (${why})`;
   if (differences.some((difference) => difference.kind === 'missing')) return `${head} but is missing. Keep it, and the beat that shows it.`;
-  return `${head} but changed: ${differences.map((difference) => differencePart(difference, before, context.options)).join('; ')}. It must look exactly as it was.`;
+  return `${head} but changed: ${differences.map((difference) => differencePart(difference, before, context.options)).join('; ')}. It must look exactly as it was.${differences.some((difference) => difference.kind === 'move') ? moveAdvice(frameId, context.options) : ''}`;
 }
 
 function fixedKeyVisualFault(before: KeyFramesSide, after: KeyFramesSide, id: string, options: CompareOptions): string | null {

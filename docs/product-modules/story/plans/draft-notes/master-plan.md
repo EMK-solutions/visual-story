@@ -1,7 +1,7 @@
 # Notes and updates on animated drafts (DN): master plan
 
 Plan folder: `docs/product-modules/story/plans/draft-notes/`
-Status: in progress (P0, P1 done)
+Status: in progress (P0, P1, P2 done)
 Auto-merge: not decided (ask before the first merge)
 
 ## Execution
@@ -36,7 +36,7 @@ A draft has key frames, but the code treats "has key frames" as a version type (
 |---|---|---|---|---|---|
 | P0 | done | `P0-decisions.md` | Decisions, ADR-022, criteria | lead | product owner |
 | P1 | done | `P1-notes.md` | Notes and approvals on a draft; *Update* still off | opus | opus |
-| P2 | planned | `P2-engine.md` | Nothing yet: merge, checks and comparison for drafts | opus | opus |
+| P2 | done | `P2-engine.md` | Nothing yet: merge, checks and comparison for drafts | opus | opus |
 | P3 | planned | `P3-update.md` | *Update* on a draft gives a new animated version | opus | opus |
 | P4 | planned | `P4-rest.md` | *Create*, *Compare* and *Apply new look* treat drafts alike | sonnet | opus |
 | P5 | optional | `P5-scene-runs.md` | Make single scenes of a draft again | opus | opus |
@@ -66,7 +66,7 @@ By the product owner, 2026-12-25: all six as recommended. See [ADR-022](../../..
 
 | Risk | Handling |
 |---|---|
-| Colours of a draft's elements depend on their position in the list, so adding one can recolour fixed frames | P2 writes the tones the base draws into its answer before the merge |
+| Colours of a draft's elements depend on their position in the list, so adding one can recolour fixed frames | P2 pins the old position on the updated project (`colorSlot`) |
 | A reveal splits a frame into steps, and the sheet shows only the last step's words | P1 joins the steps' segments into their frame |
 | The animated guide is long and a draft answer is large: updates cost more and take longer than for key frames | An update answers with changes only; measured in P3 before the estimate is shown |
 | Models held to the answer schema (Gemini, Ollama) drop `transitions` | P3 adds them to the update schema |
@@ -77,3 +77,4 @@ By the product owner, 2026-12-25: all six as recommended. See [ADR-022](../../..
 - 2026-12-25 Plan written from a reading of the code. No update was tried on a draft.
 - 2026-12-25 P0 done: decisions taken, ADR-022, criteria as US-SR-005 in the Review spec.
 - 2026-12-25 P1 done: drafts open on the Review page with notes and approvals; checked with a stored draft in the browser.
+- 2026-12-25 P2 done: merge, checks, comparison and request for drafts; tried with invented answers only, no model call.

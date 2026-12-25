@@ -28,7 +28,7 @@ A draft has key frames: its key snapshots. What kept notes away was that the cod
 ## Consequences
 
 - The comparison of two versions has to see moves, else a note on motion counts as not carried out.
-- A draft answer may have no tone on an element, which then takes its colour from its place in the list. An update must keep the colours of the frames it may not change.
+- A draft answer may have no tone on an element, which then takes its colour from its place in the list. An update must keep the colours of the frames it may not change, so the project keeps the old position of each such element (`Element.colorSlot`).
 - A reveal splits a frame into steps. The Review page shows one frame with the words of all its steps.
 - Requests to the model for storyboards stay as they are.
 

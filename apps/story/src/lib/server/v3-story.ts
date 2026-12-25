@@ -42,6 +42,8 @@ export interface V3CheckOptions {
   theme?: ThemePresetId | null;
   /** The shape of the story and the layout of each scene, which code writes; omitted: 16:9 without a speaker. */
   layout?: StoryLayout;
+  /** False for an update of a draft made before panels had types; omitted: true. */
+  requirePanelTypes?: boolean;
 }
 
 /**
@@ -56,14 +58,20 @@ export function checkV3Answer(
 ): V3Check {
   const answer = parseAnswer(text);
   if (answer === null) return { project: null, faults: ['The answer is not valid JSON.'] };
+  return checkV3Value(answer, segments, id, options);
+}
+
+/** `checkV3Answer` for an answer already parsed. */
+export function checkV3Value(answer: unknown, segments: readonly FreeSegment[], id: string, options: V3CheckOptions = {}): V3Check {
   const sceneFaults = answerSceneFaults(answer, options.scenes);
   if (sceneFaults.length > 0) return { project: null, faults: sceneFaults };
-  const { font, theme, layout } = options;
+  const { font, theme, layout, requirePanelTypes } = options;
   const staged = withStagings(answer, layout?.scenes ?? []);
   if (staged.faults.length > 0) return { project: null, faults: staged.faults };
   const { project, faults } = assembleFreeStory(staged.answer, segments, id, {
     ...(font === undefined ? {} : { font }),
     ...(theme === undefined ? {} : { theme }),
+    ...(requirePanelTypes === undefined ? {} : { requirePanelTypes }),
     ...(layout === undefined ? {} : { frame: frameOfShape(layout.shape) }),
   });
   if (project === null || options.isKnownIcon === undefined) return { project, faults };

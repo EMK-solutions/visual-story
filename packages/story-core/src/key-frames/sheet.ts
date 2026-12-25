@@ -72,6 +72,10 @@ function sheetRows(project: Project, hints: KeyFramesRead['hints']): KeyFrameRow
     }));
 }
 
+/** The sheet of an assembled animated draft (ADR-022): no hints and no key visuals; `answer`: its spec v3 answer. Pure. */
+export const draftSheet = (project: Project, answer: unknown): KeyFramesSheet =>
+  keyFramesSheet(project, { hints: {}, keyVisuals: [], v3: typeof answer === 'object' && answer !== null && !Array.isArray(answer) ? (answer as Record<string, unknown>) : null });
+
 /** The sheet of an assembled storyboard; its hints keep only what really stays (`withHeldKeeps`), also in a version stored before. `read`: what `readKeyFramesAnswer` gave. Pure. */
 export function keyFramesSheet(project: Project, read: Pick<KeyFramesRead, 'hints' | 'keyVisuals' | 'v3'>): KeyFramesSheet {
   const frameIds = sheetRows(project, {}).map((row) => row.snapshotId);
