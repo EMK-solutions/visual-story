@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { assembleKeyFrames, KEY_FRAMES_FIXTURES, KEY_FRAMES_SCENES_FIXTURE, sceneRunRetryNote, type ChatMessage, type Project } from '@visual-flow/story-core';
 import { ANSWER_SCHEMAS } from '@/lib/server/storyboard-run';
 import { MAX_NOTES, MAX_VERSIONS, newStoryboard, newVersionSchema, type StoryboardDoc, type StoryboardNote, type StoryboardScene, type StoryboardVersion } from '@/lib/storyboard-doc';
+import { FREE_METER } from '@/lib/server/usage/usage-meter';
 import { POST } from '../route';
 
 const mocks = vi.hoisted(() => ({ createChat: vi.fn(), chat: vi.fn() }));
@@ -133,7 +134,7 @@ describe('a run of scenes', () => {
     expect(status).toBe(200);
     expect(data).toMatchObject({ ok: true, done: true, mode: 'key-frames', basedOn: 'v1', answer: CHANGES, saved: { doc: { id: ID }, version: { id: 'v2' } } });
     expect(JSON.parse(String(data.projectAnswer))).toEqual(MERGED);
-    expect(mocks.createChat).toHaveBeenCalledWith(expect.anything(), ANSWER_SCHEMAS.scenes);
+    expect(mocks.createChat).toHaveBeenCalledWith(expect.anything(), ANSWER_SCHEMAS.scenes, FREE_METER);
     const messages = mocks.chat.mock.calls[0]?.[0] as ChatMessage[];
     expect(messages.map(({ role }) => role)).toEqual(['system', 'user', 'assistant', 'user']);
     expect(messages[3]?.content).toContain('Scene 2 "At the sorting hall"');
@@ -214,7 +215,7 @@ describe('a run of scenes that keeps nothing', () => {
     const { data } = await json({ ...BODY, sceneIds: ['scene-a', 'scene-c'], basedOn: null });
     expect(data.ok).toBe(true);
     expect('basedOn' in data).toBe(false);
-    expect(mocks.createChat).toHaveBeenCalledWith(expect.anything(), ANSWER_SCHEMAS['key-frames']);
+    expect(mocks.createChat).toHaveBeenCalledWith(expect.anything(), ANSWER_SCHEMAS['key-frames'], FREE_METER);
     expect(store.readVersion).not.toHaveBeenCalled();
     expect(store.addVersion.mock.calls[0]?.[3]).toBeUndefined();
     expect(store.addVersion.mock.calls[0]?.[1]).toMatchObject({ mode: 'storyboard', scenes: [{ sceneId: 'scene-a' }, { sceneId: 'scene-c' }] });

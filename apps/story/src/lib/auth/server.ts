@@ -1,6 +1,6 @@
 import { createAuthServerClient } from '@emk/auth/server/create-auth-server-client';
 import { isSecureRequest } from '@emk/auth/server/is-secure-request';
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { cookies, headers } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { loginRequired, NEEDS_ACCOUNT } from './access';
@@ -29,14 +29,33 @@ export async function createServerAuthClient(): Promise<SupabaseClient | null> {
   });
 }
 
-/** The email or id of the person who is logged in, checked with the Supabase project. */
-export async function currentAccount(): Promise<string | null> {
+/** The person who is logged in, checked with the Supabase project. */
+async function currentUser(): Promise<User | null> {
   const client = await createServerAuthClient();
   if (client === null) return null;
-  return withinWait(async () => {
-    const { data } = await client.auth.getUser();
-    return data.user ? data.user.email || data.user.id : null;
-  }, null);
+  return withinWait(async () => (await client.auth.getUser()).data.user, null);
+}
+
+/** The email or id of the person who is logged in. */
+export async function currentAccount(): Promise<string | null> {
+  const user = await currentUser();
+  return user ? user.email || user.id : null;
+}
+
+export type PersonAnswer = { kind: 'person'; id: string } | { kind: 'signed-out' } | { kind: 'failed' };
+
+const TOO_MANY_REQUESTS = 429;
+
+/** The id of the person who is logged in. `failed`: the Supabase project did not answer, so nobody knows. */
+export async function currentPerson(): Promise<PersonAnswer> {
+  const client = await createServerAuthClient();
+  if (client === null) return { kind: 'signed-out' };
+  return withinWait<PersonAnswer>(async () => {
+    const { data, error } = await client.auth.getUser();
+    if (data.user) return { kind: 'person', id: data.user.id };
+    const hasNoAnswer = error?.name === 'AuthRetryableFetchError' || error?.status === TOO_MANY_REQUESTS;
+    return { kind: hasNoAnswer ? 'failed' : 'signed-out' };
+  }, { kind: 'failed' });
 }
 
 /** For the one route that `proxy.ts` leaves out: the 401 answer, or null when the request may go on. */

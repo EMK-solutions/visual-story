@@ -1,7 +1,10 @@
 import type { ChatFn } from '@visual-flow/story-core';
 import { anthropicChat, listAnthropicModels } from './anthropic';
-import { CATALOG, defaultChoice, defaultModel, isConfigured, priceOf } from './catalog';
+import type { UsageMeter } from '../usage/usage-meter';
+import { CATALOG, defaultChoice, defaultModel, isConfigured } from './catalog';
 import { googleChat, listGoogleModels } from './google';
+import { meteredCall } from './metered-call';
+import { exactMicrosOf, mostMicrosOf } from './model-cost';
 import { listOllamaModels, ollamaChat } from './ollama';
 import { listOpenAiModels, openAiChat } from './openai';
 import { emptyUsage, PROVIDERS, type ChatFactory, type ModelChoice, type ModelUsage, type ProviderId } from './types';
@@ -16,20 +19,21 @@ const FACTORIES: Record<ProviderId, ChatFactory> = {
   ollama: ollamaChat,
 };
 
-/** A chat for one agent request, and the meter its calls add their token counts to. */
-export function createChat(choice: ModelChoice, schema: Record<string, unknown>): { chat: ChatFn; usage: ModelUsage } {
+/**
+ * A chat for one agent request, and the token counts its calls add to. `meter` counts each answer by itself, also one
+ * that cannot be used (ADR-021). Ask one question at a time.
+ */
+export function createChat(choice: ModelChoice, schema: Record<string, unknown>, meter: UsageMeter): { chat: ChatFn; usage: ModelUsage } {
   const usage = emptyUsage();
-  return { chat: FACTORIES[choice.provider]({ model: choice.model, schema, usage }), usage };
+  const ask = FACTORIES[choice.provider]({ model: choice.model, schema, usage });
+  const chat: ChatFn = (messages) => meteredCall(meter, choice, usage, mostMicrosOf(choice, messages, schema), () => ask(messages));
+  return { chat, usage };
 }
 
 /** Estimated US dollars for the usage, or null when the model has no price in the catalog. */
 export function costOf(choice: ModelChoice, usage: ModelUsage): number | null {
-  const price = priceOf(choice);
-  if (!price) return null;
-  const { inputTokens, outputTokens, cachedInputTokens } = usage;
-  const inputCost = (inputTokens - cachedInputTokens) * price.input + cachedInputTokens * (price.cachedInput ?? price.input);
-  const dollars = (inputCost + outputTokens * price.output) / 1_000_000;
-  return Math.round(dollars * 10_000) / 10_000;
+  const micros = exactMicrosOf(choice, usage);
+  return micros === null ? null : Math.round((micros / 1_000_000) * 10_000) / 10_000;
 }
 
 const LISTERS: Record<ProviderId, () => Promise<string[]>> = {

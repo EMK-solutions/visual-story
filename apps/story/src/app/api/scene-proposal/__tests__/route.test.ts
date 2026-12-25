@@ -5,6 +5,7 @@ import { EMPTY_GOAL } from '@/lib/guide-presets';
 import { proposalAnswerSchema, proposalEstimateSchema, type ProposalEstimate } from '@/lib/scene-proposal';
 import { ModelError } from '@/lib/server/models/types';
 import { proposalJsonSchema } from '@/lib/server/scene-proposal';
+import { FREE_METER, UsageError } from '@/lib/server/usage/usage-meter';
 import { GET, POST } from '../route';
 
 const mocks = vi.hoisted(() => ({ createChat: vi.fn(), chat: vi.fn() }));
@@ -51,7 +52,7 @@ describe('POST /api/scene-proposal', () => {
     expect(response.status).toBe(200);
     const answer = proposalAnswerSchema.parse(await response.json());
     expect(answer).toMatchObject({ scenes: SCENES, answers: 1, provider: 'openai', model: 'gpt-6.2-sol', costUsd: 0.003 });
-    expect(mocks.createChat).toHaveBeenCalledExactlyOnceWith({ provider: 'openai', model: 'gpt-6.2-sol' }, proposalJsonSchema());
+    expect(mocks.createChat).toHaveBeenCalledExactlyOnceWith({ provider: 'openai', model: 'gpt-6.2-sol' }, proposalJsonSchema(), FREE_METER);
     const [messages] = mocks.chat.mock.calls[0] as [ChatMessage[]];
     expect(messages[1].content).toContain('2. It is old.');
   });
@@ -109,6 +110,13 @@ describe('POST /api/scene-proposal', () => {
     mocks.chat.mockResolvedValueOnce(FAULTY).mockRejectedValueOnce(new ModelError('rate-limit', 'OpenAI is busy'));
     const response = await post(REQUEST);
     expect([response.status, await response.json()]).toEqual([429, { error: 'OpenAI is busy. This run cost $0.02.', kind: 'rate-limit' }]);
+  });
+
+  it('says what the run cost when the credits do not allow a second answer', async () => {
+    mocks.createChat.mockReturnValue({ chat: mocks.chat, usage: { calls: 1, inputTokens: 1000, outputTokens: 2000, cachedInputTokens: 0 } });
+    mocks.chat.mockResolvedValueOnce(FAULTY).mockRejectedValueOnce(new UsageError('limit', 'You have 5 left.'));
+    const response = await post(REQUEST);
+    expect([response.status, await response.json()]).toEqual([402, { error: 'You have 5 left. This run cost $0.02.', kind: 'limit' }]);
   });
 });
 

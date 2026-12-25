@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { KEY_FRAMES_FIXTURES, VERTICAL_FRAME, stagingOf, type ChatMessage, type Project } from '@visual-flow/story-core';
 import { ModelError } from '@/lib/server/models/types';
+import { UsageError } from '@/lib/server/usage/usage-meter';
 import { retryNote } from '@/lib/server/agent-fields';
 import { UNCHECKED_ANSWER } from '@/lib/server/agent-rounds';
 import { KEY_FRAMES_REQUEST_LEAD } from '@/lib/server/key-frames-guide';
@@ -353,6 +354,11 @@ describe('POST /api/storyboard-agent, errors', () => {
   it('answers a model error with its status and kind', async () => {
     mocks.chat.mockRejectedValueOnce(new ModelError('rate-limit', 'The model is busy.'));
     expect(await json(INLINE)).toEqual({ status: 429, data: { error: 'The model is busy.', kind: 'rate-limit', ...PAID } });
+  });
+
+  it('answers with the cost of the first answer when the credits do not allow a second one', async () => {
+    mocks.chat.mockResolvedValueOnce(NO_HINT).mockRejectedValueOnce(new UsageError('limit', 'You have 5 left.'));
+    expect(await json(INLINE)).toEqual({ status: 402, data: { error: 'You have 5 left.', kind: 'limit', ...PAID } });
   });
 
   it('is not there in production', async () => {

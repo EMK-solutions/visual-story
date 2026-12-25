@@ -4,6 +4,7 @@ import { PROPOSAL_LIMITS, proposalProblem, proposalRequestSchema, type ProposalA
 import { chooseModel, modelErrorResponse, modelField, modelReport } from '@/lib/server/agent-model';
 import { devOnly } from '@/lib/server/dev-only';
 import { createChat, type ModelUsage } from '@/lib/server/models';
+import { usageMeter } from '@/lib/server/usage/request-meter';
 import { estimateProposal, proposalJsonSchema, proposeScenes } from '@/lib/server/scene-proposal';
 import { failedRunWords } from '@/lib/storyboard-estimate';
 
@@ -47,10 +48,12 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) return badRequest('The sentences could not be read.');
   const choice = chooseModel(parsed.data.model);
   if (choice instanceof NextResponse) return choice;
+  const meter = await usageMeter();
+  if (meter instanceof NextResponse) return meter;
   const started = Date.now();
   let usage: ModelUsage | null = null;
   try {
-    const model = createChat(choice, proposalJsonSchema());
+    const model = createChat(choice, proposalJsonSchema(), meter);
     ({ usage } = model);
     const { built, attempts } = await proposeScenes(model.chat, parsed.data);
     const { provider, model: modelId, costUsd, seconds } = modelReport(choice, usage, started);

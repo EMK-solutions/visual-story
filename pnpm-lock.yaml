@@ -15,6 +15,9 @@ catalogs:
     '@emk/auth':
       specifier: https://github.com/EMK-solutions/shared-packages/releases/download/auth-v0.2.0/emk-auth-0.2.0.tgz
       version: 0.2.0
+    '@emk/billing':
+      specifier: https://github.com/EMK-solutions/shared-packages/releases/download/billing-v0.1.0/emk-billing-0.1.0.tgz
+      version: 0.1.0
     '@emk/ui-kit':
       specifier: https://github.com/EMK-solutions/shared-packages/releases/download/ui-kit-v0.1.1/emk-ui-kit-0.1.1.tgz
       version: 0.1.1
@@ -32,12 +35,18 @@ importers:
       '@anthropic-ai/sdk':
         specifier: ^1.20.0
         version: 1.20.0(zod@4.6.7)
+      '@emk/accounts':
+        specifier: 'catalog:'
+        version: https://github.com/EMK-solutions/shared-packages/releases/download/accounts-v0.1.0/emk-accounts-0.1.0.tgz
       '@emk/app-nav':
         specifier: 'catalog:'
         version: https://github.com/EMK-solutions/shared-packages/releases/download/app-nav-v0.1.0/emk-app-nav-0.1.0.tgz(@emk/ui-kit@https://github.com/EMK-solutions/shared-packages/releases/download/ui-kit-v0.1.1/emk-ui-kit-0.1.1.tgz(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.3(react@19.2.3))(react@19.2.3))(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
       '@emk/auth':
         specifier: 'catalog:'
         version: https://github.com/EMK-solutions/shared-packages/releases/download/auth-v0.2.0/emk-auth-0.2.0.tgz(@emk/ui-kit@https://github.com/EMK-solutions/shared-packages/releases/download/ui-kit-v0.1.1/emk-ui-kit-0.1.1.tgz(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.3(react@19.2.3))(react@19.2.3))(@supabase/supabase-js@2.121.0(@opentelemetry/api@1.10.0))(react@19.2.3)(use-intl@4.16.2(@types/react@19.2.14)(react@19.2.3))
+      '@emk/billing':
+        specifier: 'catalog:'
+        version: https://github.com/EMK-solutions/shared-packages/releases/download/billing-v0.1.0/emk-billing-0.1.0.tgz(react@19.2.3)(use-intl@4.16.2(@types/react@19.2.14)(react@19.2.3))
       '@emk/ui-kit':
         specifier: 'catalog:'
         version: https://github.com/EMK-solutions/shared-packages/releases/download/ui-kit-v0.1.1/emk-ui-kit-0.1.1.tgz(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
@@ -355,6 +364,9 @@ importers:
       '@emk/accounts':
         specifier: 'catalog:'
         version: https://github.com/EMK-solutions/shared-packages/releases/download/accounts-v0.1.0/emk-accounts-0.1.0.tgz
+      '@emk/billing':
+        specifier: 'catalog:'
+        version: https://github.com/EMK-solutions/shared-packages/releases/download/billing-v0.1.0/emk-billing-0.1.0.tgz(react@19.2.3)(use-intl@4.16.2(@types/react@19.2.14)(react@19.2.3))
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -668,6 +680,19 @@ packages:
       use-intl: ^4.16.2
     peerDependenciesMeta:
       '@emk/ui-kit':
+        optional: true
+
+  '@emk/billing@https://github.com/EMK-solutions/shared-packages/releases/download/billing-v0.1.0/emk-billing-0.1.0.tgz':
+    resolution: {integrity: sha512-7JGmWx6mtb6A6OPBjntWbes0tBdeLyjj7DK/G11gjRzhKy50ApHXhb5d+xNhvNQz62o5bnhtsUDMC8GjfZy9qA==, tarball: https://github.com/EMK-solutions/shared-packages/releases/download/billing-v0.1.0/emk-billing-0.1.0.tgz}
+    version: 0.1.0
+    hasBin: true
+    peerDependencies:
+      react: ^19.0.0
+      use-intl: ^4.16.2
+    peerDependenciesMeta:
+      react:
+        optional: true
+      use-intl:
         optional: true
 
   '@emk/ui-kit@https://github.com/EMK-solutions/shared-packages/releases/download/ui-kit-v0.1.1/emk-ui-kit-0.1.1.tgz':
@@ -6469,6 +6494,11 @@ snapshots:
       use-intl: 4.16.2(@types/react@19.2.14)(react@19.2.3)
     optionalDependencies:
       '@emk/ui-kit': https://github.com/EMK-solutions/shared-packages/releases/download/ui-kit-v0.1.1/emk-ui-kit-0.1.1.tgz(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
+
+  '@emk/billing@https://github.com/EMK-solutions/shared-packages/releases/download/billing-v0.1.0/emk-billing-0.1.0.tgz(react@19.2.3)(use-intl@4.16.2(@types/react@19.2.14)(react@19.2.3))':
+    optionalDependencies:
+      react: 19.2.3
+      use-intl: 4.16.2(@types/react@19.2.14)(react@19.2.3)
 
   '@emk/ui-kit@https://github.com/EMK-solutions/shared-packages/releases/download/ui-kit-v0.1.1/emk-ui-kit-0.1.1.tgz(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)':
     dependencies:

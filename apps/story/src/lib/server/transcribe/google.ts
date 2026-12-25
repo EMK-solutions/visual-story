@@ -29,7 +29,7 @@ const wordInfoSchema = z.looseObject({
 });
 
 function badReply(): TranscribeError {
-  return new TranscribeError('bad-reply', MESSAGES.badReply);
+  return new TranscribeError('bad-reply', MESSAGES.badReply, true);
 }
 
 function parseOffset(value: string | undefined): number | undefined {
@@ -54,7 +54,7 @@ export function wordsFromReply(reply: unknown): SpokenWord[] {
   const parsed = replySchema.safeParse(reply);
   if (!parsed.success) throw badReply();
   if (parsed.data.status !== undefined && parsed.data.status !== 'completed') {
-    throw new TranscribeError('failed', 'Google could not transcribe the recording.');
+    throw new TranscribeError('failed', 'Google could not transcribe the recording.', parsed.data.status !== 'failed');
   }
   const words: SpokenWord[] = [];
   const annotations = contentOf(parsed.data).flatMap((content) => listIn(content, 'annotations'));

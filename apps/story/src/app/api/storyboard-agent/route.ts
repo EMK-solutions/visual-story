@@ -29,6 +29,8 @@ import {
 import { checkScenesAnswer, type ScenesResult } from '@/lib/server/storyboard-scenes-check';
 import { keptOf, newScenesVersionOf, planScenes, scenesMessages, scenesText, type ScenesPlan, type ScenesPlanResult } from '@/lib/server/storyboard-scenes-run';
 import { checkUpdateAnswer, newUpdateVersionOf, notAppliedOf, planUpdate, spokenScenes, stoppedNotApplied, updateMessages, updateRetryNote, updateText, type UpdatePlan, type UpdateResult } from '@/lib/server/storyboard-update';
+import { usageMeter } from '@/lib/server/usage/request-meter';
+import { usageFailure } from '@/lib/server/usage/usage-meter';
 import { layoutFault } from '@/lib/server/agent-fields';
 import { layoutOfWords } from '@/lib/story-format';
 import { AGENT_MODES, type AgentMode, type NewVersion, type StoryboardDoc } from '@/lib/storyboard-doc';
@@ -203,9 +205,9 @@ function checkAnswers<T extends StoryboardResult>(spec: RunSpec<T>, answers: rea
   return respond(spec, rounds, { provider: 'agent', model: source, usage: null, costUsd: null, seconds: 0, isAgent: true });
 }
 
-/** The error response of a run whose model call or check failed. */
+/** The error response of a run whose model call or check failed, or whose next answer the credits do not allow. */
 function runError(error: unknown, choice: ModelChoice) {
-  return error instanceof ModelError ? modelErrorResponse(error, choice) : fail(RUN_ERROR, 500);
+  return usageFailure(error) ?? (error instanceof ModelError ? modelErrorResponse(error, choice) : fail(RUN_ERROR, 500));
 }
 
 /** An error response with what the run has cost so far, when an answer was paid for. */
@@ -220,10 +222,12 @@ async function withCost(response: NextResponse, choice: ModelChoice, usage: Mode
 async function askModel<T extends StoryboardResult>(spec: RunSpec<T>, isStreamed: boolean): Promise<Response> {
   const choice = chooseModel(spec.model);
   if (choice instanceof NextResponse) return choice;
+  const meter = await usageMeter();
+  if (meter instanceof NextResponse) return meter;
   const started = Date.now();
   let model: ReturnType<typeof createChat>;
   try {
-    model = createChat(choice, ANSWER_SCHEMAS[spec.schema]);
+    model = createChat(choice, ANSWER_SCHEMAS[spec.schema], meter);
   } catch (error) {
     return runError(error, choice);
   }

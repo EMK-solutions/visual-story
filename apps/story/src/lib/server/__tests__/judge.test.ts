@@ -3,6 +3,8 @@ import { inventedProject } from '../../__tests__/invented-project';
 import { judgeStills } from '../../judge-stills';
 import { askJudge, judgePrompt, parseJudgeAnswer, visionFor } from '../judge';
 import { emptyUsage, ModelError } from '../models/types';
+import { recordingMeter } from '../usage/__tests__/recording-meter';
+import { FREE_METER, UsageError } from '../usage/usage-meter';
 
 const anthropicCreate = vi.hoisted(() => vi.fn());
 const openAiCreate = vi.hoisted(() => vi.fn());
@@ -110,14 +112,35 @@ describe('visionFor', () => {
       usage: { input_tokens: 100, output_tokens: 20, cache_creation_input_tokens: 50, cache_read_input_tokens: 400 },
     });
     const usage = emptyUsage();
-    await visionFor({ provider: 'anthropic', model: 'claude-opus-5-5' }, usage)('prompt', []);
-    expect(usage).toEqual({ calls: 1, inputTokens: 550, outputTokens: 20, cachedInputTokens: 400 });
+    await visionFor({ provider: 'anthropic', model: 'claude-opus-5-5' }, usage, FREE_METER)('prompt', []);
+    expect(usage).toEqual({ calls: 1, inputTokens: 550, outputTokens: 20, cachedInputTokens: 400, cacheWriteTokens: 50 });
   });
 
   it('takes the OpenAI input as it is, the cached part included', async () => {
     openAiCreate.mockResolvedValue({ output_text: 'ok', usage: { input_tokens: 80, output_tokens: 10, input_tokens_details: { cached_tokens: 30 } } });
     const usage = emptyUsage();
-    await visionFor({ provider: 'openai', model: 'gpt-6.2-sol' }, usage)('prompt', []);
+    await visionFor({ provider: 'openai', model: 'gpt-6.2-sol' }, usage, FREE_METER)('prompt', []);
     expect(usage).toEqual({ calls: 1, inputTokens: 80, outputTokens: 10, cachedInputTokens: 30 });
+  });
+
+  it('counts each answer by itself, also one without text', async () => {
+    const { meter, operations } = recordingMeter();
+    openAiCreate
+      .mockResolvedValueOnce({ output_text: 'ok', usage: { input_tokens: 1000, output_tokens: 100 } })
+      .mockResolvedValueOnce({ output_text: '', usage: { input_tokens: 2000, output_tokens: 100 } });
+    const vision = visionFor({ provider: 'openai', model: 'gpt-6.2-sol' }, emptyUsage(), meter);
+    const pictures = [{ label: 'key 1', pngBase64: 'AAAA' }, { label: 'key 2', pngBase64: 'AAAA' }];
+    await vision('p'.repeat(2489), pictures);
+    await expect(vision('prompt', [])).rejects.toMatchObject({ kind: 'bad-reply' });
+    expect(operations.map(({ paid }) => paid)).toEqual([[3000], [5000]]);
+    // (1,000 tokens of text + 2 pictures of 5,000) × 2 × 1.25 + 8,000 × 10
+    expect(operations[0].request).toEqual({ feature: 'model', mostMicros: 107_500, details: { provider: 'openai', model: 'gpt-6.2-sol' } });
+  });
+
+  it('sends no picture when the meter refuses', async () => {
+    openAiCreate.mockClear();
+    const limit = new UsageError('limit', 'You have 5 left.');
+    await expect(visionFor({ provider: 'openai', model: 'gpt-6.2-sol' }, emptyUsage(), { run: () => Promise.reject(limit) })('prompt', [])).rejects.toBe(limit);
+    expect(openAiCreate).not.toHaveBeenCalled();
   });
 });

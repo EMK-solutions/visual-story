@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SpeakError, type SpeakErrorKind } from '@/lib/server/speak/types';
+import { FREE_METER } from '@/lib/server/usage/usage-meter';
 import { POST } from '../route';
 
 const mocks = vi.hoisted(() => ({
@@ -76,7 +77,7 @@ describe('POST /api/speak', () => {
     const response = await post({ name: 'a', text: SCRIPT });
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ name: 'a', durationSeconds: 12.5 });
-    expect(mocks.speakText).toHaveBeenCalledWith(SCRIPT, 'Sulafat');
+    expect(mocks.speakText).toHaveBeenCalledWith(SCRIPT, 'Sulafat', FREE_METER);
     expect(mocks.writeScript).toHaveBeenCalledWith('a', SCRIPT, 'narration');
     expect(mocks.replaceVoiceSound).toHaveBeenCalledWith(
       'a',
@@ -89,7 +90,7 @@ describe('POST /api/speak', () => {
 
   it('uses the voice that was asked for', async () => {
     await post({ name: 'a', text: SCRIPT, voice: 'Charon' });
-    expect(mocks.speakText).toHaveBeenCalledWith(SCRIPT, 'Charon');
+    expect(mocks.speakText).toHaveBeenCalledWith(SCRIPT, 'Charon', FREE_METER);
     expect(mocks.replaceVoiceSound.mock.calls[0][4]).toEqual({ source: 'generated', voice: 'Charon' });
   });
 

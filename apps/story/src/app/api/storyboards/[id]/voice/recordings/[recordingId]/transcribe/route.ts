@@ -4,6 +4,8 @@ import { createQueue } from '@/lib/server/queue';
 import { readRecordingSound, readRecordingWords, saveRecordingWords } from '@/lib/server/story-voices';
 import { transcribeWav, type TranscribeResult } from '@/lib/server/transcribe';
 import { transcribeFailure } from '@/lib/server/transcribe/failure';
+import { usageMeter } from '@/lib/server/usage/request-meter';
+import type { UsageMeter } from '@/lib/server/usage/usage-meter';
 import { badVoiceId, noRecording, voiceError, voiceFailure } from '@/lib/server/voice-request';
 import { MAX_RECORDING_SECONDS } from '@/lib/wav';
 
@@ -15,10 +17,10 @@ const SAVE_ERROR = 'The words could not be saved.';
 const inQueue = createQueue('visualstory.voice-transcriptions');
 
 /** Outside the queue of the voice: the service takes long. */
-async function transcribe(id: string, recordingId: string, sound: Uint8Array): Promise<NextResponse> {
+async function transcribe(id: string, recordingId: string, sound: Uint8Array, meter: UsageMeter): Promise<NextResponse> {
   let words: TranscribeResult;
   try {
-    words = await transcribeWav(sound, MAX_RECORDING_SECONDS);
+    words = await transcribeWav(sound, meter, MAX_RECORDING_SECONDS);
   } catch (error) {
     return transcribeFailure(error);
   }
@@ -35,7 +37,9 @@ async function savedOrTranscribed(id: string, recordingId: string): Promise<Next
   const saved = await readRecordingWords(id, recordingId);
   if (saved !== null) return NextResponse.json({ transcript: saved.transcript });
   const sound = await readRecordingSound(id, recordingId);
-  return sound === null ? noRecording() : await transcribe(id, recordingId, sound);
+  if (sound === null) return noRecording();
+  const meter = await usageMeter();
+  return meter instanceof NextResponse ? meter : transcribe(id, recordingId, sound, meter);
 }
 
 /**

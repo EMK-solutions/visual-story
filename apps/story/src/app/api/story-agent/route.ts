@@ -6,6 +6,7 @@ import { guideVersion, loadGuide } from '@/lib/server/guide';
 import { isKnownIcon } from '@/lib/server/icons';
 import { chooseModel, modelErrorResponse, modelField, modelReport } from '@/lib/server/agent-model';
 import { createChat } from '@/lib/server/models';
+import { usageMeter } from '@/lib/server/usage/request-meter';
 
 const body = z.union([
   z.object({ outline: z.string().trim().min(10).max(20_000), intent: z.string().trim().max(1000).optional(), model: modelField }),
@@ -37,10 +38,12 @@ export async function POST(request: NextRequest) {
   if ('issues' in input) return NextResponse.json({ error: 'The outline has issues', issues: input.issues }, { status: 400 });
   const choice = chooseModel(parsed.data.model);
   if (choice instanceof NextResponse) return choice;
+  const meter = await usageMeter();
+  if (meter instanceof NextResponse) return meter;
   const started = Date.now();
   const guide = await loadGuide();
   try {
-    const { chat, usage } = createChat(choice, agentScriptJsonSchema());
+    const { chat, usage } = createChat(choice, agentScriptJsonSchema(), meter);
     const result = await generateScript({
       ...input,
       guide,

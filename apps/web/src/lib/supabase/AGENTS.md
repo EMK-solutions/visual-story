@@ -83,6 +83,7 @@ if (error) {
 | Tables | Belong to |
 |---|---|
 | `tenants` (organizations), `tenant_members`, `workspaces`, `workspace_members` | `@emk/accounts`. A signed-in person only reads them |
+| `billing_defaults`, `billing_accounts`, `credit_grants`, `usage_reservations`, `usage_ledger` | `@emk/billing` (ADR-021). Nobody writes them directly: usage is written only through the functions of the package, with the service role. A signed-in person calls `usage_summary`, which leaves out the real cost |
 | `presentations`, `smart_list_sources` | The workspace, column `workspace_id` |
 | `slides`, `voice_configs`, `published_presentations` | Their presentation |
 | `presentation_views` | Their published presentation. Only the server adds rows |
@@ -97,7 +98,7 @@ Migrations are in `supabase/migrations/`. For a schema change:
 1. Write a new file, with the present UTC time in its name. Never change a file that is merged.
 2. Put row security, the policies **and the grants** of a table into the same file. Supabase may give a new table all rights for everybody, also `truncate`, which no policy stops. So first take all rights away from `public`, `anon` and `authenticated`, then give back what is needed.
 3. A content table has a `workspace_id` and uses `can_edit_workspace_content`.
-4. Never edit a file with `_emk_accounts_` in its name. It is a copy from the package. After an update of the package, run `pnpm --filter @visual-flow/db exec emk-accounts copy --dir ../../supabase/migrations`.
+4. Never edit a file with `_emk_accounts_` or `_emk_billing_` in its name. It is a copy from the package. After an update of the package, run `pnpm --filter @visual-flow/db exec emk-accounts copy --dir ../../supabase/migrations`, or the same with `emk-billing`.
 5. A column that you add to an account table allows null or has a default. Otherwise no new workspace can be created.
 6. Run `pnpm test:db`, and add tests for the new rules in `packages/db/test-database/`.
 7. Add the TypeScript types in `types/`.

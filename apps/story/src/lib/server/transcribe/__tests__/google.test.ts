@@ -118,6 +118,13 @@ describe('wordsFromReply', () => {
     expect(() => wordsFromReply({ ...googleReply(), status: 'failed' })).toThrowError(expect.objectContaining({ kind: 'failed' }));
   });
 
+  it.each([
+    ['incomplete', true],
+    ['failed', false],
+  ])('says whether an answer with the status %s was probably paid', (status, isAnswered) => {
+    expect(() => wordsFromReply({ ...googleReply(), status })).toThrowError(expect.objectContaining({ kind: 'failed', isAnswered }));
+  });
+
   it('refuses an answer of the wrong shape', () => {
     expect(() => wordsFromReply('text')).toThrowError(expect.objectContaining({ kind: 'bad-reply' }));
     expect(() => wordsFromReply({ steps: 'no' })).toThrowError(expect.objectContaining({ kind: 'bad-reply' }));

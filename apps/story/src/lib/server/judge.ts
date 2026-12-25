@@ -3,9 +3,13 @@ import OpenAI from 'openai';
 import type { Project } from '@visual-flow/story-core';
 import { judgeAnswerSchema, MAX_ISSUES, type JudgeAnswer } from '@/lib/judge-types';
 import type { JudgeStill } from '@/lib/judge-stills';
-import { anthropicError } from './models/anthropic';
+import { anthropicError, countAnthropicReply } from './models/anthropic';
+import { meteredCall } from './models/metered-call';
+import { countAnswer, mostVisionMicrosOf } from './models/model-cost';
+import { MODEL_CLIENT, repeatBusy } from './models/model-request';
 import { openAiError } from './models/openai';
-import { addUsage, ModelError, type ModelChoice, type ModelUsage } from './models/types';
+import { ModelError, type ModelChoice, type ModelUsage } from './models/types';
+import type { UsageMeter } from './usage/usage-meter';
 
 const MAX_TOKENS = 8_000;
 const PNG = 'image/png';
@@ -74,15 +78,15 @@ export async function askJudge(vision: VisionFn, prompt: string, images: readonl
 }
 
 function openAiVision(model: string, usage: ModelUsage): VisionFn {
-  const client = new OpenAI();
+  const client = new OpenAI(MODEL_CLIENT);
   return async (prompt, images) => {
     try {
       const content: OpenAI.Responses.ResponseInputContent[] = [{ type: 'input_text', text: prompt }];
       for (const image of images) {
         content.push({ type: 'input_text', text: `Still: ${image.label}` }, { type: 'input_image', image_url: `data:${PNG};base64,${image.pngBase64}`, detail: 'high' });
       }
-      const response = await client.responses.create({ model, max_output_tokens: MAX_TOKENS, input: [{ role: 'user', content }] });
-      addUsage(usage, {
+      const response = await repeatBusy(() => client.responses.create({ model, max_output_tokens: MAX_TOKENS, input: [{ role: 'user', content }] }));
+      countAnswer(usage, { provider: 'openai', model }, {
         inputTokens: response.usage?.input_tokens,
         outputTokens: response.usage?.output_tokens,
         cachedInputTokens: response.usage?.input_tokens_details?.cached_tokens ?? 0,
@@ -96,21 +100,15 @@ function openAiVision(model: string, usage: ModelUsage): VisionFn {
 }
 
 function anthropicVision(model: string, usage: ModelUsage): VisionFn {
-  const client = new Anthropic();
+  const client = new Anthropic(MODEL_CLIENT);
   return async (prompt, images) => {
     try {
       const content: Anthropic.ContentBlockParam[] = [{ type: 'text', text: prompt }];
       for (const image of images) {
         content.push({ type: 'text', text: `Still: ${image.label}` }, { type: 'image', source: { type: 'base64', media_type: PNG, data: image.pngBase64 } });
       }
-      const response = await client.messages.create({ model, max_tokens: MAX_TOKENS, messages: [{ role: 'user', content }] });
-      const cachedInputTokens = response.usage.cache_read_input_tokens ?? 0;
-      addUsage(usage, {
-        // Anthropic's `input_tokens` leaves out both what it wrote to the cache and what it read from it.
-        inputTokens: response.usage.input_tokens + (response.usage.cache_creation_input_tokens ?? 0) + cachedInputTokens,
-        outputTokens: response.usage.output_tokens,
-        cachedInputTokens,
-      });
+      const response = await repeatBusy(() => client.messages.create({ model, max_tokens: MAX_TOKENS, messages: [{ role: 'user', content }] }));
+      countAnthropicReply(usage, model, response);
       if (response.stop_reason === 'refusal') throw new ModelError('refused', 'Claude declined this request.');
       const text = response.content.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('');
       if (!text) throw new ModelError('bad-reply', 'Claude replied without text.');
@@ -121,9 +119,17 @@ function anthropicVision(model: string, usage: ModelUsage): VisionFn {
   };
 }
 
-/** The vision call of a provider that can see; its calls add their tokens to `usage`. */
-export function visionFor(choice: ModelChoice, usage: ModelUsage): VisionFn {
+function providerVision(choice: ModelChoice, usage: ModelUsage): VisionFn {
   if (choice.provider === 'openai') return openAiVision(choice.model, usage);
   if (choice.provider === 'anthropic') return anthropicVision(choice.model, usage);
   throw new ModelError('failed', `${choice.provider} cannot judge pictures.`);
+}
+
+/** The vision call of a provider that can see. Its calls add their tokens to `usage`, and `meter` counts each answer by itself. */
+export function visionFor(choice: ModelChoice, usage: ModelUsage, meter: UsageMeter): VisionFn {
+  const ask = providerVision(choice, usage);
+  return (prompt, images) => {
+    const text = `${prompt}${images.map(({ label }) => label).join()}`;
+    return meteredCall(meter, choice, usage, mostVisionMicrosOf(choice, text, images.length, MAX_TOKENS), () => ask(prompt, images));
+  };
 }

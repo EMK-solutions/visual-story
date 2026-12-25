@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE } from '@visual-flow/story-core';
 import { ModelError } from '@/lib/server/models/types';
+import { UsageError } from '@/lib/server/usage/usage-meter';
 import { runLineSchema, type RunLine } from '@/lib/run-lines';
 import { MAX_VERSIONS, newStoryboard, type StoryboardDoc, type StoryboardScene, type StoryboardVersion } from '@/lib/storyboard-doc';
 import { noteId, withNote } from '@/lib/storyboard-notes';
@@ -173,6 +174,16 @@ describe('POST /api/storyboard-agent, stream', () => {
       { type: 'answer', number: 1, most: 3, faults: 1 },
       { type: 'error', status: 502, error: 'The model cannot be reached.', costUsd: 0.01 },
     ]);
+  });
+
+  it('ends with the cost of the first answer when the credits do not allow a second one', async () => {
+    mocks.chat.mockResolvedValueOnce(NO_HINT).mockRejectedValueOnce(new UsageError('limit', 'You have 5 left.'));
+    expect(await linesOf(CREATE_BODY)).toEqual([
+      { type: 'start' },
+      { type: 'answer', number: 1, most: 3, faults: 1 },
+      { type: 'error', status: 402, error: 'You have 5 left.', costUsd: 0.01 },
+    ]);
+    expect(store.addVersion).not.toHaveBeenCalled();
   });
 
   it('names no cost when no answer was paid for', async () => {

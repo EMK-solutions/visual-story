@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { devOnly } from '@/lib/server/dev-only';
 import { readVoice } from '@/lib/server/story-voices';
 import { readStoryboard } from '@/lib/server/storyboards';
+import { usageMeter } from '@/lib/server/usage/request-meter';
 import { badVoiceId, noStoryboard, voiceError, voiceFailure } from '@/lib/server/voice-request';
 import { startVoiceRun, stopVoiceRun, voiceRunOf, type VoiceRunScene } from '@/lib/server/voice-run';
 import { speechPieces } from '@/lib/speech-pieces';
@@ -45,7 +46,9 @@ export async function POST(request: NextRequest, { params }: Context) {
     if (voice.recordingsMade !== parsed.data.recordingsMade) return voiceError('The voice was changed elsewhere. Check it here and try again.', 409);
     const scenes = scenesToRead(doc.scenes, voice, parsed.data.sceneIds);
     if (scenes.length === 0) return voiceError('None of these scenes needs a generated voice.', 400);
-    const run = startVoiceRun(id, scenes, parsed.data.voice);
+    const meter = await usageMeter();
+    if (meter instanceof NextResponse) return meter;
+    const run = startVoiceRun(id, scenes, parsed.data.voice, meter);
     return run === null ? voiceError(TAKEN, 409) : NextResponse.json({ run }, { status: 202 });
   } catch {
     return voiceFailure('The voice could not be started.');

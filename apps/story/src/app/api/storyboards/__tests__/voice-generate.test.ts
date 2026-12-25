@@ -12,6 +12,7 @@ vi.mock('@/lib/server/voice-run', () => runs);
 
 import * as voices from '@/lib/server/story-voices';
 import { createStoryboard, updateStoryboard } from '@/lib/server/storyboards';
+import { FREE_METER } from '@/lib/server/usage/usage-meter';
 import { withSceneChanges } from '@/lib/story-voice';
 import { VOICE_SAMPLE_RATE, encodeSamples } from '@/lib/wav';
 import { DELETE, GET, POST } from '../[id]/voice/generate/route';
@@ -94,13 +95,14 @@ describe('/api/storyboards/[id]/voice/generate', () => {
         { id: 'scene-d', name: 'x'.repeat(200), speech: 'We end.' },
       ],
       'Charon',
+      FREE_METER,
     );
   });
 
   it('leaves out unknown scenes, scenes without words and scenes with an own voice', async () => {
     await giveOwnVoice('scene-a');
     expect((await post({ ...ask('scene-a', 'scene-b', 'scene-c', 'scene-z'), recordingsMade: 1 })).status).toBe(202);
-    expect(runs.startVoiceRun).toHaveBeenCalledWith(id, [{ id: 'scene-b', name: 'Scene 2', speech: 'We grow.' }], 'Charon');
+    expect(runs.startVoiceRun).toHaveBeenCalledWith(id, [{ id: 'scene-b', name: 'Scene 2', speech: 'We grow.' }], 'Charon', FREE_METER);
     runs.startVoiceRun.mockClear();
     const response = await post({ ...ask('scene-a', 'scene-c', 'scene-z'), recordingsMade: 1 });
     expect(response.status).toBe(400);

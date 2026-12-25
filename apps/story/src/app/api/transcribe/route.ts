@@ -7,6 +7,7 @@ import { transcribeWav } from '@/lib/server/transcribe';
 import { transcribeFailure } from '@/lib/server/transcribe/failure';
 import { endWithScript } from '@/lib/server/transcribe/script-end';
 import { unreadableVoice } from '@/lib/server/unreadable-voice';
+import { usageMeter } from '@/lib/server/usage/request-meter';
 import type { VoiceRecord } from '@/lib/voice-record';
 
 const body = z.object({ name: z.string().regex(SCRIPT_NAME) });
@@ -27,10 +28,12 @@ export async function POST(request: NextRequest) {
   const sound = await readVoiceSound(name).catch(() => undefined);
   if (sound === undefined) return unreadableVoice();
   if (sound === null) return NextResponse.json({ error: 'There is no recording for this story.' }, { status: 404 });
+  const meter = await usageMeter();
+  if (meter instanceof NextResponse) return meter;
   const lines = (await readVoiceLines(name)) ?? [];
   const origin = await readVoiceOrigin(name);
   try {
-    const { service, transcript } = await transcribeWav(sound);
+    const { service, transcript } = await transcribeWav(sound, meter);
     // Transcribing can take two minutes. Words must never end up beside another recording, or beside none.
     const soundNow = await readVoiceSound(name).catch(() => undefined);
     if (soundNow === undefined) return unreadableVoice();

@@ -13,14 +13,23 @@ export interface ModelChoice {
   model: string;
 }
 
-/** Token counts summed over every call of one agent request (retries included). */
-export interface ModelUsage {
-  calls: number;
+export interface TokenCounts {
   /** All input, cached or not. */
   inputTokens: number;
   outputTokens: number;
   /** The part of `inputTokens` served from a prompt cache, when the provider reports it. */
   cachedInputTokens: number;
+  /** The part of `inputTokens` that was written to a prompt cache at a higher price. Only Anthropic reports it. */
+  cacheWriteTokens?: number;
+}
+
+/** Token counts summed over every call of one agent request (retries included). */
+export interface ModelUsage extends TokenCounts {
+  calls: number;
+  /** The part of the sums that costs the prices for a long prompt. */
+  long?: TokenCounts;
+  /** Calls that were answered without token counts. */
+  uncounted?: number;
 }
 
 export function emptyUsage(): ModelUsage {
@@ -28,11 +37,12 @@ export function emptyUsage(): ModelUsage {
 }
 
 /** Adds one call's counts to a running total, in place on a meter owned by one request. */
-export function addUsage(total: ModelUsage, call: Partial<Omit<ModelUsage, 'calls'>>): void {
+export function addUsage(total: ModelUsage, call: Partial<TokenCounts>): void {
   total.calls += 1;
   total.inputTokens += call.inputTokens ?? 0;
   total.outputTokens += call.outputTokens ?? 0;
   total.cachedInputTokens += call.cachedInputTokens ?? 0;
+  if (call.cacheWriteTokens) total.cacheWriteTokens = (total.cacheWriteTokens ?? 0) + call.cacheWriteTokens;
 }
 
 export type ModelErrorKind = 'no-key' | 'rate-limit' | 'refused' | 'unreachable' | 'bad-reply' | 'failed';
@@ -47,6 +57,9 @@ export class ModelError extends Error {
     this.kind = kind;
   }
 }
+
+/** The most tokens of one answer, thinking included. What an answer can cost is counted with it (`mostMicrosOf`). */
+export const MAX_ANSWER_TOKENS = 16_000;
 
 /** What an adapter needs for one agent request. */
 export interface ChatRequest {
