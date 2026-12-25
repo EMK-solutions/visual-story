@@ -22,15 +22,15 @@ A story with a voice opens, and restarts, before its first word instead ([Playin
 
 **A story with a speaker.** The stage is the *output*: the whole picture, 16:9 or 9:16. The animation is drawn in the *viewport*, the part of the output that the [layout of the picture](./speaker-room.md) leaves for it, and nothing of its world shows outside. The *speaker* is drawn above it, as a quiet silhouette until video is supported. Where both are follows from the time alone (`FrameState.viewport`, `speakerAt`), so playing, stepping and scrubbing show the same picture at the same moment, also in the middle of a change of layout. A story without a speaker has the whole output as its viewport.
 
-## The left panel (trial)
+## The left panel
 
-The home page has the shared left panel (`@emk/app-nav`) with the areas *Watch*, *Make* and *Review*, in place of the top bar. The other pages keep the top bar (`SiteBar`). Both read the same list, `site-areas.ts`.
+Every page has the shared left panel (`@emk/app-nav`) with the areas *Watch*, *Make* and *Review*, and a header with the name of the page (`AppFrame` in the root layout). The list of pages is `site-areas.ts`. There is no panel on the judge's stills, the developer checks (`/lab/measure`, `/lab/drift`, `/lab/samples`) and signing in.
 
-The menu at the top of the panel offers *Expanded* and *Icons only*, and three options: close on a click, float over the page, and a button at the left edge. `Ctrl+B` hides and shows the panel. On a phone it opens as a sheet. Cookies with the prefix `story` keep the choice.
+The panel starts closed and **floats over the page**: the menu button in the header (or `Ctrl+B`) opens it, and a choice of a page, a click on the page or `Escape` closes it. So the pages keep their width for their own columns (the list of stories, the scenes of the studio, the forms of the Script lab). The app panel holds app navigation only; a page's own content stays in the page.
 
-On a screen of 1440 px, the expanded panel makes the stage 14 % narrower (912 px in place of 1060 px), because the list of stories stands beside it. With icons only, or hidden, the stage has its full size.
+The menu at the top of the panel offers *Expanded* and *Icons only*, and three options: close on a click, float over the page, and a button at the left edge. Cookies with the prefix `story` keep the choice. While *Float over the page* is on, *Icons only* changes nothing visible: turn floating off for the row of icons. On a phone the panel opens as a sheet.
 
-To take the panel to all pages, move `HomePanel` from `app/page.tsx` to the layout. The panel's frame scrolls the page inside itself, so the pages that use the window's height (the studio) need a check first.
+A panel beside the page takes width from it. The studio's side-by-side layout (`review-wide` in `globals.css`) therefore measures the page's area, not the window, and its parts stack when the area is under 64 rem.
 
 ## Stories with a map
 

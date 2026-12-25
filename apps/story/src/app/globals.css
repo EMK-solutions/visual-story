@@ -6,8 +6,26 @@
 @import '@emk/auth/styles.css';
 @import '@emk/billing/styles.css';
 
-/* The steps of the storyboard studio with the window's height, Review's parts side by side. In any smaller window the parts stack and the page scrolls. */
-@custom-variant review-wide (@media (min-width: 64rem) and (min-height: 37.5rem));
+/*
+ * The steps of the storyboard studio with the window's height, Review's parts side by side. In any smaller room the parts
+ * stack and the page scrolls. The width is that of the page's area: the app's panel may take a part of the window.
+ */
+@custom-variant review-wide {
+  @media (min-height: 37.5rem) {
+    @container app-page (min-width: 64rem) {
+      @slot;
+    }
+  }
+}
+
+/* The frame around the pages (`AppFrame`): its page area keeps the app's ground, and is what the pages measure. */
+.app-frame main {
+  background: #e7e5e4;
+}
+
+.app-frame main > header + div {
+  container: app-page / inline-size;
+}
 
 /* The shape of a story. A stage and what holds it set their own (`stage-shape.ts`); without one it is 16:9. */
 :root {
@@ -103,16 +121,6 @@ main .review-picture .stage-frame {
   width: 100%;
 }
 
-body:has(.review-page) {
-  @variant review-wide {
-    /* Every step of the studio has the window's height; only its parts scroll. */
-    display: flex;
-    flex-direction: column;
-    height: 100dvh;
-    overflow: hidden;
-  }
-}
-
 .review-room {
   @variant review-wide {
     container-type: size;
@@ -152,8 +160,18 @@ body:has(.review-page) {
   body {
     background: white;
   }
-  .no-print {
+  .no-print,
+  .app-frame [data-side],
+  .app-frame main > header {
     display: none;
+  }
+  /* The whole page prints, not the window's part of it. */
+  .app-frame main,
+  .app-frame main > header + div {
+    height: auto;
+    overflow: visible;
+    background: white;
+    container-type: normal;
   }
   .storyboard-print {
     max-width: none;

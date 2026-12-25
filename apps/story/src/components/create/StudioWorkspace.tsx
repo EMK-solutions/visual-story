@@ -155,7 +155,7 @@ export function StudioWorkspace(props: StudioWorkspaceProps) {
 
   return (
     <SeveralVariants value={hasSeveral(variants.editions)}>
-      <main className="review-page mx-auto flex w-full max-w-[120rem] flex-col gap-3 px-4 py-3 review-wide:min-h-0 review-wide:flex-1">
+      <div className="review-page mx-auto flex w-full max-w-[120rem] flex-col gap-3 px-4 py-3 review-wide:min-h-0 review-wide:flex-1">
         {step === 4 && shownVersionId !== null ? (
           <ReviewStep
             storyboardId={doc.id}
@@ -179,7 +179,7 @@ export function StudioWorkspace(props: StudioWorkspaceProps) {
             {(goTo) => <StudioStepBody step={step} doc={doc} editionId={editionId} change={change} flush={flush} variants={variants} place={place} versions={versions} estimates={estimates} {...sounds} onStep={goTo} />}
           </StudioStepPage>
         )}
-      </main>
+      </div>
     </SeveralVariants>
   );
 }

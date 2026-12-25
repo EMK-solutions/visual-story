@@ -46,7 +46,7 @@ describe('UsagePage', () => {
   it('shows the credits of the organization, read as the person', async () => {
     mocks.read.mockResolvedValue({ kind: 'ready', summary: SUMMARY });
     const html = await page();
-    expect(html).toMatch(/<h1[^>]*>Credits<\/h1>/);
+    expect(html).toMatch(/<h2[^>]*>Credits<\/h2>/);
     expect(html).toContain('3,000');
     expect(html).toContain('2,500');
     expect(html).toContain('January 1');

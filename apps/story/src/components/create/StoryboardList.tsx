@@ -48,10 +48,7 @@ export function StoryboardList({ onOpen, onCreated }: StoryboardListProps) {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-lg font-semibold text-slate-900">Storyboard studio</h1>
-        <p className="text-sm text-slate-500">Set the look, write the scenes, then get a storyboard of key frames.</p>
-      </div>
+      <p className="text-sm text-slate-500">Set the look, write the scenes, then get a storyboard of key frames.</p>
       <form onSubmit={(event) => void create(event)} className="flex items-end gap-2">
         <label className="flex flex-col gap-1 text-xs text-slate-600">
           Name

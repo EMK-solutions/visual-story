@@ -35,7 +35,6 @@ export function LabStage({ name, compiled, lines, savedVoice, labVoice, tab, onT
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto pr-1">
       <header className="sticky top-0 z-10 flex flex-wrap items-baseline gap-3 bg-stone-200 pb-2">
-        <h1 className="text-lg font-semibold">Script lab</h1>
         {compiled.ok ? <span data-testid="compile-summary" className="text-sm text-slate-600">{compiled.summary}</span> : null}
         <div role="tablist" aria-label="View" className="ml-auto flex gap-1 text-sm">
           {(['storyboard', 'play'] as const).map((item) => (

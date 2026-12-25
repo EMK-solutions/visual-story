@@ -42,7 +42,7 @@ export function BriefStep({ settings, update, variants }: BriefStepProps) {
   return (
     <div className={STEP_SCROLL}>
       <div className="mx-auto flex w-full max-w-[70rem] flex-col gap-3.5 px-1 pb-7">
-        <h1 className="sr-only">Brief</h1>
+        <h2 className="sr-only">Brief</h2>
         <GoalSection goal={settings.goal} onChange={(goal) => update((current) => ({ ...current, goal }))} {...toggle('goal')} />
         {variants === null ? null : <EditionCards {...variants} />}
         <FormatSection format={settings.format} onChange={(format) => update((current) => ({ ...current, format }))} {...toggle('format')} />
