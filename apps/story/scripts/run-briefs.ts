@@ -27,7 +27,7 @@
  * the frame, the motion faults (crossings, empty views) and the silences over 2.5 s before a spoken word.
  * `--recompile` compiles the stored spec text again with today's code (no model call), prints only the
  * key snapshots whose boxes changed since the run was made, and says which specs no longer compile.
- * Options: --model <name> (default gpt-6-luna; for a case with `narration` gpt-6.2-sol)  --provider <id> (default openai)
+ * Options: --model <name> (default gpt-6.2-sol)  --provider <id> (default openai)
  *          --set <name>  --cases <file>  --host <url>
  * `draft` and `revise` first compare the server's guide, schema and engine with the code on disk,
  * and stop before any model call when they differ (restart the server then).
@@ -77,7 +77,7 @@ const DEFAULT_SET = 'set-ks6-openai-r1';
 const EMPTY_REVIEW = { frames: {}, sections: {} };
 
 /** Chosen for each kind of case by its own test rounds (`ts3-model-choice.md` for scripts). */
-const DEFAULT_MODEL = { brief: 'gpt-6-luna', narration: 'gpt-6.2-sol' } as const;
+const DEFAULT_MODEL = 'gpt-6.2-sol';
 
 /** `narration`: the name of a `<name>.narration.md` beside this file. */
 type BriefCase = { id: string; title: string } & ({ brief: string } | { narration: string });
@@ -288,7 +288,7 @@ function currentSpec(result: CaseResult): string | null {
 
 const modelFor = (options: Options, item: BriefCase): ModelChoice => ({
   provider: options.provider,
-  model: options.model ?? DEFAULT_MODEL['narration' in item ? 'narration' : 'brief'],
+  model: options.model ?? DEFAULT_MODEL,
 });
 
 /** What a case drafts from: the text, and for a script its name. */

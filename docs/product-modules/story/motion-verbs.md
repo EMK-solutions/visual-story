@@ -461,7 +461,7 @@ The side panel holds the steps as collapsible sections (*1 · Start* has a choic
 - **Generate:** type an intent (or send the outline); `POST /api/story-agent` sends the [authoring guide](./script-authoring-guide.md) and the request to the model picked in the lab (see *Model providers* below). The reply is held to `agentScriptJsonSchema()` as far as the provider allows. `generateScript` compiles the reply and sends the issues back, up to 3 attempts.
 - **Model providers:** Anthropic, OpenAI, Google (Gemini) and Ollama, one adapter each in `apps/story/src/lib/server/models/`, all returning story-core's `ChatFn`.
   - **Keys.** Keys go in `apps/story/.env.local` (template: `apps/story/.env.example`) and can be added one at a time; restart the app after adding one. A provider without a key shows as *no key* in the picker and is never called. Keys stay on the server.
-  - **Default.** `STORY_MODEL_PROVIDER` / `STORY_MODEL` if set, otherwise the first provider with a key (Anthropic, OpenAI, Google, then Ollama).
+  - **Default.** `STORY_MODEL_PROVIDER` / `STORY_MODEL` if set, otherwise the first provider with a key (OpenAI with GPT-6.2 Sol, Anthropic, Google). Only large and middle models are offered; a request that names a small one (GPT-6 Luna, Haiku, Gemini Flash) is refused. The local models of Ollama are on only with `STORY_MODEL_PROVIDER=ollama`.
   - **Schema.** Each adapter turns the JSON Schema into the subset its provider takes:
     - Anthropic: structured outputs with closed objects and no length or number limits.
     - OpenAI: strict mode, with optional fields sent as nullable and the nulls dropped from the reply.

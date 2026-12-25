@@ -1,5 +1,5 @@
 import { isOnThisComputer } from './ollama';
-import { isProviderId, PROVIDERS, type ModelChoice, type ProviderId } from './types';
+import { isProviderId, type ModelChoice, type ProviderId } from './types';
 
 /** US dollars per million tokens. */
 export interface ModelPrice {
@@ -37,9 +37,9 @@ const HAIKU_LONG_ABOVE = 100_000;
 const OPENAI_LONG_ABOVE = 272_000;
 
 /**
- * Known models per provider. The first is the default. OpenAI and Google list
- * their live models too (see `listModels`), so a newer id can be picked
- * without editing this table; set `OPENAI_MODEL` / `GEMINI_MODEL` to change the default.
+ * Known models per provider. The first is the default. Only the `top` and `mid` ones are offered (`isOffered`):
+ * smaller models cannot make a usable animation. Add a newer model here; `OPENAI_MODEL` / `ANTHROPIC_MODEL` /
+ * `GEMINI_MODEL` change the default to another offered one.
  */
 export const CATALOG: Record<ProviderId, ProviderEntry> = {
   anthropic: {
@@ -109,13 +109,25 @@ function has(env: Env, name: string): boolean {
   return (env[name] ?? '').trim() !== '';
 }
 
+/** A small model of the catalog. It stays there for the price of older runs, and is never asked. */
+export const isSmall = ({ provider, model }: ModelChoice): boolean => CATALOG[provider].models.some(({ id, tier }) => id === model && tier === 'fast');
+
+/** Ollama runs small local models: for offline development only, on only with `STORY_MODEL_PROVIDER=ollama`. */
+const isLocalOn = (env: Env): boolean => env.STORY_MODEL_PROVIDER === 'ollama';
+
+/** Whether a model is offered: a `top` or `mid` model of the catalog, or any local one when local models are on. */
+export function isOffered({ provider, model }: ModelChoice, env: Env): boolean {
+  if (provider === 'ollama') return isLocalOn(env);
+  return CATALOG[provider].models.some(({ id, tier }) => id === model && (tier === 'top' || tier === 'mid'));
+}
+
 /**
- * A provider is usable when one of its keys is set. Ollama is always offered; a stopped server fails at call time.
+ * A provider is usable when one of its keys is set. A stopped Ollama server fails at call time.
  * Anthropic is also usable when chosen with `STORY_MODEL_PROVIDER`, for a sign-in with `ant auth login`, which sets no env var.
  */
 export function isConfigured(provider: ProviderId, env: Env): boolean {
   const keys = CATALOG[provider].keyEnv;
-  if (keys.length === 0) return true;
+  if (keys.length === 0) return isLocalOn(env);
   if (provider === 'anthropic' && env.STORY_MODEL_PROVIDER === 'anthropic') return true;
   return keys.some((name) => has(env, name));
 }
@@ -124,24 +136,29 @@ export function defaultModel(provider: ProviderId, env: Env): string {
   const entry = CATALOG[provider];
   const fromEnv = env[entry.modelEnv]?.trim();
   const story = env.STORY_MODEL_PROVIDER === provider ? env.STORY_MODEL?.trim() : undefined;
-  return story || fromEnv || entry.models[0].id;
+  return [story, fromEnv].find((model) => model && isOffered({ provider, model }, env)) ?? entry.models[0].id;
 }
 
-/** `STORY_MODEL_PROVIDER` when set, else the first provider with a key: Anthropic, OpenAI, Google, then Ollama. */
+/** Which provider answers when none is chosen: GPT-6.2 Sol first, the model the storyboards were tested with. */
+const DEFAULT_ORDER = ['openai', 'anthropic', 'google'] as const satisfies readonly ProviderId[];
+
+/** `STORY_MODEL_PROVIDER` when it is usable, else the first provider of `DEFAULT_ORDER` with a key. Without any: OpenAI, whose call then asks for a key. */
 export function defaultChoice(env: Env): ModelChoice {
   const preferred = env.STORY_MODEL_PROVIDER;
   const provider: ProviderId =
     isProviderId(preferred) && isConfigured(preferred, env)
       ? preferred
-      : (PROVIDERS.find((id) => isConfigured(id, env)) ?? 'ollama');
+      : (DEFAULT_ORDER.find((id) => isConfigured(id, env)) ?? DEFAULT_ORDER[0]);
   return { provider, model: defaultModel(provider, env) };
 }
 
-/** The requested model when its provider is usable, the default otherwise; null when the request names a provider with no key. */
+/** The requested model, a small one (an older document may name it) replaced by the provider's default. An unlisted one stays: it has no price, so it is refused where requests are counted. Null when the request names a provider with no key. */
 export function resolveChoice(requested: Partial<ModelChoice> | undefined, env: Env): ModelChoice | null {
   if (!requested?.provider) return defaultChoice(env);
   if (!isConfigured(requested.provider, env)) return null;
-  return { provider: requested.provider, model: requested.model?.trim() || defaultModel(requested.provider, env) };
+  const { provider } = requested;
+  const model = requested.model?.trim();
+  return { provider, model: model && !isSmall({ provider, model }) ? model : defaultModel(provider, env) };
 }
 
 const NO_COST: ModelPrice = { input: 0, output: 0, source: 'local' };

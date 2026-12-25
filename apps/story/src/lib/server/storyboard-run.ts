@@ -13,6 +13,7 @@ import { checkKeyFramesAnswer } from './key-frames-story';
 import { drawnScenes, layoutRequest } from './layout-request';
 import { DEFAULT_GUIDE_SETTINGS, type GuideSettings } from './mixed-guide';
 import { isProviderId, type ProviderId } from './models';
+import { isOffered } from './models/catalog';
 import { loadV3Guide, v3ScriptRequest } from './v3-guide';
 import { checkV3Answer } from './v3-story';
 import { v3ModelName } from './v3-run';
@@ -166,7 +167,8 @@ export function runSettings({ settings }: Pick<StoryboardDoc, 'settings'>): { ok
   const chosen = settings.model;
   if (chosen !== null && !isProviderId(chosen.provider)) return { ok: false, error: 'The model of this storyboard is not known.' };
   const guide: GuideSettings = { ...DEFAULT_GUIDE_SETTINGS, ...guideRequestOf(settings) };
-  const model = chosen !== null && isProviderId(chosen.provider) ? { model: { provider: chosen.provider, model: chosen.model } } : {};
+  // A model that is no longer offered gives way to the default, as the page says it does.
+  const model = chosen !== null && isProviderId(chosen.provider) && isOffered({ provider: chosen.provider, model: chosen.model }, process.env) ? { model: { provider: chosen.provider, model: chosen.model } } : {};
   return { ok: true, settings: { guide, font: settings.font, theme: guide.theme ?? null, ...model } };
 }
 
