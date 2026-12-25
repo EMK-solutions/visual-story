@@ -57,10 +57,10 @@ afterEach(async () => {
 });
 
 describe('/api/storyboards/[id]/voice/generate', () => {
-  it('answers 404 outside development and 400 for a bad id, and starts nothing', async () => {
+  it('needs an account outside development, answers 400 for a bad id, and starts nothing', async () => {
     for (const send of [() => post(ask('scene-a'), '../x'), () => get('../x'), () => stop('../x')]) expect((await send()).status).toBe(400);
     vi.stubEnv('NODE_ENV', 'production');
-    for (const send of [() => post(ask('scene-a')), () => get(), () => stop()]) expect((await send()).status).toBe(404);
+    for (const send of [() => post(ask('scene-a')), () => get(), () => stop()]) expect((await send()).status).toBe(401);
     for (const asked of Object.values(runs)) expect(asked).not.toHaveBeenCalled();
   });
 

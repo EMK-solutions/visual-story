@@ -25,7 +25,7 @@ export function AppFrame({ preferences, children }: AppFrameProps): React.ReactN
       <AppShell
         storagePrefix={PANEL_COOKIES}
         initialPreferences={preferences}
-        brand={{ label: 'Visual Story', href: '/' }}
+        brand={{ label: 'Animastory', href: '/' }}
         profile={STORY_PANEL}
         activePath={pathname}
         sidebarFooter={<PanelAccount pathname={pathname} />}

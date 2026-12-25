@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { devOnly } from '@/lib/server/dev-only';
+import { refusedStudio } from '@/lib/server/story-store';
 import { badEdition, editionFailure } from '@/lib/server/edition-request';
 import { changeEdition } from '@/lib/server/storyboards';
 import { EDITION_ID, editionChangeSchema } from '@/lib/story-editions';
@@ -7,7 +7,7 @@ import { STORYBOARD_ID } from '@/lib/storyboard-doc';
 
 /** PATCH `{ name }` or `{ isArchived }`: renames a variant, archives it or brings it back. Nothing is deleted. */
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string; editionId: string }> }) {
-  const blocked = devOnly();
+  const blocked = await refusedStudio('change');
   if (blocked) return blocked;
   const { id, editionId } = await params;
   if (!STORYBOARD_ID.test(id)) return NextResponse.json({ error: 'Not a storyboard id.' }, { status: 400 });

@@ -5,7 +5,7 @@ import { soundOfFile, type OriginalFile, type SavableSound } from '@/components/
 import { createLimiter } from '@/lib/limiter';
 import type { Recording } from '@/lib/story-voice';
 import { FILES_AT_ONCE, WORDS_AT_ONCE, tooManyItem, waitingItem, wholePercent, withItem, type AddItem, type RecordingBatch } from './adding';
-import { addOwnRecording, findRecordingWords } from './voice-api';
+import { addOwnRecording, findRecordingWords, keepsOriginals } from './voice-api';
 
 export interface SavedOriginal {
   recordingId: string;
@@ -118,7 +118,7 @@ async function doJobs(way: Way, jobs: readonly AddJob[]): Promise<BatchResult> {
       const sound = await readSound(way, job);
       if (sound === null || way.isLeft()) continue;
       recordingId = await saveSound(way, job.key, sound);
-      if (recordingId !== null && sound.original !== null) {
+      if (recordingId !== null && sound.original !== null && keepsOriginals()) {
         originals.push({ recordingId, original: sound.original });
         way.onOriginal();
       }

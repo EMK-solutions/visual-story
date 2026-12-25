@@ -60,7 +60,7 @@ The room for the animation is the story's in every scene: a scene stores the pla
 
 A version records in `input.layout` the shape and the fitted layout of each of its scenes, by their segments. It is the only place a version keeps them, and it is left out for 16:9 without a speaker.
 
-**Files and API** (development only, git-ignored, until Supabase in M5): one folder `apps/story/storyboards/<id>/` with `storyboard.json` and, per version, `<v>.answer.json`, `<v>.project.json`, `<v>.prompt.json`. Changes of one storyboard run one after the other; each file is written to a temp file and renamed. A storyboard holds at most 40 scenes, 200 speech segments and 200 versions; one run makes at most 12 scenes with 80 segments.
+**Files and API.** On the hosted site a story is in the database of its workspace, and its sound in a private bucket ([ADR-023](../../technical-architecture/adr-023-hosted-stories.md)). In development without the log-in it is files (git-ignored): one folder `apps/story/storyboards/<id>/` with `storyboard.json` and, per version, `<v>.answer.json`, `<v>.project.json`, `<v>.prompt.json`. Changes of one storyboard run one after the other; each file is written to a temp file and renamed. A storyboard holds at most 40 scenes, 200 speech segments and 200 versions; one run makes at most 12 scenes with 80 segments.
 
 | Route | What it does |
 |---|---|

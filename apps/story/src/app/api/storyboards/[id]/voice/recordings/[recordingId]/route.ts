@@ -1,14 +1,14 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { devOnly } from '@/lib/server/dev-only';
+import { refusedStudio } from '@/lib/server/story-store';
 import { changeVoice, readRecordingSound } from '@/lib/server/story-voices';
-import { badVoiceId, noRecording, noStoryboard, voiceError, voiceFailure } from '@/lib/server/voice-request';
+import { badVoiceId, noRecording, noStoryboard, soundAnswer, voiceError, voiceFailure } from '@/lib/server/voice-request';
 import { withoutRecording } from '@/lib/story-voice';
 
 type Context = { params: Promise<{ id: string; recordingId: string }> };
 
 /** GET: the WAV of a recording. */
 export async function GET(_request: NextRequest, { params }: Context) {
-  const blocked = devOnly();
+  const blocked = await refusedStudio('read');
   if (blocked) return blocked;
   const { id, recordingId } = await params;
   const bad = badVoiceId(id, recordingId);
@@ -16,7 +16,7 @@ export async function GET(_request: NextRequest, { params }: Context) {
   try {
     const sound = await readRecordingSound(id, recordingId);
     if (sound === null) return noRecording();
-    return new NextResponse(sound as BodyInit, { headers: { 'content-type': 'audio/wav', 'content-length': String(sound.byteLength) } });
+    return soundAnswer(sound);
   } catch {
     return voiceFailure('The recording could not be read.');
   }
@@ -24,7 +24,7 @@ export async function GET(_request: NextRequest, { params }: Context) {
 
 /** DELETE: the recording goes, with its parts and files. Answers `{ voice }`, also when it was gone already. */
 export async function DELETE(_request: NextRequest, { params }: Context) {
-  const blocked = devOnly();
+  const blocked = await refusedStudio('change');
   if (blocked) return blocked;
   const { id, recordingId } = await params;
   const bad = badVoiceId(id, recordingId);

@@ -54,7 +54,6 @@ describe('reading', () => {
   });
 
   it.each(['../x', 'nul', '', NOBODYS])('knows no storyboard "%s"', async (bad) => {
-    expect(await storyboards.storyboardFolder(bad)).toBeNull();
     expect(await voices.readVoice(bad)).toBeNull();
     expect(await voices.readVoiceView(bad)).toBeNull();
     expect(await voices.readRecordingSound(bad, 'r1')).toBeNull();

@@ -1,9 +1,12 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { devOnly } from '@/lib/server/dev-only';
+import { refusedStudio } from '@/lib/server/story-store';
 import { MAX_JOINED_SECONDS, joinSound, joinedSoundSchema } from '@/lib/server/joined-sound';
 import { readRecordingSound } from '@/lib/server/story-voices';
-import { badVoiceId, voiceError, voiceFailure } from '@/lib/server/voice-request';
+import { badVoiceId, soundAnswer, voiceError, voiceFailure } from '@/lib/server/voice-request';
 import { MAX_RECORDING_SECONDS, readVoiceWav } from '@/lib/wav';
+
+/** Seconds. The most the free plan of the hosting service gives; a plan that is paid allows more. */
+export const maxDuration = 300;
 
 const SECONDS_PER_MINUTE = 60;
 const TOO_LONG = `The sound is longer than ${MAX_JOINED_SECONDS / SECONDS_PER_MINUTE} minutes.`;
@@ -19,7 +22,7 @@ async function samplesOf(id: string, recordingId: string): Promise<Int16Array | 
 
 /** POST `{ runs, durationSeconds }` as `joinVoice` gives them: the WAV of these runs. Nothing is stored. */
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const blocked = devOnly();
+  const blocked = await refusedStudio('read');
   if (blocked) return blocked;
   const { id } = await params;
   const bad = badVoiceId(id);
@@ -31,7 +34,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   try {
     const sound = await joinSound(runs, durationSeconds, (recordingId) => samplesOf(id, recordingId));
     if (sound === null) return voiceError('A recording of this sound is not there.', 404);
-    return new NextResponse(sound as BodyInit, { headers: { 'content-type': 'audio/wav', 'content-length': String(sound.byteLength) } });
+    return soundAnswer(sound);
   } catch {
     return voiceFailure('The sound could not be joined.');
   }

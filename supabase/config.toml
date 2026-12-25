@@ -1,4 +1,4 @@
-# The local Supabase of VisualStory: the database, the accounts, and an inbox for their emails.
+# The local Supabase of VisualStory (Animastory): the database, the accounts, and an inbox for their emails.
 # Start: pnpm supabase:start · Emails: http://127.0.0.1:56324 · Settings the apps need: .env.example
 # Its ports differ from the defaults, so it runs beside the local Supabase of another project.
 # A hosted project reads none of this. What to set there: docs/product-modules/auth/authentication.md
@@ -28,8 +28,10 @@ enabled = false
 [studio]
 enabled = false
 
+# The sounds of stories.
 [storage]
-enabled = false
+enabled = true
+file_size_limit = "50MiB"
 
 [edge_runtime]
 enabled = false
@@ -66,9 +68,25 @@ otp_expiry = 600
 
 # A new address gets this one, a known address the next one. Both hold only a code, no link.
 [auth.email.template.confirmation]
-subject = "Your VisualStory code"
+subject = "Your Animastory code"
 content_path = "./supabase/templates/code.html"
 
 [auth.email.template.magic_link]
-subject = "Your VisualStory code"
+subject = "Your Animastory code"
 content_path = "./supabase/templates/code.html"
+
+# The hosted project of app.animastory.app (ADR-023). `supabase config push` takes these values instead of the local ones above.
+[remotes.production]
+project_id = "kxonplratpgfkmibwmlh"
+
+[remotes.production.auth]
+site_url = "https://app.animastory.app"
+additional_redirect_urls = ["https://app.animastory.app/auth/callback"]
+
+[remotes.production.auth.rate_limit]
+email_sent = 2
+sign_in_sign_ups = 30
+token_verifications = 30
+
+[remotes.production.auth.email]
+max_frequency = "60s"

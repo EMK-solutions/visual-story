@@ -114,8 +114,8 @@ describe('DELETE versions', () => {
     expect(await remove('?newest=v7')).toMatchObject({ status: 409, data: { error: expect.stringContaining('nothing was deleted') } });
   });
 
-  it('is for development only', async () => {
+  it('needs an account on a hosted site', async () => {
     vi.stubEnv('NODE_ENV', 'production');
-    expect((await deleteVersions(request(`/${id}/versions?newest=v1`, 'DELETE'), ctx({ id }))).status).toBe(404);
+    expect((await deleteVersions(request(`/${id}/versions?newest=v1`, 'DELETE'), ctx({ id }))).status).toBe(401);
   });
 });

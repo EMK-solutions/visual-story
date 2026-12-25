@@ -41,9 +41,9 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 describe('POST /api/scene-proposal', () => {
-  it('answers 404 outside development and asks no model', async () => {
+  it('needs an account outside development and asks no model', async () => {
     vi.stubEnv('NODE_ENV', 'production');
-    expect([(await post(REQUEST)).status, (await get('chars=1&sentences=2')).status]).toEqual([404, 404]);
+    expect([(await post(REQUEST)).status, (await get('chars=1&sentences=2')).status]).toEqual([401, 401]);
     expect(mocks.createChat).not.toHaveBeenCalled();
   });
 

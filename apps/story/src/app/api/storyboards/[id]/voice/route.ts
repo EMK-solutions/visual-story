@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
-import { devOnly } from '@/lib/server/dev-only';
+import { refusedStudio } from '@/lib/server/story-store';
 import { changeVoice, readVoiceView } from '@/lib/server/story-voices';
 import { badVoiceId, noStoryboard, voiceError, voiceFailure } from '@/lib/server/voice-request';
 import { recordingOrderSchema, sceneVoiceChangesSchema, withRecordingOrder, withSceneChanges } from '@/lib/story-voice';
@@ -11,7 +11,7 @@ const patchSchema = z.union([z.strictObject({ scenes: sceneVoiceChangesSchema })
 
 /** GET: the voice of a storyboard with the words of all transcribed recordings (`VoiceView`). */
 export async function GET(_request: NextRequest, { params }: Context) {
-  const blocked = devOnly();
+  const blocked = await refusedStudio('read');
   if (blocked) return blocked;
   const { id } = await params;
   const bad = badVoiceId(id);
@@ -26,7 +26,7 @@ export async function GET(_request: NextRequest, { params }: Context) {
 
 /** PATCH `{ scenes }`: other parts for some scenes; or `{ order }`: the author's recordings in a new order. Answers `{ voice }`; 409 when a part no longer fits a recording. */
 export async function PATCH(request: NextRequest, { params }: Context) {
-  const blocked = devOnly();
+  const blocked = await refusedStudio('change');
   if (blocked) return blocked;
   const { id } = await params;
   const bad = badVoiceId(id);

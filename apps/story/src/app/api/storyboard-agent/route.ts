@@ -3,7 +3,7 @@ import { DEFAULT_FONT_ID, sceneRunRetryNote, type ChatMessage } from '@visual-fl
 import { carriedMarks, noRoomForMarks } from '@/lib/carried-marks';
 import { chooseModel, modelErrorResponse, modelReport } from '@/lib/server/agent-model';
 import { answerRounds, chatRoundsFrom, type Built, type Checked, type OnRound, type RetryNote, type RoundReport, type Rounds } from '@/lib/server/agent-rounds';
-import { devOnly } from '@/lib/server/dev-only';
+import { refusedStudio } from '@/lib/server/story-store';
 import { DEFAULT_GUIDE_SETTINGS } from '@/lib/server/mixed-guide';
 import { ModelError, createChat, type ModelChoice, type ModelUsage } from '@/lib/server/models';
 import { withVoiceSeconds, type SpokenScene } from '@/lib/server/run-seconds';
@@ -35,6 +35,9 @@ import { layoutFault } from '@/lib/server/agent-fields';
 import { layoutOfWords } from '@/lib/story-format';
 import { AGENT_MODES, type AgentMode, type NewVersion, type StoryboardDoc } from '@/lib/storyboard-doc';
 import { UPDATE_SHAPE, body, shapeError, type Body } from './body';
+
+/** Seconds. The most the free plan of the hosting service gives; a plan that is paid allows more. */
+export const maxDuration = 300;
 
 /**
  * The actions of the Storyboard studio (SB P3.5, P5.4; ADR-010): `key-frames` (*Create storyboard*), `animated`
@@ -98,7 +101,7 @@ const RUN_ERROR = 'The storyboard could not be made.';
 
 /** GET: no model call; says only that the route is there. */
 export async function GET() {
-  const blocked = devOnly();
+  const blocked = await refusedStudio('read');
   return blocked ?? NextResponse.json({ ok: true, modes: AGENT_MODES, runs: AGENT_RUNS });
 }
 
@@ -371,7 +374,7 @@ async function runScenes(data: Body, open: Open, sceneIds: readonly string[], ba
 
 /** POST `{ mode, run?, storyboardId | segments, basedOn?, sceneIds?, … }`: see the runs above. */
 export async function POST(request: NextRequest) {
-  const blocked = devOnly();
+  const blocked = await refusedStudio('change');
   if (blocked) return blocked;
   const parsed = body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return fail(layoutFault(parsed.error) ?? 'Send a mode, and a storyboardId or 1 to 80 segments.', 400);

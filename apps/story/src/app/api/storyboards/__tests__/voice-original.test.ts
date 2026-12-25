@@ -7,7 +7,7 @@ const store = vi.hoisted(() => ({ saveOriginal: vi.fn() }));
 vi.mock('@/lib/server/story-voices', () => ({ saveOriginal: store.saveOriginal }));
 
 const auth = vi.hoisted(() => ({ refusedWithoutAccount: vi.fn() }));
-vi.mock('@/lib/auth/server', () => auth);
+vi.mock('@/lib/auth/server', () => ({ ...auth, createServerAuthClient: async () => null }));
 
 const ID = 'parcel-1a2b3c';
 
@@ -50,9 +50,9 @@ describe('PUT /api/storyboards/[id]/voice/recordings/[recordingId]/original', ()
     expect(store.saveOriginal).not.toHaveBeenCalled();
   });
 
-  it('is not there outside development', async () => {
+  it('needs an account outside development', async () => {
     vi.stubEnv('NODE_ENV', 'production');
-    expect((await put()).status).toBe(404);
+    expect((await put()).status).toBe(401);
     expect(store.saveOriginal).not.toHaveBeenCalled();
   });
 

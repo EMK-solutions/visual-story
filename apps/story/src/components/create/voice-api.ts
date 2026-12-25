@@ -17,6 +17,7 @@ const SOUND_NOT_READ = 'The sound of the voice could not be read.';
 const viewSchema: z.ZodType<VoiceView> = z.object({ voice: storyVoiceSchema, transcripts: z.record(z.string(), transcriptSchema) });
 const voiceSchema = z.object({ voice: storyVoiceSchema });
 const addedSchema = z.object({ recordingId: z.string().regex(RECORDING_ID) });
+const uploadSchema = z.object({ uploadId: z.string(), url: z.url() });
 const wordsSchema = z.object({ transcript: transcriptSchema });
 const startedSchema = z.object({ run: voiceRunSchema });
 const runSchema = z.object({ run: voiceRunSchema.nullable() });
@@ -65,8 +66,25 @@ export async function orderRecordings(storyboardId: string, order: readonly stri
   return (await answerOf(await send(voicePath(storyboardId), 'PATCH', { order }), voiceSchema, VOICE_NOT_READ)).voice;
 }
 
+/** A hosted site: a sound goes straight to the storage, because the server takes no large requests, and the file it came from is not kept. */
+const isHosted = (): boolean => process.env.NODE_ENV === 'production';
+export const keepsOriginals = (): boolean => !isHosted();
+
+/** Sends the sound to the storage: the name under which the server finds it. */
+async function uploadSound(storyboardId: string, wav: Blob): Promise<string> {
+  const { uploadId, url } = await answerOf(await send(`${voicePath(storyboardId)}/recordings/upload`, 'POST'), uploadSchema, RECORDING_NOT_READ);
+  const form = new FormData();
+  form.set('', new Blob([wav], { type: 'audio/wav' }));
+  if (!(await send(url, 'PUT', form)).ok) throw new Error('The sound could not be sent. Try again.');
+  return uploadId;
+}
+
 /** Saves a sound as a recording of its own, without words: the recording's id. */
 export async function addOwnRecording(storyboardId: string, { wav, recording }: Pick<SavableSound, 'wav' | 'recording'>): Promise<string> {
+  if (isHosted()) {
+    const uploadId = await uploadSound(storyboardId, wav);
+    return (await answerOf(await send(`${voicePath(storyboardId)}/recordings`, 'POST', { recording, uploadId }), addedSchema, RECORDING_NOT_READ)).recordingId;
+  }
   const form = new FormData();
   form.set('sound', wav);
   form.set('recording', JSON.stringify(recording));

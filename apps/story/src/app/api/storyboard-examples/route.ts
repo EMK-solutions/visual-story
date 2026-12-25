@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
-import { devOnly } from '@/lib/server/dev-only';
+import { refusedStudio } from '@/lib/server/story-store';
 import { listExamples } from '@/lib/server/storyboard-examples';
 
 /** GET: the examples of *Start from an example* (ids, titles, whether they come with scenes). */
 export async function GET() {
-  const blocked = devOnly();
+  const blocked = await refusedStudio('read');
   if (blocked) return blocked;
   try {
     return NextResponse.json({ examples: await listExamples() });
