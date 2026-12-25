@@ -17,7 +17,7 @@ A draft has key frames: its key snapshots. What kept notes away was that the cod
 4. The move into a frame that no note reaches may change only when the frame before it changed.
 5. An approved frame is fixed, and the move into it with it, with the exception of point 4.
 6. A draft plays in *Review* with its own moves.
-7. Making single scenes of a draft again is left for later.
+7. Single scenes of a draft can be made again ([ADR-014](./adr-014-key-frames-scene-by-scene.md)). The run makes pictures and moves, and the result is an animated draft. Kept scenes keep their pictures and moves. The move into a kept frame that follows another frame now is new: from the model, else a plain one from code.
 
 ## Alternatives
 
@@ -31,6 +31,7 @@ A draft has key frames: its key snapshots. What kept notes away was that the cod
 - A draft answer may have no tone on an element, which then takes its colour from its place in the list. An update must keep the colours of the frames it may not change, so the project keeps the old position of each such element (`Element.colorSlot`).
 - A reveal splits a frame into steps. The Review page shows one frame with the words of all its steps.
 - Requests to the model for storyboards stay as they are.
-- The pictures of a draft are never kept as key frames. A run of scenes on a draft makes a new storyboard of the ticked scenes, as after a change of shape, until single scenes of a draft can be made again.
+- What *Create* makes depends on the version shown: key frames on a storyboard, animated scenes on a draft. The other kind is offered for the whole story only.
+- A draft and a storyboard are never mixed in one version. The pictures of a draft are not kept as key frames of a storyboard.
 
 The plan: [draft-notes](../product-modules/story/plans/draft-notes/master-plan.md).

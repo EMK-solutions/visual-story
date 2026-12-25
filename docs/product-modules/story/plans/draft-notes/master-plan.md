@@ -39,7 +39,7 @@ A draft has key frames, but the code treats "has key frames" as a version type (
 | P2 | done | `P2-engine.md` | Nothing yet: merge, checks and comparison for drafts | opus | opus |
 | P3 | done | `P3-update.md` | *Update* on a draft gives a new animated version | opus | opus |
 | P4 | done | `P4-rest.md` | *Create*, *Compare* and *Apply new look* treat drafts alike | opus | opus |
-| P5 | optional | `P5-scene-runs.md` | Make single scenes of a draft again | opus | opus |
+| P5 | done | `P5-scene-runs.md` | Make single scenes of a draft again | opus | opus |
 
 P1 is worth shipping alone only if the author accepts notes that cannot be sent yet. It is useful with P3.
 
@@ -54,7 +54,7 @@ By the product owner, 2026-12-25: all six as recommended. See [ADR-022](../../..
 | 3 | Can a note be about motion only? | Yes, as a note on the frame the move leads to. No new kind of note |
 | 4 | Approving a frame: does it also fix the move into it? | Yes, with the exception of decision 2 |
 | 5 | Default way to play a draft in *Review* | As today in the draft's player: its real moves with speech timing |
-| 6 | Scene runs on a draft (P5) | Later; a whole new draft already works |
+| 6 | Scene runs on a draft (P5) | Later; asked for on 2026-12-25, after P4, and built |
 
 ## Not in this plan
 
@@ -83,3 +83,4 @@ By the product owner, 2026-12-25: all six as recommended. See [ADR-022](../../..
 - 2026-12-25 P3 reviewed: five findings, all fixed. 966 invented changes to 27 stored answers were tried again: none of the 548 that were accepted changes a fixed move.
 - 2026-12-25 P3 trial passed: two stored drafts, six of six notes carried out, fixed frames kept, USD 0.11.
 - 2026-12-25 P4 done: *Create*, *Compare*, *Apply new look* and new variants work with drafts; checked in the browser on a copy of the trial's warehouse draft. Reviewed: two findings and six smaller ones, all fixed.
+- 2026-12-25 P5 done: single scenes of a draft are made again and the others stay; tried with prepared answers and in the browser, reviewed, no model call yet.

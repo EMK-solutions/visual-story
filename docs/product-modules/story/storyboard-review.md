@@ -187,7 +187,7 @@ The test files under *Tested by* are in `apps/story/src/components/create/__test
 
 ### US-SR-005: Change an animated draft with notes — `Done`
 
-A story that was animated straight from the script is reviewed and changed like a storyboard, and stays animated ([ADR-022](../../technical-architecture/adr-022-notes-on-animated-drafts.md), [plan](./plans/draft-notes/master-plan.md)). Built: the draft on this page with notes, approvals and *Update*, tried with a real model ([trial](./test-plans/draft-updates-trial.md)). *Compare*, *Apply new look* and new variants work for a draft too. Making single scenes of a draft again is not built: a run of scenes on a draft makes a new storyboard, and *Create* says so.
+A story that was animated straight from the script is reviewed and changed like a storyboard, and stays animated ([ADR-022](../../technical-architecture/adr-022-notes-on-animated-drafts.md), [plan](./plans/draft-notes/master-plan.md)). Built: the draft on this page with notes, approvals and *Update*, tried with a real model ([trial](./test-plans/draft-updates-trial.md)). *Compare*, *Apply new look* and new variants work for a draft too. Single scenes of a draft can be made again, from *Create* or with *Create again* here; the other scenes stay exactly as they are ([plan](./plans/draft-notes/P5-scene-runs.md)), not yet tried with a real model.
 
 | ID | Criterion | Check | Tested by |
 |---|---|---|---|
@@ -200,7 +200,10 @@ A story that was animated straight from the script is reviewed and changed like 
 | AC-DN-7 | Storyboards of key frames behave as before; their requests to the model are byte-identical | auto | `key-frames-golden-update.test.ts` |
 | AC-DN-8 | *Compare* offers drafts, and names a move that changed between two of them | auto | `storyboard-compare.test.ts`, `compare-view.test.ts` |
 | AC-DN-9 | *Apply new look* on a draft changes colours and font, no picture and no move | auto | `storyboard-look.test.ts`, `new-look.test.ts` |
-| AC-DN-10 | *Create* shows the scenes of a draft as they stand, keeps none of its pictures as key frames, and says which scenes stay without | auto | `create-step.test.ts`, `create-ticks.test.ts`, `scene-ticks.test.ts`, `outlook-words.test.ts`, `storyboard-scenes-run.test.ts` |
+| AC-DN-10 | *Create* shows the scenes of a draft as they stand, animates the ticked ones, and says what the others keep | auto | `create-step.test.ts`, `create-ticks.test.ts`, `outlook-words.test.ts` |
+| AC-DN-11 | With one scene of a draft made again, every frame and move of the other scenes is the same, but for the move into a frame that follows another one now | auto | `key-frames-scene-run-draft.test.ts`, `storyboard-scenes-draft.test.ts` |
+| AC-DN-12 | The new version is an animated draft with the notes and approvals of the kept scenes | auto | `storyboard-scenes-draft.test.ts`, `scenes.test.ts` |
+| AC-DN-13 | A scene that cannot stay as it is is named before anything is paid | auto | `storyboard-scenes-draft.test.ts` |
 
 ## What the code did before
 
