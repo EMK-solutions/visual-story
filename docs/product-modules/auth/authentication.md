@@ -84,7 +84,7 @@ Steps for the owner of the accounts:
 
 1. Create a Supabase project, and apply `supabase/migrations/`.
 2. Copy the settings of `supabase/config.toml`: sign-up on, *Confirm email* on, codes of 8 digits for 600 seconds, and `supabase/templates/code.html` for both the *Confirm signup* and the *Magic link* email. The standard emails hold a link, and no page here confirms a link. Do not copy the local email limits (`max_frequency`, `[auth.rate_limit]`): they are loose on purpose.
-3. Set up an email sender. The built-in one of Supabase is only for tests.
+3. Set up an email sender. The built-in one of Supabase is only for tests. On the free plan Supabase also refuses our email template until an own sender is set (seen on 2026-12-25). Its standard email holds a link and no code, so **nobody can log in on the hosted site before this step**. After it, run `supabase config push` again.
 4. Add the address of the site and `<site>/auth/callback` to the allowed redirect addresses.
 5. For Google and GitHub: create the keys, add them in Supabase, and set `NEXT_PUBLIC_AUTH_PROVIDERS=google,github`.
 6. Set the two `NEXT_PUBLIC_SUPABASE_*` values, and `NEXT_PUBLIC_AUTH_PROVIDERS` if you use it, in the hosting service **before** the build, because the build copies them into the pages.
