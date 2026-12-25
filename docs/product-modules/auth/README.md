@@ -17,9 +17,20 @@ Both apps use the same sign-in, from the public package [`@emk/auth`](https://gi
 
 ## Future features
 
-- Bot protection for the email codes (needs a key from a hosted service)
 - Single sign-on (SAML, OIDC) and a second factor
 - Invitations into a workspace. The shared package `@emk/accounts`, which holds the account tables, will bring them
+
+### Before the site is hosted
+
+None of these is started. The settings to make at that time are in [Before the site is hosted](./authentication.md#before-the-site-is-hosted).
+
+- **Delete an account.** A person deletes the account with its organization, workspaces and content. It needs a release of `@emk/accounts` with a function for it, because two foreign keys stop the deletion today.
+- **Bot protection.** Each new account gets its own monthly credits, so somebody who makes many accounts costs money. It has four parts:
+  1. A check in the log-in form that a browser with a person asks for the code. Supabase supports Cloudflare Turnstile and hCaptcha. `@emk/auth` must pass the token of the check on. To be tested: codes by email, and the log-in with Google and GitHub, which its documentation does not name.
+  2. Limits for codes: per address, per IP address and for the whole project. Supabase has them. Only the values must be chosen, with an own email sender.
+  3. No accounts for throw-away addresses, with the Supabase hook that runs before an account is made.
+  4. Fewer credits at the start, for example until the first payment, and a daily limit for all organizations together that stops paid requests.
+- **A spending limit at each AI provider.** The last protection when all others fail. It is a setting at the provider, no code.
 
 ## Related modules
 

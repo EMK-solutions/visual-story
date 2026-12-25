@@ -96,7 +96,7 @@ Work in this repository before making stories works on a hosted site:
 
 - Stories are files without an owner. Everybody with an account would see and change all of them. The workspace that will own them exists. Still missing: a database table with a `workspace_id` whose rules use `can_edit_workspace_content`, and storage for pictures and sound.
 - `devOnly()` must go, one route at a time. Each route then asks `currentWorkspace()` for the workspace, and never takes its id from the request.
-- Anybody can get an account, and the model calls cost money. The limit for each organization is done ([Credits](#credits)). Still missing: bot protection for the codes. Each new account has its own 3,000 credits, about 3 US dollars, so many accounts cost much.
+- Anybody can get an account, and the model calls cost money. The limit for each organization is done ([Credits](#credits)). Still missing: [bot protection](./README.md#before-the-site-is-hosted). Each new account has its own 3,000 credits, about 3 US dollars, so many accounts cost much.
 - Before a route that costs money is opened: show credits instead of dollars in the studio, take `costUsd` out of its answers, and count its requests with `usageMeter()`. A test fails for a route that does not (`paid-calls.test.ts`).
 
 ## Code
