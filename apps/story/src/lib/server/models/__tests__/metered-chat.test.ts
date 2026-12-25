@@ -82,6 +82,20 @@ describe('createChat', () => {
     expect(costOf(SOL, usage)).toBe(1.657);
   });
 
+  it('books the cache that one answer wrote, and not again for the next', async () => {
+    const { meter, operations } = recordingMeter();
+    const { chat, usage } = createChat(SOL, SCHEMA, meter);
+    for (const cacheWriteTokens of [800, 0]) {
+      ask.mockImplementationOnce(async (request) => {
+        countAnswer(request.usage, SOL, { inputTokens: 1000, outputTokens: 0, cacheWriteTokens });
+        return 'text';
+      });
+      await chat(MESSAGES);
+    }
+    expect(operations.map(({ paid }) => paid)).toEqual([[2400], [2000]]);
+    expect(costOf(SOL, usage)).toBe(0.0044);
+  });
+
   it('pays nothing when the provider was not reached', async () => {
     const { meter, operations } = recordingMeter();
     ask.mockRejectedValueOnce(new ModelError('unreachable', 'Could not reach the OpenAI API.'));

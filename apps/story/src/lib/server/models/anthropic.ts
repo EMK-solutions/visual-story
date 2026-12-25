@@ -45,11 +45,13 @@ function isFreeRefusal({ stop_reason, stop_details, usage }: CountedReply): bool
 export function countAnthropicReply(usage: ModelUsage, model: string, reply: CountedReply): void {
   if (isFreeRefusal(reply)) return;
   const cachedInputTokens = reply.usage?.cache_read_input_tokens ?? 0;
+  const cacheWriteTokens = reply.usage?.cache_creation_input_tokens ?? 0;
   countAnswer(usage, { provider: 'anthropic', model }, {
     // Anthropic's `input_tokens` leaves out both what it wrote to the cache and what it read from it.
-    inputTokens: reply.usage && reply.usage.input_tokens + (reply.usage.cache_creation_input_tokens ?? 0) + cachedInputTokens,
+    inputTokens: reply.usage && reply.usage.input_tokens + cacheWriteTokens + cachedInputTokens,
     outputTokens: reply.usage?.output_tokens,
     cachedInputTokens,
+    cacheWriteTokens,
   });
 }
 

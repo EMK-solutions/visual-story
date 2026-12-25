@@ -62,6 +62,16 @@ describe('long prompts', () => {
     expect(cost(HAIKU, 110_000, 0, 60_000)).toBe(28_000);
   });
 
+  it('counts what was written to the cache at 1.25 times the input price of its length', () => {
+    const write = (choice: ModelChoice, inputTokens: number): number | null => {
+      const total = emptyUsage();
+      countAnswer(total, choice, { inputTokens, outputTokens: 0, cachedInputTokens: 1000, cacheWriteTokens: 8000 });
+      return costMicrosOf(choice, total);
+    };
+    // 1,000 × 4 + 8,000 × 5 + 1,000 × 0.2, then 101,000 × 0.5 + 8,000 × 0.625 + 1,000 × 0.05
+    expect([write(OPUS, 10_000), write(HAIKU, 110_000)]).toEqual([44_200, 55_550]);
+  });
+
   it('never takes several short answers for a long one', () => {
     const total = emptyUsage();
     for (let answer = 0; answer < 3; answer += 1) countAnswer(total, HAIKU, { inputTokens: 40_000, outputTokens: 0 });

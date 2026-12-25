@@ -67,7 +67,7 @@ describe('anthropicChat', () => {
     expect(request.system[0]).toMatchObject({ text: 'Guide text', cache_control: { type: 'ephemeral' } });
     expect(request.messages).toEqual([{ role: 'user', content: 'Brief' }]);
     expect(request.output_config.format.schema.additionalProperties).toBe(false);
-    expect(usage).toEqual({ calls: 1, inputTokens: 550, outputTokens: 20, cachedInputTokens: 400 });
+    expect(usage).toEqual({ calls: 1, inputTokens: 550, outputTokens: 20, cachedInputTokens: 400, cacheWriteTokens: 50 });
   });
 
   it('asks for JSON in words when the schema has a record', async () => {

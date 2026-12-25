@@ -101,7 +101,9 @@ describe('transcribeWav', () => {
   it.each<[string, () => unknown, number[]]>([
     ['words', () => transcribe.mockResolvedValue([{ text: 'Hello', startSeconds: 0, endSeconds: 1 }]), [160]],
     ['no words', () => transcribe.mockResolvedValue([]), [160]],
-    ['an answer that cannot be used', () => transcribe.mockRejectedValue(new TranscribeError('bad-reply', 'no times')), [160]],
+    ['an answer that cannot be used', () => transcribe.mockRejectedValue(new TranscribeError('bad-reply', 'no times', true)), [160]],
+    ['an incomplete answer', () => transcribe.mockRejectedValue(new TranscribeError('failed', 'incomplete', true)), [160]],
+    ['an error of the service', () => transcribe.mockRejectedValue(new TranscribeError('failed', 'error 503')), []],
     ['a timeout', () => transcribe.mockRejectedValue(new TranscribeError('timeout', 'slow')), []],
   ])('counts 3 seconds of sound after %s', async (_name, arrange, paid) => {
     arrange();

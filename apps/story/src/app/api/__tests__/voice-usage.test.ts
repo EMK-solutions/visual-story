@@ -2,11 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { voiceRunOf } from '@/lib/server/voice-run';
 import { base64Of, speechReply, tone24k, wavOf } from '@/lib/server/speak/__tests__/sound24k';
 import { encodeSamples, VOICE_SAMPLE_RATE } from '@/lib/wav';
-import { VOICE_ROUTES } from './paid-routes';
+import { generateVoiceOf, VOICE_ROUTES } from './paid-routes';
 
 /** Every route of the voice, with the real meter: only the account, the database, the service and the files are fakes. */
 
-const mocks = vi.hoisted(() => ({ access: vi.fn(), createBillingClient: vi.fn(), count: vi.fn(), fetch: vi.fn(), savedWords: vi.fn(), writeScript: vi.fn(), sound: vi.fn() }));
+const mocks = vi.hoisted(() => ({ access: vi.fn(), createBillingClient: vi.fn(), count: vi.fn(), fetch: vi.fn(), savedWords: vi.fn(), writeScript: vi.fn(), sound: vi.fn(), scenes: vi.fn() }));
 vi.mock('@emk/auth/server/create-auth-server-client', () => ({
   createAuthServerClient: () => ({ rpc: mocks.access, auth: { getUser: async () => ({ data: { user: { id: 'person' } }, error: null }) } }),
 }));
@@ -31,9 +31,10 @@ vi.mock('@/lib/server/story-voices', () => ({
 }));
 vi.mock('@/lib/server/storyboards', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/server/storyboards')>()),
-  readStoryboard: async () => ({ scenes: [{ id: 'scene-a', title: 'Light', shows: '', speech: 'The lantern hangs outside.' }] }),
+  readStoryboard: async () => ({ scenes: mocks.scenes() }),
 }));
 
+const sceneOf = (id: string) => ({ id, title: 'Light', shows: '', speech: 'The lantern hangs outside.' });
 const GENERATE = 'storyboards/[id]/voice/generate';
 const ONE_REQUEST = VOICE_ROUTES.filter(([name]) => name !== GENERATE);
 const routeOf = (name: string) => VOICE_ROUTES.find(([route]) => route === name)?.[1] ?? expect.unreachable();
@@ -56,6 +57,7 @@ beforeEach(() => {
   vi.stubGlobal('fetch', mocks.fetch);
   for (const mock of Object.values(mocks)) mock.mockReset();
   mocks.createBillingClient.mockReturnValue({ rpc: mocks.count });
+  mocks.scenes.mockReturnValue([sceneOf('scene-a')]);
   mocks.savedWords.mockResolvedValue(null);
   mocks.sound.mockResolvedValue(new Uint8Array(encodeSamples(new Int16Array(3 * VOICE_SAMPLE_RATE).fill(7))));
   mocks.count.mockImplementation(async (name: string) => (name === 'reserve_usage' ? reservation(true, 1000) : { data: 1000, error: null }));
@@ -145,6 +147,18 @@ describe('the credits of a voice', () => {
     const booked = mocks.count.mock.calls.filter(([name]) => name === 'settle_usage').map(([, args]) => args.p_details.model);
     expect(booked).toEqual(['gemini-3.8-flash-tts', 'gemini-transcribe-1', 'gemini-transcribe-1']);
   });
+
+  it('counts the voice of each scene when the service speaks for too long', async () => {
+    const ids = ['scene-a', 'scene-b', 'scene-c', 'scene-d', 'scene-e'];
+    mocks.scenes.mockReturnValue(ids.map(sceneOf));
+    const data = base64Of(wavOf(new Int16Array(301 * 24_000), 24_000));
+    mocks.fetch.mockImplementation(async () => Response.json(speechReply(data)));
+    expect((await generateVoiceOf(ids)).status).toBe(202);
+    await vi.waitFor(() => expect(voiceRunOf('parcel-1a2b3c')?.status).toBe('done'), { timeout: 20_000 });
+    expect(voiceRunOf('parcel-1a2b3c')?.failed).toHaveLength(5);
+    const booked = mocks.count.mock.calls.filter(([name]) => name === 'settle_usage').map(([, args]) => [args.p_credits, args.p_cost_micros]);
+    expect(booked).toEqual(ids.map(() => [136, 135_450]));
+  }, 30_000);
 
   it('ends the run at the limit with the sentence', async () => {
     mocks.count.mockResolvedValue(reservation(false, 5));

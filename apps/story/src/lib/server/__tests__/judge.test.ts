@@ -113,7 +113,7 @@ describe('visionFor', () => {
     });
     const usage = emptyUsage();
     await visionFor({ provider: 'anthropic', model: 'claude-opus-5-5' }, usage, FREE_METER)('prompt', []);
-    expect(usage).toEqual({ calls: 1, inputTokens: 550, outputTokens: 20, cachedInputTokens: 400 });
+    expect(usage).toEqual({ calls: 1, inputTokens: 550, outputTokens: 20, cachedInputTokens: 400, cacheWriteTokens: 50 });
   });
 
   it('takes the OpenAI input as it is, the cached part included', async () => {

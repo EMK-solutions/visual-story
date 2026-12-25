@@ -28,7 +28,7 @@ async function countedWords(bytes: Uint8Array, seconds: number, meter: UsageMete
       paid(micros);
       return words;
     } catch (error) {
-      if (error instanceof TranscribeError && error.kind === 'bad-reply') paid(micros);
+      if (error instanceof TranscribeError && error.isAnswered) paid(micros);
       throw error;
     }
   });

@@ -30,7 +30,7 @@ export interface ProviderEntry {
   models: readonly CatalogModel[];
 }
 
-// Left out: the surcharge for writing to the cache (1.25 times the input price). `mostMicrosOf` counts it.
+// Writing to the cache costs 1.25 times the input price (`CACHE_WRITE_FACTOR` in model-cost.ts).
 const ANTHROPIC_PRICES = 'platform.claude.com/docs/en/about-claude/pricing, read 2026-12-24';
 const OPENAI_PRICES = 'developers.openai.com/api/docs/pricing, read 2026-12-24';
 const HAIKU_LONG_ABOVE = 100_000;

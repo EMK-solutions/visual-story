@@ -50,10 +50,12 @@ const VOICE_ID = 'parcel-1a2b3c';
 const post = (body: Body) => new NextRequest('http://localhost/api/voice', { method: 'POST', body: JSON.stringify(body) });
 const ofRecording = { params: Promise.resolve({ id: VOICE_ID, recordingId: 'r1' }) };
 
+export const generateVoiceOf = (sceneIds: readonly string[]): Promise<Response> => makeVoice(post({ voice: 'Charon', sceneIds, recordingsMade: 0 }), ofRecording);
+
 /** Every route that asks for a voice or for the words of a sound, and a request that it takes. */
 export const VOICE_ROUTES: [string, () => Promise<Response>][] = [
   ['speak', () => speak(post({ name: 'lantern', text: 'The lantern hangs outside.' }))],
   ['transcribe', () => transcribe(post({ name: 'lantern' }))],
-  ['storyboards/[id]/voice/generate', () => makeVoice(post({ voice: 'Charon', sceneIds: ['scene-a'], recordingsMade: 0 }), ofRecording)],
+  ['storyboards/[id]/voice/generate', () => generateVoiceOf(['scene-a'])],
   ['storyboards/[id]/voice/recordings/[recordingId]/transcribe', () => transcribeRecording(post({}), ofRecording)],
 ];

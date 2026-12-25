@@ -19,6 +19,8 @@ export interface TokenCounts {
   outputTokens: number;
   /** The part of `inputTokens` served from a prompt cache, when the provider reports it. */
   cachedInputTokens: number;
+  /** The part of `inputTokens` that was written to a prompt cache at a higher price. Only Anthropic reports it. */
+  cacheWriteTokens?: number;
 }
 
 /** Token counts summed over every call of one agent request (retries included). */
@@ -40,6 +42,7 @@ export function addUsage(total: ModelUsage, call: Partial<TokenCounts>): void {
   total.inputTokens += call.inputTokens ?? 0;
   total.outputTokens += call.outputTokens ?? 0;
   total.cachedInputTokens += call.cachedInputTokens ?? 0;
+  if (call.cacheWriteTokens) total.cacheWriteTokens = (total.cacheWriteTokens ?? 0) + call.cacheWriteTokens;
 }
 
 export type ModelErrorKind = 'no-key' | 'rate-limit' | 'refused' | 'unreachable' | 'bad-reply' | 'failed';

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { readVoiceWav, VOICE_SAMPLE_RATE } from '@/lib/wav';
+import { readVoiceWav } from '@/lib/wav';
 import { googleSpeech } from '../google';
 import { speakText } from '../index';
 import { recordingMeter } from '../../usage/__tests__/recording-meter';
@@ -24,11 +24,6 @@ describe('speakText', () => {
     expect(durationSeconds).toBeCloseTo(3, 3);
   });
 
-  it('refuses more than 5 minutes', async () => {
-    vi.spyOn(googleSpeech, 'speak').mockResolvedValue(new Float32Array(Math.round(300.2 * VOICE_SAMPLE_RATE)));
-    await expect(speakText('Hello.', 'Sulafat', FREE_METER)).rejects.toMatchObject({ kind: 'bad-reply' });
-  });
-
   it('refuses an empty sound', async () => {
     vi.spyOn(googleSpeech, 'speak').mockResolvedValue(new Float32Array(0));
     await expect(speakText('Hello.', 'Sulafat', FREE_METER)).rejects.toBeInstanceOf(SpeakError);
@@ -47,14 +42,39 @@ describe('speakText', () => {
 
   const REQUEST = { feature: 'voice', mostMicros: 135_000, details: { provider: 'google', model: 'gemini-3.8-flash-tts' } };
 
-  it.each([
-    [20, 9000],
-    [300.2, 135_090],
-  ])('counts a sound of %d seconds, also one that is too long', async (seconds, micros) => {
-    vi.spyOn(googleSpeech, 'speak').mockResolvedValue(new Float32Array(seconds * VOICE_SAMPLE_RATE));
+  /** What the service answers, up to what the meter gets: only `fetch` is a fake. */
+  async function countedAfter(response: Response): Promise<{ kind: string; paid: number[] }> {
+    vi.stubEnv('GEMINI_API_KEY', 'invented-key');
+    vi.stubGlobal('fetch', vi.fn(async () => response));
     const { meter, operations } = recordingMeter();
-    await speakText('Hello.', 'Sulafat', meter).catch(() => undefined);
-    expect(operations).toEqual([{ request: REQUEST, paid: [micros] }]);
+    const kind = await speakText('Hello.', 'Sulafat', meter).then(
+      () => 'a voice',
+      (error: unknown) => (error instanceof SpeakError ? error.kind : 'another error'),
+    );
+    expect(operations.map(({ request }) => request)).toEqual([REQUEST]);
+    return { kind, paid: operations[0].paid };
+  }
+  const soundOf = (seconds: number) => speechReply(base64Of(wavOf(new Int16Array(seconds * 24_000), 24_000)));
+
+  it.each([
+    [20, 'a voice', 9000],
+    [300.2, 'bad-reply', 135_090],
+    [301, 'bad-reply', 135_450],
+    [600, 'bad-reply', 270_000],
+  ])('counts a sound of %d seconds, also one that is too long', async (seconds, kind, micros) => {
+    expect(await countedAfter(Response.json(soundOf(seconds)))).toEqual({ kind, paid: [micros] });
+  });
+
+  it.each<[string, () => Response, string, number[]]>([
+    ['an incomplete answer with a sound', () => Response.json({ ...soundOf(20), status: 'incomplete' }), 'failed', [9000]],
+    ['an incomplete answer without one', () => Response.json({ status: 'incomplete' }), 'failed', [135_000]],
+    ['an answer that is not JSON', () => new Response('no JSON'), 'bad-reply', [135_000]],
+    ['an answer without a sound', () => Response.json({ status: 'completed', steps: [] }), 'bad-reply', [135_000]],
+    ['a sound that cannot be read', () => Response.json(speechReply('AAAA')), 'bad-reply', [135_000]],
+    ['an answer that says it failed', () => Response.json({ status: 'failed' }), 'failed', []],
+    ['an error of the service', () => new Response('busy', { status: 503 }), 'failed', []],
+  ])('counts the known seconds, else the most, of an answer it cannot use: %s', async (_name, response, kind, paid) => {
+    expect(await countedAfter(response())).toEqual({ kind, paid });
   });
 
   it('pays nothing after a timeout', async () => {

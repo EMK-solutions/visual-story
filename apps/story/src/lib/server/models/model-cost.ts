@@ -18,24 +18,28 @@ type TokenPrices = Pick<ModelPrice, 'input' | 'cachedInput' | 'output'>;
 
 const pricesFor = (price: ModelPrice, inputTokens: number): TokenPrices => (price.long && inputTokens > price.long.above ? price.long : price);
 
-const plus = (a: TokenCounts, b: TokenCounts, factor = 1): TokenCounts => ({
-  inputTokens: a.inputTokens + factor * b.inputTokens,
-  outputTokens: a.outputTokens + factor * b.outputTokens,
-  cachedInputTokens: a.cachedInputTokens + factor * b.cachedInputTokens,
-});
+function plus(a: TokenCounts, b: TokenCounts, factor = 1): TokenCounts {
+  const cacheWriteTokens = (a.cacheWriteTokens ?? 0) + factor * (b.cacheWriteTokens ?? 0);
+  return {
+    inputTokens: a.inputTokens + factor * b.inputTokens,
+    outputTokens: a.outputTokens + factor * b.outputTokens,
+    cachedInputTokens: a.cachedInputTokens + factor * b.cachedInputTokens,
+    ...(cacheWriteTokens === 0 ? {} : { cacheWriteTokens }),
+  };
+}
 
 const NO_TOKENS: TokenCounts = { inputTokens: 0, outputTokens: 0, cachedInputTokens: 0 };
 
 /** Adds the counts of one answer, and notes whether it costs the prices for a long prompt or came without counts. */
 export function countAnswer(usage: ModelUsage, choice: ModelChoice, call: Partial<TokenCounts>): void {
   addUsage(usage, call);
-  const { inputTokens, outputTokens, cachedInputTokens = 0 } = call;
+  const { inputTokens, outputTokens, cachedInputTokens = 0, cacheWriteTokens } = call;
   if (inputTokens === undefined || outputTokens === undefined) {
     usage.uncounted = (usage.uncounted ?? 0) + 1;
     return;
   }
   const above = priceOf(choice)?.long?.above ?? Infinity;
-  if (inputTokens > above) usage.long = plus(usage.long ?? NO_TOKENS, { inputTokens, outputTokens, cachedInputTokens });
+  if (inputTokens > above) usage.long = plus(usage.long ?? NO_TOKENS, { inputTokens, outputTokens, cachedInputTokens, cacheWriteTokens });
 }
 
 /** What was added to `before` until `now`. */
@@ -48,8 +52,9 @@ export function usageSince(before: ModelUsage, now: ModelUsage): ModelUsage {
   };
 }
 
-function microsAt({ input, cachedInput, output }: TokenPrices, { inputTokens, outputTokens, cachedInputTokens }: TokenCounts): number {
-  return (inputTokens - cachedInputTokens) * input + cachedInputTokens * (cachedInput ?? input) + outputTokens * output;
+function microsAt({ input, cachedInput, output }: TokenPrices, { inputTokens, outputTokens, cachedInputTokens, cacheWriteTokens = 0 }: TokenCounts): number {
+  const cacheWriteMicros = cacheWriteTokens * input * (CACHE_WRITE_FACTOR - 1);
+  return (inputTokens - cachedInputTokens) * input + cachedInputTokens * (cachedInput ?? input) + cacheWriteMicros + outputTokens * output;
 }
 
 /** The cost with its fraction, or null when the model has no price in the catalog. */

@@ -22,23 +22,29 @@ const MESSAGES = {
 const replySchema = z.looseObject({ status: z.string().optional() });
 const audioSchema = z.looseObject({ type: z.literal('audio'), data: z.string() });
 
-function badReply(): SpeakError {
-  return new SpeakError('bad-reply', MESSAGES.badReply);
+const badReply = (): SpeakError => new SpeakError('bad-reply', MESSAGES.badReply, {});
+
+/** The first audio content with text data, of any length: the caller counts its seconds before it refuses a long one. Null when it cannot be read. */
+function soundIn(reply: unknown): Int16Array | null {
+  for (const content of contentOf(reply)) {
+    const audio = audioSchema.safeParse(content);
+    if (!audio.success) continue;
+    const read = readWav(new Uint8Array(Buffer.from(audio.data.data, 'base64')), SOURCE_RATE, Infinity);
+    return read.ok ? read.sound.samples : null;
+  }
+  return null;
 }
 
-/** The 24 kHz sound of an answer: the first audio content with text data. Exported for its tests. */
+/** The 24 kHz sound of an answer. Exported for its tests. */
 export function soundFromReply(reply: unknown): Int16Array {
   const parsed = replySchema.safeParse(reply);
   if (!parsed.success) throw badReply();
-  if (parsed.data.status !== undefined && parsed.data.status !== 'completed') throw new SpeakError('failed', MESSAGES.failed);
-  for (const content of contentOf(parsed.data)) {
-    const audio = audioSchema.safeParse(content);
-    if (!audio.success) continue;
-    const read = readWav(new Uint8Array(Buffer.from(audio.data.data, 'base64')), SOURCE_RATE);
-    if (!read.ok) throw badReply();
-    return read.sound.samples;
-  }
-  throw badReply();
+  const { status = 'completed' } = parsed.data;
+  if (status === 'failed') throw new SpeakError('failed', MESSAGES.failed);
+  const sound = soundIn(parsed.data);
+  if (status !== 'completed') throw new SpeakError('failed', MESSAGES.failed, sound === null ? {} : { seconds: sound.length / SOURCE_RATE });
+  if (sound === null) throw badReply();
+  return sound;
 }
 
 function speakError(error: GoogleRequestError): SpeakError {
