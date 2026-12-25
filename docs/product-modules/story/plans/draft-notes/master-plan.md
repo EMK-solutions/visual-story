@@ -80,3 +80,4 @@ By the product owner, 2026-12-25: all six as recommended. See [ADR-022](../../..
 - 2026-12-25 P2 done: merge, checks, comparison and request for drafts; tried with invented answers only, no model call.
 - 2026-12-25 P1 and P2 checked again: moves are compared within the tolerances of a still, hidden places of a panel's parts count, a note on motion written on a part is not listed as *to check*, a draft that begins with a reveal opens on its whole first frame.
 - 2026-12-25 P3 built: *Update* on a draft, tried with invented answers in tests and in the browser. No model call yet.
+- 2026-12-25 P3 reviewed: five findings, all fixed. 966 invented changes to 27 stored answers were tried again: none of the 548 that were accepted changes a fixed move.

@@ -127,6 +127,21 @@ describe('moves in the comparison', () => {
     expect(notesToCheck(base, after, { request: onPart, fixed, notApplied: [] })).toEqual(['N1']);
   });
 
+  it('takes a move resent with its defaults written out for the same', () => {
+    const [first, ...rest] = movesOf(answer);
+    const { ease: _ease, path: _path, via: _via, ...bare } = first as Json;
+    const side = (move: Json) => sideOf({ ...answer, transitions: [move, ...rest] });
+    const full = { ...bare, ease: 'settle', path: 'straight', via: [] };
+    expect(compareKeyFrames(side(bare), side(full), options).frames.every(({ change }) => change === 'same')).toBe(true);
+  });
+
+  it('keeps the move of the base when one is sent without an id', () => {
+    const { id: _id, ...nameless } = movesOf(answer)[1] as Json;
+    const { answer: result, faults } = mergeUpdateAnswer(answer, { transitions: [{ ...nameless, durationSeconds: 3 }] }, { isDraft: true });
+    expect(faults).toHaveLength(1);
+    expect(movesOf(result as Json)[1]).toEqual(movesOf(answer)[1]);
+  });
+
   it('counts no move that only the engine changed as carrying out a note', () => {
     const comparison = compareKeyFrames(base, sideOf(merged(goodChanges)), options);
     expect(withoutEngineMoves(comparison, answer, merged(goodChanges)).frames[2]?.change).toBe('changed');

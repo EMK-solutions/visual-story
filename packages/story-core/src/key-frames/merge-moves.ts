@@ -41,7 +41,8 @@ const defaultMove = (from: string, to: string): Json => ({ id: `move-${from}-${t
  */
 export function withPlayedMoves(base: Json, merged: Json, sent: unknown): Json {
   const sentIds = new Set(recordsOf(sent).map((move) => move.id));
-  const sentPairs = new Set(recordsOf(sent).map(keyOf));
+  // One without an id was not merged, so it takes the place of nothing.
+  const sentPairs = new Set(recordsOf(sent).filter((move) => typeof move.id === 'string').map(keyOf));
   const pairs = pairsOf(merged);
   const played = new Set(pairs.map(([from, to]) => pairKey(from, to)));
   const stale = new Set(pairsOf(base).map(([from, to]) => pairKey(from, to)).filter((key) => !played.has(key)));

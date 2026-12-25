@@ -1,4 +1,5 @@
 import {
+  capFaults,
   compareKeyFrames,
   fixedFrameFaults,
   fixedInputOf,
@@ -7,9 +8,11 @@ import {
   keyFramesChanged,
   keyFramesUpdateRequest,
   mergeUpdateAnswer,
+  newFaults,
   noteOriginFaults,
   notesToCheck,
   parseAnswer,
+  silenceBefore,
   splitUpdateAnswer,
   updateRequestFaults,
   withoutStagings,
@@ -275,12 +278,16 @@ function checkMerged({ run, base }: UpdatePlan, answer: unknown): { project: Pro
 
 /**
  * The faults an update has to answer for. A draft can be older than some checks: a fault its base has as well would
- * be sent back in every round, also when it is in a frame that must not change, so it is left out.
+ * be sent back in every round, also when it is in a frame that must not change, so it is left out. So is a silence
+ * before a frame with a note of its own: a slower move into it is what the author can ask for. And one before a frame
+ * that came back the same, move and all: the clock's rounding alone can carry it over the limit.
  */
-function faultsToSend(plan: UpdatePlan, base: unknown, faults: readonly string[]): string[] {
+function faultsToSend(plan: UpdatePlan, base: unknown, faults: readonly string[], { frames }: KeyFramesComparison): string[] {
   if (!isDraftPlan(plan) || faults.length === 0) return [...faults];
-  const standing = new Set(checkMerged(plan, base).faults);
-  return faults.filter((fault) => !standing.has(fault));
+  const noted = plan.request.notes.flatMap(({ scope, target = '' }) => (scope === 'frame' ? [target] : []));
+  const isLeftOut = new Set([...noted, ...frames.filter(({ change }) => change === 'same').map(({ frameId }) => frameId)]);
+  const asked = faults.filter((fault) => !isLeftOut.has(silenceBefore(fault)?.replace(/--step-\d+$/, '') ?? ''));
+  return capFaults(newFaults(checkMerged(plan, base).faults, asked));
 }
 
 /** The model answers with its changes: they are merged into the base (never into an earlier answer of the run), and the checks see the whole storyboard. */
@@ -308,7 +315,7 @@ function readUpdate(plan: UpdatePlan, answer: string): Reading {
     notApplied: split.notApplied,
     answerFaults,
     answerText: JSON.stringify(merged.answer),
-    checked: { project: checked.project, sheet: checked.sheet, faults: faultsToSend(plan, base, checked.faults) },
+    checked: { project: checked.project, sheet: checked.sheet, faults: faultsToSend(plan, base, checked.faults, compared) },
     fixedFaults: fixedFrameFaults(plan.base, after, plan.fixed, { ...options, isWrittenAlike }),
     ignored,
     toCheck: notesToCheck(plan.base, after, { request: plan.request, fixed: plan.fixed, notApplied }, options),

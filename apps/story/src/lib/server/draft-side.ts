@@ -3,6 +3,7 @@ import {
   parseAnswer,
   splitUpdateAnswer,
   withColourSlots,
+  withKeptAnchors,
   withoutStagings,
   withStagings,
   type FreeSegment,
@@ -27,6 +28,12 @@ export interface DraftSide extends KeyFramesSide {
 
 export type DraftCheckOptions = Omit<V3CheckOptions, 'theme'>;
 
+/** The anchors an answer writes itself, by element id. */
+function writtenAnchors(answer: unknown): Map<unknown, unknown> {
+  const elements = typeof answer === 'object' && answer !== null && 'elements' in answer && Array.isArray(answer.elements) ? (answer.elements as unknown[]) : [];
+  return new Map(elements.flatMap((one) => (typeof one === 'object' && one !== null && 'id' in one && 'anchor' in one ? [[one.id, one.anchor] as const] : [])));
+}
+
 /**
  * The base answer without `notApplied` and layouts, assembled again; its elements keep the colours of the
  * `stored` project. Unthemed, as a storyboard's base. Null when it cannot be assembled.
@@ -40,7 +47,7 @@ export function draftSide(answer: string | null, segments: readonly FreeSegment[
   const requirePanelTypes = strict.project !== null;
   const project = strict.project ?? checkV3Value(rest, segments, STORY_ID, { ...options, requirePanelTypes: false }).project;
   if (project === null) return null;
-  const coloured = withColourSlots(stored, project);
+  const coloured = withKeptAnchors(stored, withColourSlots(stored, project));
   return { project: coloured, sheet: draftSheet(coloured, rest), answerText: JSON.stringify(rest), requirePanelTypes };
 }
 
@@ -50,10 +57,11 @@ export interface DraftCheck {
   faults: string[];
 }
 
-/** A merged answer (`mergeUpdateAnswer` with `isDraft`) checked against the base it came from. */
-export function checkDraftValue(base: Pick<DraftSide, 'project' | 'requirePanelTypes'>, answer: unknown, segments: readonly FreeSegment[], options: V3CheckOptions = {}): DraftCheck {
-  const { project, faults } = checkV3Value(answer, segments, STORY_ID, { ...options, requirePanelTypes: base.requirePanelTypes });
+/** A merged answer (`mergeUpdateAnswer` with `isDraft`) checked against the base it came from. The faults are uncapped. */
+export function checkDraftValue(base: Pick<DraftSide, 'project' | 'answerText' | 'requirePanelTypes'>, answer: unknown, segments: readonly FreeSegment[], options: V3CheckOptions = {}): DraftCheck {
+  const { project, faults } = checkV3Value(answer, segments, STORY_ID, { ...options, requirePanelTypes: base.requirePanelTypes, isUncapped: true });
   if (project === null) return { project: null, sheet: null, faults };
-  const coloured = withColourSlots(base.project, project);
+  const [was, is] = [writtenAnchors(parseAnswer(base.answerText)), writtenAnchors(answer)];
+  const coloured = withKeptAnchors(base.project, withColourSlots(base.project, project), (id) => was.get(id) !== is.get(id));
   return { project: coloured, sheet: draftSheet(coloured, answer), faults };
 }

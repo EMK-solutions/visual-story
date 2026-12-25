@@ -39,16 +39,58 @@ function hiddenPlaces(from: Snapshot, to: Snapshot, keyOf: (id: string) => strin
 const shownInPlay = (project: Project): string[] =>
   project.story.sceneIds.flatMap((sceneId) => (project.story.scenes[sceneId]?.beats ?? []).map((beat) => beat.snapshotId));
 
+/** The move the player plays between two snapshots: the first written for the pair (`timeline.ts`). */
+const playedMove = (project: Project, from: string, to: string): Transition | undefined =>
+  project.story.transitions.find((one) => one.fromSnapshotId === from && one.toSnapshotId === to);
+
+/** The stills a move plays through, its two ends included. */
+const stillsOf = (project: Project, from: string, to: string): Snapshot[] =>
+  [from, ...(playedMove(project, from, to)?.via ?? []).map((stop) => stop.snapshotId), to].flatMap((id) => project.story.snapshots.find((one) => one.id === id) ?? []);
+
+/** The elements seen in a move during which the camera changes: only there an element anchored to the view plays otherwise. */
+function seenUnderCamera(stills: readonly Snapshot[]): Set<string> {
+  const [first] = stills;
+  if (stills.every((one) => sameMove(one.camera, first?.camera))) return new Set();
+  return new Set(stills.flatMap((one) => Object.entries(one.states).flatMap(([id, state]) => (state.opacity > SEEN ? [id] : []))));
+}
+
+/** The elements that stand still on screen while the camera of this move changes. */
+function anchoredIn(project: Project, from: string, to: string, keyOf: (id: string) => string): Record<string, true> {
+  const seen = seenUnderCamera(stillsOf(project, from, to));
+  return Object.fromEntries(project.story.elements.flatMap((element) => (element.anchor === 'view' && seen.has(element.id) ? [[keyOf(element.id), true] as const] : [])));
+}
+
+/**
+ * The engine anchors a header to the view by the camera moves of the whole story (`areas/anchor-fields.ts`), so a camera
+ * change in one frame can take the anchor away in every other move. An element keeps the anchor it had in `from`
+ * wherever a camera move that is still there shows it; one whose anchor the answers write (`isWritten`) is left alone.
+ * Pure; `to` itself when nothing changed.
+ */
+export function withKeptAnchors(from: Project, to: Project, isWritten: (elementId: string) => boolean = () => false): Project {
+  const shown = shownInPlay(to);
+  const kept = shown.slice(1).flatMap((id, index): Set<string>[] => {
+    const [was, is] = [from, to].map((project) => stillsOf(project, shown[index] as string, id));
+    const isSame = was !== undefined && is !== undefined && was.length === is.length && was.every((one, at) => sameMove(one.camera, is[at]?.camera));
+    return isSame ? [seenUnderCamera(is)] : [];
+  });
+  const before = new Map(from.story.elements.map((element) => [element.id, element]));
+  let isChanged = false;
+  const elements = to.story.elements.map((element) => {
+    const old = before.get(element.id);
+    if (old === undefined || old.anchor === element.anchor || isWritten(element.id) || !kept.some((seen) => seen.has(element.id))) return element;
+    isChanged = true;
+    const { anchor: _anchor, ...rest } = element;
+    return old.anchor === undefined ? rest : { ...rest, anchor: old.anchor };
+  });
+  return isChanged ? { ...to, story: { ...to.story, elements } } : to;
+}
+
 export interface FrameMoves {
   /** By the frame the move comes from. */
   into: Map<string, unknown>;
   /** The steps of the frame's reveal and the moves between them; null without one. */
   reveal: unknown;
 }
-
-/** The move the player plays between two snapshots: the first written for the pair (`timeline.ts`). */
-const playedMove = (project: Project, from: string, to: string): Transition | undefined =>
-  project.story.transitions.find((one) => one.fromSnapshotId === from && one.toSnapshotId === to);
 
 /** `keyOf`: the name an element is matched by. Values are plain, to compare by value. */
 export function movesInto(project: Project, frameId: string, keyOf: (id: string) => string): FrameMoves {
@@ -61,10 +103,12 @@ export function movesInto(project: Project, frameId: string, keyOf: (id: string)
     if (from === undefined || from === to || frameOfStep(to) !== frameId) return;
     const move = playedMove(project, from, to);
     const { id: _id, fromSnapshotId: _from, toSnapshotId: _to, timing, ...rest } = move ?? ({} as Partial<Transition>);
-    const played = { ...rest, ...(timing === undefined ? {} : { timing: renamed(timing, keyOf) }) };
+    // What the player fills in for a field left out (`timeline.ts`) is the same move.
+    const filled = move === undefined ? rest : { ...rest, ease: move.ease ?? 'settle', path: move.path ?? 'straight', via: move.via ?? [] };
+    const played = { ...filled, ...(timing === undefined ? {} : { timing: renamed(timing, keyOf) }) };
     if (frameOfStep(from) === frameId) {
       const still = stills.get(from);
-      steps.set(`${from}>${to}`, { move: played, picture: still === undefined ? null : picture(still, keyOf) });
+      steps.set(`${from}>${to}`, { move: played, anchored: anchoredIn(project, from, to, keyOf), picture: still === undefined ? null : picture(still, keyOf) });
       return;
     }
     const start = stills.get(from);
@@ -73,7 +117,7 @@ export function movesInto(project: Project, frameId: string, keyOf: (id: string)
       const still = stills.get(stop.snapshotId);
       return still === undefined ? null : picture(still, keyOf);
     });
-    into.set(frameOfStep(from), { move: played, via, hidden: start === undefined || end === undefined ? {} : hiddenPlaces(start, end, keyOf) });
+    into.set(frameOfStep(from), { move: played, anchored: anchoredIn(project, from, to, keyOf), via, hidden: start === undefined || end === undefined ? {} : hiddenPlaces(start, end, keyOf) });
   });
   return { into, reveal: steps.size === 0 ? null : Object.fromEntries(steps) };
 }

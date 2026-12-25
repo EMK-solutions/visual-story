@@ -368,7 +368,7 @@ export { templateCopyId } from './free/templates';
 export { readRenamedField } from './free/aliases';
 export type { FieldRead, RenamedField } from './free/aliases';
 export type { ExpandedScene } from './free/helpers';
-export { capFaults, freeFaults } from './free/faults';
+export { capFaults, freeFaults, newFaults, silenceBefore } from './free/faults';
 export { ELEMENT_FIELDS, SNAPSHOT_FIELDS, TRANSITION_FIELDS } from './free/fields';
 export { answerTextFields, withTextEdits } from './free/text-fields';
 export type { AnswerTextField, TextEdits, TextFieldScope } from './free/text-fields';
@@ -407,7 +407,7 @@ export { fixedInputOf, keyFramesChanged, ignoredNotes, keyFramesUpdateRequest, n
 export type { EarlierNote, NotAppliedNote, UpdateNote, UpdateNoteScope, UpdateRequest } from './key-frames/update';
 export { mergeUpdateAnswer } from './key-frames/merge';
 export { withColourSlots } from './key-frames/colour-slots';
-export { writtenMoveInto } from './key-frames/moves';
+export { withKeptAnchors, writtenMoveInto } from './key-frames/moves';
 export type { MergedUpdate } from './key-frames/merge';
 // Runs of scenes (SS P5): scenes out of a storyboard, new ones in
 export { keptSceneFits, newAnswerSceneId, sceneRunDrift, sceneRunOf } from './key-frames/scene-run';

@@ -1,4 +1,6 @@
 // @vitest-environment node
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { DRAFT_UPDATE, type Project } from '@visual-flow/story-core';
 import { describe, expect, it } from 'vitest';
 import { newStoryboard, newVersionSchema, type StoryboardDoc, type StoryboardScene, type StoryboardVersion } from '@/lib/storyboard-doc';
@@ -129,11 +131,45 @@ describe('checkUpdateAnswer of a draft', () => {
     expect(faults[0]).toContain('"odder"');
   });
 
+  it('does not ask to undo a slower move that a note asked for', () => {
+    const slow = (answer.transitions as Json[]).filter((one) => one.toSnapshotId === 'p3').map((one) => ({ ...one, durationSeconds: 4 }));
+    const { value, faults } = check({ transitions: slow, notApplied: [] });
+    expect(value).not.toBeNull();
+    expect(faults).toEqual([]);
+    const story = planOf(draftDoc({ approvals: [], notes: withNote([], 'v1', { scope: 'story' }, 'Calmer', NOW) }));
+    expect(check({ transitions: slow, notApplied: [] }, story).faults).toEqual([expect.stringMatching(/^Silence of/)]);
+  });
+
   it('stops when nothing changed and the note is listed with its reason', () => {
     const plan = planOf();
     const listed = JSON.stringify({ notApplied: [{ note: 'N1', partly: false, reason: 'It is slow already.' }] });
     expect(checkUpdateAnswer(plan, listed)).toEqual({ value: null, faults: [] });
     expect(stoppedNotApplied(plan, listed)).toMatchObject([{ reason: 'It is slow already.' }]);
+  });
+});
+
+describe('an update of a stored draft whose header stands still while the camera moves', () => {
+  const read = (name: string): string => readFileSync(path.join(__dirname, '../../../../frame-areas', name), 'utf8');
+  const project = JSON.parse(read('fa-keep-goal.project.json')) as Project;
+  const texts = project.speech.segments.map(({ text }) => text);
+  const goal = JSON.parse(read('fa-keep-goal.answer.json')) as { snapshots: Json[]; elements: Json[] };
+  const version: StoryboardVersion = { ...VERSION, input: { ...VERSION.input, script: { segments: texts } } };
+  const plan = planOf(draftDoc({ scenes: [], versions: [version], approvals: [], notes: withNote([], 'v1', { scope: 'frame', target: 'p1' }, 'Closer', NOW) }), { version, answer: JSON.stringify(goal), project });
+  const camera = project.story.snapshots[0]?.camera ?? { x: 0, y: 0, width: project.frame.designWidth, height: project.frame.designHeight };
+  const closer = { ...goal.snapshots[0], camera: { ...camera, width: camera.width * 0.8, height: camera.height * 0.8 } };
+  const anchorOf = (made: Project | undefined): unknown => made?.story.elements.find(({ id }) => id === 'goal')?.anchor;
+
+  it('keeps it standing in the other moves when the camera of the noted frame changes', () => {
+    expect(anchorOf(plan.base.project)).toBe('view');
+    const { value } = check({ snapshots: [closer], notApplied: [] }, plan);
+    expect(anchorOf(value?.project)).toBe('view');
+  });
+
+  it('refuses an answer that takes the anchor away itself', () => {
+    const element = goal.elements.find(({ id }) => id === 'goal');
+    const { value, faults } = check({ snapshots: [closer], elements: [{ ...element, anchor: 'world' }], notApplied: [] }, plan);
+    expect(value).toBeNull();
+    expect(faults.length).toBeGreaterThan(0);
   });
 });
 
