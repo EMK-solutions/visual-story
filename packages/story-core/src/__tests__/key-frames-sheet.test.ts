@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { KEY_FRAMES_FIXTURES } from '../fixtures/key-frames';
+import { KEY_FRAMES_BLOCKS_FIXTURE } from '../fixtures/key-frames-blocks';
 import { assembleKeyFrames } from '../key-frames/assemble';
+import { buildingBlocks } from '../key-frames/blocks';
 import { readKeyFramesAnswer } from '../key-frames/read';
 import { keyFramesSheet } from '../key-frames/sheet';
 import type { Project } from '../types';
@@ -38,5 +40,32 @@ describe('keyFramesSheet with interim pictures (an animated draft)', () => {
     const rows = rowsOf(withInterim([last.snapshotId])) as [string, string[]][];
     const words = rows.find(([id]) => id === before.snapshotId)?.[1];
     expect(words).toEqual(all.filter(([id]) => id === before.snapshotId || id === last.snapshotId).flatMap(([, ids]) => ids));
+  });
+});
+
+describe('keyFramesSheet and building blocks of a draft', () => {
+  it('keeps the words of a picture that is shown again on its one row', () => {
+    const { story } = assembled;
+    const firstScene = story.scenes[story.sceneIds[0] ?? ''];
+    const lastId = story.sceneIds.at(-1) ?? '';
+    const lastScene = story.scenes[lastId];
+    const opening = firstScene?.beats[0];
+    if (!lastScene || !opening) throw new Error('The fixture has scenes with beats');
+    const again = { ...opening, id: 'again', speechSegmentId: 's-again', moreSegmentIds: [] };
+    const repeated: Project = { ...assembled, story: { ...story, scenes: { ...story.scenes, [lastId]: { ...lastScene, beats: [...lastScene.beats, again] } } } };
+    const before = rowsOf(assembled) as [string, string[]][];
+    const rows = rowsOf(repeated) as [string, string[]][];
+    expect(rows).toHaveLength(before.length);
+    expect(rows[0]?.[1]).toEqual([...(before[0]?.[1] ?? []), 's-again']);
+  });
+
+  it('lists no step of a reveal as a frame of a block', () => {
+    const steps = assembleKeyFrames(KEY_FRAMES_BLOCKS_FIXTURE.answer, KEY_FRAMES_BLOCKS_FIXTURE.segments, 'blocks').project as Project;
+    const framesOf = (project: Project) => buildingBlocks(KEY_FRAMES_BLOCKS_FIXTURE.answer, project).flatMap((block) => block.frames);
+    const first = steps.story.snapshots[0]?.id ?? '';
+    expect(framesOf(steps)).toContain(first);
+    const revealed: Project = { ...steps, story: { ...steps.story, snapshots: steps.story.snapshots.map((one) => (one.id === first ? { ...one, kind: 'interim' as const } : one)) } };
+    expect(framesOf(revealed).length).toBeGreaterThan(0);
+    expect(framesOf(revealed)).not.toContain(first);
   });
 });

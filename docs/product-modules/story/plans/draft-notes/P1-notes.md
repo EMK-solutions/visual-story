@@ -49,6 +49,8 @@ A copy keeps its source's `input` but has mode `copy`. Today a draft cannot be t
 - No new `draftSheet`: `keyFramesSheet` itself gives the words of interim pictures to the frame after them. A storyboard of key frames has none, so it is unchanged.
 - The line "Every picture and every move from one model call." went with the old view; the version button says *Animated draft*.
 - Without a voice a draft opens on *With speech timing*, and *Play* does not turn it to *Motion only*.
+- A picture shown again keeps one row, which also takes the words of the later visit.
+- In the player, the steps of a reveal belong to the frame they lead to, and *Pause* stops on a step. *Blocks* lists no steps as frames.
 
 ## Done when
 

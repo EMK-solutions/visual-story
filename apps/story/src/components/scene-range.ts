@@ -35,7 +35,12 @@ function scenesOf(outline: StorylineOutline, sceneId: string | null, scope: Scen
 /** Only with a voice a beat says when its words begin. */
 const hasVoice = (beat: OutlineBeat | undefined): boolean => beat?.enterSeconds !== undefined;
 
-const startOf = (scene: OutlineScene | undefined, stop: OutlineBeat | undefined): number => (hasVoice(stop) ? scene?.startSeconds : stop?.startSeconds) ?? 0;
+/** A scene that begins with the steps of a reveal begins with the first of them. */
+function startOf(scene: OutlineScene | undefined, stop: OutlineBeat | undefined): number {
+  if (hasVoice(stop)) return scene?.startSeconds ?? 0;
+  const first = scene?.beats[0];
+  return (first?.kind === 'interim' ? first.startSeconds : stop?.startSeconds) ?? 0;
+}
 
 function endOf(scene: OutlineScene | undefined): number | undefined {
   const last = scene?.beats.at(-1);

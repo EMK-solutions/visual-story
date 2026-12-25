@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import type { Project } from '@visual-flow/story-core';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -319,5 +321,39 @@ describe('Play on a storyboard without an animation', () => {
     call(() => now().setPlayAs('speech'));
     call(() => now().toggle());
     expect(now()).toMatchObject({ status: 'playing', choices: { playAs: 'speech' } });
+  });
+});
+
+describe('useReviewPlayback for a draft with reveals', () => {
+  const GENETICS = JSON.parse(readFileSync(path.join(__dirname, '../../../../frame-areas/fa-genetics.project.json'), 'utf8')) as Project;
+  const stops = reviewStops(GENETICS);
+  const revealed = stops.findIndex((stop, index) => index > 0 && stop.stepHolds !== undefined);
+
+  function open() {
+    const hook = renderHook(() => useReviewPlayback(GENETICS, undefined, null, true));
+    const now = () => hook.result.current;
+    const pass = (seconds: number) => act(() => void vi.advanceTimersByTime(Math.round(seconds * 1000)));
+    return { now, pass, call: (run: () => void) => act(run) };
+  }
+
+  it('opens on the first step and plays its own times to the end', () => {
+    const { now, pass, call } = open();
+    expect(now().timeSeconds).toBe(stops[0]?.leadSeconds);
+    call(() => now().toggle());
+    pass(now().durationSeconds + 1);
+    expect(now()).toMatchObject({ status: 'still', timeSeconds: now().durationSeconds, frameId: stops.at(-1)?.frameId });
+    expect(now().choices.playAs).toBe('speech');
+  });
+
+  it('pauses on a step, which belongs to the frame it leads to', () => {
+    const { now, pass, call } = open();
+    const step = stops[revealed]?.stepHolds?.[0];
+    if (!step) throw new Error('The story has a later frame with steps');
+    call(() => now().toggle());
+    pass((step.startSeconds + step.endSeconds) / 2 - now().timeSeconds);
+    const time = now().timeSeconds;
+    call(() => now().toggle());
+    pass(2);
+    expect(now()).toMatchObject({ status: 'still', timeSeconds: time, frameId: stops[revealed]?.frameId });
   });
 });

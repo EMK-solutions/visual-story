@@ -53,19 +53,17 @@ function frameBeats(beats: readonly Beat[], interim: ReadonlySet<string>): { sna
   return frames;
 }
 
-/** The rows of the sheet: scenes in `story.sceneIds` order, then each scene's key frames; a picture shown again has one row, its first. */
+/** The rows of the sheet: scenes in `story.sceneIds` order, then each scene's key frames; a picture shown again has one row, its first, with the words of every visit. */
 function sheetRows(project: Project, hints: KeyFramesRead['hints']): KeyFrameRow[] {
   const { sceneIds, scenes, snapshots } = project.story;
   const interim = new Set(snapshots.filter(({ kind }) => kind === 'interim').map(({ id }) => id));
   const rows = sceneIds.flatMap((sceneId) => frameBeats(scenes[sceneId]?.beats ?? [], interim).map((frame) => ({ ...frame, sceneId })));
-  const shown = new Set<string>();
-  return rows
-    .filter(({ snapshotId }) => {
-      if (shown.has(snapshotId)) return false;
-      shown.add(snapshotId);
-      return true;
-    })
-    .map(({ snapshotId, sceneId, segmentIds }, index) => ({
+  const shown = new Map<string, (typeof rows)[number]>();
+  for (const row of rows) {
+    const first = shown.get(row.snapshotId);
+    shown.set(row.snapshotId, first ? { ...first, segmentIds: [...first.segmentIds, ...row.segmentIds] } : row);
+  }
+  return [...shown.values()].map(({ snapshotId, sceneId, segmentIds }, index) => ({
       snapshotId,
       sceneId,
       title: snapshots.find((one) => one.id === snapshotId)?.title ?? snapshotId,

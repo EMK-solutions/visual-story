@@ -90,6 +90,8 @@ interface Now {
   index: number;
   sceneId: string | null;
   choices: ReviewChoices;
+  /** An animated draft plays its own moves. */
+  isAnimated: boolean;
   setChoices: (change: Partial<ReviewChoices>) => void;
   setCourse: (course: Course) => void;
   /** The scene the controls cover, or the middle one of them. */
@@ -243,10 +245,10 @@ function choosePlayAs(now: Now, playAs: PlayAs): void {
   else if (playAs === 'stills' && status === 'moving') restAt(now, index);
 }
 
-/** What *Play* and *Restart* start from: a storyboard has no animation yet, so its moves are simulated, without the waits, unless it has a voice or the author chose how it plays. */
+/** What *Play* and *Restart* start from: a draft has its own moves. A storyboard has no animation yet, so its moves are simulated, without the waits, unless it has a voice or the author chose how it plays. */
 function withMotion(now: Now): Now {
   const { isPlayAsChosen, playAs } = now.choices;
-  if (isPlayAsChosen || !now.isReady || playAs === 'motion' || playAs === 'voice') return now;
+  if (now.isAnimated || isPlayAsChosen || !now.isReady || playAs === 'motion' || playAs === 'voice') return now;
   const choices: ReviewChoices = { ...now.choices, playAs: 'motion' };
   now.setChoices({ playAs: 'motion' });
   const outline = storylineOutline(playedAs(now.project, undefined, 'motion'));
@@ -336,7 +338,9 @@ export function useReviewPlayback(project: Project, startFrameId?: string, voice
   const start = stops.find((stop) => stop.frameId === startFrameId) ?? stops[0];
   const [sceneId, setSceneId] = useState(start?.sceneId ?? null);
   const range = useMemo(() => sceneRange(outline, sceneId, choices.scope), [outline, sceneId, choices.scope]);
-  const clock = useStoryClock(isWithVoice && voice ? voice.media : null, durationSeconds, start?.stillSeconds ?? 0);
+  // A story that begins with a reveal opens on its first step, not behind it.
+  const openSeconds = (start === stops[0] ? start?.leadSeconds : undefined) ?? start?.stillSeconds ?? 0;
+  const clock = useStoryClock(isWithVoice && voice ? voice.media : null, durationSeconds, openSeconds);
   const areMapsReady = useMapOutlines(project).status === 'ready';
   const isReady = areMapsReady && (!isWithVoice || voice?.isReady === true);
   const [course, setCourse] = useState<Course>(FREE);
@@ -345,7 +349,7 @@ export function useReviewPlayback(project: Project, startFrameId?: string, voice
   const isMoveShown = choices.playAs !== 'stills' || status === 'moving';
 
   const nowRef = useRef<Now | null>(null);
-  nowRef.current = { clock, project, voice, stops, range, durationSeconds, status, isReady, course, index, sceneId, choices, setChoices, setCourse, setSceneId };
+  nowRef.current = { clock, project, voice, stops, range, durationSeconds, status, isReady, course, index, sceneId, choices, isAnimated, setChoices, setCourse, setSceneId };
   const withNow = useCallback<WithNow>((act) => {
     if (nowRef.current) act(nowRef.current);
   }, []);
