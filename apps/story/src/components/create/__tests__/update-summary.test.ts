@@ -13,7 +13,7 @@ import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_SCENES, PARCEL_V1, UPDATE_ANSWER,
 const NOW = new Date('2026-12-22T10:00:00.000Z');
 const project = PARCEL_PROJECT as Project;
 const sheet = sheetOfVersion(project, PARCEL_ANSWER);
-const BOARD = { version: PARCEL_V1, project, answer: PARCEL_ANSWER, sheet, view: storyboardView(project, sheet) };
+const BOARD = { version: PARCEL_V1, kind: 'storyboard' as const, project, answer: PARCEL_ANSWER, sheet, view: storyboardView(project, sheet) };
 const partsOf = (frameId: string) => frameParts({ project, sheet }, frameId);
 
 const FRAME: NotePlace = { scope: 'frame', target: 'p3' };
@@ -140,7 +140,7 @@ describe('the reason', () => {
 const v2Board = (version: StoryboardVersion) => {
   const updated = UPDATE_PROJECT as Project;
   const updatedSheet = sheetOfVersion(updated, UPDATE_ANSWER);
-  return { version, project: updated, answer: UPDATE_ANSWER, sheet: updatedSheet, view: storyboardView(updated, updatedSheet) };
+  return { version, kind: 'storyboard' as const, project: updated, answer: UPDATE_ANSWER, sheet: updatedSheet, view: storyboardView(updated, updatedSheet) };
 };
 const notedOnV2 = (place: NotePlace) => withNote([], 'v2', place, 'Calmer', NOW);
 const allApplied = updateVersion({ update: { ...updateVersion().update!, notApplied: [] } });
@@ -195,7 +195,7 @@ describe('a building block that draws an icon used elsewhere', () => {
   if (first) first.states['star-2'] = { x: 0, y: 0, width: 100, height: 100, opacity: 1 };
   const stepsSheet = { ...STEPS_SHEET, blocks: buildingBlocks(answer, shared) };
   const version = { ...PARCEL_V1, input: { ...PARCEL_V1.input, script: { segments: segments.map((segment) => segment.text) } } };
-  const board = { version, project: shared, answer: STEPS_ANSWER, sheet: stepsSheet, view: storyboardView(shared, stepsSheet) };
+  const board = { version, kind: 'storyboard' as const, project: shared, answer: STEPS_ANSWER, sheet: stepsSheet, view: storyboardView(shared, stepsSheet) };
 
   it('names the approved frames that see the icon through another element', () => {
     const actions = { notes: noted({ scope: 'block', target: 'element:star' }), approvals: approvalsOn(['k1']) };

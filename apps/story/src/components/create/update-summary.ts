@@ -42,6 +42,7 @@ type PartsOf = (frameId: string) => readonly FramePart[];
 
 const NO_NOTES = 'Write a note on a frame, a scene, a building block or the story first.';
 const LOST_NOTE = 'A note is for something that is not in this version. Delete it in the Notes tab.';
+const DRAFT_UPDATE = 'Updates of animated drafts are not there yet.';
 const NOTHING_FREE = 'No frame may change: every frame the notes reach is approved. Take back an approval first.';
 
 /** The request, the notes it sends as stored, and what stays fixed. */
@@ -141,6 +142,6 @@ export function updateSummary(
     }),
     earlier: earlierLine(sent, versions),
     ...lines(sent),
-    reason: reasonOf(sent),
+    reason: board.kind === 'animated' ? DRAFT_UPDATE : reasonOf(sent),
   };
 }

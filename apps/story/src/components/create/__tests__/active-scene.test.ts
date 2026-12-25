@@ -95,10 +95,10 @@ describe('the active scene', () => {
   });
 
   it('is kept by an animated draft too', async () => {
-    const user = open(2, HALL_SCENES, { mode: 'animated' });
+    const user = open(2, HALL_SCENES, { mode: 'animated', input: { ...scenesVersion().input, format: 'v3' } });
     await openScene(user, /^2 At the sorting hall/);
     await go(user, '4 Review');
-    await screen.findByRole('region', { name: 'Animated draft' });
+    expect(await screen.findByRole('tab', { name: 'Notes' })).toBeTruthy();
     expect(await shown()).toMatch(/^Frame 2\.1 /);
     const tiles = within(await band()).getAllByRole('button', { name: /^Frame / });
     await user.click(tiles.at(-1) as HTMLElement);

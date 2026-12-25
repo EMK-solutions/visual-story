@@ -216,7 +216,7 @@ function useBoardVoice(voiced: ReviewBoardProps['voiced']) {
 function useBoard(props: ReviewBoardProps, voice: PlaybackVoice | null) {
   const { board, entries: given, script, actions, start, onPlace, onPlaying, updateTabs, base } = props;
   const { project, view, version } = board;
-  const playback = useReviewPlayback(project, start?.frameId, voice);
+  const playback = useReviewPlayback(project, start?.frameId, voice, board.kind === 'animated');
   usePlayingReport(playback.status !== 'still', onPlaying);
   const asks = updateTabs?.asksOf(version.id) ?? 0;
   const entries = useMemo(() => given ?? plainEntries(view), [given, view]);
@@ -256,7 +256,9 @@ export function ReviewBoard(props: ReviewBoardProps) {
   const [isSoundOn] = useSoundChoice();
   const { playback, layout: boardLayout, entries, place: scenePlace, states, shown, picks, approveScene, ...open } = useBoard(props, voice);
   const { layout, chooseLayout, openFrame, isEnlarged, setEnlarged, tab, setTab } = boardLayout;
-  const makeAgain = useMakeAgain(script);
+  const isAnimated = board.kind === 'animated';
+  // Single scenes of a draft cannot be made again: a run of scenes makes key frames.
+  const makeAgain = useMakeAgain(isAnimated ? undefined : script);
   if (!shown) return null;
   const { review, selection } = open;
   // The band and the panel get single values: `playback` is new on every tick.
@@ -286,9 +288,9 @@ export function ReviewBoard(props: ReviewBoardProps) {
       {layout === 'all' ? (
         <AllFrames project={project} entries={entries} states={states} frameId={frameId} onOpen={openFrame} onPlace={scenePlace.open} />
       ) : place !== null && script ? (
-        <ScenePlaceView place={place} isPortrait={isPortrait(project.frame)} onCreate={script.onCreate} onEdit={script.onEdit} />
+        <ScenePlaceView place={place} isPortrait={isPortrait(project.frame)} onCreate={isAnimated ? undefined : script.onCreate} onEdit={script.onEdit} />
       ) : (
-        <OneFrame {...open} {...shown} base={base} versionId={version.id} project={project} view={view} playback={playback} isEnlarged={isEnlarged} onEnlarge={setEnlarged} tab={tab} onTab={setTab} onOpen={openFrame} voiceNotice={voiced && <VoiceNotice sound={sound} silentScenes={voiced.version.silentScenes} />} />
+        <OneFrame {...open} {...shown} isAnimated={isAnimated} base={base} versionId={version.id} project={project} view={view} playback={playback} isEnlarged={isEnlarged} onEnlarge={setEnlarged} tab={tab} onTab={setTab} onOpen={openFrame} voiceNotice={voiced && <VoiceNotice sound={sound} silentScenes={voiced.version.silentScenes} />} />
       )}
       {/* Here, so that All and the place of a scene leave it in the page. */}
       {sound.status === 'ready' && <audio ref={setMedia} src={sound.url} preload="auto" muted={!isSoundOn} hidden data-testid="story-sound" />}

@@ -46,7 +46,7 @@ describe('createSceneRows', () => {
     { sceneId: WAREHOUSE.id, title: 'In the warehouse', shows: '', first: 1, last: 2, answerSceneId: 'warehouse' },
     { sceneId: ROAD.id, title: 'On the road', shows: '', first: 3, last: 4, answerSceneId: 'delivery' },
   ];
-  const boardOf = (over: Partial<StoryboardVersion> = {}): LoadedBoard => ({ version: { ...PARCEL_V1, ...over }, project, answer: PARCEL_ANSWER, sheet: SHEET, view: VIEW });
+  const boardOf = (over: Partial<StoryboardVersion> = {}): LoadedBoard => ({ version: { ...PARCEL_V1, ...over }, kind: 'storyboard', project, answer: PARCEL_ANSWER, sheet: SHEET, view: VIEW });
   /** A version with its scenes stored, and one from before versions stored them. */
   const NEW = boardOf({ scenes: STORED });
   const OLD = boardOf();

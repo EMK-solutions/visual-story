@@ -2,7 +2,7 @@ import { KEY_FRAMES_FIXTURES, VERTICAL_FRAME, assembleKeyFrames, withFont, withT
 import { describe, expect, it } from 'vitest';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import { compareCandidates, compareSummary, compareVersions, defaultCompareWith, differenceText, type CompareSide } from '../storyboard-compare';
-import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_V1, SCENES_ANSWER, SCENES_PROJECT, UPDATE_ANSWER, UPDATE_PROJECT, scenesVersion, updateVersion } from './parcel-versions';
+import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_V1, SCENES_ANSWER, SCENES_PROJECT, UPDATE_ANSWER, UPDATE_PROJECT, scenesVersion, updateVersion, asDraft } from './parcel-versions';
 
 type Json = Record<string, unknown>;
 const { parcel } = KEY_FRAMES_FIXTURES;
@@ -159,7 +159,7 @@ describe('compareVersions: key visuals', () => {
 describe('compare candidates', () => {
   const v1 = versionOf('v1', 'storyboard');
   const v2 = versionOf('v2', 'update', { basedOn: 'v1' });
-  const v3 = versionOf('v3', 'animated');
+  const v3 = asDraft(versionOf('v3', 'animated'));
   const v4 = versionOf('v4', 'storyboard');
 
   it('leaves out animated versions and the shown one, newest first', () => {

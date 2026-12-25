@@ -4,6 +4,7 @@ import { shapeOfFrame } from '@/lib/story-format';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import { lookOfVersion } from '@/lib/version-look';
 import { compareScenes, type SceneCounts } from './compare-scenes';
+import { versionKind } from '@/lib/version-kind';
 import { sheetOfVersion, storyboardView, type FrameView, type StoryboardView } from './storyboard-view';
 import { lookWords } from './studio-steps';
 
@@ -112,7 +113,7 @@ export function compareSummary(comparison: KeyFramesComparison, scenes: SceneCou
 
 /** Storyboard and update versions other than `shownId`, newest first. */
 export function compareCandidates(versions: readonly StoryboardVersion[], shownId: string): StoryboardVersion[] {
-  return [...versions].reverse().filter((version) => version.mode !== 'animated' && version.id !== shownId);
+  return [...versions].reverse().filter((version) => versionKind(version) !== 'animated' && version.id !== shownId);
 }
 
 /** The version the shown one was made from, else the newest earlier storyboard or update, else the newest other one; null when none. */

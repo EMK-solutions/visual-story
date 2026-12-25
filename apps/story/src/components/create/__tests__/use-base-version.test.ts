@@ -11,7 +11,7 @@ import { BASE_URL, baseRoute } from './update-page-host';
 
 const PROJECT = UPDATE_PROJECT as Project;
 const SHEET = sheetOfVersion(PROJECT, UPDATE_ANSWER);
-const BOARD: LoadedBoard = { version: updateVersion(), project: PROJECT, answer: UPDATE_ANSWER, sheet: SHEET, view: storyboardView(PROJECT, SHEET) };
+const BOARD: LoadedBoard = { version: updateVersion(), kind: 'storyboard', project: PROJECT, answer: UPDATE_ANSWER, sheet: SHEET, view: storyboardView(PROJECT, SHEET) };
 
 afterEach(() => {
   cleanup();

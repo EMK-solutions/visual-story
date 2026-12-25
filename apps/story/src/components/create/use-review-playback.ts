@@ -317,9 +317,9 @@ function statusOf({ playing }: Playhead, { aim, isScrubbing }: Course): ReviewPl
 }
 
 /** The choices as this version plays, with or without a voice. */
-function useChoicesFor(hasVoice: boolean): ReturnType<typeof useReviewChoices> {
+function useChoicesFor(hasVoice: boolean, isAnimated: boolean): ReturnType<typeof useReviewChoices> {
   const [chosen, setChoices] = useReviewChoices();
-  const choices = useMemo(() => ({ ...chosen, playAs: playAsOf(chosen, hasVoice) }), [chosen, hasVoice]);
+  const choices = useMemo(() => ({ ...chosen, playAs: playAsOf(chosen, hasVoice, isAnimated) }), [chosen, hasVoice, isAnimated]);
   return [choices, setChoices];
 }
 
@@ -328,9 +328,9 @@ function useChoicesFor(hasVoice: boolean): ReturnType<typeof useReviewChoices> {
  * simulated from the hints, or it goes from still to still in the same time. With a voice it plays that, on its words.
  * It opens on `startFrameId`, else on the first frame. Its actions stay the same while the time runs.
  */
-export function useReviewPlayback(project: Project, startFrameId?: string, voice: PlaybackVoice | null = null): ReviewPlayback {
+export function useReviewPlayback(project: Project, startFrameId?: string, voice: PlaybackVoice | null = null, isAnimated = false): ReviewPlayback {
   const hasVoice = voice !== null;
-  const [choices, setChoices] = useChoicesFor(hasVoice);
+  const [choices, setChoices] = useChoicesFor(hasVoice, isAnimated);
   const isWithVoice = choices.playAs === 'voice';
   const { played, outline, stops, durationSeconds } = useTimeLine(project, voice?.project, timingOf(choices.playAs));
   const start = stops.find((stop) => stop.frameId === startFrameId) ?? stops[0];

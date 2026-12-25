@@ -2,6 +2,7 @@ import { withFont, withThemePreset, type Project } from '@visual-flow/story-core
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_STORYBOARD_SETTINGS, type StoryboardSettings, type StoryboardVersion } from '@/lib/storyboard-doc';
 import type { LoadedBoard } from '../loaded-board';
+import { versionKind } from '@/lib/version-kind';
 import { keptLookChange, newLookOffer } from '../new-look';
 import { sheetOfVersion, storyboardView } from '../storyboard-view';
 import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_V1 } from './parcel-versions';
@@ -16,7 +17,8 @@ function boardOf(theme: 'midnight' | null | 'no guide', answer = PARCEL_ANSWER, 
   const params = theme === 'midnight' ? [{ name: 'theme', preset: theme }] : [];
   const input = theme === 'no guide' ? PARCEL_V1.input : { ...PARCEL_V1.input, guide: { core: 'c', version: 'g', params, notes: [] } };
   const sheet = sheetOfVersion(project, answer);
-  return { version: { ...PARCEL_V1, input, ...over }, project, answer, sheet, view: storyboardView(project, sheet) };
+  const version = { ...PARCEL_V1, input, ...over };
+  return { version, kind: versionKind(version), project, answer, sheet, view: storyboardView(project, sheet) };
 }
 
 describe('newLookOffer', () => {
@@ -49,7 +51,7 @@ describe('newLookOffer', () => {
   });
 
   it('is null for an animated draft', () => {
-    expect(newLookOffer(settings('daylight'), boardOf('midnight', PARCEL_ANSWER, { mode: 'animated' }))).toBeNull();
+    expect(newLookOffer(settings('daylight'), boardOf('midnight', PARCEL_ANSWER, { mode: 'animated', input: { ...PARCEL_V1.input, format: 'v3' } }))).toBeNull();
   });
 });
 

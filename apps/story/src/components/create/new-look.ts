@@ -15,8 +15,8 @@ export interface NewLookOffer {
 }
 
 /** Null when the look is the same, for an animated draft, when the answer is gone, and when the colours differ but the version has no guide record (the server refuses that). */
-export function newLookOffer(settings: StoryboardSettings, { version, project, answer }: LoadedBoard): NewLookOffer | null {
-  if (version.mode === 'animated' || answer === null) return null;
+export function newLookOffer(settings: StoryboardSettings, { version, kind, project, answer }: LoadedBoard): NewLookOffer | null {
+  if (kind === 'animated' || answer === null) return null;
   const current = lookOfVersion(version, project);
   const look = newLookOf(settings, current, hasOwnPalette(answer));
   if (look === null || (look.theme !== current.theme && version.input.guide === undefined)) return null;

@@ -6,15 +6,19 @@ export interface MotionTabProps {
   frame: FrameView;
   /** Plays the move into the frame. */
   onPlayMove: () => void;
+  /** An animated draft: the move is the model's, without a hint. */
+  isAnimated?: boolean;
 }
 
 /** The *Motion* tab: the hint of the move into the frame, what stays, and the move played. */
-export function MotionTab({ frame, onPlayMove }: MotionTabProps) {
+export function MotionTab({ frame, onPlayMove, isAnimated = false }: MotionTabProps) {
   if (frame.isFirst) return <p className="text-sm text-slate-600">Start of the story</p>;
   const { hint, keeps } = frame;
   return (
     <div className="space-y-2 text-sm text-slate-800">
-      {hint === null ? (
+      {isAnimated ? (
+        <p>The move into this frame.</p>
+      ) : hint === null ? (
         <p className="text-slate-600">No hint that reads: the player uses a plain move.</p>
       ) : (
         <p>

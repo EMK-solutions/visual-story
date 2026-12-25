@@ -29,7 +29,7 @@ A copy keeps its source's `input` but has mode `copy`. Today a draft cannot be t
 | *Update storyboard* | Disabled: "Updates of animated drafts are not there yet" (removed in P3) |
 | *Make this scene again*, *Create* from a scene's place | Hidden until P5 |
 | *Compare* | Off until P4 |
-| Line under the player | "Every picture and every move from one model call." stays |
+| *Apply new look* | Not offered until P4 |
 
 ## Steps
 
@@ -43,6 +43,12 @@ A copy keeps its source's `input` but has mode `copy`. Today a draft cannot be t
 ## Tests
 
 `review-*.test.ts` in `components/create/__tests__/`: the board of a draft has the panel; a note is kept; *Update* is disabled; a storyboard's page is as before.
+
+## As built
+
+- No new `draftSheet`: `keyFramesSheet` itself gives the words of interim pictures to the frame after them. A storyboard of key frames has none, so it is unchanged.
+- The line "Every picture and every move from one model call." went with the old view; the version button says *Animated draft*.
+- Without a voice a draft opens on *With speech timing*, and *Play* does not turn it to *Motion only*.
 
 ## Done when
 

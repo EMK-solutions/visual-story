@@ -1,44 +1,31 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { act, cleanup, configure, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, configure, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { projectDuration, segmentIdsOf, storylineOutline, type Project } from '@visual-flow/story-core';
 import { DEFAULT_STORYBOARD_SETTINGS, type StoryboardVersion } from '@/lib/storyboard-doc';
 import { voicedVersion } from '@/lib/voiced-version';
-import { AnimatedDraftView } from '../AnimatedDraftView';
 import type { ReviewScript } from '../review-scenes';
 import { ReviewStep } from '../ReviewStep';
+import { resetReviewChoices } from '../use-review-choices';
 import type { ReviewVoice } from '../use-voiced-version';
-import { DOC_ID, fakeApi, jsonResponse, type FakeRoute } from './fake-api';
-import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_SCENES, PARCEL_V1 } from './parcel-versions';
-import { BOTH_SCENES, FIRST_SCENE, SAID, SOUND_URL, noVoice, readyVoice, sound, soundAt, stubMedia, viewOf, wav, wordSaid } from './sound-host';
+import { DOC_ID, fakeApi, jsonResponse } from './fake-api';
+import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_SCENES, PARCEL_V1, asDraft } from './parcel-versions';
+import { BOTH_SCENES, SOUND_URL, readyVoice, sound, stubMedia, viewOf, wav } from './sound-host';
 import { transcriptOf } from './voiced-parcel';
 
 // The default of one second is too short when all test files run at once.
 configure({ asyncUtilTimeout: 5_000 });
 vi.setConfig({ testTimeout: 30_000 });
 
-/** What the player was given, last first. */
-const given = vi.hoisted(() => ({ props: [] as { project: unknown; soundUrl?: string | null }[] }));
-vi.mock('../../StoryViewer', async (importOriginal) => {
-  const real = await importOriginal<typeof import('../../StoryViewer')>();
-  return {
-    ...real,
-    StoryViewer: (props: Parameters<typeof real.StoryViewer>[0]) => {
-      given.props.unshift(props);
-      return createElement(real.StoryViewer, props);
-    },
-  };
-});
-
-const DRAFT: StoryboardVersion = { ...PARCEL_V1, mode: 'animated' };
+const DRAFT: StoryboardVersion = asDraft(PARCEL_V1);
 const SCRIPT: ReviewScript = { scenes: PARCEL_SCENES, format: DEFAULT_STORYBOARD_SETTINGS.format, onCreate: vi.fn(), onEdit: vi.fn(), onShow: vi.fn() };
 
 beforeEach(() => {
-  given.props = [];
+  resetReviewChoices();
   stubMedia();
   vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
 });
@@ -48,151 +35,31 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function show(voice: ReviewVoice | undefined, joined: FakeRoute = wav) {
-  const api = fakeApi({ [`GET /api/storyboards/${DOC_ID}/versions/v1`]: () => jsonResponse({ version: DRAFT, answer: PARCEL_ANSWER, project: PARCEL_PROJECT }), [SOUND_URL]: joined });
-  const page = (now: ReviewVoice | undefined) =>
-    createElement(ReviewStep, { storyboardId: DOC_ID, versions: [DRAFT], currentVersionId: 'v1', versionId: 'v1', onView: vi.fn(), outcome: null, onHideOutcome: vi.fn(), head: null, script: SCRIPT, voice: now });
-  // Reading the voice again brings the same one, unless the test sets another.
-  const readAgain = (now: ReviewVoice | undefined): ReviewVoice | undefined => now && { ...now, reload: () => rerender(page(readAgain({ ...now, status: 'ready', view: now.settled.view && { ...now.settled.view } }))) };
-  const { rerender } = render(page(readAgain(voice)));
-  return { user: userEvent.setup(), asked: () => api.calls.filter(({ path: url }) => url.endsWith('/joined')), setVoice: (next: ReviewVoice) => rerender(page(readAgain(next))) };
+function show(voice: ReviewVoice | undefined) {
+  fakeApi({ [`GET /api/storyboards/${DOC_ID}/versions/v1`]: () => jsonResponse({ version: DRAFT, answer: PARCEL_ANSWER, project: PARCEL_PROJECT }), [SOUND_URL]: wav });
+  render(createElement(ReviewStep, { storyboardId: DOC_ID, versions: [DRAFT], currentVersionId: 'v1', versionId: 'v1', onView: vi.fn(), outcome: null, onHideOutcome: vi.fn(), head: null, script: SCRIPT, voice }));
+  return userEvent.setup();
 }
 
-const player = () => screen.findByRole('region', { name: 'Animated draft' }, { timeout: 5_000 });
-const button = (name: string) => screen.getByRole('button', { name });
-const soundReady = () => waitFor(() => expect(sound().getAttribute('src')).toBe('blob:voice'));
+const playAs = () => screen.findByRole('group', { name: 'Play as' }, { timeout: 5_000 });
+const isOn = async (name: string) => within(await playAs()).getByRole('button', { name }).getAttribute('aria-pressed') === 'true';
 
-describe('an animated draft with a voice', () => {
-  it('opens on With voice and plays the sound, with its words as captions', async () => {
-    const { user, asked } = show(readyVoice(BOTH_SCENES));
-    await player();
-    await soundReady();
-    expect(within(screen.getByRole('group', { name: 'Timing' })).getByRole('button', { name: 'With voice' }).getAttribute('aria-pressed')).toBe('true');
+describe('an animated draft in Review', () => {
+  it('opens on With voice, paused, and plays the sound', async () => {
+    const user = show(readyVoice(BOTH_SCENES));
+    expect(await isOn('With voice')).toBe(true);
+    await waitFor(() => expect(sound().getAttribute('src')).toBe('blob:voice'));
     expect(sound().paused).toBe(true);
-    await user.click(button('Play'));
+    await user.click(screen.getByRole('button', { name: 'Play' }));
     expect(sound().paused).toBe(false);
-    const second = SAID.r1?.words[1];
-    soundAt((second?.startSeconds ?? 0) + 0.1);
-    expect(wordSaid()).toBe(second?.text);
-    expect(asked()).toHaveLength(1);
-    expect(screen.queryByText(/silently|Loading the voice/)).toBeNull();
   });
 
-  it('still plays as Motion only', async () => {
-    const { user } = show(readyVoice(BOTH_SCENES));
-    await player();
-    await soundReady();
-    const motion = () => screen.getByRole('checkbox', { name: 'Motion only' });
-    await user.click(motion());
-    expect(screen.queryByRole('group', { name: 'Timing' })).toBeNull();
-    await user.click(button('Play'));
-    expect(button('Pause')).toBeTruthy();
-    expect(sound().paused).toBe(true);
-    await user.click(motion());
-    expect(button('With voice').getAttribute('aria-pressed')).toBe('true');
-  });
-
-  it('names a silent scene', async () => {
-    show(readyVoice(FIRST_SCENE));
-    expect(within(await player()).getByText(/Loading the voice|silently/)).toBeTruthy();
-    expect(await screen.findByText('Scene 2 has no voice and plays silently.')).toBeTruthy();
-  });
-
-  it('says when the sound did not come, and asks again', async () => {
-    const answers = [() => jsonResponse({ error: 'This recording is gone.' }, 404), wav];
-    const { user } = show(readyVoice(BOTH_SCENES), () => (answers.shift() ?? wav)());
-    await player();
-    expect((await screen.findByRole('alert')).textContent).toContain('This recording is gone. It plays without sound.');
-    expect(button('Voice (no sound)')).toBeTruthy();
-    await user.click(button('Try again'));
-    await soundReady();
-    expect(screen.queryByRole('alert')).toBeNull();
-  });
-
-  it('opens the player only once the sound has come', async () => {
-    let answer: (response: Response) => void = () => undefined;
-    show(readyVoice(BOTH_SCENES), () => new Promise<Response>((resolve) => (answer = resolve)));
-    expect(within(await player()).getByRole('status').textContent).toBe('Loading the voice…');
-    expect(given.props).toEqual([]);
-    await act(async () => answer(wav()));
-    await soundReady();
-    expect(given.props.at(-1)).toMatchObject({ soundUrl: 'blob:voice' });
-  });
-
-  it.each<[string, () => Promise<void>]>([
-    ['its element cannot read it', async () => act(() => void sound().dispatchEvent(new Event('error')))],
-    ['the browser refuses to play it', async () => {
-      vi.mocked(HTMLMediaElement.prototype.play).mockRejectedValueOnce(new DOMException('No', 'NotAllowedError'));
-      await userEvent.click(button('Play'));
-    }],
-  ])('plays without sound when %s', async (_why, fault) => {
-    show(readyVoice(BOTH_SCENES));
-    await player();
-    await soundReady();
-    await fault();
-    expect((await screen.findByRole('alert')).textContent).toContain('The sound of the voice could not be played. It plays without sound.');
-    expect(screen.queryByTestId('story-sound')).toBeNull();
-    expect(button('Play')).toBeTruthy();
-  });
-
-  it('opens the same frame again, paused, with another voice', async () => {
-    const { user, setVoice } = show(readyVoice(FIRST_SCENE));
-    await player();
-    await soundReady();
-    const tiles = () => within(screen.getByRole('navigation', { name: 'Frames' })).getAllByRole('button', { name: /^Frame / });
-    await user.click(tiles()[2] as HTMLElement);
-    setVoice(readyVoice(BOTH_SCENES, 1));
-    await soundReady();
-    expect(tiles()[2]?.getAttribute('aria-current')).toBe('true');
-    expect(button('Play')).toBeTruthy();
-  });
-
-  it('takes another voice only when it rests', async () => {
-    const { user, asked, setVoice } = show(readyVoice(FIRST_SCENE));
-    await player();
-    await soundReady();
-    await user.click(button('Play'));
-    const before = sound();
-    setVoice(readyVoice(BOTH_SCENES, 1));
-    await act(() => new Promise<void>((resolve) => setTimeout(resolve, 20)));
-    expect(sound()).toBe(before);
-    expect(before.paused).toBe(false);
-    expect(asked()).toHaveLength(1);
-    await user.click(button('Pause'));
-    await waitFor(() => expect(asked()).toHaveLength(2));
-    await soundReady();
-    expect(button('Play')).toBeTruthy();
-  });
-
-  it('waits until the voice is known', async () => {
-    const { setVoice } = show(noVoice('loading'));
-    await screen.findByText('Version 1 of 1', undefined, { timeout: 5_000 });
-    expect(screen.getByText('Loading the version…')).toBeTruthy();
-    expect(screen.queryByRole('region', { name: 'Animated draft' })).toBeNull();
-    setVoice(readyVoice(BOTH_SCENES));
-    expect(await player()).toBeTruthy();
-  });
-});
-
-describe('an animated draft without a voice', () => {
-  it.each<[string, ReviewVoice | undefined]>([
-    ['no scene has one', readyVoice(viewOf({}))],
-    ['it could not be read', noVoice('failed')],
-    ['the page is given none', undefined],
-  ])('plays as before when %s', async (_why, voice) => {
-    const { asked } = show(voice);
-    await player();
-    expect(screen.queryByRole('group', { name: 'Timing' })).toBeNull();
-    expect(screen.queryByTestId('story-sound')).toBeNull();
-    expect(given.props[0]).toMatchObject({ soundUrl: null });
-    expect(asked()).toEqual([]);
-  });
-
-  it('gives the player the project itself', () => {
-    const project = PARCEL_PROJECT as Project;
-    const places = { placeOf: () => undefined, keep: vi.fn(), askedSceneId: () => null, ask: vi.fn() };
-    render(createElement(AnimatedDraftView, { version: DRAFT, project, places, voiced: null }));
-    expect(given.props.every((props) => props.project === project)).toBe(true);
+  it('plays its own moves without a voice: Play does not turn to Motion only', async () => {
+    const user = show(undefined);
+    expect(await isOn('With speech timing')).toBe(true);
+    await user.click(screen.getByRole('button', { name: 'Play' }));
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeTruthy();
+    expect(await isOn('With speech timing')).toBe(true);
   });
 });
 

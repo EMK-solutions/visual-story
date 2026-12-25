@@ -9,10 +9,10 @@ import { ReviewStep } from '../ReviewStep';
 import type { ReviewActions } from '../review-actions';
 import { DOC_ID, fakeApi, jsonResponse, type FakeCall } from './fake-api';
 import { openFrame, openTab, openUpdate, openVersions, pickVersion } from './review-page';
-import { PARCEL_ANSWER, PARCEL_APPROVALS, PARCEL_NOTES, PARCEL_PROJECT, PARCEL_V1, SCENES_ANSWER, SCENES_PROJECT, UPDATE_ANSWER, UPDATE_PROJECT, scenesVersion, updateVersion } from './parcel-versions';
+import { PARCEL_ANSWER, PARCEL_APPROVALS, PARCEL_NOTES, PARCEL_PROJECT, PARCEL_V1, SCENES_ANSWER, SCENES_PROJECT, UPDATE_ANSWER, UPDATE_PROJECT, scenesVersion, updateVersion, asDraft } from './parcel-versions';
 
 const V2 = updateVersion();
-const V3: StoryboardVersion = { ...PARCEL_V1, id: 'v3', mode: 'animated', createdAt: '2026-12-03T11:00:00.000Z', answerFile: 'v3.answer.json', projectFile: 'v3.project.json' };
+const V3: StoryboardVersion = asDraft({ ...PARCEL_V1, id: 'v3', createdAt: '2026-12-03T11:00:00.000Z', answerFile: 'v3.answer.json', projectFile: 'v3.project.json' });
 const V4: StoryboardVersion = { ...PARCEL_V1, id: 'v4', createdAt: '2026-12-04T11:00:00.000Z', answerFile: 'v4.answer.json', projectFile: 'v4.project.json' };
 /** v5: a scene added between the two of v1, in other colours. */
 const V5 = scenesVersion({ id: 'v5', answerFile: 'v5.answer.json', projectFile: 'v5.project.json' });
