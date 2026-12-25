@@ -33,7 +33,7 @@ afterEach(() => {
 describe('the layout of a scene', () => {
   it('is one line while closed', () => {
     show(DEFAULT_STORY_FORMAT);
-    expect(text()).toBe('Layout: no speakeras the storyChange');
+    expect(text()).toBe('Layout: no speakeras the story');
     expect(screen.queryAllByRole('radio')).toHaveLength(0);
   });
 
@@ -52,7 +52,7 @@ describe('the layout of a scene', () => {
     expect(onChange).toHaveBeenLastCalledWith({ kind: 'beside', side: 'right' });
     expect(sceneLayoutView({ staging: { kind: 'beside', side: 'right' } }, LEFT_70).staging).toEqual({ kind: 'beside', side: 'right', share: 70 });
     expect(chosen()).toEqual(['Speaker right']);
-    expect(text()).toContain('Layout: speaker rightDone');
+    expect(text()).toContain('DoneLayout: speaker right');
     await user.click(screen.getByRole('radio', { name: /^As the story/ }));
     expect(onChange).toHaveBeenLastCalledWith(undefined);
     expect(text()).toContain('Layout: speaker leftas the story');
@@ -67,7 +67,7 @@ describe('the layout of a scene', () => {
   it('names its own choice also when it is the usual layout, and *As the story* clears it', async () => {
     const user = userEvent.setup();
     show(LEFT_70, { kind: 'beside', side: 'left', share: 60 });
-    expect(text()).toBe('Layout: speaker leftChange');
+    expect(text()).toBe('Layout: speaker left');
     await user.click(change());
     expect(titles().slice(0, 3)).toEqual(['As the story(speaker left)', 'No speaker', 'Speaker left']);
     expect(chosen()).toEqual(['Speaker left']);
