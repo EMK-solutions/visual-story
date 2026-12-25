@@ -20,7 +20,7 @@ A further update starts from the merged answer, as for storyboards.
 - **DN3.3** Route and streaming tests with invented answers (`app/api/storyboard-agent/__tests__/update.test.ts`).
 - **DN3.4** Page: button, tab, comparison, run lines.
 - **DN3.5** Browser check with invented answers.
-- **DN3.6** **Trial with a real model** (ask first, with a budget): two stored drafts, three notes each, one of them on motion only. Recorded: notes carried out, fixed frames kept, cost, seconds. Report in `test-plans/draft-updates-trial.md`.
+- **DN3.6** **Trial with a real model** (ask first, with a budget): two stored drafts, three notes each, one of them on motion only. Recorded: notes carried out, fixed frames kept, cost, seconds. Report: [draft-updates-trial.md](../../test-plans/draft-updates-trial.md): passed, six of six notes carried out, USD 0.11.
 
 ## As built
 
