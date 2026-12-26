@@ -1,6 +1,6 @@
 # Auth
 
-> **Status:** `InProgress` (working with a local Supabase project; the settings of the hosted project for an own email sender and a bot check are ready, and not sent yet)
+> **Status:** `InProgress` (log-in with an email code works on app.animastory.app since 2026-12-26, with the bot check on)
 > **MVP:** Yes
 
 ## Overview
