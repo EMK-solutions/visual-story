@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import nextConfig from '../../../../next.config';
 import { MAX_RECORDING_SECONDS, wavBytes } from '@/lib/wav';
-import { authProviders, authSettings } from '../settings';
+import { authProviders, authSettings, botCheck } from '../settings';
+import { storyAuthConfig } from '../site-config';
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -20,6 +21,17 @@ describe('the settings of the accounts', () => {
     ['google', ['google']],
     [' GitHub , google, other', ['google', 'github']],
   ])('offer the providers of %j', (value, expected) => expect(authProviders(value)).toEqual(expected));
+
+  it.each([undefined, ''])('have no bot check for %j', (value) => {
+    vi.stubEnv('NEXT_PUBLIC_TURNSTILE_SITE_KEY', '');
+    expect(botCheck(value)).toBeUndefined();
+  });
+
+  it('have a bot check with its site key, also in the config of the forms', () => {
+    vi.stubEnv('NEXT_PUBLIC_TURNSTILE_SITE_KEY', 'site-key');
+    expect(botCheck()).toEqual({ provider: 'turnstile', siteKey: 'site-key' });
+    expect(storyAuthConfig('').botCheck).toEqual(botCheck());
+  });
 });
 
 it('the proxy takes the longest recording without cutting it off', () => {

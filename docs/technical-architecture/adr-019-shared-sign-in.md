@@ -14,6 +14,10 @@ The deck app had its own password forms, and the story app had no accounts. The 
 3. Visual Story has its own Supabase project. Accounts are not shared with other products.
 4. In the story app, watching is open and making needs an account. A list names what is open, and everything else is locked. The lock is always on in a production build, and off on the dev server unless a setting turns it on.
 
+### Addition of 2026-12-26: a bot check
+
+Cloudflare Turnstile checks before each code by email. Everybody may sign up, so without a check a script could use up the emails of a day. The check is part of `@emk/auth`, and a site switches it on with its site key. The Supabase project holds the lock: it refuses a request for a code without a token. In development there is no check.
+
 ## Alternatives
 
 - **Keep the password forms.** They needed resets, strength rules and leak checks, and their return addresses were not checked safely.

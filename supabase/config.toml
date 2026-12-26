@@ -84,9 +84,26 @@ site_url = "https://app.animastory.app"
 additional_redirect_urls = ["https://app.animastory.app/auth/callback"]
 
 [remotes.production.auth.rate_limit]
-email_sent = 2
+# Per hour, for the whole project. The free plan of Resend sends 100 emails a day.
+email_sent = 30
 sign_in_sign_ups = 30
 token_verifications = 30
 
 [remotes.production.auth.email]
 max_frequency = "60s"
+
+# The two secrets come from the terminal that runs `supabase config push`. They are never in this repository.
+[remotes.production.auth.email.smtp]
+enabled = true
+host = "smtp.resend.com"
+port = 465
+user = "resend"
+pass = "env(RESEND_API_KEY)"
+admin_email = "login@animastory.app"
+sender_name = "Animastory"
+
+# Refuses a request for a code without a token of Cloudflare Turnstile. The app needs NEXT_PUBLIC_TURNSTILE_SITE_KEY first.
+[remotes.production.auth.captcha]
+enabled = true
+provider = "turnstile"
+secret = "env(TURNSTILE_SECRET_KEY)"

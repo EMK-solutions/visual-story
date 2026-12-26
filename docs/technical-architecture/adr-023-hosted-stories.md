@@ -30,4 +30,4 @@ The storyboard studio kept each story as files on the developer's computer, with
 
 - A request can take at most 300 seconds on the Vercel Hobby plan. Of 46 earlier model runs, 3 took longer (at most 386 seconds). Such a run is cut off on the hosted site.
 - A story that was made as files is not moved to the database.
-- `supabase/config.toml` holds the hosted settings of the sign-in under `[remotes.production]`.
+- `supabase/config.toml` holds the hosted settings of the sign-in under `[remotes.production]`. The emails go out through Resend. Its key and the secret key of the bot check are given in the terminal, not in the file.
