@@ -1,6 +1,6 @@
 # Auth
 
-> **Status:** `InProgress` (working with a local Supabase project; the hosted project is set up and has no own email sender yet)
+> **Status:** `InProgress` (working with a local Supabase project; the settings of the hosted project for an own email sender and a bot check are ready, and not sent yet)
 > **MVP:** Yes
 
 ## Overview
@@ -22,11 +22,11 @@ Both apps use the same sign-in, from the public package [`@emk/auth`](https://gi
 
 ### Before the site is hosted
 
-None of these is started. The settings to make at that time are in [Before the site is hosted](./authentication.md#before-the-site-is-hosted).
+Only the check in the log-in form is built. The settings to make at that time are in [Before the site is hosted](./authentication.md#before-the-site-is-hosted).
 
 - **Delete an account.** A person deletes the account with its organization, workspaces and content. It needs a release of `@emk/accounts` with a function for it, because two foreign keys stop the deletion today.
 - **Bot protection.** Each new account gets its own monthly credits, so somebody who makes many accounts costs money. It has four parts:
-  1. A check in the log-in form that a browser with a person asks for the code. Supabase supports Cloudflare Turnstile and hCaptcha. `@emk/auth` must pass the token of the check on. To be tested: codes by email, and the log-in with Google and GitHub, which its documentation does not name.
+  1. **Built:** a check in the log-in form that a person asks for the code, with Cloudflare Turnstile (`botCheck` of `@emk/auth`). It covers codes by email. Supabase asks for no token when Google or GitHub starts.
   2. Limits for codes: per address, per IP address and for the whole project. Supabase has them. Only the values must be chosen, with an own email sender.
   3. No accounts for throw-away addresses, with the Supabase hook that runs before an account is made.
   4. Fewer credits at the start, for example until the first payment, and a daily limit for all organizations together that stops paid requests.
