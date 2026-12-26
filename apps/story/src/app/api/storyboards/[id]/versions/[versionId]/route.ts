@@ -1,11 +1,11 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { devOnly } from '@/lib/server/dev-only';
+import { refusedStudio } from '@/lib/server/story-store';
 import { readVersion } from '@/lib/server/storyboards';
 import { STORYBOARD_ID, VERSION_ID } from '@/lib/storyboard-doc';
 
 /** GET: one version with its answer, project and prompt. */
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string; versionId: string }> }) {
-  const blocked = devOnly();
+  const blocked = await refusedStudio('read');
   if (blocked) return blocked;
   const { id, versionId } = await params;
   if (!STORYBOARD_ID.test(id) || !VERSION_ID.test(versionId)) return NextResponse.json({ error: 'Not a storyboard or version id.' }, { status: 400 });

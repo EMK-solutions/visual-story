@@ -4,6 +4,7 @@ import type { Box } from '../verbs/arrange';
 import type { KnownSizes } from '../free/arrange';
 import { startStory } from '../verbs/builder';
 import { linkId } from '../verbs/explain';
+import { TIMELINE } from '../verbs/geometry/timeline';
 import { placeBody } from '../verbs/place-layouts';
 import { itemSpec, type ItemSpec } from '../verbs/place-size';
 import type { PlaceBody } from '../verbs/place-types';
@@ -84,6 +85,12 @@ export function diagramLines(entry: DiagramContents): DiagramLine[] {
   }));
 }
 
+/** A timeline that goes down: spec v2's `timeline` only runs across, so the geometry of a `sequence` places it (RS P4.1). */
+const isTimelineDown = (entry: DiagramContents): boolean => entry.diagram === 'timeline' && entry.direction === 'down';
+
+/** What the geometry of a `sequence` says about its steps, in the words of a timeline. */
+const inTimelineWords = (message: string): string => message.replace(' in a sequence: ', ' in a timeline: ').replace(/fewer steps$/, 'fewer stops');
+
 /** The body of spec v2 that places a diagram (F1). */
 function bodyOf(entry: DiagramContents): PlaceBody {
   const ids = entry.ids ?? [];
@@ -93,7 +100,7 @@ function bodyOf(entry: DiagramContents): PlaceBody {
     case 'flow':
       return { layout: 'sequence', items: ids, ...(entry.direction === undefined ? {} : { direction: entry.direction }), ...size };
     case 'timeline':
-      return { layout: 'timeline', items: ids, ...size };
+      return isTimelineDown(entry) ? { layout: 'sequence', direction: 'down', items: ids, ...size } : { layout: 'timeline', items: ids, ...size };
     case 'tree':
       return { layout: 'tree', main, items: ids, ...size };
     case 'hub':
@@ -131,6 +138,8 @@ function specsOf(ids: readonly string[], { elements, sizes, unit, measuring }: D
 export function diagramBoxes(entry: DiagramContents, leaf: Box, input: DiagramInput): { boxes: Record<string, Box>; lines: DiagramLine[]; fault?: string } {
   const ids = diagramIds(entry);
   try {
+    // A sequence has no upper limit: the stops are counted by the rule of the timeline across.
+    if (isTimelineDown(entry)) TIMELINE.assert?.({ layout: 'timeline', items: ids });
     const placed = placeBody(bodyOf(entry), leaf, specsOf(ids, input), input.unit);
     const boxes = Object.fromEntries(
       ids.flatMap((id) => {
@@ -142,6 +151,6 @@ export function diagramBoxes(entry: DiagramContents, leaf: Box, input: DiagramIn
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     const text = message.startsWith(PLACE_PREFIX) ? message.slice(PLACE_PREFIX.length) : message;
-    return { boxes: {}, lines: [], fault: `${input.where}: contents.${input.leafName}: ${text}` };
+    return { boxes: {}, lines: [], fault: `${input.where}: contents.${input.leafName}: ${isTimelineDown(entry) ? inTimelineWords(text) : text}` };
   }
 }

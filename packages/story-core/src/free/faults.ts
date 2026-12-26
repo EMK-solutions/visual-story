@@ -3,7 +3,10 @@ import type { Project } from '../types';
 import { pictureIssues } from '../lint';
 import { describeMotionIssue, motionIssues, silences } from '../motion-lint';
 import { areaFaults } from '../areas/checks';
+import { isSpeakerOnly } from '../staging/types';
+import { viewFrame } from '../staging/viewport';
 import { designFaults, type CompactPanels, type PanelRooms } from './design-faults';
+import { keepClearFaults, type PanelUnits } from './keep-clear';
 import { stillFaults } from './still-faults';
 
 /** One numbered segment of the words, as the model sees it. */
@@ -43,13 +46,13 @@ function segmentFaults(project: Project, segments: readonly FreeSegment[]): stri
   ];
 }
 
-/** Overlaps and cut-offs of the key snapshots, as `run-briefs measure` counts them. */
+/** Overlaps and cut-offs of the key snapshots, each in its own viewport, as `run-briefs measure` counts them. */
 function pictureFaults(project: Project): string[] {
-  const { story, frame } = project;
+  const { story } = project;
   return story.snapshots
-    .filter((snapshot) => (snapshot.kind ?? 'key') === 'key')
+    .filter((snapshot) => (snapshot.kind ?? 'key') === 'key' && !isSpeakerOnly(snapshot))
     .flatMap((snapshot) =>
-      pictureIssues(story.elements, snapshot, frame)
+      pictureIssues(story.elements, snapshot, viewFrame(project, snapshot))
         .filter((issue) => issue.kind === 'overlap' || issue.share <= MAX_CUT_OFF_SHARE)
         .map((issue) => {
           const names = issue.ids.map((id) => `"${id}"`).join(' and ');
@@ -106,12 +109,13 @@ export function capFaults(found: readonly string[]): string[] {
 }
 
 /**
- * Plain-English faults of an assembled project, one line each, most important first, at most `MAX_FAULTS`.
+ * Plain-English faults of an assembled project, one line each, most important first: all of them (`freeFaults` caps them).
  * `compact`: the panels each picture draws in the compact look (F7), for the design checks. `measurer`: what the design
  * and still checks measure texts with, in the project's font (the estimate by default). `scope`: `stills` leaves out the
  * motion and silence faults (`story` by default: every check). `panels`: the panels of the answer, which the shape check skips (TM P8.3) and whose cut words get the advice of panels (TM P8.10). `room`: the panels of each picture that could still grow in their cell (TM P8.fix, B2).
+ * `units`: the units each panel's parts are written in, for the advice under a speaker (RS P5).
  */
-export function freeFaults(
+export function allFreeFaults(
   project: Project,
   segments: readonly FreeSegment[],
   choreographed: ReadonlySet<string> = new Set(),
@@ -120,8 +124,47 @@ export function freeFaults(
   scope: FaultScope = 'story',
   panels: ReadonlySet<string> = new Set(),
   room: PanelRooms = new Map(),
+  units: PanelUnits['units'] = new Map(),
 ): string[] {
-  const stills = [...segmentFaults(project, segments), ...pictureFaults(project), ...designFaults(project, compact, measurer, panels, room), ...stillFaults(project, measurer, panels, room), ...areaFaults(project)];
+  const stills = [...segmentFaults(project, segments), ...pictureFaults(project), ...keepClearFaults(project, measurer, { units, compact }), ...designFaults(project, compact, measurer, panels, room), ...stillFaults(project, measurer, panels, room), ...areaFaults(project)];
   const moves = scope === 'story' ? [...motionFaults(project, choreographed), ...silenceFaults(project)] : [];
-  return capFaults([...stills, ...moves]);
+  return [...stills, ...moves];
 }
+
+/** `allFreeFaults`, at most `MAX_FAULTS` lines. */
+export const freeFaults = (...args: Parameters<typeof allFreeFaults>): string[] => capFaults(allFreeFaults(...args));
+
+/** The most a silence grows by rounding alone. */
+const SILENCE_SLACK = 0.15;
+/** Faults whose words hold a time or a count: what they are about, and how much of it. */
+const MEASURED: readonly { words: RegExp; slack: number }[] = [
+  { words: /^Silence of ([\d.]+) s (before the picture "[^"]*")/, slack: SILENCE_SLACK },
+  { words: /^Motion: (\d+) crossings? (of ".*" while moving)/, slack: 0 },
+  { words: /^Motion: (\d+) (?:move|moves) (pass through an empty view)/, slack: 0 },
+];
+
+function measured(fault: string): { about: string; size: number; slack: number } | null {
+  for (const { words, slack } of MEASURED) {
+    const [, size, about] = words.exec(fault) ?? [];
+    if (size !== undefined && about !== undefined) return { about, size: Number(size), slack };
+  }
+  return null;
+}
+
+/**
+ * The faults of `found` that `standing`, those of the story before a change, does not have. A silence or a crossing is
+ * the same one though the story now runs later; it counts again only when it grew. Give both lists uncapped.
+ */
+export function newFaults(standing: readonly string[], found: readonly string[]): string[] {
+  const known = new Set(standing);
+  const sizes = new Map(standing.flatMap((fault) => { const one = measured(fault); return one === null ? [] : [[one.about, one.size] as const]; }));
+  return found.filter((fault) => {
+    if (known.has(fault)) return false;
+    const one = measured(fault);
+    const before = one === null ? undefined : sizes.get(one.about);
+    return one === null || before === undefined || one.size > before + one.slack;
+  });
+}
+
+/** The picture a silence stands before; null for any other fault. */
+export const silenceBefore = (fault: string): string | null => /^Silence of [\d.]+ s before the picture "([^"]*)"/.exec(fault)?.[1] ?? null;

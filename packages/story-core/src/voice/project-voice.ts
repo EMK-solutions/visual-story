@@ -56,7 +56,7 @@ const voiceBeat = z
   });
 
 export const projectVoiceSchema: z.ZodType<ProjectVoice> = z
-  .object({ durationSeconds: seconds, beats: z.array(voiceBeat) })
+  .object({ durationSeconds: seconds, beats: z.array(voiceBeat), captionsUnheard: z.literal(true).optional() })
   .superRefine(({ beats, durationSeconds }, context) => {
     beats.forEach((beat, index) => {
       const issue = (message: string, path: (string | number)[] = ['startSeconds']): void => {

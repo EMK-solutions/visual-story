@@ -1,0 +1,121 @@
+{
+  "about": "RS trial of the layouts, for P6 (docs/product-modules/story/plans/speaker-room/P4-generation.md, D9): two scripts beside, stacked and over a speaker and with a change of layout, eight storyboards and two animated drafts, no judge; the two stories with \"over\" wait for P5. storyboard-round --dry-run --brief scripts/briefs/speaker-room-trial.json, then --run <stamp>.",
+  "name": "Speaker room trial",
+  "cap": 3,
+  "model": { "provider": "openai", "model": "gpt-6.2-sol" },
+  "judge": { "provider": "openai", "model": "gpt-6.2-sol" },
+  "stories": [
+    {
+      "key": "hiring-beside",
+      "id": "hiring-steps",
+      "format": {
+        "shape": "16:9",
+        "staging": { "kind": "beside", "side": "left" }
+      },
+      "steps": ["key-frames"],
+      "scenes": [
+        { "title": "Every hire", "from": 1 },
+        { "title": "Five steps", "from": 2 },
+        { "title": "How long it takes", "from": 7 }
+      ]
+    },
+    {
+      "key": "warehouse-stacked",
+      "id": "weekly-warehouse-status",
+      "format": {
+        "shape": "9:16",
+        "staging": { "kind": "stacked", "speaker": "bottom" }
+      },
+      "steps": ["key-frames"],
+      "scenes": [
+        { "title": "This week", "from": 1 },
+        { "title": "Twelve weeks", "from": 4 },
+        { "title": "Next week", "from": 6 }
+      ]
+    },
+    {
+      "key": "warehouse-beside",
+      "id": "weekly-warehouse-status",
+      "format": {
+        "shape": "16:9",
+        "staging": { "kind": "beside", "side": "right" }
+      },
+      "steps": ["key-frames"],
+      "scenes": [
+        { "title": "This week", "from": 1 },
+        { "title": "Twelve weeks", "from": 4 },
+        { "title": "Next week", "from": 6 }
+      ]
+    },
+    {
+      "key": "hiring-stacked",
+      "id": "hiring-steps",
+      "format": {
+        "shape": "9:16",
+        "staging": { "kind": "stacked", "speaker": "bottom" }
+      },
+      "steps": ["key-frames"],
+      "scenes": [
+        { "title": "Every hire", "from": 1 },
+        { "title": "Five steps", "from": 2 },
+        { "title": "How long it takes", "from": 7 }
+      ]
+    },
+    {
+      "key": "hiring-over",
+      "id": "hiring-steps",
+      "format": {
+        "shape": "16:9",
+        "staging": { "kind": "over", "corner": "bottom-left" }
+      },
+      "steps": ["key-frames"],
+      "scenes": [
+        { "title": "Every hire", "from": 1 },
+        { "title": "Five steps", "from": 2 },
+        { "title": "How long it takes", "from": 7 }
+      ]
+    },
+    {
+      "key": "warehouse-over",
+      "id": "weekly-warehouse-status",
+      "format": {
+        "shape": "9:16",
+        "staging": { "kind": "over", "corner": "bottom-right" }
+      },
+      "steps": ["key-frames"],
+      "scenes": [
+        { "title": "This week", "from": 1 },
+        { "title": "Twelve weeks", "from": 4 },
+        { "title": "Next week", "from": 6 }
+      ]
+    },
+    {
+      "key": "hiring-change",
+      "id": "hiring-steps",
+      "format": {
+        "shape": "16:9",
+        "staging": { "kind": "beside", "side": "left" }
+      },
+      "steps": ["key-frames", "animated"],
+      "scenes": [
+        { "title": "Every hire", "from": 1 },
+        { "title": "Five steps", "from": 2, "staging": { "kind": "content" } },
+        { "title": "How long it takes", "from": 7 }
+      ]
+    },
+    {
+      "key": "warehouse-change",
+      "id": "weekly-warehouse-status",
+      "format": {
+        "shape": "9:16",
+        "staging": { "kind": "stacked", "speaker": "bottom" }
+      },
+      "steps": ["key-frames", "animated"],
+      "scenes": [
+        { "title": "This week", "from": 1 },
+        { "title": "Twelve weeks", "from": 4, "staging": { "kind": "content" } },
+        { "title": "Next week", "from": 6 }
+      ]
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import type { SceneNote } from '@visual-flow/story-core';
 import { goalLines, type StoryGoal } from '@/lib/guide-presets';
 import { generationInputSchema, INPUT_SCHEMA, promptRecordSchema, type GenerationInput, type GuideNote, type PromptRecord } from '@/lib/generation-input';
 import type { GalleryVersionFile } from '@/lib/gallery-types';
+import type { StoryLayout } from '@/lib/story-format';
 import { DEFAULT_GUIDE_SETTINGS, type GuideSettings } from './mixed-guide';
 
 /** The always-included core of the spec v3 guide, as a path from `apps/story`. */
@@ -54,6 +55,8 @@ export interface V3InputArgs {
   warnings?: readonly string[];
   /** `key-frames`: a storyboard of the studio (its guide is `KEY_FRAMES_CORE`); omitted: `v3`. */
   format?: 'v3' | 'key-frames';
+  /** The shape and the layouts of the story; omitted: 16:9 without a speaker. */
+  layout?: StoryLayout;
 }
 
 /** The record of a spec v3 draft or a storyboard: the script, the guide with its parameters and the author's notes, the model and the run. */
@@ -64,6 +67,7 @@ export function v3Input(args: V3InputArgs): GenerationInput {
     made: args.isAgent ? 'agent' : 'model',
     format: args.format ?? 'v3',
     script: { segments: [...args.segments] },
+    ...(args.layout === undefined ? {} : { layout: args.layout }),
     guide: {
       core: args.format === 'key-frames' ? KEY_FRAMES_CORE : V3_CORE,
       version: args.guideVersion,

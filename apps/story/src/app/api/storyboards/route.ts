@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
-import { devOnly } from '@/lib/server/dev-only';
+import { refusedStudio } from '@/lib/server/story-store';
 import { createStoryboard, listStoryboards } from '@/lib/server/storyboards';
 import { DEFAULT_STORYBOARD_NAME, STORYBOARD_NAME_LIMIT } from '@/lib/storyboard-doc';
 
@@ -18,7 +18,7 @@ function parseBody(text: string): unknown {
 
 /** GET: the storyboards, newest first. */
 export async function GET() {
-  const blocked = devOnly();
+  const blocked = await refusedStudio('read');
   if (blocked) return blocked;
   try {
     return NextResponse.json({ storyboards: await listStoryboards() });
@@ -29,7 +29,7 @@ export async function GET() {
 
 /** POST `{ name? }`: a new, empty storyboard with the default settings. */
 export async function POST(request: NextRequest) {
-  const blocked = devOnly();
+  const blocked = await refusedStudio('change');
   if (blocked) return blocked;
   const parsed = createBody.safeParse(parseBody(await request.text().catch(() => '')));
   if (!parsed.success) return NextResponse.json({ error: 'The name must be 1 to 120 characters.' }, { status: 400 });

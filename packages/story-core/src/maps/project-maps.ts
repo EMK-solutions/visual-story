@@ -1,5 +1,6 @@
-import { cameraOrFrame } from '../camera';
 import { resolveWorldStates } from '../nesting';
+import { isSpeakerOnly } from '../staging/types';
+import { frameOfViewport, viewOf, zoomWidth } from '../staging/viewport';
 import type { ElementState, Project } from '../types';
 import { mapZoom } from '../verbs/map-sizes';
 import { getMap, getRegion, splitRegionRef } from './index';
@@ -22,15 +23,18 @@ export function projectMaps(project: Project): string[] {
   return [...new Set(ids)];
 }
 
-/** Ids of the built-in maps that a still of the project shows so close that the corners of the coarse outlines would be seen. A region that has left its map counts too: in a corner of the frame a small country is much larger than on the map. */
-function closeMaps({ frame, story: { elements, snapshots } }: Project): ReadonlySet<string> {
+/** Ids of the built-in maps that a still of the project shows so close that the corners of the coarse outlines would be seen. A region that has left its map counts too: in a corner of the frame a small country is much larger than on the map. A still that the speaker fills shows none. */
+function closeMaps(project: Project): ReadonlySet<string> {
+  const { elements, snapshots } = project.story;
   const maps = elements.flatMap(({ id, content }) => (content.kind === 'map' ? [{ id, map: content.map }] : []));
   if (maps.length === 0) return new Set();
   return new Set(
-    snapshots.flatMap(({ states, camera }) => {
+    snapshots.filter((snapshot) => !isSpeakerOnly(snapshot)).flatMap((snapshot) => {
+      const { states } = snapshot;
       const world = resolveWorldStates(elements, states);
-      const view = cameraOrFrame(frame, camera);
-      const isClose = (box: ElementState | undefined, width: number): boolean => box !== undefined && box.opacity > VISIBLE && mapZoom({ width }, view) * scaleAtFoot(frame, box.tilt ?? 0) > FINE_FROM;
+      const view = viewOf(project, snapshot);
+      const [zoom, frame] = [{ width: zoomWidth(view, project.frame) }, frameOfViewport(view.viewport, project.frame)];
+      const isClose = (box: ElementState | undefined, width: number): boolean => box !== undefined && box.opacity > VISIBLE && mapZoom({ width }, zoom) * scaleAtFoot(frame, box.tilt ?? 0) > FINE_FROM;
       return [
         ...maps.flatMap(({ id, map }) => (isClose(world[id], world[id]?.width ?? 0) ? [map] : [])),
         ...elements.flatMap(({ id, content }) => {

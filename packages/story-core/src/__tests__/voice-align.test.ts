@@ -130,6 +130,25 @@ describe('skipped lines and added sentences', () => {
   });
 });
 
+describe('lines with similar words', () => {
+  const LINES = ['Our team in Berlin grew this year', 'Our team in Munich grew this year'];
+
+  it.each([
+    ['Our team in um Munich grew this year', 1],
+    ['Our team in Munich um grew this year', 1],
+    ['Our team in Berlin um grew this year', 0],
+    ['Our team in um Berlin grew this year', 0],
+  ])('%s: an added word does not divide it between two lines', (text, line) => {
+    const { lineOfWord } = alignWords(LINES, say(text));
+    expect(lineOfWord).toEqual(text.split(' ').map((word) => (word === 'um' ? null : line)));
+  });
+
+  it('keeps the last word of a line after an added word when the next line starts with the same one', () => {
+    const { lineOfWord } = alignWords(['Sales with this year', 'Year Munich growth in Spain'], say('Sales with this um year um Munich growth in Spain'));
+    expect(lineOfWord).toEqual([0, 0, 0, null, 0, null, 1, 1, 1, 1]);
+  });
+});
+
 describe('the same thing said differently', () => {
   it('matches numbers, signs and contractions', () => {
     const said = say('we grew twenty percent to two point four million dollars in twenty twenty-six');
@@ -243,5 +262,33 @@ describe('edge cases', () => {
   it('never matches one lone small word', () => {
     expect(alignWords(['Go'], say('go')).lines).toEqual([{ status: 'missing', words: [] }]);
     expect(alignWords(['Find the images'], say('purple the elephants')).lineOfWord).toEqual([null, null, null]);
+  });
+});
+
+describe('a long script', () => {
+  const PLAIN = 'garden window market bridge summer letter doctor kitchen planet silver mountain engine picture harbor teacher village number basket forest candle'.split(' ');
+  const NUMBERS = 'one two three four five six seven eight nine ten'.split(' ');
+  const LINE_WORDS = 15;
+
+  /** 200 lines; every third word is a number word, so that no two of them stand side by side. */
+  const longLines = (): string[] =>
+    Array.from({ length: 200 }, (_, line) =>
+      Array.from({ length: LINE_WORDS }, (_, index) => {
+        const mixed = line * 7 + index * 11 + Math.floor(line / 20) * index;
+        return index % 3 === 1 ? NUMBERS[mixed % NUMBERS.length] : PLAIN[mixed % PLAIN.length];
+      }).join(' '),
+    );
+
+  it('finds each of 3,000 words that repeat 30 different ones, without a long wait', () => {
+    const lines = longLines();
+    const said = lines.flatMap((text, line) => say(text, line)).map((word, index) => ({ ...word, startSeconds: index / 2, endSeconds: index / 2 + 0.4 }));
+    expect(new Set(said.map((word) => word.text)).size).toBe(30);
+    const started = Date.now();
+    const alignment = alignWords(lines, said);
+    const milliseconds = Date.now() - started;
+    expect(new Set(statusesOf(alignment))).toEqual(new Set(['found']));
+    expect(alignment.lineOfWord).toEqual(linesOf(said));
+    expect(alignment.lines.flatMap((line) => line.words.map((word) => word.startSeconds))).toEqual(said.map((word) => word.startSeconds));
+    expect(milliseconds).toBeLessThan(1500);
   });
 });

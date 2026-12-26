@@ -67,10 +67,10 @@ describe('a story with a map', () => {
     }
   });
 
-  it('has the font of the project on its waiting stage', () => {
+  it('has the font and the shape of the project on its waiting stage', () => {
     const html = stage(MAP, 0).replaceAll('&#x27;', "'");
     expect(html).toContain('Loading the map…');
-    expect(/<div [^>]*data-testid="stage"[^>]*>/.exec(html)?.[0]).toContain("font-family:'Inter Variable'");
+    expect(/<div [^>]*data-testid="stage"[^>]*>/.exec(html)?.[0]).toMatch(/--stage-ratio:16 \/ 9;.*font-family:'Inter Variable'/);
   });
 
   it('is drawn at the asked time once they are', async () => {

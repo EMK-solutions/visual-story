@@ -63,13 +63,11 @@ describe('keyFrameFaults: key visuals', () => {
 });
 
 describe('keyFrameFaults: keeps', () => {
-  it('names an id that is no element, one not seen before and one not seen after', () => {
+  it('names an id that is no element, not one that is seen on one side only', () => {
     const first = { states: { ...FIRST, right: box(1420, 440, 0) } };
     const second = { states: { ...FIRST, sales: { x: 760, y: 340, width: 400, height: 400, opacity: 0 } }, hint: hint(['move'], ['ghost', 'right', 'sales']) };
     expect(frameFaults(storyboard(second, first))).toEqual([
       'Key frame "p2": its hint keeps "ghost", which is no element.',
-      'Key frame "p2": its hint keeps "right", which is not seen in "p1".',
-      'Key frame "p2": its hint keeps "sales", which is not seen in "p2".',
     ]);
   });
 });

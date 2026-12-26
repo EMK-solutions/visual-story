@@ -60,6 +60,7 @@ describe('the preset text editor', () => {
     await user.click(reset());
     expect(box().value).toBe(PRESET);
     expect(onChange).toHaveBeenLastCalledWith(undefined);
+    expect(document.activeElement).toBe(box());
   });
 
   it('waits for the preset text, and shows a load error', () => {

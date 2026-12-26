@@ -1,7 +1,9 @@
 import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { composeL0Guide, DEFAULT_GUIDE_SETTINGS, GUIDE_PARTS, loadMixedGuide, readGuideParts, scriptRequest } from '../mixed-guide';
+import { PLAIN_LAYOUT_TEXTS } from '../guide-layouts';
 import { stageText } from '../guide-theme';
 
 const PARTS_DIR = path.join(__dirname, '..', '..', '..', '..', 'mixed', 'l0', 'parts');
@@ -39,6 +41,18 @@ describe('composeL0Guide slots', () => {
     expect(composeL0Guide('a {{STAGE}} b', parts)).toBe(`a ${stageText()} b`);
   });
 
+  it('fills the layout slots from the parts, or with the plain texts when they are left out', () => {
+    const slots = '{{FRAME}}|{{CAMERA}}|{{ROOM}}|{{CAMERA_SHAPE}}|{{ICON_SIZE}}|{{LAYOUTS}}';
+    const { frame, camera, room, cameraShape, iconSize } = PLAIN_LAYOUT_TEXTS;
+    expect(composeL0Guide(slots, parts)).toBe(`${frame}|${camera}|${room}|${cameraShape}|${iconSize}|`);
+    expect(composeL0Guide(slots, { ...parts, layout: { frame: 'F', camera: 'C', room: 'R', cameraShape: 'S', iconSize: 'I', layouts: 'L' } })).toBe('F|C|R|S|I|L');
+  });
+
+  it('has none of the layout slots in the l0 core', async () => {
+    const core = await readFile(path.join(PARTS_DIR, '..', 'core.md'), 'utf8');
+    for (const slot of ['FRAME', 'CAMERA', 'ROOM', 'CAMERA_SHAPE', 'ICON_SIZE', 'LAYOUTS']) expect(core).not.toContain(`{{${slot}}}`);
+  });
+
   it('keeps `$` patterns and slot tokens of inserted text verbatim', () => {
     const style = 'Cost $& and $1 and $$ ok';
     expect(composeL0Guide('{{STYLE}}', { ...parts, style })).toBe(style);
@@ -52,6 +66,13 @@ describe('composeL0Guide slots', () => {
     expect(text).not.toContain('takeaway');
     expect(text.indexOf('## The goal of this story')).toBeLessThan(text.indexOf('## From the author'));
     expect(composeL0Guide('{{AUTHOR}}## Checks', parts, undefined, { audience: '', takeaway: ' ', purpose: '' })).toBe('## Checks');
+  });
+
+  it('writes the whole goal section word for word, the takeaway before the purpose', () => {
+    const goal = { audience: 'Board', purpose: 'A decision', takeaway: 'Payments first' };
+    expect(composeL0Guide('{{AUTHOR}}', parts, undefined, goal)).toBe(
+      "## The goal of this story\n\nThe author's goal. Every picture serves it: show what this audience needs in order to take this away.\n\n- Audience: Board\n- The one takeaway: Payments first\n- What it is for: A decision\n\n",
+    );
   });
 });
 

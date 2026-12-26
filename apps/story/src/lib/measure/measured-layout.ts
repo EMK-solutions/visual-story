@@ -2,14 +2,16 @@
  * A story with areas laid out again in the browser (TM P4): the spec v3 answer of a stored project assembled with a
  * real measurer, its text boxes compared with the stored layout. Pure; text-and-fonts doc: `story/text-and-fonts.md`.
  */
-import { assembleFreeStory, resolveWorldStates } from '@visual-flow/story-core';
-import type { ElementState, FontId, FreeSegment, Project, TextMeasurer } from '@visual-flow/story-core';
+import { assembleFreeStory, resolveWorldStates, themePresetOf, withThemePreset } from '@visual-flow/story-core';
+import type { ElementState, FontId, FreeSegment, Project, TextMeasurer, ThemePresetId } from '@visual-flow/story-core';
 
 /** What the browser lays out again: the answer, and the segments and id the stored project was assembled with. */
 export interface LayoutSource {
   answer: unknown;
   segments: FreeSegment[];
   id: string;
+  /** The preset the stored project is drawn in; omitted without one. The answer does not say it. */
+  theme?: ThemePresetId;
 }
 
 /** Text boxes that differ between two layouts of one story, over its key snapshots. `ids`: `<snapshotId>/<elementId>`, in snapshot then element order. */
@@ -37,7 +39,8 @@ export function layoutSourceOf(stored: Project, answer: unknown): LayoutSource |
   if (answer === undefined || answer === null) return null;
   if (stored.voice !== undefined) return null;
   if (stored.speech.segments.some((segment) => segment.durationSeconds !== undefined)) return null;
-  return { answer, segments: stored.speech.segments.map(({ id, text }) => ({ id, text })), id: stored.story.id };
+  const theme = themePresetOf(stored.theme);
+  return { answer, segments: stored.speech.segments.map(({ id, text }) => ({ id, text })), id: stored.story.id, ...(theme ? { theme } : {}) };
 }
 
 function stringParts(value: unknown, parts: string[]): void {
@@ -87,7 +90,10 @@ export function textBoxChanges(before: Project, after: Project): TextBoxChanges 
   return changes;
 }
 
-/** `assembleFreeStory(source.answer, source.segments, source.id, { measurer, font })`, timed, its text boxes compared with `stored`; a throw is a failed layout. */
+/**
+ * `assembleFreeStory` of the source with `measurer` and `font`, timed, in the shape of `stored` and the theme of the source.
+ * Its text boxes are compared with `stored`; a throw is a failed layout.
+ */
 export function assembleMeasured(
   source: LayoutSource,
   stored: Project,
@@ -97,12 +103,13 @@ export function assembleMeasured(
   const started = performance.now();
   let result: ReturnType<typeof assembleFreeStory>;
   try {
-    result = assembleFreeStory(source.answer, source.segments, source.id, { measurer, font });
+    result = assembleFreeStory(source.answer, source.segments, source.id, { measurer, font, frame: stored.frame, theme: source.theme ?? null });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     return { status: 'failed', font, faults: [`The layout could not be made here: ${message}`], ms: performance.now() - started };
   }
   const ms = performance.now() - started;
   if (result.project === null) return { status: 'failed', font, faults: result.faults, ms };
-  return { status: 'ready', font, measurer, project: result.project, faults: result.faults, boxes: textBoxChanges(stored, result.project), ms };
+  const project = withThemePreset(result.project, source.theme ?? null);
+  return { status: 'ready', font, measurer, project, faults: result.faults, boxes: textBoxChanges(stored, project), ms };
 }

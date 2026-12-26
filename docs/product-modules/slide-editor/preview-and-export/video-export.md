@@ -94,7 +94,7 @@ sequenceDiagram
 
 ### Export Handler
 
-> **Implementation**: See `src/services/export/video-export.ts` for the export logic (quota checking, quality config, Lambda render trigger) and `src/app/api/presentations/[id]/export/route.ts` for the API route handler
+> **Implementation**: See `src/services/export/video-export.ts` for the export logic (quality config, Lambda render trigger) and `src/app/api/presentations/[id]/export/route.ts` for the API route handler
 
 ### Remotion Composition
 

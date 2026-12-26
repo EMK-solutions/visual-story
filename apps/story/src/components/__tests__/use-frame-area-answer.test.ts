@@ -43,6 +43,14 @@ describe('useFrameAreaAnswer', () => {
     await waitFor(() => expect(result.current).toEqual({ status: 'ready', answer: { title: 'Agenda' } }));
   });
 
+  it('loads the answer of a story with a speaker', async () => {
+    const { calls } = fakeFetch();
+    const { result } = renderHook(() => useFrameAreaAnswer('speaker-split-corner'));
+    expect(calls[0]?.url).toBe('/api/frame-areas?id=speaker-split-corner');
+    await act(async () => calls[0]?.resolve(json({ answer: 'corner' })));
+    await waitFor(() => expect(result.current).toEqual({ status: 'ready', answer: 'corner' }));
+  });
+
   it.each([
     ['a 404', () => json({ error: 'No such frame-area story' }, 404)],
     ['a body without an answer', () => json({ project: {} })],

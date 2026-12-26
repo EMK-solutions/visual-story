@@ -20,6 +20,18 @@ A story with a voice opens, and restarts, before its first word instead ([Playin
 
 **Elements anchored to the view.** An element with `anchor: "view"` (a header, nav or footer of a picture with [frame areas](./frame-areas/README.md#5-what-the-engine-does-today), or a corner pin) stands still on screen while the camera moves: in every move, whatever its ease, path or timing window, the timeline places it through the camera of that moment (`stateAt`, `blendSnapshots`), so Play, step mode and the checks all show it at the same place. When its place on screen changes between two pictures, it moves straight on screen, not in the world. The player draws it and its parts above every element of the world (`view-layer.ts`), so the world passes under it.
 
+**A story with a speaker.** The stage is the *output*: the whole picture, 16:9 or 9:16. The animation is drawn in the *viewport*, the part of the output that the [layout of the picture](./speaker-room.md) leaves for it, and nothing of its world shows outside. The *speaker* is drawn above it, as a quiet silhouette until video is supported. Where both are follows from the time alone (`FrameState.viewport`, `speakerAt`), so playing, stepping and scrubbing show the same picture at the same moment, also in the middle of a change of layout. A story without a speaker has the whole output as its viewport.
+
+## The left panel
+
+Every page has the shared left panel (`@emk/app-nav`) with the areas *Watch*, *Make* and *Review*, and a header with the name of the page (`AppFrame` in the root layout). The list of pages is `site-areas.ts`. There is no panel on the judge's stills, the developer checks (`/lab/measure`, `/lab/drift`, `/lab/samples`) and signing in.
+
+The panel starts closed and **floats over the page**: the menu button in the header (or `Ctrl+B`) opens it, and a choice of a page, a click on the page or `Escape` closes it. So the pages keep their width for their own columns (the list of stories, the scenes of the studio, the forms of the Script lab). The app panel holds app navigation only; a page's own content stays in the page.
+
+The menu at the top of the panel offers *Expanded* and *Icons only*, and three options: close on a click, float over the page, and a button at the left edge. Cookies with the prefix `story` keep the choice. While *Float over the page* is on, *Icons only* changes nothing visible: turn floating off for the row of icons. On a phone the panel opens as a sheet.
+
+A panel beside the page takes width from it. The studio's side-by-side layout (`review-wide` in `globals.css`) therefore measures the page's area, not the window, and its parts stack when the area is under 64 rem.
+
 ## Stories with a map
 
 The outlines of a [map](./maps.md) are a file of their own, loaded when a story shows the map. Until they are there the stage says "Loading the map…": it never shows a picture without its map. The player waits with it: its buttons, the time slider and the keys work from then on, and the story editor's player, which starts by itself, starts its clock. A jump on the strip before that keeps its time, so the first picture is the one asked for. When loading fails, the stage says so and has a *Try again* button.
@@ -101,6 +113,10 @@ Switching pauses, and shows the same picture in the other timing. With *Play all
 
 When the first picture of a story has several segments, the story still opens at the start of it on estimated time, so that *Play* shows all its captions. The first step does not wait for them: it moves on at once. **←** goes from the end of that picture to its start.
 
+## Controls
+
+The strip, the slider and the row of buttons and switches are one component, `PlayerControls`. Step 4 of the [studio](./storyboard-review.md) uses it too, with frame names, *Play as* (stills or simulated moves) and a choice of the scenes that the strip and the slider cover (`sceneRange`). The player's page always covers the whole story.
+
 ## Motion only
 
 The checkbox **Motion only**, in the row of controls, plays the story without the waits for its speech, to look at the animation alone. `motionOnly(project)` returns the project that is played:
@@ -108,6 +124,7 @@ The checkbox **Motion only**, in the row of controls, plays the story without th
 - Every move keeps its authored speed. A picture in which nothing moves then stands for 0.4 s (`MOTION_REST_SECONDS`), interim snapshots too, and never longer than it does with its speech.
 - A picture stays for the motion inside it. A count runs at its usual speed and ends before the picture leaves; the hold is at most 1.67 s. A typed text keeps its typing speed, so its picture stands for its first speech segment. Further segments are left out, because nothing moves in them. A picture that shows again only rests.
 - A story with a voice plays silently on estimated time, where its moves are not stretched to the words. The timing and sound switches are hidden meanwhile, and come back as they were.
+- `keyStaySeconds` keeps every key snapshot longer, after its motion and without slowing it; interim snapshots and the player's *Motion only* are not changed. Step 4 of the studio uses it.
 - No captions show, and their checkbox is disabled. Their band stays, empty, so the controls keep their place.
 - With *Play all* off, a step rests at the start of every picture, as it does on estimated time for a picture with one speech segment. A count or a typed text then shows at once, whole.
 

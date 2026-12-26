@@ -115,6 +115,17 @@ describe('assembleFreeScene', () => {
     expect(result.faults[0]).toContain('Invalid project');
   });
 
+  it('names the entry of an "Invalid project" fault by its id, after a template copy and in a panel, and by its position without one', () => {
+    const crate = (id?: string) => ({ ...(id ? { id } : {}), content: { kind: 'drawing', width: 100, height: 100, parts: [{ tag: 'rect', attrs: { x: 0, y: 0, width: 100, height: 100, fill: 'no colour' } }] } });
+    const child = { ...crate('crate'), box: { x: 0, y: 0, width: 100, height: 100 } };
+    const faultsOf = (elements: unknown[]): string[] => assembleFreeScene(sceneOf({ templates: { boxed: { content: { kind: 'panel', width: 200, height: 200, children: [child] } } }, elements }), segments, 'x').faults;
+    const start = (id: string): string => `Invalid project: story.elements["${id}"].content.parts.0.attrs.fill: `;
+    const faults = faultsOf([{ id: 'copy', use: 'boxed' }, { id: 'panel', content: { kind: 'panel', width: 200, height: 200, children: [{ ...child, id: 'inner' }] } }, crate('loose')]);
+    for (const id of ['copy--crate', 'inner', 'loose']) expect(faults.some((fault) => fault.startsWith(start(id)))).toBe(true);
+    const noId = assembleFreeProject({ ...answer(), elements: [...answer().elements, crate()] }, segments, 'x');
+    expect(noId.ok === false && noId.faults.some((fault) => fault.startsWith('Invalid project: story.elements.2.id: '))).toBe(true);
+  });
+
   it('puts options.palette and options.icons into the project', () => {
     const icons = { shelf: { viewBox: '0 0 24 24', paths: ['M3 6h18', 'M3 12h18'], strokeWidth: 2 } };
     const result = assembleFreeScene(sceneOf({}), segments, 'x', { palette: { primary: '#2563eb' }, icons });

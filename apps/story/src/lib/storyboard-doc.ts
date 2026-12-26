@@ -1,4 +1,4 @@
-import { FONT_IDS, THEME_PRESET_IDS, DEFAULT_FONT_ID, type FontId, type ThemePresetId } from '@visual-flow/story-core';
+import { DEFAULT_FONT_ID, FONT_IDS, FRAME_PART_KINDS, THEME_PRESET_IDS, stagingSchema, type FontId, type NoteOrigin, type Staging, type ThemePresetId } from '@visual-flow/story-core';
 import { z } from 'zod';
 import { generationInputSchema, promptRecordSchema, type GenerationInput, type PromptRecord } from '@/lib/generation-input';
 import {
@@ -13,19 +13,20 @@ import {
   type StoryGoal,
   type StylePresetId,
 } from '@/lib/guide-presets';
+import { DEFAULT_STORY_FORMAT, storyFormatSchema, type StoryFormat } from '@/lib/story-format';
+import { FIXED_ID_LIMIT, MAX_UPDATE_ITEMS, SCENE_ID, SCENE_LIMITS, VERSION_ID, VERSION_MODES, checkVersionFields, versionKeptSchema, versionScenesSchema, type VersionKept, type VersionMode, type VersionScene } from '@/lib/version-record';
+
+export { MAX_UPDATE_ITEMS, SCENE_ID, SCENE_LIMITS, VERSION_ID, VERSION_MODES, type VersionKept, type VersionMode, type VersionScene } from '@/lib/version-record';
 
 /**
  * The storyboard document of the Storyboard studio: settings, scenes, versions and notes. A storyboard is a
- * document of its own, kept as files (ADR-010); projects are made from its versions. Client-safe.
+ * document of its own, kept as files (ADR-010); projects are made from its versions. The file can hold several variants
+ * of the story (`story-editions.ts`, ADR-016); `StoryboardDoc` is one of them, with the shared script. Client-safe.
  */
 
 export const STORYBOARD_SCHEMA = 1;
 /** A slug of up to 40 characters, a dash, 6 hex digits: `q3-review-1a2b3c`. Never `.`, `/`, `\` or a bare word like `nul`. */
 export const STORYBOARD_ID = /^[a-z0-9][a-z0-9-]{0,39}-[0-9a-f]{6}$/;
-export const SCENE_ID = /^scene-[a-z0-9]{1,32}$/;
-export const VERSION_ID = /^v[1-9][0-9]{0,3}$/;
-export const VERSION_MODES = ['storyboard', 'animated', 'update'] as const;
-export type VersionMode = (typeof VERSION_MODES)[number];
 /** The create actions of the studio: *Create storyboard* (`key-frames`) and *Create animated draft* (`animated`). */
 export const STORYBOARD_MODES = ['key-frames', 'animated'] as const;
 export type StoryboardMode = (typeof STORYBOARD_MODES)[number];
@@ -37,19 +38,14 @@ export type StoryboardNoteScope = (typeof STORYBOARD_NOTE_SCOPES)[number];
 export const THEME_CHOICE_MODEL = 'model';
 export type ThemeChoice = ThemePresetId | typeof THEME_CHOICE_MODEL;
 
-/** Limits of the scene list; inputs and imports in the studio use the same numbers as the schema. */
-export const SCENE_LIMITS = { scenes: 40, title: 200, shows: 3000, speech: 20000 } as const;
 export const STORYBOARD_NAME_LIMIT = 120;
 export const DEFAULT_STORYBOARD_NAME = 'Untitled storyboard';
 export const MAX_VERSIONS = 200;
 /** The longest note text. */
 export const NOTE_TEXT_LIMIT = 2000;
-/** Notes and approvals belong to a version, so they accumulate over versions. */
-const MAX_NOTES = 2000;
-const MAX_APPROVALS = 4000;
-/** Limits of an update record. */
-const MAX_UPDATE_ITEMS = 200;
-const FIXED_ID_LIMIT = 120;
+/** Notes and approvals belong to a version, so they accumulate over versions. These limits, and that of versions, hold for each variant. */
+export const MAX_NOTES = 2000;
+export const MAX_APPROVALS = 4000;
 const NOT_APPLIED_REASON_LIMIT = 300;
 const MAX_ANSWER_CHARS = 4_000_000;
 
@@ -67,6 +63,8 @@ export interface StoryboardSettings {
   font: FontId;
   /** The model picked under *Advanced*; null: the route's default. */
   model: { provider: string; model: string } | null;
+  /** The shape of the story and the usual layout of its scenes; no part of the look. */
+  format: StoryFormat;
 }
 
 export interface StoryboardScene {
@@ -75,6 +73,8 @@ export interface StoryboardScene {
   /** What it shows, never spoken; lines joined by '\n'. */
   shows: string;
   speech: string;
+  /** Its own layout, as the author chose it (`stagingOfScene` fits it to the shape); omitted: as the story. */
+  staging?: Staging;
 }
 
 export interface StoryboardVersion {
@@ -82,8 +82,10 @@ export interface StoryboardVersion {
   id: string;
   createdAt: string;
   mode: VersionMode;
-  /** Only and always for 'update': the version it started from. */
+  /** Only and always for `BASED_MODES`: the version it started from. */
   basedOn?: string;
+  /** Only and always for 'copy': the version of another variant it is a copy of. */
+  copiedFrom?: string;
   /** What it was made from. */
   input: GenerationInput;
   /** `${id}.answer.json` */
@@ -96,6 +98,10 @@ export interface StoryboardVersion {
   seconds: number;
   /** Only on a version of mode 'update': what it was sent and what came of it. */
   update?: VersionUpdate;
+  /** The scenes it was made from; versions from before SS P5 have none (`scenesOfVersion` works them out). */
+  scenes?: VersionScene[];
+  /** Only and always for 'scenes': what the run kept of its base. */
+  kept?: VersionKept;
 }
 
 export interface StoryboardNote {
@@ -104,6 +110,8 @@ export interface StoryboardNote {
   scope: StoryboardNoteScope;
   /** Scene id, frame (snapshot) id, key-visual id or building-block id (`template:<name>`, `element:<id>`); omitted for 'story'. */
   target?: string;
+  /** Where it was written: a key frame, and a part of it. Only on 'story', 'scene' and 'frame' notes; on a 'frame' note its frame is the target. */
+  on?: NoteOrigin;
   /** The version it was written on. */
   versionId?: string;
   text: string;
@@ -131,6 +139,8 @@ export interface VersionUpdate {
   /** What was fixed: key frames (approved ones also in `approved`) and key visuals, by id. */
   fixed: { frames: string[]; approved: string[]; keyVisuals: string[] };
   notApplied: VersionNotApplied[];
+  /** The ids of the notes whose part came back the same, though the model did not list them; omitted when there are none. */
+  toCheck?: string[];
 }
 
 export interface StoryboardDoc {
@@ -155,6 +165,14 @@ export interface StoryboardDoc {
  */
 export type StoryboardEdit = Pick<StoryboardDoc, 'name' | 'settings' | 'scenes' | 'notes' | 'approvals'>;
 
+/** The PUT body: the edit, and what the page knew when it was made. */
+export interface StoryboardSave extends StoryboardEdit {
+  /** The newest version the page had; null: none. The stored notes and approvals of later ones are kept. Absent: both lists are replaced as they are. */
+  knownVersionId?: string | null;
+  /** Whether the page took the look for the variant's own or for the shared one. When it is the other kind by now, the look is not written. Absent: it is written where it belongs. */
+  hasOwnLook?: boolean;
+}
+
 /** The POST body of a new version; the server gives id, createdAt and file names. */
 export interface NewVersion {
   mode: VersionMode;
@@ -167,6 +185,9 @@ export interface NewVersion {
   seconds: number;
   /** Only for 'update'. */
   update?: VersionUpdate;
+  scenes?: VersionScene[];
+  /** Only and always for 'scenes'. */
+  kept?: VersionKept;
 }
 
 export interface StoryboardSummary {
@@ -175,12 +196,14 @@ export interface StoryboardSummary {
   updatedAt: string;
   scenes: number;
   versions: number;
+  /** The names of its variants that are not archived. */
+  editions: string[];
 }
 
 const isoTime = z.iso.datetime();
 const isNotBlank = (text: string): boolean => text.trim() !== '';
 
-const goalSchema = z.strictObject({
+export const goalSchema = z.strictObject({
   audience: z.string().max(GOAL_FIELD_LIMIT),
   takeaway: z.string().max(GOAL_FIELD_LIMIT),
   purpose: z.string().max(GOAL_FIELD_LIMIT),
@@ -192,33 +215,48 @@ const presetChoice = <Id extends string>(ids: readonly [Id, ...Id[]]) =>
     text: z.string().min(1).max(PART_TEXT_LIMIT).refine(isNotBlank, 'The text is blank').optional(),
   });
 
-const settingsSchema = z.strictObject({
+export const settingsSchema = z.strictObject({
   goal: goalSchema,
   style: presetChoice(STYLE_IDS),
   pace: presetChoice(PACE_IDS),
   themeId: z.enum([...THEME_PRESET_IDS, THEME_CHOICE_MODEL]),
   font: z.enum(FONT_IDS),
   model: z.strictObject({ provider: z.string().regex(/^[a-z][a-z0-9-]{0,31}$/), model: z.string().trim().min(1).max(120) }).nullable(),
+  // Documents written before layouts existed have none.
+  format: storyFormatSchema.default(DEFAULT_STORY_FORMAT),
 });
 
-const sceneSchema = z.strictObject({
+export const sceneSchema = z.strictObject({
   id: z.string().regex(SCENE_ID),
   title: z.string().max(SCENE_LIMITS.title),
   shows: z.string().max(SCENE_LIMITS.shows),
   speech: z.string().max(SCENE_LIMITS.speech),
+  staging: stagingSchema.optional(),
 });
 
 /** The longest note target. */
 export const NOTE_TARGET_LIMIT = 200;
 
-export const storyboardNoteSchema = z.strictObject({
-  id: z.string().regex(/^[a-z0-9-]{1,64}$/),
-  scope: z.enum(STORYBOARD_NOTE_SCOPES),
-  target: z.string().min(1).max(NOTE_TARGET_LIMIT).optional(),
-  versionId: z.string().regex(VERSION_ID).optional(),
-  text: z.string().min(1).max(NOTE_TEXT_LIMIT),
-  at: isoTime,
+const noteOriginSchema = z.strictObject({
+  frameId: z.string().min(1).max(FIXED_ID_LIMIT),
+  part: z.strictObject({ kind: z.enum(FRAME_PART_KINDS), id: z.string().min(1).max(NOTE_TARGET_LIMIT) }).optional(),
 });
+
+export const storyboardNoteSchema = z
+  .strictObject({
+    id: z.string().regex(/^[a-z0-9-]{1,64}$/),
+    scope: z.enum(STORYBOARD_NOTE_SCOPES),
+    target: z.string().min(1).max(NOTE_TARGET_LIMIT).optional(),
+    on: noteOriginSchema.optional(),
+    versionId: z.string().regex(VERSION_ID).optional(),
+    text: z.string().min(1).max(NOTE_TEXT_LIMIT),
+    at: isoTime,
+  })
+  .superRefine((note, ctx) => {
+    if (note.on === undefined) return;
+    if (note.scope === 'block' || note.scope === 'key-visual') ctx.addIssue({ code: 'custom', path: ['on'], message: 'Only a note on the story, a scene or a key frame says where it was written' });
+    if (note.scope === 'frame' && note.on.frameId !== note.target) ctx.addIssue({ code: 'custom', path: ['on', 'frameId'], message: 'A note on a key frame was written on that key frame' });
+  });
 
 export const storyboardApprovalSchema = z.strictObject({
   versionId: z.string().regex(VERSION_ID),
@@ -235,17 +273,16 @@ const versionUpdateSchema = z
     notApplied: z
       .array(z.strictObject({ noteId: z.string().min(1), partly: z.boolean(), reason: z.string().min(1).max(NOT_APPLIED_REASON_LIMIT) }))
       .max(MAX_UPDATE_ITEMS),
+    toCheck: z.array(z.string().min(1)).max(MAX_UPDATE_ITEMS).optional(),
   })
   .refine((update) => update.notApplied.every((entry) => update.notes.some((note) => note.id === entry.noteId)), {
     message: 'A note not applied must be one of the notes sent',
     path: ['notApplied'],
+  })
+  .refine((update) => (update.toCheck ?? []).every((id) => update.notes.some((note) => note.id === id) && !update.notApplied.some((entry) => entry.noteId === id)), {
+    message: 'A note to check must be one of the notes sent, and not one that was not applied',
+    path: ['toCheck'],
   });
-
-/** Issues shared by both version schemas: `basedOn` and `update` only and (for `basedOn`) always on an update. */
-function checkUpdateFields(version: { mode: VersionMode; basedOn?: string; update?: VersionUpdate }, ctx: z.RefinementCtx): void {
-  if ((version.mode === 'update') !== (version.basedOn !== undefined)) ctx.addIssue({ code: 'custom', path: ['basedOn'], message: 'Only an update is based on a version, and it always is' });
-  if (version.update !== undefined && version.mode !== 'update') ctx.addIssue({ code: 'custom', path: ['update'], message: 'Only an update has an update record' });
-}
 
 export const storyboardVersionSchema = z
   .strictObject({
@@ -253,6 +290,7 @@ export const storyboardVersionSchema = z
     createdAt: isoTime,
     mode: z.enum(VERSION_MODES),
     basedOn: z.string().regex(VERSION_ID).optional(),
+    copiedFrom: z.string().regex(VERSION_ID).optional(),
     input: generationInputSchema,
     answerFile: z.string(),
     projectFile: z.string().nullable(),
@@ -260,23 +298,25 @@ export const storyboardVersionSchema = z
     costUsd: z.number().nullable(),
     seconds: z.number().min(0),
     update: versionUpdateSchema.optional(),
+    scenes: versionScenesSchema.optional(),
+    kept: versionKeptSchema.optional(),
   })
   .superRefine((version, ctx) => {
     if (version.answerFile !== `${version.id}.answer.json`) ctx.addIssue({ code: 'custom', path: ['answerFile'], message: 'The answer file must be named after the version' });
     if (version.projectFile !== null && version.projectFile !== `${version.id}.project.json`) ctx.addIssue({ code: 'custom', path: ['projectFile'], message: 'The project file must be named after the version' });
     if (version.promptFile !== null && version.promptFile !== `${version.id}.prompt.json`) ctx.addIssue({ code: 'custom', path: ['promptFile'], message: 'The prompt file must be named after the version' });
-    checkUpdateFields(version, ctx);
+    checkVersionFields(version, ctx);
   });
 
-const uniqueIds = (items: readonly { id: string }[]): boolean => new Set(items.map((item) => item.id)).size === items.length;
+export const uniqueIds = (items: readonly { id: string }[]): boolean => new Set(items.map((item) => item.id)).size === items.length;
 
 const scenesSchema = z.array(sceneSchema).max(SCENE_LIMITS.scenes).refine(uniqueIds, 'Scene ids must be unique');
 const notesSchema = z.array(storyboardNoteSchema).max(MAX_NOTES);
 const uniqueApprovals = (approvals: readonly StoryboardApproval[]): boolean =>
   new Set(approvals.map((approval) => JSON.stringify([approval.versionId, approval.frameId]))).size === approvals.length;
 const approvalsSchema = z.array(storyboardApprovalSchema).max(MAX_APPROVALS).refine(uniqueApprovals, 'A frame of a version is approved once');
-const nameSchema = z.string().trim().min(1).max(STORYBOARD_NAME_LIMIT);
-const currentVersionSchema = z.string().regex(VERSION_ID).nullable();
+export const nameSchema = z.string().trim().min(1).max(STORYBOARD_NAME_LIMIT);
+export const currentVersionSchema = z.string().regex(VERSION_ID).nullable();
 
 export const storyboardDocSchema: z.ZodType<StoryboardDoc> = z
   .strictObject({
@@ -296,7 +336,7 @@ export const storyboardDocSchema: z.ZodType<StoryboardDoc> = z
   .superRefine((doc, ctx) => {
     doc.versions.forEach((version, index) => {
       if (version.basedOn !== undefined && !doc.versions.slice(0, index).some((earlier) => earlier.id === version.basedOn)) {
-        ctx.addIssue({ code: 'custom', path: ['versions', index, 'basedOn'], message: 'An update is based on an earlier version' });
+        ctx.addIssue({ code: 'custom', path: ['versions', index, 'basedOn'], message: 'A version is based on an earlier one' });
       }
     });
     if (doc.currentVersionId !== null && !doc.versions.some((version) => version.id === doc.currentVersionId)) {
@@ -304,12 +344,14 @@ export const storyboardDocSchema: z.ZodType<StoryboardDoc> = z
     }
   });
 
-export const storyboardEditSchema: z.ZodType<StoryboardEdit> = z.strictObject({
+export const storyboardSaveSchema: z.ZodType<StoryboardSave> = z.strictObject({
   name: nameSchema,
   settings: settingsSchema,
   scenes: scenesSchema,
   notes: notesSchema,
   approvals: approvalsSchema,
+  knownVersionId: currentVersionSchema.optional(),
+  hasOwnLook: z.boolean().optional(),
 });
 
 /** The POST body of *Restore*: which version becomes the current one. */
@@ -329,8 +371,10 @@ export const newVersionSchema: z.ZodType<NewVersion> = z
     costUsd: z.number().nullable(),
     seconds: z.number().min(0),
     update: versionUpdateSchema.optional(),
+    scenes: versionScenesSchema.optional(),
+    kept: versionKeptSchema.optional(),
   })
-  .superRefine(checkUpdateFields);
+  .superRefine(checkVersionFields);
 
 export const DEFAULT_STORYBOARD_SETTINGS: StoryboardSettings = {
   goal: EMPTY_GOAL,
@@ -339,19 +383,20 @@ export const DEFAULT_STORYBOARD_SETTINGS: StoryboardSettings = {
   themeId: 'midnight',
   font: DEFAULT_FONT_ID,
   model: null,
+  format: DEFAULT_STORY_FORMAT,
 };
 
 /** A new, empty storyboard with the default settings. */
 export function newStoryboard(id: string, name: string, now: Date): StoryboardDoc {
   const at = now.toISOString();
-  const { goal, style, pace } = DEFAULT_STORYBOARD_SETTINGS;
+  const { goal, style, pace, format } = DEFAULT_STORYBOARD_SETTINGS;
   return {
     schema: STORYBOARD_SCHEMA,
     id,
     name,
     createdAt: at,
     updatedAt: at,
-    settings: { ...DEFAULT_STORYBOARD_SETTINGS, goal: { ...goal }, style: { ...style }, pace: { ...pace } },
+    settings: { ...DEFAULT_STORYBOARD_SETTINGS, goal: { ...goal }, style: { ...style }, pace: { ...pace }, format: { ...format, staging: { ...format.staging } } },
     scenes: [],
     versions: [],
     currentVersionId: null,

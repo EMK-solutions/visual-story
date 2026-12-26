@@ -15,11 +15,12 @@ export interface LimitedFieldProps {
   className?: string;
   disabled?: boolean;
   'data-field'?: string;
+  'data-draft'?: string;
 }
 
 type Field = HTMLInputElement | HTMLTextAreaElement;
 
-export function LimitedField({ kind, label, value, limit, onChange, placeholder, rows, className, disabled, 'data-field': dataField }: LimitedFieldProps) {
+export function LimitedField({ kind, label, value, limit, onChange, placeholder, rows, className, disabled, 'data-field': dataField, 'data-draft': dataDraft }: LimitedFieldProps) {
   const [note, setNote] = useState<string | null>(null);
   const counterId = useId();
   const ref = useRef<Field | null>(null);
@@ -56,6 +57,7 @@ export function LimitedField({ kind, label, value, limit, onChange, placeholder,
     disabled,
     value,
     'data-field': dataField,
+    'data-draft': dataDraft,
     onPaste,
   };
   const onType = (next: string) => {

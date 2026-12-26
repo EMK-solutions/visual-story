@@ -1,42 +1,43 @@
 'use client';
 
-import type { StoryboardNote } from '@/lib/storyboard-doc';
-import { roundEstimateSeconds } from '@/lib/storyboard-estimate';
-import { attemptLines, formatElapsed, sceneLabel, type CreateOutcome } from './create-outcome';
+import type { Ref } from 'react';
+import type { AgentMode, StoryboardNote } from '@/lib/storyboard-doc';
+import { attemptLines, sceneLabel, type CreateOutcome } from './create-outcome';
+import { RunNow } from './RunNow';
+import { RunSteps } from './RunSteps';
+import { SAVING_VIEW, isAnswering, runView } from './run-view';
 import type { CreateRunState } from './use-create-run';
 import { useElapsed } from './use-elapsed';
 
 export interface CreateProgressProps {
   state: CreateRunState;
-  /** The doc's scenes, as `Scene <n> · <title>` labels, listed while the model answers. */
-  sceneTitles: string[];
   /** About how long one answer takes, when known. */
   estimateSeconds: number | null;
   onHide?: () => void;
+  /** The box, which can take the focus once the run is over. */
+  boxRef?: Ref<HTMLDivElement>;
   /** The doc's notes: a stopped update names each note it lists by its text. */
   notes?: readonly StoryboardNote[];
 }
 
-const MODE_WORDS = { 'key-frames': 'storyboard', animated: 'animated draft', update: 'updated storyboard' } as const;
+/** The columns of `STEP_ROW`; the last one grows with the estimate beside the clock, so it stays inside a narrow panel. */
+const NOW_ROW = 'grid grid-cols-[0.75rem_1fr_minmax(2.5rem,auto)] items-center gap-x-2';
+
 const plural = (count: number, one: string, many: string): string => `${count} ${count === 1 ? one : many}`;
 
-function Asking({ mode, startedAt, sceneTitles, estimateSeconds }: { mode: keyof typeof MODE_WORDS; startedAt: number; sceneTitles: string[]; estimateSeconds: number | null }) {
-  const elapsed = useElapsed(startedAt);
+/** Saving and asking, one part for both: the live region stays the same element while its words change. */
+function Running({ state, estimateSeconds }: { state: Extract<CreateRunState, { kind: 'saving' | 'asking' }>; estimateSeconds: number | null }) {
+  const asking = state.kind === 'asking' ? state : null;
+  const elapsed = useElapsed(asking?.startedAt ?? null);
+  const view = asking ? runView(asking, elapsed) : SAVING_VIEW;
   return (
-    <>
-      <p>
-        The model writes the whole {MODE_WORDS[mode]} at once · {formatElapsed(elapsed)}
-        {estimateSeconds === null ? '' : ` (about ${formatElapsed(roundEstimateSeconds(estimateSeconds))})`}
-      </p>
-      <ul className="space-y-0.5 text-slate-600">
-        {sceneTitles.map((title, index) => (
-          <li key={index}>
-            … {title}
-          </li>
-        ))}
-      </ul>
-      <p className="text-slate-500">Each scene is checked when the answer comes.</p>
-    </>
+    <div className="max-w-md space-y-0.5">
+      <RunSteps view={view}>
+        <p className={NOW_ROW}>
+          <RunNow words={view.now.words} seconds={asking && view.now.seconds} estimateSeconds={asking && isAnswering(asking) ? estimateSeconds : null} />
+        </p>
+      </RunSteps>
+    </div>
   );
 }
 
@@ -54,6 +55,12 @@ function Unapplied({ outcome, notes }: { outcome: CreateOutcome; notes: readonly
       })}
     </ul>
   );
+}
+
+/** The approvals that stayed with the version before. */
+function approvalsLeftWords(count: number): string {
+  if (count === 1) return '1 approval was not copied, because this key frame looks a little different now. Please check it.';
+  return `${count} approvals were not copied, because these key frames look a little different now. Please check them.`;
 }
 
 function Result({ outcome, notes = [] }: { outcome: CreateOutcome; notes?: readonly StoryboardNote[] }) {
@@ -79,9 +86,10 @@ function Result({ outcome, notes = [] }: { outcome: CreateOutcome; notes?: reado
           Kept as version {outcome.versionId} · {Math.round(outcome.seconds)} s{outcome.costUsd === null ? '' : ` · $${outcome.costUsd.toFixed(2)}`}
         </p>
       )}
+      {outcome.approvalsLeft > 0 && <p className="text-amber-800">{approvalsLeftWords(outcome.approvalsLeft)}</p>}
       {outcome.unapplied.length > 0 && <Unapplied outcome={outcome} notes={notes} />}
       {outcome.versionId !== null && outcome.notApplied > 0 && (
-        <p className="text-amber-800">{plural(outcome.notApplied, 'note', 'notes')} not applied: see the notes of this update.</p>
+        <p className="text-amber-800">{plural(outcome.notApplied, 'note', 'notes')} not applied: see the Update tab.</p>
       )}
       {faultsLeft.count > 0 && outcome.problem === null && (
         <div className="text-amber-800">
@@ -97,9 +105,17 @@ function Result({ outcome, notes = [] }: { outcome: CreateOutcome; notes?: reado
   );
 }
 
-function Failure({ message, outcome, notes }: { message: string; outcome: CreateOutcome | null; notes?: readonly StoryboardNote[] }) {
+/** Which run failed; an update says so itself. */
+const NOT_CREATED: Record<AgentMode, string | null> = {
+  'key-frames': 'The key frames were not created.',
+  animated: 'The animated draft was not created.',
+  update: null,
+};
+
+function Failure({ mode, message, outcome, notes }: { mode: AgentMode; message: string; outcome: CreateOutcome | null; notes?: readonly StoryboardNote[] }) {
   return (
     <>
+      {NOT_CREATED[mode] !== null && <p className="font-medium text-slate-900">{NOT_CREATED[mode]}</p>}
       {outcome !== null && <Result outcome={outcome} notes={notes} />}
       <p role="alert" className="whitespace-pre-line text-amber-800">
         {message}
@@ -109,27 +125,33 @@ function Failure({ message, outcome, notes }: { message: string; outcome: Create
 }
 
 function body(props: CreateProgressProps): React.ReactNode {
-  const { state, sceneTitles, estimateSeconds, notes } = props;
-  if (state.kind === 'saving') return <p>Saving your changes…</p>;
-  if (state.kind === 'asking') return <Asking mode={state.mode} startedAt={state.startedAt} sceneTitles={sceneTitles} estimateSeconds={estimateSeconds} />;
+  const { state, estimateSeconds, notes } = props;
+  if (state.kind === 'saving' || state.kind === 'asking') return <Running state={state} estimateSeconds={estimateSeconds} />;
   if (state.kind === 'done') return <Result outcome={state.outcome} notes={notes} />;
-  if (state.kind === 'failed') return <Failure message={state.message} outcome={state.outcome} notes={notes} />;
+  if (state.kind === 'failed') return <Failure mode={state.mode} message={state.message} outcome={state.outcome} notes={notes} />;
   return null;
 }
 
-/** The run as it goes: saving, the wait with its clock and scenes, then the answers and what was kept. */
+/** The run as it goes: saving, each step with its time, then the answers and what was kept. */
 export function CreateProgress(props: CreateProgressProps) {
-  const { state, onHide } = props;
+  const { state, onHide, boxRef } = props;
   if (state.kind === 'idle') return null;
   const isOver = state.kind === 'done' || state.kind === 'failed';
   return (
-    <div role="status" aria-label="Progress" className="space-y-2 rounded-md border border-slate-200 bg-slate-50 p-3 text-sm text-slate-800">
-      {body(props)}
+    // A live region only for the result: during the run its clocks would be read out each second.
+    <div
+      ref={boxRef}
+      tabIndex={isOver ? -1 : undefined}
+      role={isOver ? 'status' : 'group'}
+      aria-label="Progress"
+      className="space-y-2 rounded-md border border-slate-200 bg-slate-50 p-3 text-sm text-slate-800 outline-none focus-visible:ring-2 focus-visible:ring-slate-500"
+    >
       {isOver && onHide && (
-        <button type="button" onClick={onHide} className="rounded-md border border-slate-300 px-2 py-0.5 text-xs text-slate-700 hover:bg-white">
+        <button type="button" onClick={onHide} className="sticky top-0 float-right rounded-md border border-slate-300 bg-slate-50 px-2 py-0.5 text-xs text-slate-700 hover:bg-white">
           Hide
         </button>
       )}
+      {body(props)}
     </div>
   );
 }

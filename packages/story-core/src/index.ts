@@ -1,6 +1,7 @@
 export {
   SCHEMA_VERSION,
   DEMO_FRAME,
+  VERTICAL_FRAME,
   NAME_SIZES,
   LINE_HEIGHT_KEYWORDS,
   TEXT_FITS,
@@ -61,6 +62,7 @@ export type {
   VoicePart,
   VoiceWord,
   Camera,
+  ViewBox,
   LineHeightKeyword,
   TemplateLink,
   TextFit,
@@ -94,10 +96,10 @@ export type { SpeechEstimateOptions, SpokenSegments } from './speech';
 export { keySnapshotGroups, nextStop, previousStop, stillTime, stopTime, storylineOutline } from './outline';
 export type { KeySnapshotGroup, OutlineBeat, OutlinePass, OutlineScene, StorylineOutline } from './outline';
 export { assertFrameParents, subframesOf } from './frames';
-export { fromView, toView, type MoveCameras } from './anchor';
-export { blendSnapshots, directedMove, frameAt, heldSnapshotId, holdStart, projectDuration, resolveTimeline, snapshotsAt, speechAt, stateAt } from './timeline';
+export { fromView, toView, type MoveCameras, type ViewSize } from './anchor';
+export { blendSnapshots, directedMove, frameAt, heldSnapshotId, holdStart, momentAt, projectDuration, resolveTimeline, snapshotsAt, speechAt, stateAt } from './timeline';
 export { blendedMenuOpacity, choiceForTrigger, choiceSnapshot, menuForSnapshot, menuOpacity, menuSwapMotion, sceneMenu } from './menu';
-export type { FrameAt } from './timeline';
+export type { FrameAt, Moment } from './timeline';
 
 export { fourCardsPreset, fourCardsStory, FOUR_CARDS_DURATION_SECONDS, FOUR_CARDS_SNAPSHOTS } from './fixtures/four-cards';
 export { twoScenePreset, twoSceneStory, TWO_SCENE_DURATION_SECONDS, TWO_SCENE_SNAPSHOTS, TWO_SCENE_SPEECH } from './fixtures/two-scenes';
@@ -141,6 +143,16 @@ export {
   panStripStory,
   zoomViewStory,
 } from './fixtures/camera-path';
+export { DEFAULT_SHARE, STAGING_KINDS, isSpeakerOnly, sameStaging, stagingOf } from './staging/types';
+export type { Staging, StagingBoxes } from './staging/types';
+export { isLandscape, stagingBoxes } from './staging/boxes';
+export { stagingSchema } from './staging/schema';
+export { withStagings, withoutStagings } from './staging/write';
+export type { StagedRange } from './staging/write';
+export { keepClearIn, outputLayers, speakerAt, speakerBetween, speakerOf } from './staging/speaker';
+export type { OutputLayer, SpeakerView } from './staging/speaker';
+export { frameOfViewport, viewFrame, viewOf, viewportOf, windowShift, zoomWidth } from './staging/viewport';
+export type { StillView } from './staging/viewport';
 export { cameraOrFrame, cameraView, fullFrameCamera, interpolateCamera } from './camera';
 export { FLOW_PERIOD_SECONDS, boxCenter, boxEdgePoint, connectorPoints, connectorRoute, elbowPoints, flowPhase, pointsToPath, polylineLength, strokePaint } from './stroke';
 export { OVERVIEW_SNAPSHOT_ID } from './fixtures/layout';
@@ -312,15 +324,24 @@ export type { EstimateRule, MeasureStyle, Measuring, TextMeasurer, WrappedText }
 export { BODY_LINE, bodyHeight, bodyLine, bodyLines, hasContentHeights } from './text-lines';
 export type { DrawingTone } from './theme';
 export { DEFAULT_BACKGROUND, DEFAULT_PALETTE, drawingToneColour, stageBackground, stageLook } from './theme';
-export { COLOUR_TONES, DEFAULT_THEME_PRESET, THEME_PRESET_IDS, THEME_PRESETS, contrastRatio, isThemePresetId, themeOfPreset, withThemePreset } from './theme-presets';
+export { COLOUR_TONES, DEFAULT_THEME_PRESET, THEME_PRESET_IDS, THEME_PRESETS, contrastRatio, isThemePresetId, themeOfPreset, themePresetOf, withThemePreset } from './theme-presets';
 export type { ColourTone, ThemePreset, ThemePresetId } from './theme-presets';
 export { transcriptSchema } from './voice/transcript';
 export type { SpokenWord, Transcript } from './voice/transcript';
+export { cutBefore, JOIN_PAUSE_SECONDS, joinVoice, wordsOfPart } from './voice/parts';
+export type { JoinedRun, JoinedVoice, JoinScene, RecordingPart } from './voice/parts';
 export { storyLines } from './voice/lines';
 export type { StoryLine } from './voice/lines';
 export { hasSameWords, lineWords, wordUnits } from './voice/word-units';
 export { alignWords } from './voice/align';
 export type { AlignedLine, AlignedWord, Alignment, LineStatus } from './voice/align';
+export { assignRecordings, assignmentSteps } from './voice/assign';
+export type { RecordedWords, SceneLines, UnusedPart, VoiceAssignment } from './voice/assign';
+export { wordDifferences } from './voice/word-differences';
+export { compareWords, withRecordedWords } from './voice/compare-words';
+export type { WordPiece } from './voice/compare-words';
+export { spokenSentences } from './voice/scene-breaks';
+export type { SpokenSentence } from './voice/scene-breaks';
 export { projectVoiceSchema, withoutVoice } from './voice/project-voice';
 export { motionOnly, MOTION_REST_SECONDS } from './motion-only';
 export { matchVoice } from './voice/match';
@@ -331,6 +352,7 @@ export { splitSegments, segmentTimes } from './voice/narration';
 export type { ScriptSegment, TimedSegment } from './voice/narration';
 export { isSceneLine, maskSceneLines, sceneBlocks, scenePlan, sceneRequest, spokenScript } from './voice/scene-notes';
 export type { SceneBlock, SceneNote, ScenePlan } from './voice/scene-notes';
+export { wordsReachOut } from './drawing-paint';
 export { DRAWING_CONTRAST, drawingContrast } from './drawing-contrast';
 export type { DrawingContrast, DrawingContrastLine } from './drawing-contrast';
 export { DRAWING_LIMITS, DRAWING_TAGS, drawingContentSchema, drawingIssues, drawingReveal, gradientLink, scopedGradientId, toneOfColour } from './drawing';
@@ -346,12 +368,13 @@ export { templateCopyId } from './free/templates';
 export { readRenamedField } from './free/aliases';
 export type { FieldRead, RenamedField } from './free/aliases';
 export type { ExpandedScene } from './free/helpers';
-export { freeFaults } from './free/faults';
+export { capFaults, freeFaults, newFaults, silenceBefore } from './free/faults';
 export { ELEMENT_FIELDS, SNAPSHOT_FIELDS, TRANSITION_FIELDS } from './free/fields';
 export { answerTextFields, withTextEdits } from './free/text-fields';
 export type { AnswerTextField, TextEdits, TextFieldScope } from './free/text-fields';
 export type { FaultScope, FreeSegment } from './free/faults';
 export { DESIGN_LIMITS, designFaults } from './free/design-faults';
+export { KEEP_CLEAR_LIMITS, keepClearFaults } from './free/keep-clear';
 export { PANEL_TYPES, PANEL_TYPE_NAMES, readPanelType } from './free/panel-types';
 export type { PanelType } from './free/panel-types';
 export { SIZING_SHARE, readPanelSizing } from './free/panel-size';
@@ -366,20 +389,40 @@ export type { HintMove, KeyFrameHint, KeyVisual } from './key-frames/types';
 export { hintTransitions, readKeyFramesAnswer } from './key-frames/read';
 export type { KeyFramesRead } from './key-frames/read';
 export { keyFrameFaults } from './key-frames/checks';
-export { keyFramesSheet, SEEN_OPACITY } from './key-frames/sheet';
+export { draftSheet, keyFramesSheet, SEEN_OPACITY } from './key-frames/sheet';
 export type { KeyFrameRow, KeyFramesSheet, KeyVisualUse } from './key-frames/sheet';
 export { BLOCK_GROUPS, buildingBlocks, elementBlockId, insideOf, templateBlockId } from './key-frames/blocks';
 export type { BlockCopy, BlockGroup, BlockStill, BuildingBlock, ElementBlock, TemplateBlock } from './key-frames/blocks';
+export { textVersionBase } from './areas/texts';
+export { clickedPart, FRAME_PART_KINDS, frameParts, isSamePart, outerPart, partInAnswer, partPath, partsAt } from './key-frames/parts';
+export type { FramePart, FramePartKind, FramePartRef, FramePartsSide, NoteOrigin } from './key-frames/parts';
+export { partIsSame } from './key-frames/part-change';
 export { assembleKeyFrames } from './key-frames/assemble';
+export { NO_KEY_VISUAL } from './key-frames/read';
 export type { KeyFramesAssembly } from './key-frames/assemble';
 // `frameLabels` and `ChangeKind` are taken by frame-labels.ts and the variety report: the key-frame ones are exported under these names.
-export { BOX_TOLERANCE, compareKeyFrames, FRACTION_TOLERANCE, fixedFrameFaults, frameDifferences, frameLabels as keyFrameLabels, STATE_TOLERANCE, writtenAlike } from './key-frames/compare';
+export { BOX_TOLERANCE, compareKeyFrames, FRACTION_TOLERANCE, fixedFrameDifferences, fixedFrameFaults, frameDifferences, frameLabels as keyFrameLabels, matchedElementId, STATE_TOLERANCE, writtenAlike } from './key-frames/compare';
 export type { ChangeKind as KeyFrameChangeKind, CompareOptions as KeyFramesCompareOptions, FixedInput, FrameChange, FrameDifference, KeyFramesComparison, KeyFramesSide, KeyVisualChange } from './key-frames/compare';
-export { fixedInputOf, keyFramesChanged, ignoredNotes, keyFramesUpdateRequest, notAppliedEntrySchema, splitUpdateAnswer, UPDATE_NOTE_SCOPES, updateNoteFaults, updateRequestFaults } from './key-frames/update';
-export type { NotAppliedNote, UpdateNote, UpdateNoteScope, UpdateRequest } from './key-frames/update';
+export { fixedInputOf, keyFramesChanged, ignoredNotes, keyFramesUpdateRequest, notAppliedEntrySchema, noteOriginFaults, notesToCheck, splitUpdateAnswer, UPDATE_NOTE_SCOPES, updateNoteFaults, updateRequestFaults, withoutEngineMoves, inStoryWords } from './key-frames/update';
+export type { EarlierNote, NotAppliedNote, UpdateNote, UpdateNoteScope, UpdateRequest } from './key-frames/update';
+export { mergeUpdateAnswer } from './key-frames/merge';
+export { withColourSlots } from './key-frames/colour-slots';
+export { withKeptAnchors, writtenMoveInto } from './key-frames/moves';
+export type { MergedUpdate } from './key-frames/merge';
+// Runs of scenes (SS P5): scenes out of a storyboard, new ones in
+export { keptSceneFits, newAnswerSceneId, sceneRunDrift, sceneRunOf } from './key-frames/scene-run';
+export type { KeptSceneFit, RunJoint, RunScene, SceneRun } from './key-frames/scene-run';
+export { tornScenes } from './key-frames/scene-run-draft';
+export { mergeSceneRun, settleJoints } from './key-frames/scene-run-merge';
+export { leftOutLine, sceneRunRequest, sceneRunRetryNote } from './key-frames/scene-run-request';
+export type { LeftOutScene, SceneRunRequest } from './key-frames/scene-run-request';
 export { withElementTones } from './key-frames/tones';
 export { KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE } from './fixtures/key-frames';
+export { DRAFT_UPDATE } from './fixtures/draft-update';
+export { DRAFT_SCENES } from './fixtures/draft-scenes';
 export type { KeyFramesFixture, KeyFramesUpdateFixture } from './fixtures/key-frames';
+export { KEY_FRAMES_SCENES_FIXTURE } from './fixtures/key-frames-scenes';
+export type { KeyFramesScenesFixture } from './fixtures/key-frames-scenes';
 export { KEY_FRAMES_BLOCKS_FIXTURE } from './fixtures/key-frames-blocks';
 export { KEY_FRAMES_VARIANTS_FIXTURE } from './fixtures/key-frames-variants';
 

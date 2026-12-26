@@ -25,7 +25,7 @@
 | [demo/](./demo/) | Interactive product demonstration and sample presentations | Yes | `ToDo` |
 | [pricing/](./pricing/) | Plan comparison page with Free, Pro, Team, and Enterprise tiers | Yes | `ToDo` |
 | [user-profile/](./user-profile/) | Logged-in user dashboard — projects library, subscription & billing management | Yes | `ToDo` |
-| [auth/](./auth/) | Authentication flows — sign-up, login, password reset, OAuth | Yes | `ToDo` |
+| [auth/](./auth/) | Log in and sign up by email code, Google and GitHub as options | Yes | `InProgress` |
 | [backoffice-admin/](./backoffice-admin/) | Internal admin panel for customer management and platform operations | No | `ToDo` |
 
 ## Templates

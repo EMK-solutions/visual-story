@@ -5,6 +5,7 @@
  */
 
 import { resolveWorldStates } from './nesting';
+import { viewOf, windowShift, zoomWidth, type StillView } from './staging/viewport';
 import type { Camera, Element, ElementState, Project, Snapshot } from './types';
 
 export type Arrangement = 'one' | 'pair' | 'row' | 'column' | 'grid' | 'hub' | 'flow' | 'stack' | 'chart' | 'map' | 'scene' | 'free';
@@ -46,6 +47,9 @@ interface Seen {
   elements: readonly Element[];
   visible: Placed[];
   camera: Camera;
+  view: StillView;
+  /** How close the picture is, whatever its viewport (`zoomWidth`). */
+  zoom: number;
 }
 
 const area = ({ width, height }: { width: number; height: number }): number => width * height;
@@ -71,8 +75,8 @@ function seeSnapshot(project: Project, snapshot: Snapshot): Seen {
   const visible = elements
     .filter((element) => world[element.id] && (world[element.id].opacity ?? 1) >= MIN_OPACITY)
     .map((element) => ({ id: element.id, box: world[element.id] }));
-  const { designWidth, designHeight } = project.frame;
-  return { elements, visible, camera: snapshot.camera ?? { x: 0, y: 0, width: designWidth, height: designHeight } };
+  const view = viewOf(project, snapshot);
+  return { elements, visible, camera: view.camera, view, zoom: zoomWidth(view, project.frame) };
 }
 
 const elementOf = (seen: Seen, id: string): Element | undefined => seen.elements.find((element) => element.id === id);
@@ -195,13 +199,12 @@ function arrangementOf(seen: Seen, leads: readonly Placed[]): Arrangement {
   return leads.length === 2 ? 'pair' : gridArrangement(leads);
 }
 
-function moveInOf(previous: { camera: Camera; ids: string[] } | null, camera: Camera, ids: string[]): MoveIn {
+function moveInOf(previous: { seen: Seen; ids: string[] } | null, seen: Seen, ids: string[]): MoveIn {
   if (!previous) return 'first';
-  const before = previous.camera;
-  if (camera.width < ZOOM_IN_RATIO * before.width) return 'zoom-in';
-  if (camera.width > ZOOM_OUT_RATIO * before.width) return 'zoom-out';
-  const shift = Math.hypot(camera.x + camera.width / 2 - (before.x + before.width / 2), camera.y + camera.height / 2 - (before.y + before.height / 2));
-  if (shift > TRAVEL_SHARE * before.width) return 'travel';
+  const before = previous.seen;
+  if (seen.zoom < ZOOM_IN_RATIO * before.zoom) return 'zoom-in';
+  if (seen.zoom > ZOOM_OUT_RATIO * before.zoom) return 'zoom-out';
+  if (windowShift(before.view, seen.view) > TRAVEL_SHARE * before.camera.width) return 'travel';
   const isSubset = previous.ids.every((id) => ids.includes(id));
   if (isSubset && ids.length > previous.ids.length) return 'grows';
   if (!ids.some((id) => previous.ids.includes(id))) return 'replace';
@@ -221,10 +224,10 @@ function keySnapshots(project: Project): Snapshot[] {
   return found;
 }
 
-function roleOf(index: number, last: number, width: number, widest: number): FrameRole {
+function roleOf(index: number, last: number, zoom: number, widest: number): FrameRole {
   if (index === 0) return 'opening';
   if (index === last) return 'closing';
-  return width < ZOOM_IN_RATIO * widest ? 'detail' : 'overview';
+  return zoom < ZOOM_IN_RATIO * widest ? 'detail' : 'overview';
 }
 
 /** One entry per key snapshot of the story, in story order. */
@@ -234,10 +237,10 @@ export function frameLabels(project: Project): FrameLabels[] {
     const seen = seeSnapshot(project, snapshot);
     return { snapshot, seen, leads: seen.visible.filter((placed) => isLead(seen, placed)) };
   });
-  const widest = Math.max(...views.map(({ seen }) => seen.camera.width));
+  const widest = Math.max(...views.map(({ seen }) => seen.zoom));
   return views.map(({ snapshot, seen, leads }, index) => {
     const ids = leads.map(({ id }) => id);
-    const before = index > 0 ? { camera: views[index - 1].seen.camera, ids: views[index - 1].leads.map(({ id }) => id) } : null;
+    const before = index > 0 ? { seen: views[index - 1].seen, ids: views[index - 1].leads.map(({ id }) => id) } : null;
     return {
       snapshotId: snapshot.id,
       title: snapshot.title ?? '',
@@ -246,8 +249,8 @@ export function frameLabels(project: Project): FrameLabels[] {
       count: ids.length,
       arrangement: arrangementOf(seen, leads),
       types: typesOf(seen, leads),
-      moveIn: moveInOf(before, seen.camera, ids),
-      role: roleOf(index, views.length - 1, seen.camera.width, widest),
+      moveIn: moveInOf(before, seen, ids),
+      role: roleOf(index, views.length - 1, seen.zoom, widest),
     };
   });
 }

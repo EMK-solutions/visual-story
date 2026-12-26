@@ -1,5 +1,9 @@
 import { vi } from 'vitest';
-import { newStoryboard, type StoryboardDoc } from '@/lib/storyboard-doc';
+import { RUN_LINES_TYPE, type RunLine } from '@/lib/run-lines';
+import type { EditionSummary } from '@/lib/story-editions';
+import { lookOf } from '@/lib/story-look';
+import { DEFAULT_STORYBOARD_SETTINGS, newStoryboard, type StoryboardDoc, type StoryboardSave } from '@/lib/storyboard-doc';
+import { withLaterMarks } from '@/lib/storyboard-notes';
 
 /** A fake `fetch` for component tests: routes keyed '<METHOD> <path>' (no query); unknown ones answer 404 `{ error }`. */
 
@@ -15,6 +19,35 @@ export interface FakeCall {
 
 export const jsonResponse = (body: unknown, status = 200): Response =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+
+const RUN_HEADERS = { 'content-type': `${RUN_LINES_TYPE}; charset=utf-8` };
+const lineText = (line: RunLine): string => `${JSON.stringify(line)}\n`;
+
+/** A run that answered with these lines and ended. */
+export const runResponse = (lines: readonly RunLine[], status = 200): Response => new Response(lines.map(lineText).join(''), { status, headers: RUN_HEADERS });
+
+/** A run whose lines the test sends one by one; `end` closes the connection, `lose` breaks it. */
+export function openRun(): { response: Response; send: (line: RunLine) => void; end: () => void; lose: () => void } {
+  let controller: ReadableStreamDefaultController<Uint8Array> | undefined;
+  const body = new ReadableStream<Uint8Array>({ start: (started) => void (controller = started) });
+  const encoder = new TextEncoder();
+  return {
+    response: new Response(body, { status: 200, headers: RUN_HEADERS }),
+    send: (line) => controller?.enqueue(encoder.encode(lineText(line))),
+    end: () => controller?.close(),
+    lose: () => controller?.error(new TypeError('network error')),
+  };
+}
+
+/** The one variant of a storyboard whose test names none. */
+export const ORIGINAL: EditionSummary = { id: 'e1', name: 'Original', isArchived: false, shape: '16:9', look: lookOf(DEFAULT_STORYBOARD_SETTINGS), hasOwnLook: false, versions: 1, keyFramesId: 'v1', keyFramesShape: '16:9' };
+
+/** The answer of the read route, with one variant when the test gives a document only. */
+async function withEditions(response: Response): Promise<Response> {
+  if (!response.ok) return response;
+  const body = (await response.json()) as Record<string, unknown>;
+  return jsonResponse('doc' in body && !('editions' in body) ? { ...body, editionId: 'e1', editions: [ORIGINAL] } : body, response.status);
+}
 
 export function fakeApi(routes: Record<string, FakeRoute>): { calls: FakeCall[]; fetch: ReturnType<typeof vi.fn> } {
   const calls: FakeCall[] = [];
@@ -32,7 +65,9 @@ export function fakeApi(routes: Record<string, FakeRoute>): { calls: FakeCall[];
     }
     calls.push({ method, path, url, init, body });
     const route = routes[`${method} ${path}`];
-    return route ? route(init, url) : jsonResponse({ error: 'Not found.' }, 404);
+    if (!route) return jsonResponse({ error: 'Not found.' }, 404);
+    const response = await route(init, url);
+    return method === 'GET' && /^\/api\/storyboards\/[^/]+$/.test(path) ? withEditions(response) : response;
   });
   vi.stubGlobal('fetch', fetchFake);
   return { calls, fetch: fetchFake };
@@ -50,7 +85,7 @@ export function storedDoc(over: Partial<StoryboardDoc> = {}): StoryboardDoc {
         id: 'v1',
         createdAt: '2026-12-01T11:00:00.000Z',
         mode: 'storyboard',
-        input: { schema: 1, made: 'model', format: 'v3', script: { segments: ['One.'] } },
+        input: { schema: 1, made: 'model', format: 'key-frames', script: { segments: ['One.'] } },
         answerFile: 'v1.answer.json',
         projectFile: null,
         promptFile: null,
@@ -61,4 +96,10 @@ export function storedDoc(over: Partial<StoryboardDoc> = {}): StoryboardDoc {
     currentVersionId: 'v1',
     ...over,
   };
+}
+
+/** The document after a PUT, as the store writes it: the edit, and the marks of versions the page did not know. */
+export function savedIn(doc: StoryboardDoc, init: RequestInit | undefined): StoryboardDoc {
+  const { knownVersionId, hasOwnLook: _own, ...edit } = JSON.parse(String(init?.body)) as StoryboardSave;
+  return { ...doc, ...edit, ...(knownVersionId === undefined ? {} : withLaterMarks(edit, doc, knownVersionId)) };
 }

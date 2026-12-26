@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { narrationDraftJsonSchema, parseStoryboardSpec, specDraftJsonSchema, spokenSegments, type ChatMessage } from '@visual-flow/story-core';
 import { guideVersion, loadScriptSpecGuide, loadSpecGuide } from '@/lib/server/guide';
 import { ModelError } from '@/lib/server/models/types';
+import { FREE_METER } from '@/lib/server/usage/usage-meter';
 import { POST } from '../route';
 
 const mocks = vi.hoisted(() => ({ createChat: vi.fn(), chat: vi.fn() }));
@@ -43,7 +44,7 @@ describe('POST /api/spec-agent', () => {
     expect(response.status).toBe(200);
     expect(data).toMatchObject({ ok: true, attempts: 1, issues: [], guideVersion: guideVersion(guide), provider: 'openai', model: 'test-model' });
     expect(data.spec).toContain('- say: The lantern hangs outside.');
-    expect(mocks.createChat).toHaveBeenCalledExactlyOnceWith({ provider: 'openai', model: 'test-model' }, specDraftJsonSchema());
+    expect(mocks.createChat).toHaveBeenCalledExactlyOnceWith({ provider: 'openai', model: 'test-model' }, specDraftJsonSchema(), FREE_METER);
     expect(messages()[0]).toEqual({ role: 'system', content: guide });
   });
 
@@ -57,7 +58,7 @@ describe('POST /api/spec-agent', () => {
     expect(data).toMatchObject({ ok: true, attempts: 1, issues: [], guideVersion: guideVersion(guide) });
     const parsed = parseStoryboardSpec(data.spec);
     expect(parsed.ok && spokenSegments(parsed.spec)).toEqual(SCRIPT.split('\n'));
-    expect(mocks.createChat).toHaveBeenCalledExactlyOnceWith({ provider: 'openai', model: 'test-model' }, narrationDraftJsonSchema());
+    expect(mocks.createChat).toHaveBeenCalledExactlyOnceWith({ provider: 'openai', model: 'test-model' }, narrationDraftJsonSchema(), FREE_METER);
     expect(messages()[0]).toEqual({ role: 'system', content: guide });
     expect(messages()[1]!.content).toContain(row);
   });

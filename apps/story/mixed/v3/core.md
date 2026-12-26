@@ -38,10 +38,10 @@ One JSON object, nothing else:
 
 ## Space and camera
 
-- The frame is **16:9, 1920 × 1080 units**. The world is larger than the frame and has no limits.
-- A snapshot may have a `camera` `{ "x", "y", "width", "height" }` in world units, with `height = width × 9 / 16`; without one it shows `0 0 1920 1080`. A camera 1920 wide shows things at full size; 960 wide shows them twice as large.
+- {{FRAME}}
+- {{CAMERA}}
 - A box is `{ "x", "y", "width", "height", "opacity" }` in world units, `x` and `y` its top left corner.
-- **Cameras with areas.** Areas are laid out in each picture's camera window, the view. A rule of thumb at full size: the view less a margin of 80 on every side (1760 × 920 from 80, 80) is split by the grid, 40 between tracks; a title row is 110 high, so under it `main` runs from y 230 to 1000; a `row` spreads equal cells (four in that main: 410 wide each). To zoom into an element, give the next picture a smaller camera aimed at where the element stood. What that picture places by areas is placed again in the new view; what it leaves out slides away with the world.
+- **Cameras with areas.** Areas are laid out in each picture's camera window, the view. {{ROOM}} To zoom into an element, give the next picture a smaller camera aimed at where the element stood. What that picture places by areas is placed again in the new view; what it leaves out slides away with the world.
 
 ## Areas
 
@@ -520,7 +520,7 @@ A free picture, the camera close on a drawing:
 {{COLOURS}}
 - **Nothing overlaps** unless it is meant to lie on top. Nothing important is cut off by the camera.
 
-{{AUTHOR}}## Checks
+{{LAYOUTS}}{{AUTHOR}}## Checks
 
 Your answer is checked; if it fails, you get the faults back and answer again with the whole corrected JSON. The checks: it is valid; every segment is used once, in order; no two seen elements overlap in a key snapshot; nothing seen is cut off (a text cut with "…", a two-line text that needs a third line, a `body` longer than its box); moves don't make things cross badly; no long silence; text, icons and figures are large enough; the frame is not mostly empty; not too many words at once. Drawings, shapes and backdrops may lie behind other elements. And for areas:
 
@@ -528,5 +528,5 @@ Your answer is checked; if it fails, you get the faults back and answer again wi
 - an element more than 2% outside its leaf;
 - a field the engine does not know (the fault says where it belongs or what was meant);
 - texts that overlap, in any picture, key or interim;
-- a camera of another shape than 16:9;
+- a camera of another shape than {{CAMERA_SHAPE}};
 - a Lucide icon the player does not know.

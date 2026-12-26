@@ -129,14 +129,14 @@ function needsText(diagram: DiagramName): string {
   return `a ${diagram} lists its items in "ids".`;
 }
 
-/** What the fields of one diagram entry break, beyond their form: missing or refused fields, a `direction` outside a flow, an id listed twice. */
+/** What the fields of one diagram entry break, beyond their form: missing or refused fields, a `direction` outside a flow or a timeline, an id listed twice. */
 function diagramIssues(entry: Readonly<Record<string, unknown>>, diagram: DiagramName): string[] {
   const rule = DIAGRAM_FIELDS[diagram];
   const has = (field: DiagramField): boolean => entry[field] !== undefined;
   const issues: string[] = [];
   if (rule.needs.some((field) => !has(field))) issues.push(needsText(diagram));
   for (const field of rule.refuses.filter(has)) issues.push(`${article(diagram)} ${diagram} has no "${field}".`);
-  if (diagram !== 'flow' && entry.direction !== undefined) issues.push('only a flow has a "direction".');
+  if (diagram !== 'flow' && diagram !== 'timeline' && entry.direction !== undefined) issues.push('only a flow or a timeline has a "direction".');
   const ids = ID_FIELDS.flatMap((field) => {
     const value = entry[field];
     return typeof value === 'string' ? [value] : Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : [];

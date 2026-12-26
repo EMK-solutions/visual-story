@@ -19,7 +19,7 @@ import {
   type RunRow,
   type StoryRows,
 } from '../storyboard-round-report';
-import { roundNoteIds, type RoundState, type UpdateTargets } from '../storyboard-round';
+import { earlierEntry, roundNoteIds, withReserved, type RoundState, type UpdateTargets } from '../storyboard-round';
 import { NO_REASON } from '../storyboard-update';
 
 const parcel = KEY_FRAMES_FIXTURES.parcel;
@@ -346,6 +346,15 @@ describe('roundTables', () => {
     expect(markdown).toContain('| animated | 1 | $0.300 | 120 |');
     expect(markdown).toContain('Total: $0.40 of $3.00.');
     expect(markdown).toMatch(/Key-frames basis: \d+ output tokens and [\d.]+ s per answer and segment \(median of 2 runs\)\./);
+  });
+
+  it('counts a killed call and what earlier rounds spent', () => {
+    const at = 'a';
+    const ledger = [earlierEntry(1.25, at), ...withReserved(STATE.ledger, 'hiring-steps', 'animated', at)];
+    const tables = roundTables({ ...STATE, ledger }, [], []);
+    expect(tables).toContain('| animated | 2 | $0.900 | 120 |');
+    expect(tables).toContain('| key-frames | 1 | $0.100 | 40 |');
+    expect(tables).toContain('Total: $2.25 of $3.00. $1.25 of it in earlier rounds.');
   });
 
   it('rounds a median of seconds to one decimal', () => {

@@ -393,6 +393,17 @@ function spreadSpan(start: number, size: number, grows: boolean, axis: AxisMap):
   return { start: (centre - length / 2) / axis.paper, size: length / axis.paper };
 }
 
+/**
+ * A place along a panel's paper (`at`, in the measure of `paper`) in whole units of the panel: the smallest that is drawn at or
+ * beyond it (`least`), or the largest drawn at or before it (`most`); undefined when there is none. An edge a child is
+ * written at follows `mapped`, which jumps between the thirds of a stretched panel, so the units are tried one by one. A
+ * child that keeps its length is drawn no nearer to `at` than its edge says.
+ */
+export function unitEdge(at: number, axis: Readonly<AxisMap>, bound: 'least' | 'most'): number | undefined {
+  const units = Array.from({ length: Math.floor(axis.length) + 1 }, (_, unit) => unit);
+  return bound === 'least' ? units.find((unit) => mapped(unit, axis) >= at) : units.reverse().find((unit) => mapped(unit, axis) <= at);
+}
+
 /** Children's fractions of `units` → fractions of a paper of size `paper` (D4). An axis that is not stretched keeps its fractions as written. */
 export function spreadPlaces(children: ReadonlyArray<{ element: Element; place: Box }>, units: Size, paper: Size): Map<string, Box> {
   const scale = Math.min(paper.width / units.width, paper.height / units.height);

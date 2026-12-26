@@ -1,4 +1,4 @@
-import { viewOfMap, cameraOrFrame, childrenOf, getFlag, getMap, isCloseUp, isInCorner, mapZoom, regionLabelsFit, type Camera, type Element, type ElementState, type Flag, type Frame, type PlacedBox, type Project, type Snapshot } from '@visual-flow/story-core';
+import { viewOf, viewOfMap, childrenOf, getFlag, getMap, isCloseUp, isInCorner, mapZoom, regionLabelsFit, zoomWidth, type Camera, type Element, type ElementState, type Flag, type Frame, type PlacedBox, type Project, type Snapshot } from '@visual-flow/story-core';
 
 /** How a map is seen: how close the camera is, and how much of its edge shows. */
 
@@ -11,14 +11,17 @@ interface Box {
 
 /** A still that is held or that a move begins or ends with, with its states in the world. */
 export interface SeenStill {
-  snapshot: Pick<Snapshot, 'camera'>;
+  snapshot: Snapshot;
   world: Readonly<Record<string, ElementState>>;
 }
 
-/** How much wider than the frame the map is drawn on a still. Undefined without the map. */
-export function stillZoom(frame: Frame, { snapshot, world }: SeenStill, mapId: string): number | undefined {
+/**
+ * How much wider than the frame the map is drawn on a still. Undefined without the map. In a narrower viewport,
+ * beside a speaker, it counts as in the whole output, so a change of layout alone is no zoom.
+ */
+export function stillZoom(project: Project, { snapshot, world }: SeenStill, mapId: string): number | undefined {
   const map = world[mapId];
-  return map && map.width > 0 ? mapZoom(map, cameraOrFrame(frame, snapshot.camera)) : undefined;
+  return map && map.width > 0 ? mapZoom(map, { width: zoomWidth(viewOf(project, snapshot), project.frame) }) : undefined;
 }
 
 /** How far a zoom has come, 0 to 1, by the width of the view over that of the map: the same curve as the camera's. 1 when both ends are equal. */
@@ -80,7 +83,7 @@ export function labelsFitNow(project: Project, stills: readonly RegionStill[], {
     const name = still.world[labelId];
     const own = at !== undefined && still.states[regionId]?.detached === true;
     if (own) return [{ zoom: 1, tilt: 0, own, at, label: name, fits: labelsLieOn(project, still, regionId) && regionLabelsFit(project, regionId) ? 1 : 0 }];
-    const [zoom, tilt] = [stillZoom(project.frame, still, mapId), still.world[mapId]?.tilt ?? 0];
+    const [zoom, tilt] = [stillZoom(project, still, mapId), still.world[mapId]?.tilt ?? 0];
     return zoom === undefined ? [] : [{ zoom, tilt, own, at, label: name, fits: regionLabelsFit(project, regionId, zoom, isCloseUp(at, still.world[mapId], zoom), tilt > 0 ? TILTED_ROOM : 1) ? 1 : 0 }];
   });
   const [from, to = from] = views;
@@ -144,9 +147,9 @@ export function flagNow(project: Project, stills: readonly RegionStill[], elemen
   const [from, to = from] = stills
     .filter(({ world }) => (world[id]?.opacity ?? 0) > 0.01)
     .map((still) => {
-      const zoom = stillZoom(project.frame, still, parentId ?? '') ?? 1;
+      const zoom = stillZoom(project, still, parentId ?? '') ?? 1;
       const flies = isInCorner(elements, still.states, id);
-      return { at: still.world[id], camera: cameraOrFrame(project.frame, still.snapshot.camera), flies, shows: flies || isCloseUp(still.states[id], still.world[parentId ?? ''], zoom) ? 1 : 0 };
+      return { at: still.world[id], camera: viewOf(project, still.snapshot).camera, flies, shows: flies || isCloseUp(still.states[id], still.world[parentId ?? ''], zoom) ? 1 : 0 };
     });
   if (!from || !to) return undefined;
   const isFlight = from.flies !== to.flies;
@@ -190,7 +193,7 @@ function wayShare(from: Box | undefined, to: Box | undefined, now: Box | undefin
  */
 export function goesClose(project: Project, stills: readonly SeenStill[]): boolean {
   const maps = project.story.elements.filter(({ content }) => content.kind === 'map');
-  return maps.some(({ id }) => stills.some((still) => (stillZoom(project.frame, still, id) ?? 0) > 1 || (still.world[id]?.tilt ?? 0) > 0));
+  return maps.some(({ id }) => stills.some((still) => (stillZoom(project, still, id) ?? 0) > 1 || (still.world[id]?.tilt ?? 0) > 0));
 }
 
 /**

@@ -23,3 +23,15 @@ Each decision is recorded in its own file with the following structure:
 | ADR-009 | 2026-12-18 | [Text measurement and project fonts](./adr-009-text-measure-and-fonts.md) | Proposed |
 | ADR-010 | 2026-12-19 | [Key frames first: a storyboard before the animation](./adr-010-key-frames-first.md) | Proposed |
 | ADR-011 | 2026-12-20 | [Element templates, variants and text fit](./adr-011-templates-variants-text-fit.md) | Proposed |
+| ADR-012 | 2026-12-22 | [Notes on parts of a frame](./adr-012-notes-on-parts-of-a-frame.md) | Accepted |
+| ADR-013 | 2026-12-22 | [Updates answer with changes](./adr-013-updates-answer-with-changes.md) | Accepted |
+| ADR-014 | 2026-12-22 | [Key frames scene by scene](./adr-014-key-frames-scene-by-scene.md) | Accepted |
+| ADR-015 | 2026-12-23 | [Speaker layouts per picture](./adr-015-speaker-layouts.md) | Accepted |
+| ADR-016 | 2026-12-23 | [Variants of a story](./adr-016-story-variants.md) | Accepted |
+| ADR-017 | 2026-12-24 | [One look for all variants](./adr-017-one-look-for-all-variants.md) | Accepted |
+| ADR-018 | 2026-12-24 | [Recordings, and scenes that use parts of them](./adr-018-recordings-and-scene-parts.md) | Accepted |
+| ADR-019 | 2026-12-24 | [Sign-in from a shared package, with email codes](./adr-019-shared-sign-in.md) | Accepted |
+| ADR-020 | 2026-12-24 | [Organizations and workspaces from a shared package](./adr-020-shared-accounts.md) | Accepted |
+| ADR-021 | 2026-12-24 | [Credits, and a limit for paid requests](./adr-021-usage-limits.md) | Accepted |
+| ADR-022 | 2026-12-25 | [Notes and updates on animated drafts](./adr-022-notes-on-animated-drafts.md) | Accepted |
+| ADR-023 | 2026-12-25 | [Stories in the database, and the hosted site](./adr-023-hosted-stories.md) | Accepted |

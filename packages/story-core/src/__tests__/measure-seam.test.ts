@@ -392,8 +392,8 @@ describe('assembleFreeStory', () => {
     const result = assembleFreeStory(malformed, segments, 'story');
     expect(result.project).toBeNull();
     expect(result.faults).toEqual([
-      'Invalid project: story.elements.0.content.style: Invalid option: expected one of "title"|"body"|"caption"',
-      'Invalid project: story.elements.1.content.style: Invalid option: expected one of "title"|"body"|"caption"',
+      'Invalid project: story.elements["title"].content.style: Invalid option: expected one of "title"|"body"|"caption"',
+      'Invalid project: story.elements["note"].content.style: Invalid option: expected one of "title"|"body"|"caption"',
     ]);
   });
 });

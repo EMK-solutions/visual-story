@@ -10,7 +10,7 @@ import { DEMO_STORIES, type FixtureId } from '@/components/demo-stories';
 import { placeOf } from '@/components/story-sections';
 import { isPresetVersion, patternSection } from '@/lib/gallery-sections';
 import { SECTION_IDS } from '@/lib/sections';
-import { framesOf, frameSources, listKeyFrames, NOT_IN_PLAYER, v2Place, versionOrigin } from '../key-frames';
+import { framesOf, frameSources, listKeyFrames, NOT_IN_PLAYER, pictureHash, v2Place, versionOrigin } from '../key-frames';
 import { findPatterns } from '../gallery';
 import { v2Ids } from '../use-cases-v2';
 
@@ -31,6 +31,20 @@ describe('framesOf', () => {
     expect([...times].sort((a, b) => a - b)).toEqual(times);
     const moved = { ...project, story: { ...project.story, snapshots: project.story.snapshots.map((snapshot) => (snapshot.id === first.snapshotId ? { ...snapshot, camera: { x: 1, y: 0, width: 1920, height: 1080 } } : snapshot)) } };
     expect(framesOf('x', moved)[0]?.hash).not.toBe(first.hash);
+  });
+});
+
+describe('pictureHash', () => {
+  const still = { id: 'p1', title: 'One', states: { a: { x: 0, y: 0, width: 100, height: 100, opacity: 1 } } };
+
+  it('is what it was for a picture without a layout, so its marks stay', () => {
+    expect(pictureHash(still)).toBe('a023bde4f3');
+  });
+
+  it('follows the layout of a picture that has one', () => {
+    const beside = pictureHash({ ...still, staging: { kind: 'beside', side: 'left' } });
+    expect(beside).not.toBe(pictureHash(still));
+    expect(beside).not.toBe(pictureHash({ ...still, staging: { kind: 'beside', side: 'right' } }));
   });
 });
 

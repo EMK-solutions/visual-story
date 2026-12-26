@@ -10,12 +10,14 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { User as UserIcon, LogOut as LogOutIcon } from "lucide-react";
+import { signOut } from "@emk/auth/actions/sign-out";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { User as SupabaseUser } from '@supabase/supabase-js';
-import { cn } from "@/lib/utils";
-import { useTranslations } from "next-intl";
+import { cn, hasEnvVars } from "@/lib/utils";
+import { useLocale, useTranslations } from "next-intl";
+import Link from "next/link";
 
 export interface UserMenuProps {
   user?: SupabaseUser | null;
@@ -24,6 +26,7 @@ export interface UserMenuProps {
 
 export function UserMenu({ user: propUser, loading: propLoading = false }: UserMenuProps) {
   const t = useTranslations();
+  const locale = useLocale();
   // Only used when no `user` prop is given and the menu fetches the user itself.
   const [fetchedUser, setFetchedUser] = useState<SupabaseUser | null>(null);
   const [fetchDone, setFetchDone] = useState(false);
@@ -60,14 +63,21 @@ export function UserMenu({ user: propUser, loading: propLoading = false }: UserM
   }, [propUser]);
 
   const handleLogout = async () => {
-    const supabase = createClient();
-    await supabase.auth.signOut();
+    await signOut(createClient());
     router.push("/");
   };
 
-  // Don't show anything while loading or if user is not logged in
-  if (loading || !user) {
+  // Without Supabase nobody can log in.
+  if (loading || !hasEnvVars) {
     return null;
+  }
+
+  if (!user) {
+    return (
+      <Button asChild variant="ghost" size="sm">
+        <Link href={`/${locale}/auth/login`}>{t('navigation.login')}</Link>
+      </Button>
+    );
   }
 
   const email = user?.email;
@@ -80,7 +90,7 @@ export function UserMenu({ user: propUser, loading: propLoading = false }: UserM
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="relative h-8 w-8 p-0 rounded-full">
+        <Button variant="ghost" size="sm" aria-label={email ?? displayName} className="relative h-8 w-8 p-0 rounded-full">
           {showAvatar ? (
             <img
               src={avatarUrl}

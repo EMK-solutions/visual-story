@@ -117,7 +117,7 @@ function partsOfLine(words: Sentence): [number, number][] {
 // ---- Rule 2: sentences -----------------------------------------------------
 
 /** [first, last] of each sentence of a line. */
-function sentenceRanges(words: Sentence): [number, number][] {
+export function sentenceRanges(words: Sentence): [number, number][] {
   const ranges: [number, number][] = [];
   let first = 0;
   words.forEach((_, index) => {
@@ -151,7 +151,7 @@ function isSingleAbbreviationPoint(ending: string, next: string, isFirstWord: bo
 // ---- Rules 3 and 4: long sentences -----------------------------------------
 
 /** [first, last] of the parts of one sentence, in the sentence's own positions. */
-function cutLongSentence(sentence: Sentence): [number, number][] {
+export function cutLongSentence(sentence: Sentence): [number, number][] {
   const noCut = listPlaces(sentence);
   const parts: [number, number][] = [];
   const cut = (first: number, last: number): void => {

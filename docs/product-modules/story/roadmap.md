@@ -23,7 +23,8 @@ This is the master plan from the motion engine to a product a business user can 
 | TM | Text measure and project fonts | [Text and fonts](./text-and-fonts.md): project fonts (self-hosted, Inter by default), a text measurer passed into the engine, the browser measurer, stories with areas laid out in the browser, heights from content, overflow, live text edits, panel types and size rules ([ADR-009](../../technical-architecture/adr-009-text-measure-and-fonts.md), Proposed, [plan](./plans/text-measure/master-plan.md)). Done: P1 fonts, P2 seam, P3 browser measurer, P4 layout in the browser and the drift check, P5 stats, composites, styled texts and diagrams measured, P6 heights and overflow, P7 live text edits in the player's inspector, P8 panel types and size rules; P9 (reflow to other ratios) dropped; next: manual tests and feedback. Later: [Text measure, later](#text-measure-later) | player, `/lab` | `InProgress` |
 | TX | Text effects | [Text effects](#text-effects): key words that flash up during speech and may stay, then the usual text effects, as one `text` effect field the timeline samples during a hold | `/lab` | `ToDo` |
 | LM | Local model | Stories drafted by a local model (Ollama, Qwen 3.5 9B). One round on 8 business stories: none came out without faults, while the cloud model passed all 8 ([report](./plans/mixed-mode/local-model-qwen.md)). Runnable, no further work: the focus is on capable cloud APIs | `mixed-run --provider ollama` | `Parked` |
-| SB | Storyboard studio | [Storyboard studio](#storyboard-studio): a page where the author sets the goal and the look (style, pace, colours, font), writes the story as scenes with their speech, gets a **storyboard** (key frames, key visuals, a transition hint into each frame; rough play made by code) or an animated draft, and steers the storyboard with notes, approvals and versions ([doc](./storyboard-studio.md), [ADR-010](../../technical-architecture/adr-010-key-frames-first.md), Proposed, [plan](./plans/storyboard-studio/master-plan.md)) | `/create` | `InProgress` |
+| SB | Storyboard studio | [Storyboard studio](#storyboard-studio): a page where the author sets the goal and the look (style, pace, colours, font), writes the story as scenes with their speech, gets a **storyboard** (key frames, key visuals, a transition hint into each frame; rough play made by code) or an animated draft, and steers the storyboard with notes, approvals and versions on the [review page](./storyboard-review.md) ([doc](./storyboard-studio.md), [ADR-010](../../technical-architecture/adr-010-key-frames-first.md), Proposed, [plan](./plans/storyboard-studio/master-plan.md)) | `/create` | `InProgress` |
+| RS | Room for a speaker | [Room for a speaker](./speaker-room.md): 16:9 and 9:16 stories with a layout per picture for a talking head (a placeholder until video is supported), and animated changes between layouts ([ADR-015](../../technical-architecture/adr-015-speaker-layouts.md), [plan](./plans/speaker-room/master-plan.md)) | player, `/create` | `Done` |
 | Later | Import and AI input | source document → suggested outline (AI); PPT import → outline and key frames that keep the main visuals | `/lab` | `ToDo` |
 
 ## Main scenarios
@@ -32,7 +33,7 @@ The product will support three scenarios. All three need the same base: a voice 
 
 | # | Scenario | Voice comes from |
 |---|---|---|
-| **S1** | **Bring your video**, typically a talking head. The product animates around it: beside the video, video in a corner, other modes | Sound extracted from the video |
+| **S1** | **Bring your video**, typically a talking head. The product animates around it: beside the video, video in a corner, other modes. The room for it is built ([room for a speaker](./speaker-room.md)) | Sound extracted from the video |
 | **S2** | **Bring your audio** with its script; like S1 without a video, or using only the video's voice | An uploaded file |
 | **S3** | **Bring your text: the main focus.** The product animates a text script, possibly with AI help. The voice is generated while the content is tuned. At the end the user keeps it, or records the same script: the scenes stay, the timing follows the new voice | Text to speech, then optionally the user's recording |
 
@@ -152,14 +153,14 @@ Master plan: [voice-driven stories](./plans/voice-sync/master-plan.md). Decision
 
 ### Voice, later
 
-Not planned yet. All `ToDo`.
+`ToDo` and not planned yet, unless the notes say otherwise.
 
 | Topic | What it adds | Scenario | Notes |
 |---|---|---|---|
-| **Your recording replaces a generated voice** | The scenes stay, the timing follows the new voice | S3 | Mostly built by VS2 |
-| **Bring your audio** | Upload a file with its script | S2 | |
-| **Bring your video** | Video as an element, with placement modes | S1 | |
-| **A story from a transcript** | A story drafted from what was said | S1, S2 | |
+| **Your recording replaces a generated voice** | The scenes stay, the timing follows the new voice | S3 | `Done` in the studio: [My recordings](./studio-voice.md#my-recordings). In the Script lab mostly built by VS2 |
+| **Bring your audio** | Upload a file with its script | S2 | `Done` in the studio: [Add files](./studio-voice.md#add-files) |
+| **Bring your video** | Video as an element, with placement modes | S1 | The studio takes the sound of a video and keeps the file; showing it is a plan of its own. Placement: [room for a speaker](./speaker-room.md) |
+| **A story from a transcript** | A story drafted from what was said | S1, S2 | `Done` in the studio: [Script from recordings](./studio-voice.md#script-from-recordings) |
 | **The speaker leaves the script** | Matching when the words differ a lot from the lines | all | |
 | **Choose what plays during which words** | The author says which part of the animation plays during which phrase or words, and what stays on screen afterwards. Example: the photo, video and question icons all appear during line 1 and stay while line 2 is spoken | all | Asked by the product manager on 2026-12-13. A script can already write the example (tried 2026-12-13): a `place` step with `reveal: "together"` brings all three icons in line 1, and a second `place` step with the same picture keeps them during line 2. They follow their words when the line names two of them. What is missing is **choosing the words**: the question icon, which line 1 does not name, comes together with the video, and the photo comes as the line starts, because the stage would be empty until its word. [ADR-005](../../technical-architecture/adr-005-voice-drives-the-story.md) says how the author's choice would fit in |
 | **Text typed at speaking pace** | Text that appears as the voice speaks it | all | |
@@ -200,29 +201,50 @@ Doc: [Storyboard studio](./storyboard-studio.md). Decision: [ADR-010](../../tech
 | P1 | Theme presets, style and pace presets with editable text, the storyboard document and its storage | engine and route tests |
 | P2 | The `/create` page: brief and look, scenes and script | `/create` |
 | P3 | Key-frames mode: answer, checks, rough motion, guide and route | engine tests, runner |
-| P4 | Storyboard view: sheet, grid, key visuals, rough play; the animated draft from the studio | `/create` |
+| P4 | Storyboard view: key frames, key visuals, rough play (since SR the [review page](./storyboard-review.md)); the animated draft from the studio | `/create` |
 | P5 | Notes, approvals, update with fixed input, versions | `/create` |
 | P6 | Test round: storyboard against animated draft | [report](./test-plans/storyboard-studio-round1.md) (round 1, 2026-12-19: cost and time criteria failed, a storyboard 1.14 times an animated draft and 182 s median; updates 4 of 4 kept) |
 
+### Studio steps and scene by scene (SS)
+
+`Done`. Plan: [studio steps and creation scene by scene](./plans/studio-steps/master-plan.md) (product owner, 2026-12-22). Decision: [ADR-014](../../technical-architecture/adr-014-key-frames-scene-by-scene.md). Two pull requests: the pages, then scene by scene. Open: the product owner's look at new scenes.
+
+| Part | Delivers | Testable via | Status |
+|---|---|---|---|
+| P0 | Plan, ADR-014, product doc, this section | review | `Done` |
+| P1 | New sample pictures for Colours and Style (built; the product owner chose them) | engine tests, canvas | `Done` |
+| P2 to P4 | The top row of Review on all steps, the steps **Brief, Script, Create, Review**, new Brief, Script and Create pages (built) | `/create` | `Done` |
+| P5 to P6 | Key frames for ticked scenes with the rest kept, scene states, *Apply new look* (built) | `/create` | `Done` |
+| P7 | Paid trial and close | [report](./test-plans/studio-steps-trial.md) (all runs kept, no kept frame changed, USD 0.265) | `Done` |
+
 ### Storyboard studio, later
 
-Not planned yet. All `ToDo`.
+All `ToDo` and not planned yet, except *Updates that send only what changed* and *Scenes during creation*, which are `Done`.
 
 | Topic | What it adds | Notes |
 |---|---|---|
 | **Animate approved scenes** | The author selects consecutive approved scenes and presses *Animate*: the model adds interim pictures, moves and timing, with the key frames and key visuals as fixed input | The next plan, after SB |
-| **Scenes during creation** | Today the whole storyboard is written up front. Later the author starts with a few scenes, then adds, edits, splits and reorders scenes while working; only the changed scene is drafted, against the fixed key visuals and its neighbours | Needs drafting per scene with fixed input (ADR-010) |
+| **Scenes during creation** | The author starts with a few scenes, then adds, edits and reorders scenes while working; only the ticked scenes are made, with the other key frames kept | `Done` in [Studio steps and scene by scene](#studio-steps-and-scene-by-scene-ss) ([ADR-014](../../technical-architecture/adr-014-key-frames-scene-by-scene.md)). Splitting a scene is not in that plan |
 | **Scene breakdown by AI** | The author describes what to present ("an intro, then the three pillars, then the plan") and the AI proposes scenes, each with a title, what it shows and a first speech; the author edits the proposal in step 2 | Close to the brief → outline path of the Script lab (`generateOutline`) |
 | **Directions** | Two or three looks, one hero frame each, before the storyboard ([ADR-010](../../technical-architecture/adr-010-key-frames-first.md) option C) | When the look is the open question |
-| **Variants of a frame or scene** | Two or three alternatives to choose from instead of one update | |
-| **Direct edits** | Small changes on a frame without the model: a word, an icon, a colour, a key visual swapped | Overlaps the fine-tuning topics of [From script to draft](#left-for-the-fine-tuning-plan) |
+| **Variants of a story** | Wide and tall, or several looks, of one script | `Done`: [story-variants.md](./story-variants.md) |
+| **Alternatives of a frame or scene** | Two or three alternatives to choose from instead of one update | After *Animate approved scenes*; [sketch](./plans/story-variants/master-plan.md#alternatives-of-one-key-frame) |
+| **Direct edits** | Small changes on a frame without the model: a word, an icon, a colour, a key visual swapped | Overlaps the fine-tuning topics of [From script to draft](#left-for-the-fine-tuning-plan). The selection of the [review page](./storyboard-review.md) will carry them |
+| **Updates that send only what changed** | The model answers an update with the changed frames and elements instead of the whole storyboard, and code merges them into the base answer | Meant to make updates cheaper and quicker: the update of a seven-frame story took 195 s and USD 0.33 on 2026-12-21. `Done`: [plan](./plans/storyboard-updates/master-plan.md) (product owner, 2026-12-22), with earlier notes going along and progress shown; in the [trial](./test-plans/storyboard-updates-trial.md) the repeated updates wrote 38% fewer output tokens per answer, took 28% less time and cost 30% less, and AC-SR-003-4 of the [review page](./storyboard-review.md) was met |
+| **Long storyboards do not fit one answer** | Create a storyboard that is longer than one answer of the model can hold | One answer may have 16,000 tokens. 13 segments took 9,759, so creating a storyboard should stop fitting somewhere above 20 segments |
+| **Copy notes that were not applied** | Notes an update did not apply are copied to the new version, so the author need not write them again | A new update version starts with no notes |
+| **A text that changes its number** | An update can number the texts of a card or a heading anew. The comparison then finds no match: a note on it gets no *Check*, and an unchanged fixed frame can be refused, which costs a paid resend | `matchKey` in `key-frames/compare.ts`; found in the review of SR P1 (findings 4 and N2), older than that plan |
 | **Brand kit** | Own colours, logo and fonts; an approved key-visual sheet reused in later stories | Themes become editable here |
-| **Voice in the studio** | Choose a voice, hear the script, use its times | Today in the Script lab |
+| **Voice in the studio** | Generated voice, own recordings and videos, a script made from recordings | `Done`: [studio-voice.md](./studio-voice.md), [plan](./plans/studio-voice/master-plan.md) |
 | **Make storyboards cheaper and faster** | A storyboard cost 1.14 times an animated draft and took 182 s (median) in [round 1](./test-plans/storyboard-studio-round1.md#findings-for-the-lead). Cut the key-frames guide to what a storyboard uses (no motion, timing, move presets or animated answer format), fewer retries (the hint's `keeps` rule caused 23 faults and 2 retries on its own: titles listed as kept at a scene change), a cheaper model for storyboards; measured in round 2 | Decides AC-SB-003-5 and ADR-010 |
 | **Finish round 1 or run round 2** | Complete the missing stories (`order-to-cash`, the `hiring-steps` draft, update and judges, the roadmap's draft) or a new round of six, with a cap of about USD 5 (round 1 stopped at USD 3 with 3 of 6 stories complete) | `storyboard-round --run <stamp>` continues a round |
-| **Update estimate** | The update bar shows time and cost from measured updates; round 1 measured 668 output tokens and 7.62 s per answer and segment (four updates, one per story) | Today the update has no estimate |
+| **Update estimate** | The summary before an update shows time and cost from measured updates; round 1 measured 668 output tokens and 7.62 s per answer and segment (four updates, one per story) | Today the update has no estimate |
 | **A contrast check** | A still fault for text too dark on a dark panel (or too light on a light one); both `bad` judge verdicts of round 1 were near-black text on dark panels | Also check the tone key-frames assembly gives text on cards |
 | **Raise the animated estimate basis** | Refresh `ESTIMATE_BASIS.animated` (534 tokens, 7.15 s per answer and segment) from newer runs: round 1's drafts wrote 747 to 839 tokens, and two of three cost more than the estimate's "most" | |
+| **Descriptions in parts** | A scene as a list of parts, each with words and a description | Later than [SS](./plans/studio-steps/master-plan.md) |
+| **Default look** | A new storyboard takes its look from the user's settings or last use | Today every new storyboard has the same default look |
+| **Colour samples per style, and what each colour means** | Colour samples drawn for each style; an explanation of each colour that the author can expand | Later than [SS](./plans/studio-steps/master-plan.md), which adds two neutral colour samples |
+| **Italic text** | Italic words in stories | The stage has no italic font files |
 
 ## Frame areas
 
@@ -312,7 +334,7 @@ Not in the [text measure plan](./plans/text-measure/master-plan.md):
 | Item | What | Status |
 |---|---|---|
 | Server measurer | The `TextMeasurer` in Node on the same `@fontsource` files (fontkit or HarfBuzz as WASM): real sizes in the model's checks, the batch runners and video export; calibrated by the browser's drift check | `ToDo` |
-| Other aspect ratios | 9:16, 1:1 and 4:5: a story per ratio drafted by the model, checked per ratio (dropped from TM P9, the product owner, 2026-12-19: only 16:9 is needed for now, and another ratio mostly needs its own animation, generated for that ratio, not a reflow of the 16:9 one; measurements of a rule-based reflow in [P9-reflow.md](./plans/text-measure/P9-reflow.md)) | `ToDo` |
+| Other aspect ratios | 9:16, 1:1 and 4:5: a story per ratio drafted by the model, checked per ratio (dropped from TM P9, the product owner, 2026-12-19: only 16:9 is needed for now, and another ratio mostly needs its own animation, generated for that ratio, not a reflow of the 16:9 one; measurements of a rule-based reflow in [P9-reflow.md](./plans/text-measure/P9-reflow.md)). 9:16 is part of [room for a speaker](./speaker-room.md); 1:1 and 4:5 stay open | `InProgress` |
 | Font pairs and uploads | A heading font and a body font per project; fonts a user uploads (R2, licence check) | `ToDo` |
 | Older verbs on the measurer | `place`, spec v2 and mixed mode measure text with the measurer instead of the estimate; also `groupWidthFor`, `groupCell`, `stopNeed`, `chipWidth`, `entrySize`, map labels and legends (moved out of TM P6, 2026-12-19) | `ToDo` |
 

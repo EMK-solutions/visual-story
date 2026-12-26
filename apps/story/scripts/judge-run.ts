@@ -21,6 +21,7 @@ import { marksFileSchema, type GalleryList, type GalleryVersionAnswer } from '..
 import { judgeStills } from '../src/lib/judge-stills';
 import { agreementReport, type JudgeRecord } from '../src/lib/judge-report';
 import type { JudgeResponse } from '../src/lib/judge-types';
+import { stillSize } from './still-size';
 
 const STORY_DIR = join(dirname(fileURLToPath(import.meta.url)), '..');
 const RUNS_DIR = join(STORY_DIR, 'test-runs', 'gallery-judge');
@@ -149,7 +150,7 @@ async function main(): Promise<number> {
   const runDir = join(RUNS_DIR, runStamp);
   await mkdir(RUNS_DIR, { recursive: true });
   await mkdir(runDir);
-  const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH ?? DEFAULT_CHROME, headless: true, defaultViewport: { width: 1920, height: 1080, deviceScaleFactor: 1 } });
+  const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH ?? DEFAULT_CHROME, headless: true });
   let spent = 0;
   let isFailed = false;
   try {
@@ -162,6 +163,8 @@ async function main(): Promise<number> {
       const query = new URLSearchParams({ pattern: patternId, version: versionId });
       const { project } = await getJson<GalleryVersionAnswer>(`${options.host}/api/gallery/version?${query.toString()}`);
       const stills = judgeStills(project as Project);
+      const size = stillSize(project as Project);
+      await page.setViewport({ ...size, deviceScaleFactor: 1 });
       const dir = join(runDir, patternId, versionId);
       await mkdir(dir, { recursive: true });
       const images: Array<{ label: string; pngBase64: string }> = [];
@@ -169,7 +172,7 @@ async function main(): Promise<number> {
         await page.goto(`${options.host}/lab/gallery/still?${query.toString()}&t=${still.time}`, { waitUntil: 'domcontentloaded' });
         await page.waitForSelector('[data-ready="true"]', { timeout: READY_TIMEOUT_MS });
         await page.addStyleTag({ content: HIDE_DEV_BADGE });
-        const png = (await page.screenshot({ type: 'png', clip: { x: 0, y: 0, width: 1920, height: 1080 } })) as Uint8Array;
+        const png = (await page.screenshot({ type: 'png', clip: { x: 0, y: 0, ...size } })) as Uint8Array;
         const buffer = Buffer.from(png);
         await writeFile(join(dir, `${String(index + 1).padStart(2, '0')}-${slugOf(still.label)}.png`), buffer);
         images.push({ label: still.label, pngBase64: buffer.toString('base64') });

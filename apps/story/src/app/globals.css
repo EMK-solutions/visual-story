@@ -1,4 +1,38 @@
 @import 'tailwindcss';
+/* The colors of the shared sign-in forms, the left panel and the credits. They are variables only: the app keeps its own page background and font. */
+@import '@emk/ui-kit/theme.css';
+@import '@emk/ui-kit/motion.css';
+@import '@emk/app-nav/styles.css';
+@import '@emk/auth/styles.css';
+@import '@emk/billing/styles.css';
+
+/*
+ * The steps of the storyboard studio with the window's height, Review's parts side by side. In any smaller room the parts
+ * stack and the page scrolls. The width is that of the page's area: the app's panel may take a part of the window.
+ */
+@custom-variant review-wide {
+  @media (min-height: 37.5rem) {
+    @container app-page (min-width: 64rem) {
+      @slot;
+    }
+  }
+}
+
+/* The frame around the pages (`AppFrame`): its page area keeps the app's ground, and is what the pages measure. */
+.app-frame main {
+  background: #e7e5e4;
+}
+
+.app-frame main > header + div {
+  container: app-page / inline-size;
+}
+
+/* The shape of a story. A stage and what holds it set their own (`stage-shape.ts`); without one it is 16:9. */
+:root {
+  --stage-ratio: 16 / 9;
+  --stage-width: 1920px;
+  --stage-height: 1080px;
+}
 
 html,
 body {
@@ -12,8 +46,8 @@ body {
 
 /* The strip, the controls and the title fit the screen below and above the stage; so does the caption band. */
 .stage-frame {
-  width: min(100%, calc((100dvh - 14rem) * 16 / 9));
-  aspect-ratio: 16 / 9;
+  width: min(100%, calc((100dvh - 14rem) * var(--stage-ratio)));
+  aspect-ratio: var(--stage-ratio);
   position: relative;
   overflow: hidden;
   background: #0b1220;
@@ -21,17 +55,24 @@ body {
 }
 
 main:has(.caption-band) .stage-frame {
-  width: min(100%, calc((100dvh - 19rem) * 16 / 9));
+  width: min(100%, calc((100dvh - 19rem) * var(--stage-ratio)));
 }
 
 .stage-canvas {
-  width: 1920px;
-  height: 1080px;
+  width: var(--stage-width);
+  height: var(--stage-height);
   position: absolute;
   top: 0;
   left: 0;
   transform-origin: top left;
   overflow: hidden;
+}
+
+/* Where the animation shows on the output. It cuts off the world, and keeps the layers of the animation under the speaker's. */
+.stage-viewport {
+  position: absolute;
+  overflow: hidden;
+  isolation: isolate;
 }
 
 /* Storyboard: a frame's still, thumbnails and comment box share one width and fit one screen together. */
@@ -47,6 +88,70 @@ main:has(.caption-band) .stage-frame {
   width: 100%;
 }
 
+/* A tile of the story's own shape; its variables come from the tile or from the page around it. */
+.still-shape {
+  aspect-ratio: var(--stage-ratio);
+}
+
+/* A vertical still in a 16:9 box, at its full height: 9/16 of the box's height is 81/256 of its width. */
+.still-fit {
+  display: flex;
+  justify-content: center;
+}
+
+.still-fit .stage-frame {
+  width: calc(100% * 81 / 256) !important;
+}
+
+/* Step 4 of the storyboard studio. The room is what the page leaves for the picture; the picture is the largest box of the story's shape in it. */
+.review-room {
+  container-type: inline-size;
+  display: grid;
+  place-items: center;
+}
+
+.review-picture {
+  position: relative;
+  /* Stacked: what the bars, the band and the controls leave of the first screen. */
+  width: min(100cqw, max(calc(11.25rem * var(--stage-ratio)), calc((100dvh - 28.5rem) * var(--stage-ratio))));
+}
+
+/* After, and as specific as, `main:has(.caption-band) .stage-frame`, which would win otherwise. */
+main .review-picture .stage-frame {
+  width: 100%;
+}
+
+.review-room {
+  @variant review-wide {
+    container-type: size;
+  }
+}
+
+.review-picture {
+  @variant review-wide {
+    width: min(100cqw, calc(100cqh * var(--stage-ratio)));
+  }
+}
+
+/* The version before, held over the picture: its shape may be another one. */
+.before-room {
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+.before-picture {
+  width: min(100cqw, calc(100cqh * var(--stage-ratio)));
+}
+
+.review-enlarged .review-room {
+  container-type: size;
+}
+
+.review-enlarged .review-picture {
+  width: min(100cqw, calc(100cqh * var(--stage-ratio)));
+}
+
 @media print {
   @page {
     size: A4 landscape;
@@ -55,8 +160,18 @@ main:has(.caption-band) .stage-frame {
   body {
     background: white;
   }
-  .no-print {
+  .no-print,
+  .app-frame [data-side],
+  .app-frame main > header {
     display: none;
+  }
+  /* The whole page prints, not the window's part of it. */
+  .app-frame main,
+  .app-frame main > header + div {
+    height: auto;
+    overflow: visible;
+    background: white;
+    container-type: normal;
   }
   .storyboard-print {
     max-width: none;

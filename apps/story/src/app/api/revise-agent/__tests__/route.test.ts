@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { narrationRevisionJsonSchema, parseStoryboardSpec, revisionDraftJsonSchema, spokenSegments, type ChatMessage } from '@visual-flow/story-core';
 import { guideVersion, loadScriptSpecGuide, loadSpecGuide } from '@/lib/server/guide';
+import { FREE_METER } from '@/lib/server/usage/usage-meter';
 import { POST } from '../route';
 
 const mocks = vi.hoisted(() => ({ createChat: vi.fn(), chat: vi.fn() }));
@@ -52,7 +53,7 @@ describe('POST /api/revise-agent', () => {
     const data = await (await post({ spec: SPEC, notes: [NOTE], ...more })).json();
     const guide = await loadSpecGuide();
     expect(data).toMatchObject({ ok: true, attempts: 1, guideVersion: guideVersion(guide) });
-    expect(mocks.createChat).toHaveBeenCalledExactlyOnceWith(expect.anything(), revisionDraftJsonSchema());
+    expect(mocks.createChat).toHaveBeenCalledExactlyOnceWith(expect.anything(), revisionDraftJsonSchema(), FREE_METER);
     expect(messages()[0]).toEqual({ role: 'system', content: guide });
     expect(messages()[1]!.content).toContain('Keep the say lines word for word');
   });
@@ -63,7 +64,7 @@ describe('POST /api/revise-agent', () => {
     expect(data).toMatchObject({ ok: true, attempts: 1, unchanged: false, guideVersion: guideVersion(guide) });
     const parsed = parseStoryboardSpec(data.spec);
     expect(parsed.ok && spokenSegments(parsed.spec)).toEqual(WORDS);
-    expect(mocks.createChat).toHaveBeenCalledExactlyOnceWith(expect.anything(), narrationRevisionJsonSchema());
+    expect(mocks.createChat).toHaveBeenCalledExactlyOnceWith(expect.anything(), narrationRevisionJsonSchema(), FREE_METER);
     expect(messages()[0]).toEqual({ role: 'system', content: guide });
     expect(messages()[1]!.content).toContain('say holds segment numbers');
   });

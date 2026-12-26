@@ -26,14 +26,14 @@ export function StoryboardSheet({ set, runFilter, steps = false }: { set: string
       .catch((caught: unknown) => setError(caught instanceof Error ? caught.message : String(caught)));
   }, [set]);
 
-  if (error) return <main className="p-8 text-sm text-red-700">{error}</main>;
-  if (!runs) return <main className="p-8 text-sm text-slate-600">Loading…</main>;
+  if (error) return <div className="p-8 text-sm text-red-700">{error}</div>;
+  if (!runs) return <div className="p-8 text-sm text-slate-600">Loading…</div>;
   const shown = runs.filter((run) => run.id.includes(runFilter));
 
   return (
-    <main className="mx-auto flex max-w-[1800px] flex-col gap-10 p-6">
+    <div className="mx-auto flex w-full max-w-[1800px] shrink-0 flex-col gap-10 p-6">
       <header className="flex flex-wrap items-baseline gap-3">
-        <h1 className="text-xl font-semibold">{set}</h1>
+        <h2 className="text-xl font-semibold">{set}</h2>
         <span className="text-sm text-slate-500">
           {shown.length} of {runs.length} runs{runFilter ? ` with "${runFilter}" in the id` : ''}
         </span>
@@ -42,7 +42,7 @@ export function StoryboardSheet({ set, runFilter, steps = false }: { set: string
       {shown.map((run) => (
         <RunBlock key={run.id} run={run} steps={steps} />
       ))}
-    </main>
+    </div>
   );
 }
 

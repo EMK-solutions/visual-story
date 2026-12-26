@@ -1,24 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { SITE_AREAS, currentPage, showsBar } from '../site-areas';
+import { SITE_AREAS, isBare, siteAreas } from '../site-areas';
 
 describe('site areas', () => {
-  it('finds the page of a path by its longest href', () => {
-    expect(currentPage('/')).toBe('/');
-    expect(currentPage('/lab')).toBe('/lab');
-    expect(currentPage('/lab/storyboard')).toBe('/lab/storyboard');
-    expect(currentPage('/lab/gallery')).toBe('/lab/gallery');
-    expect(currentPage('/review/frames')).toBe('/review/frames');
-    expect(currentPage('/create')).toBe('/create');
-    expect(currentPage('/elsewhere')).toBeNull();
-  });
-
   it('opens Make with the Storyboard studio', () => {
     const make = SITE_AREAS.find((area) => area.label === 'Make');
     expect(make?.pages[0]).toEqual({ href: '/create', label: 'Storyboard studio' });
   });
 
-  it('draws no bar on the judge still page', () => {
-    expect(showsBar('/lab/gallery/still')).toBe(false);
-    expect(showsBar('/lab/gallery')).toBe(true);
+  it('leaves the pages of the lab and the review out on a hosted site', () => {
+    const hrefs = siteAreas(false).flatMap((area) => area.pages.map((page) => page.href));
+    expect(hrefs).toEqual(['/', '/create']);
+    expect(siteAreas(true)).toEqual(SITE_AREAS);
+  });
+
+  it('puts the panel on every page of the areas', () => {
+    const hrefs = SITE_AREAS.flatMap((area) => area.pages.map((page) => page.href));
+    expect(hrefs.filter(isBare)).toEqual([]);
+    expect(isBare('/usage')).toBe(false);
+  });
+
+  it('leaves the judge stills, the developer checks and signing in without it', () => {
+    for (const path of ['/lab/gallery/still', '/lab/measure', '/lab/drift', '/lab/samples', '/auth/login', '/auth/error']) {
+      expect(isBare(path)).toBe(true);
+    }
   });
 });

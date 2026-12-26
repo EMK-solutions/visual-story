@@ -47,6 +47,20 @@ describe('generation input', () => {
     expect(inputChips(noted)).toContain('style: own (business)');
   });
 
+  it('says the shape and whether there is a speaker, only for a story that has a layout', () => {
+    const content = { first: 1, last: 1, staging: { kind: 'content' as const } };
+    const beside = { first: 2, last: 2, staging: { kind: 'beside' as const, side: 'left' as const } };
+    const withLayout = (layout: GenerationInput['layout']): GenerationInput => ({ ...base, layout });
+    const chipOf = (layout: GenerationInput['layout']): string[] => inputChips(withLayout(layout)).filter((chip) => !inputChips(base).includes(chip));
+    expect(chipOf(undefined)).toEqual([]);
+    expect(chipOf({ shape: '9:16', scenes: [content] })).toEqual(['9:16']);
+    expect(chipOf({ shape: '16:9', scenes: [content, beside] })).toEqual(['16:9 with a speaker']);
+    expect(chipOf({ shape: '9:16', scenes: [{ first: 1, last: 2, staging: { kind: 'over', corner: 'bottom-left' } }] })).toEqual(['9:16 with a speaker']);
+    const staged = withLayout({ shape: '16:9', scenes: [content, beside] });
+    expect(generationInputSchema.parse(staged)).toEqual(staged);
+    expect(inputDifferences(new Map([['plain', base], ['staged', staged]])).get('plain')).toEqual(['layout']);
+  });
+
   it('names what each variant changes, and nothing for a version alone', () => {
     const lively: GenerationInput = { ...base, guide: { ...base.guide!, params: [{ name: 'style', preset: 'business' }, { name: 'pace', preset: 'lively' }] } };
     const differences = inputDifferences(new Map([['sol', base], ['opus', opus], ['lively', lively]]));

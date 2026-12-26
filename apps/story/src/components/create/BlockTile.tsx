@@ -6,7 +6,6 @@ import { NOTE_TARGET_LIMIT } from '@/lib/storyboard-doc';
 import { BlockLinks, LINK } from './BlockLinks';
 import { BlockNote } from './BlockNote';
 import type { BoardReview } from './board-review';
-import { scrollToFrame } from './block-links';
 import { FrameStill } from './FrameStill';
 import { keyVisualProject } from './key-visual-still';
 import type { BlockView } from './storyboard-view';
@@ -17,10 +16,12 @@ export interface BlockTileProps {
   /** Snapshot id to frame label ('1.2'). */
   labelOf: ReadonlyMap<string, string>;
   review?: BoardReview;
+  /** Opens a key frame from a link. */
+  onFrame: (frameId: string) => void;
 }
 
 /** One building block: its element or one copy drawn alone, its name and role, where it is used (each a link to its key frame), and a note. */
-export function BlockTile({ project, item, labelOf, review }: BlockTileProps) {
+export function BlockTile({ project, item, labelOf, review, onFrame }: BlockTileProps) {
   const { block, stillSeconds } = item;
   const nameId = useId();
   const { still } = block;
@@ -40,7 +41,7 @@ export function BlockTile({ project, item, labelOf, review }: BlockTileProps) {
           <p className="text-xs text-slate-500">{item.copies.length === 1 ? '1 copy' : `${item.copies.length} copies`}</p>
           <BlockLinks title="Used by">
             {item.copies.map((copy) => (
-              <button key={copy.elementId} type="button" disabled={copy.frames.length === 0} onClick={() => scrollToFrame(copy.frames[0] ?? '')} className={LINK}>
+              <button key={copy.elementId} type="button" disabled={copy.frames.length === 0} onClick={() => onFrame(copy.frames[0] ?? '')} className={LINK}>
                 {copy.name}
               </button>
             ))}
@@ -51,7 +52,7 @@ export function BlockTile({ project, item, labelOf, review }: BlockTileProps) {
           {block.shows !== 'other' && <p className="text-xs text-slate-500">{block.shows === 'drawing' ? 'Drawing' : 'Icon'}</p>}
           <BlockLinks title="In frames">
             {block.frames.map((id) => (
-              <button key={id} type="button" onClick={() => scrollToFrame(id)} className={LINK}>
+              <button key={id} type="button" onClick={() => onFrame(id)} className={LINK}>
                 {labelOf.get(id) ?? id}
               </button>
             ))}

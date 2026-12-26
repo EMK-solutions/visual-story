@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import type { Project } from '@visual-flow/story-core';
+import { DEMO_FRAME, type Project } from '@visual-flow/story-core';
 import { readVersion } from '@/components/create/studio-api';
 import { Stage } from '../../Stage';
 import { fetchVersion } from './gallery-api';
@@ -30,7 +30,7 @@ async function loadProject(kind: StillSource['kind'], ownerId: string, versionId
   return read.project;
 }
 
-/** One still of a version at 1920 x 1080 and nothing else; `data-ready="true"` appears once it is drawn. */
+/** One still of a version at the size of its output (1920 x 1080 until it is loaded) and nothing else; `data-ready="true"` appears once it is drawn. */
 export function JudgeStill({ source, timeSeconds }: Props) {
   const { kind, versionId } = source;
   const ownerId = source.kind === 'gallery' ? source.patternId : source.storyboardId;
@@ -62,8 +62,9 @@ export function JudgeStill({ source, timeSeconds }: Props) {
     };
   }, [project, timeSeconds]);
 
+  const { designWidth, designHeight } = project?.frame ?? DEMO_FRAME;
   return (
-    <div data-ready={isReady ? 'true' : 'false'} data-problem={problem ?? undefined} style={{ width: 1920, height: 1080, background: '#ffffff', overflow: 'hidden' }} className="[&_.stage-frame]:!m-0 [&_.stage-frame]:!w-[1920px]">
+    <div data-ready={isReady ? 'true' : 'false'} data-problem={problem ?? undefined} style={{ width: designWidth, height: designHeight, background: '#ffffff', overflow: 'hidden' }} className="[&_.stage-frame]:!m-0 [&_.stage-frame]:!w-full">
       {project ? <Stage project={project} timeSeconds={timeSeconds} wholeText /> : null}
     </div>
   );

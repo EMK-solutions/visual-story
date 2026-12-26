@@ -36,6 +36,19 @@ export interface EstimateAnswer {
   estimates: Record<StoryboardMode, ModeEstimate> | null;
 }
 
+/** What key frames for chosen scenes would about cost and take (SS P5). */
+export interface ScenesEstimate {
+  /** Why it cannot run (a refusal of the run, or a provider without key); null: it can. */
+  problem: string | null;
+  /** Speech segments to make; 0 when `estimate` is null. */
+  segments: number;
+  /** Null when the run was refused. */
+  estimate: ModeEstimate | null;
+}
+
+/** Above this many segments the page advises fewer scenes: one answer holds 16,000 tokens. */
+export const ADVISED_SEGMENTS = 20;
+
 const spanSchema = z.strictObject({ one: z.number(), most: z.number() });
 
 const modeEstimateSchema = z.strictObject({
@@ -53,11 +66,17 @@ export const estimateAnswerSchema: z.ZodType<EstimateAnswer> = z.strictObject({
   estimates: z.strictObject({ 'key-frames': modeEstimateSchema, animated: modeEstimateSchema }).nullable(),
 });
 
+export const scenesEstimateSchema: z.ZodType<ScenesEstimate> = z.strictObject({
+  problem: z.string().nullable(),
+  segments: z.number().int().min(0),
+  estimate: modeEstimateSchema.nullable(),
+});
+
 const NOT_MEASURED = 'Time and cost not measured yet: the first run shows them.';
 const SECONDS_STEP = 5;
 const SECONDS_UNDER = 90;
 const SECONDS_PER_MINUTE = 60;
-const CENT = 0.01;
+export const CENT = 0.01;
 
 /** An estimate rounded the way it is said, in seconds: under 90 s to 5 s (at least 5), else to whole minutes. */
 export function roundEstimateSeconds(seconds: number): number {
@@ -78,20 +97,31 @@ export function aboutUsd(usd: number): string {
   return `about $${usd.toFixed(2)}`;
 }
 
-const dollars = (usd: number): string => (usd < CENT ? 'under $0.01' : `$${usd.toFixed(2)}`);
+/** `under $0.01`, else `$0.04`. */
+export const dollars = (usd: number): string => (usd < CENT ? 'under $0.01' : `$${usd.toFixed(2)}`);
 
-/** The lines under a create button. */
-export function estimateLines(estimate: ModeEstimate): string[] {
-  if (estimate.basis === 'not-measured') return [NOT_MEASURED];
+/** Why a run failed, with what it cost when it paid for an answer before. */
+export function failedRunWords(error: string, costUsd: number | null | undefined): string {
+  if (costUsd === null || costUsd === undefined || costUsd <= 0) return error;
+  return `${/[.!?]$/.test(error) ? error : `${error}.`} This run cost ${dollars(costUsd)}.`;
+}
+
+const capitalized = (text: string): string => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+
+/** `short`: 'About 30 s, about $0.04'. `more`: what up to three answers take, and where the numbers come from; [] when not measured. */
+export function estimateWords(estimate: ModeEstimate): { short: string; more: string[] } {
+  if (estimate.basis === 'not-measured') return { short: NOT_MEASURED, more: [] };
   const { seconds, costUsd } = estimate;
   const time = seconds === null ? `time not measured for ${estimate.model.label}` : aboutSeconds(seconds.one);
   const cost = costUsd === null ? 'cost not known' : aboutUsd(costUsd.one);
   const most: string[] = [];
   if (seconds !== null) most.push(aboutSeconds(seconds.most).replace(/^about /, ''));
   if (costUsd !== null && costUsd.most > 0) most.push(dollars(costUsd.most));
-  return [
-    `${time} · ${cost}`,
-    ...(most.length > 0 ? [`up to ${most.join(' · ')} if the model must answer again`] : []),
-    ...(estimate.basisNote !== null ? [estimate.basisNote] : []),
-  ];
+  return {
+    short: capitalized(`${time}, ${cost}`),
+    more: [
+      ...(most.length > 0 ? [`Up to ${most.join(', ')} if the model must answer again.`] : []),
+      ...(estimate.basisNote !== null ? [estimate.basisNote] : []),
+    ],
+  };
 }

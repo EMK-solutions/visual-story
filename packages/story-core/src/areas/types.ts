@@ -116,7 +116,7 @@ export interface DiagramContents {
   outputs?: string[];
   /** Omitted: the diagram's default (F2). */
   lines?: DiagramLines;
-  /** flow only. Omitted: across. */
+  /** flow and timeline. Omitted: across. */
   direction?: 'across' | 'down';
   /** As spec v2's `size`. */
   size?: 'small' | 'normal' | 'large';

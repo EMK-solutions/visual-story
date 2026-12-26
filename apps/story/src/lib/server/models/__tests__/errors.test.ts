@@ -14,6 +14,7 @@ describe('error mapping', () => {
     expect(anthropicError(new Anthropic.AuthenticationError(401, undefined, 'bad key', headers)).kind).toBe('no-key');
     expect(anthropicError(new Anthropic.RateLimitError(429, undefined, 'slow down', headers)).kind).toBe('rate-limit');
     expect(anthropicError(new Anthropic.APIConnectionError({ message: 'offline' })).kind).toBe('unreachable');
+    expect(anthropicError(new Anthropic.APIConnectionTimeoutError())).toMatchObject({ kind: 'unreachable', message: 'The model did not answer in time. Try again.' });
     expect(anthropicError(new Error('other')).kind).toBe('failed');
   });
 
@@ -21,6 +22,7 @@ describe('error mapping', () => {
     expect(openAiError(new OpenAI.AuthenticationError(401, undefined, 'bad key', headers)).kind).toBe('no-key');
     expect(openAiError(new OpenAI.RateLimitError(429, undefined, 'quota', headers)).kind).toBe('rate-limit');
     expect(openAiError(new OpenAI.APIConnectionError({ message: 'offline' })).kind).toBe('unreachable');
+    expect(openAiError(new OpenAI.APIConnectionTimeoutError())).toMatchObject({ kind: 'unreachable', message: 'The model did not answer in time. Try again.' });
   });
 
   it('maps Gemini errors by status', () => {

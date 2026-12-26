@@ -1,6 +1,7 @@
 import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import type { Staging } from '@visual-flow/story-core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { galleryPatternSchema, galleryVersionSchema, type MarksFile } from '@/lib/gallery-types';
 import { compileVersion, findPatterns, findVersion, listPatterns, v3AnswerPath, versionCounts } from '../gallery';
@@ -136,6 +137,22 @@ describe('compileVersion and versionCounts', () => {
     expect(counts.wordsMatch).toBe(true);
     expect(counts.seconds).toBeGreaterThan(0);
     expect(versionCounts(compiled.project, `${SPEC_WORDS}And one more line.`).wordsMatch).toBe(false);
+  });
+
+  it('counts the faults of a picture in its own viewport, and none where the speaker covers it', async () => {
+    const found = await findVersion('GAL-TST-02', 'a', root);
+    const compiled = await compileVersion(found!.entry, found!.version);
+    if (!compiled.ok) throw new Error('does not compile');
+    const { project } = compiled;
+    const last = project.story.snapshots.at(-1)?.id;
+    const faultsWith = (staging: Staging) => {
+      const snapshots = project.story.snapshots.map((one) => (one.id === last ? { ...one, camera: undefined, staging } : one));
+      return versionCounts({ ...project, story: { ...project.story, snapshots } }, SPEC_WORDS).pictureFaults;
+    };
+    expect(faultsWith({ kind: 'content' })).toBe(0);
+    // Laid out for the whole output, it is cut off beside a speaker.
+    expect(faultsWith({ kind: 'beside', side: 'left' })).toBeGreaterThan(0);
+    expect(faultsWith({ kind: 'speaker' })).toBe(0);
   });
 });
 

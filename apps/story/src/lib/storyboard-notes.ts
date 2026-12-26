@@ -1,11 +1,11 @@
-import type { KeyFramesSheet, UpdateNote, UpdateRequest } from '@visual-flow/story-core';
-import type { StoryboardApproval, StoryboardNote, StoryboardScene, StoryboardVersion } from '@/lib/storyboard-doc';
-import { storyboardPlan } from '@/lib/storyboard-scenes';
+import { fixedInputOf, textVersionBase, type EarlierNote, type FixedInput, type FramePartRef, type KeyFramesSheet, type NoteOrigin, type UpdateNote, type UpdateRequest } from '@visual-flow/story-core';
+import { MAX_APPROVALS, MAX_NOTES, MAX_UPDATE_ITEMS, type StoryboardApproval, type StoryboardDoc, type StoryboardNote, type StoryboardVersion, type VersionUpdate } from '@/lib/storyboard-doc';
+import type { VersionKept } from '@/lib/version-record';
 
 /**
  * Notes and approvals of a storyboard. Each belongs to the version it was written on, and its target is an id of
- * that version: a frame is a snapshot id, a scene the project's scene id, a key visual its `keyVisuals` id, a building block its id (`template:<name>`, `element:<id>`). One note
- * per place and version. Pure and client-safe; never changes its input.
+ * that version: a frame is a snapshot id, a scene the project's scene id, a key visual its `keyVisuals` id, a building block its id (`template:<name>`, `element:<id>`). A place
+ * can have several notes (`addNote`); only `withNote` keeps one per place, among the notes without `on`. Pure and client-safe; never changes its input.
  */
 
 /** Where a note is: the whole story, or one scene, key frame, building block or key visual of a version. */
@@ -34,8 +34,9 @@ export function noteId(versionId: string, place: NotePlace): string {
   return target === undefined ? head : `${head}-${fnv1a(target).toString(HASH_RADIX)}`;
 }
 
+/** Notes that say where they were written (`on`) are never matched by place: they are found by id. */
 const isAt = (note: StoryboardNote, versionId: string, place: NotePlace): boolean =>
-  note.versionId === versionId && note.scope === place.scope && note.target === targetOf(place);
+  note.on === undefined && note.versionId === versionId && note.scope === place.scope && note.target === targetOf(place);
 
 /** The notes of one version, in stored order. */
 export function notesOf(notes: readonly StoryboardNote[], versionId: string): StoryboardNote[] {
@@ -58,6 +59,98 @@ export function withNote(notes: readonly StoryboardNote[], versionId: string, pl
   const target = targetOf(place);
   const note: StoryboardNote = { id: noteId(versionId, place), scope: place.scope, ...(target !== undefined ? { target } : {}), versionId, text, at };
   return [...notes, note];
+}
+
+/** How far a note can reach: what *Applies to* offers. */
+export type NoteReach = { scope: 'story' } | { scope: 'scene' | 'frame'; target: string };
+
+export interface NewNote {
+  id: string;
+  versionId: string;
+  reach: NoteReach;
+  on?: NoteOrigin;
+  text: string;
+}
+
+/** `n-<uuid>`. */
+export function newNoteId(random: () => string = () => globalThis.crypto.randomUUID()): string {
+  return `n-${random()}`;
+}
+
+/** Adds at the end; the same array when the text is blank. */
+export function addNote(notes: readonly StoryboardNote[], note: NewNote, now: Date): StoryboardNote[] {
+  if (note.text.trim() === '') return notes as StoryboardNote[];
+  const { id, versionId, reach, on, text } = note;
+  return [...notes, { id, ...reach, ...(on !== undefined ? { on } : {}), versionId, text, at: now.toISOString() }];
+}
+
+/** The origin of a note with this reach: on another key frame than the one it was written on, that frame. */
+export function originFor(on: NoteOrigin | undefined, reach: NoteReach): NoteOrigin | undefined {
+  return reach.scope !== 'frame' || on?.frameId === reach.target ? on : { frameId: reach.target };
+}
+
+/** The note with another reach, and the origin that goes with it. */
+function withReach(note: StoryboardNote, reach: NoteReach): StoryboardNote {
+  const { target: _target, on: _on, ...rest } = note;
+  const on = originFor(note.on, reach);
+  return { ...rest, ...reach, ...(on !== undefined ? { on } : {}) };
+}
+
+/**
+ * New text, new reach, or both, with a new `at`; id, place in the list and `on` kept. Blank text removes the note.
+ * The same array for an unknown id or when nothing changes.
+ */
+export function changeNote(notes: readonly StoryboardNote[], id: string, change: { text?: string; reach?: NoteReach }, now: Date): StoryboardNote[] {
+  const note = notes.find((one) => one.id === id);
+  if (note === undefined) return notes as StoryboardNote[];
+  const { text = note.text, reach } = change;
+  if (text.trim() === '') return removeNote(notes, id);
+  const isMoved = reach !== undefined && (reach.scope !== note.scope || targetOf(reach) !== note.target);
+  if (!isMoved && text === note.text) return notes as StoryboardNote[];
+  const changed: StoryboardNote = { ...(isMoved ? withReach(note, reach) : note), text, at: now.toISOString() };
+  return notes.map((one) => (one === note ? changed : one));
+}
+
+/** The same array for an unknown id. */
+export function removeNote(notes: readonly StoryboardNote[], id: string): StoryboardNote[] {
+  return notes.some((note) => note.id === id) ? notes.filter((note) => note.id !== id) : (notes as StoryboardNote[]);
+}
+
+/**
+ * The note as the author has it now: added when its id is new, else its text and reach changed; blank text removes it.
+ * The same array when nothing changes.
+ */
+export function writeNote(notes: readonly StoryboardNote[], note: NewNote, now: Date): StoryboardNote[] {
+  const { id, text, reach } = note;
+  return notes.some((one) => one.id === id) ? changeNote(notes, id, { text, reach }, now) : addNote(notes, note, now);
+}
+
+/** The notes of a version that reach a key frame, each list in stored order; block and key-visual notes are not among them. */
+export function notesReaching(
+  notes: readonly StoryboardNote[],
+  versionId: string,
+  frame: { frameId: string; sceneId: string },
+): { frame: StoryboardNote[]; scene: StoryboardNote[]; story: StoryboardNote[] } {
+  const own = notesOf(notes, versionId);
+  return {
+    frame: own.filter((note) => note.scope === 'frame' && note.target === frame.frameId),
+    scene: own.filter((note) => note.scope === 'scene' && note.target === frame.sceneId),
+    story: own.filter((note) => note.scope === 'story'),
+  };
+}
+
+/** Why no more notes can be added on this version, in words for the author; null when one can. */
+export function noteLimit(notes: readonly StoryboardNote[], versionId: string): string | null {
+  if (notesOf(notes, versionId).length >= MAX_UPDATE_ITEMS) {
+    return `Version ${versionId} has ${MAX_UPDATE_ITEMS} notes, the most one update can take. Update the storyboard or delete a note first.`;
+  }
+  if (notes.length >= MAX_NOTES) return `This storyboard has ${MAX_NOTES} notes in all its versions, the most it can keep. Delete some first.`;
+  return null;
+}
+
+/** Whether an update would keep every frame as it is, so that no answer to it could be kept. For the page's summary and the server. */
+export function leavesNoFrameFree(fixed: FixedInput, sheet: KeyFramesSheet): boolean {
+  return fixed.frames.length === sheet.rows.length;
 }
 
 /** The approvals of one version, in stored order. */
@@ -98,17 +191,45 @@ export function carriedApprovals(
     .map((approval) => ({ versionId, frameId: approval.frameId, at }));
 }
 
-/** The local list plus the server's approvals of `versionId` that it lacks; the same array when none (for `onKept`). */
+/** The local list plus the server's approvals of `versionId` that it lacks; the same array when none. */
 export function withApprovalsOf(local: readonly StoryboardApproval[], server: readonly StoryboardApproval[], versionId: string): StoryboardApproval[] {
   const missing = approvalsOf(server, versionId).filter((approval) => !isApproved(local, versionId, approval.frameId));
   return missing.length === 0 ? (local as StoryboardApproval[]) : [...local, ...missing];
 }
 
-/** The doc's speech segments (`storyboardPlan(scenes).segments`) differ from `version.input.script.segments`. */
-export function wordsChanged(scenes: readonly StoryboardScene[], version: StoryboardVersion): boolean {
-  const now = storyboardPlan(scenes).segments;
-  const then = version.input.script.segments;
-  return now.length !== then.length || now.some((segment, index) => segment !== then[index]);
+/** The local list plus the server's notes of `versionId` that it lacks; the same array when none. */
+export function withNotesOf(local: readonly StoryboardNote[], server: readonly StoryboardNote[], versionId: string): StoryboardNote[] {
+  const known = new Set(local.map(({ id }) => id));
+  const missing = notesOf(server, versionId).filter(({ id }) => !known.has(id));
+  return missing.length === 0 ? (local as StoryboardNote[]) : [...local, ...missing];
+}
+
+type Marks = Pick<StoryboardDoc, 'notes' | 'approvals'>;
+
+/** The newest version of a storyboard; null: it has none. */
+export const newestVersionId = (versions: readonly Pick<StoryboardVersion, 'id'>[]): string | null => versions.at(-1)?.id ?? null;
+
+/** The marks of a page without those on versions it had and the server has no more: they were deleted. The same lists when there are none. */
+export function withoutGoneMarks({ notes, approvals }: Marks, had: StoryboardDoc['versions'], versions: StoryboardDoc['versions']): Marks {
+  const gone = new Set(had.map(({ id }) => id).filter((id) => !versions.some((version) => version.id === id)));
+  if (gone.size === 0) return { notes, approvals };
+  return { notes: notes.filter(({ versionId }) => versionId === undefined || !gone.has(versionId)), approvals: approvals.filter(({ versionId }) => !gone.has(versionId)) };
+}
+
+const upTo = <T>(list: T[], limit: number): T[] => (list.length > limit ? list.slice(0, limit) : list);
+
+/**
+ * The marks of a page that knew the versions up to `knownVersionId`, with the stored ones of later versions: a run copies
+ * marks to its version, and a page that did not see it says nothing about them. Marks of a known version stay as the
+ * page has them. As many as fit; the same lists when nothing is added.
+ */
+export function withLaterMarks({ notes, approvals }: Marks, stored: Marks & Pick<StoryboardDoc, 'versions'>, knownVersionId: string | null): Marks {
+  const known = knownVersionId === null ? 0 : Number(knownVersionId.slice(1));
+  const later = stored.versions.filter(({ id }) => Number(id.slice(1)) > known);
+  return {
+    notes: upTo(later.reduce((list, { id }) => withNotesOf(list, stored.notes, id), notes), MAX_NOTES),
+    approvals: upTo(later.reduce((list, { id }) => withApprovalsOf(list, stored.approvals, id), approvals), MAX_APPROVALS),
+  };
 }
 
 /** Where each id of a scope stands in the sheet; an id not in it stands after all that are. */
@@ -145,10 +266,107 @@ export function updateRequestOf(
     handle: `N${index + 1}`,
     scope: note.scope,
     ...(note.scope !== 'story' && note.target !== undefined ? { target: note.target } : {}),
+    ...(note.on !== undefined ? { on: note.on } : {}),
     text: note.text,
   }));
   const approved = approvalsOf(approvals, versionId)
     .map((approval) => approval.frameId)
     .sort((a, b) => order.frame(a) - order.frame(b));
   return { request: { notes: requestNotes, approved }, noteIds: sorted.map((note) => note.id) };
+}
+
+/** What became of a note of an update. */
+export type NoteOutcome = 'not-applied' | 'partly' | 'check' | 'applied';
+
+/** A note both not applied and to check is not applied. */
+export function noteOutcome({ notApplied, toCheck = [] }: VersionUpdate, noteId: string): NoteOutcome {
+  const entry = notApplied.find((one) => one.noteId === noteId);
+  if (entry) return entry.partly ? 'partly' : 'not-applied';
+  return toCheck.includes(noteId) ? 'check' : 'applied';
+}
+
+export const MAX_EARLIER_NOTES = 20;
+
+interface EarlierUpdate {
+  update: VersionUpdate;
+  /** What each later run of scenes on the way kept. */
+  kept: readonly VersionKept[];
+}
+
+/**
+ * The update records from `versionId` back along `basedOn`, oldest first, through runs of scenes and new looks. A
+ * `basedOn` is looked for only before its version, so the walk ends.
+ */
+function updateChain(versions: readonly StoryboardVersion[], versionId: string): EarlierUpdate[] {
+  const chain: EarlierUpdate[] = [];
+  const passed: VersionKept[] = [];
+  let index = versions.findIndex((version) => version.id === versionId);
+  while (index !== -1) {
+    const { update, basedOn, kept } = versions[index] as StoryboardVersion;
+    if (update) chain.unshift({ update, kept: [...passed] });
+    if (kept) passed.push(kept);
+    index = versions.slice(0, index).findIndex((version) => version.id === basedOn);
+  }
+  return chain;
+}
+
+/** The notes of one update that were carried out, in the order written. */
+function carriedOut(update: VersionUpdate): EarlierNote[] {
+  // Stored in handle order; the sort is stable, so notes of the same time keep it.
+  return [...update.notes]
+    .sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
+    .flatMap((note) => {
+      const outcome = noteOutcome(update, note.id);
+      if (outcome !== 'applied' && outcome !== 'partly') return [];
+      const { scope, target, on, text } = note;
+      return [{ scope, ...(target !== undefined ? { target } : {}), ...(on !== undefined ? { on } : {}), text, partly: outcome === 'partly' }];
+    });
+}
+
+/** A note after a run of scenes: gone with its scene or key frame (a new one may have its id), without `on` when that key frame went. */
+function afterRun(note: EarlierNote, { scenes, frames }: VersionKept): EarlierNote[] {
+  const { scope, target = '', on } = note;
+  if ((scope === 'scene' && !scenes.includes(target)) || (scope === 'frame' && !frames.includes(target))) return [];
+  if (on === undefined || frames.includes(on.frameId)) return [note];
+  const { on: _on, ...rest } = note;
+  return [rest];
+}
+
+/** The notes carried out on the way to `versionId` that are still about something of it, oldest first. */
+const carriedOutBefore = (versions: readonly StoryboardVersion[], versionId: string): EarlierNote[] =>
+  updateChain(versions, versionId).flatMap(({ update, kept }) => kept.reduce((notes, one) => notes.flatMap((note) => afterRun(note, one)), carriedOut(update)));
+
+/** The carried-out notes on the whole story, oldest first, each text once; for new scenes (SS P5). */
+export function storyNotesOf(versions: readonly StoryboardVersion[], versionId: string): string[] {
+  const texts = carriedOutBefore(versions, versionId).flatMap(({ scope, text }) => (scope === 'story' ? [text.trim()] : []));
+  return texts.filter((text, index) => !texts.includes(text, index + 1)).slice(-MAX_EARLIER_NOTES);
+}
+
+/** Whether a key frame that the note reaches may change. A place that is gone reaches none. */
+function reachesFreeFrame(sheet: KeyFramesSheet, note: EarlierNote, fixed: FixedInput): boolean {
+  const unreached = new Set(fixedInputOf(sheet, { notes: [{ ...note, handle: 'N1' }], approved: [] }).frames);
+  return sheet.rows.some(({ snapshotId }) => !unreached.has(snapshotId) && !fixed.frames.includes(snapshotId));
+}
+
+/** The id of a note's part; a text without the number of its wording, which can differ from version to version. */
+const repeatPartId = ({ kind, id }: FramePartRef): string => (kind === 'element' ? (textVersionBase(id) ?? id) : id);
+
+/** The same for two notes that ask the same of the same place. */
+const repeatKey = ({ scope, target, on, text }: Omit<UpdateNote, 'handle'>): string =>
+  JSON.stringify([scope, target ?? null, on?.part?.kind ?? null, on?.part ? repeatPartId(on.part) : null, text.trim()]);
+
+/** The notes carried out on the way to `versionId` that a new update should keep in mind, oldest first. */
+export function earlierNotes(
+  versions: readonly StoryboardVersion[],
+  versionId: string,
+  sheet: KeyFramesSheet,
+  sent: { request: UpdateRequest; fixed: FixedInput },
+): EarlierNote[] {
+  const reaching = carriedOutBefore(versions, versionId).filter((note) => reachesFreeFrame(sheet, note, sent.fixed));
+  const asked = new Set(sent.request.notes.map(repeatKey));
+  const kept = reaching.filter((note, index) => {
+    const key = repeatKey(note);
+    return !asked.has(key) && !reaching.slice(index + 1).some((later) => repeatKey(later) === key);
+  });
+  return kept.slice(-MAX_EARLIER_NOTES);
 }

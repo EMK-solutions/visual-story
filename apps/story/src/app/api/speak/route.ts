@@ -4,8 +4,10 @@ import { z } from 'zod';
 import { DEFAULT_SPEECH_VOICE, SPEECH_VOICES, scriptProblem } from '@/lib/narration';
 import { devOnly } from '@/lib/server/dev-only';
 import { SCRIPT_NAME, readVoiceOrigin, readVoiceSound, replaceVoiceSound, writeScript } from '@/lib/server/scripts-store';
-import { SpeakError, speakText, type SpeakErrorKind } from '@/lib/server/speak';
+import { speakText } from '@/lib/server/speak';
+import { speechFailure } from '@/lib/server/speak/failure';
 import { unreadableVoice } from '@/lib/server/unreadable-voice';
+import { usageMeter } from '@/lib/server/usage/request-meter';
 
 const body = z.object({
   name: z.string().regex(SCRIPT_NAME),
@@ -15,23 +17,9 @@ const body = z.object({
   replaceRecording: z.boolean().default(false),
 });
 
-const STATUS: Record<SpeakErrorKind, number> = {
-  'no-key': 401,
-  'rate-limit': 429,
-  timeout: 504,
-  unreachable: 502,
-  'bad-reply': 502,
-  failed: 502,
-};
-
 const OWN_RECORDING = 'This story has your own recording.';
 const CHANGED = 'The voice of this story was changed meanwhile, so the new one was not saved. Make it again.';
 const NOT_SAVED = 'The new voice could not be saved. Another program may be using the files of this story: close it and make the voice again.';
-
-function speechFailure(error: unknown): NextResponse {
-  if (error instanceof SpeakError) return NextResponse.json({ error: error.message, kind: error.kind }, { status: STATUS[error.kind] });
-  return NextResponse.json({ error: 'Google could not make the voice.', kind: 'failed' }, { status: STATUS.failed });
-}
 
 /**
  * POST `{ name, text, voice?, replaceRecording? }`: saves the script as `<name>.narration.md`, has it read in
@@ -50,12 +38,14 @@ export async function POST(request: NextRequest) {
   if (before !== null && !replaceRecording && (await readVoiceOrigin(name)).source !== 'generated') {
     return NextResponse.json({ error: OWN_RECORDING, kind: 'own-recording' }, { status: 409 });
   }
+  const meter = await usageMeter();
+  if (meter instanceof NextResponse) return meter;
   // The text is safe whatever happens to the voice.
   await writeScript(name, text, 'narration');
   let spoken: Awaited<ReturnType<typeof speakText>>;
   try {
     // Scene lines (`# title`, `> what it shows`) are for the pictures, never read aloud.
-    spoken = await speakText(spokenScript(text), voice);
+    spoken = await speakText(spokenScript(text), voice, meter);
   } catch (error) {
     return speechFailure(error);
   }

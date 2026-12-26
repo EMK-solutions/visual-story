@@ -22,7 +22,8 @@ export function usePlayhead(durationSeconds: number, startSeconds = 0): Playhead
     let handle = 0;
     let last = performance.now();
     const tick = (now: number) => {
-      const delta = (now - last) / 1000;
+      // The first frame can carry a time from just before the clock started.
+      const delta = Math.max(0, now - last) / 1000;
       last = now;
       setTimeSeconds((current) => Math.min(stopAt.current ?? durationSeconds, durationSeconds, current + delta));
       handle = requestAnimationFrame(tick);

@@ -1,21 +1,25 @@
 import { validateProject, type Project } from '@visual-flow/story-core';
 import { z } from 'zod';
 import { json } from '@/components/lab/lab-api';
+import { STORY_SHAPES } from '@/lib/story-format';
 import { PACE_IDS, STYLE_IDS, type GuidePreset, type PacePresetId, type StylePresetId } from '@/lib/guide-presets';
 import { EXAMPLE_ID, type StoryboardExample, type StoryboardExampleText } from '@/lib/storyboard-examples';
-import { estimateAnswerSchema, type EstimateAnswer } from '@/lib/storyboard-estimate';
+import { RUN_LINES_TYPE, type RunAnswer } from '@/lib/run-lines';
+import { estimateAnswerSchema, scenesEstimateSchema, type EstimateAnswer, type ScenesEstimate } from '@/lib/storyboard-estimate';
 import {
   AGENT_MODES,
   storyboardDocSchema,
   storyboardVersionSchema,
   type AgentMode,
   type StoryboardDoc,
-  type StoryboardEdit,
   type StoryboardMode,
+  type StoryboardSave,
   type StoryboardSummary,
   type StoryboardVersion,
   type VersionNotApplied,
 } from '@/lib/storyboard-doc';
+import { lookSchema, type EditionChange, type EditionState, type EditionSummary, type NewEdition } from '@/lib/story-editions';
+import { RUN_LOST, RUN_NOT_READ, readRun } from './read-run';
 
 /** Browser calls of the Storyboard studio to `/api/storyboards`. */
 
@@ -28,13 +32,18 @@ export type SaveResult =
 /** The browser's keepalive cap is 64 KiB of body. */
 const KEEPALIVE_LIMIT = 60_000;
 const NO_CONNECTION = 'No connection to the app. Your changes are kept here.';
-const NO_CONNECTION_READ = 'No connection to the app.';
+export const NO_CONNECTION_READ = 'No connection to the app.';
 const NOT_READ_BACK = 'The saved storyboard could not be read back.';
 const NOT_READ = 'The storyboard could not be read.';
+const ESTIMATE_NOT_READ = 'The estimate could not be read.';
 
-const summarySchema = z.object({ id: z.string(), name: z.string(), updatedAt: z.string(), scenes: z.number(), versions: z.number() });
+const summarySchema = z.object({ id: z.string(), name: z.string(), updatedAt: z.string(), scenes: z.number(), versions: z.number(), editions: z.array(z.string()) });
 const listSchema = z.object({ storyboards: z.array(summarySchema) });
 const docAnswerSchema = z.object({ doc: z.unknown() });
+const editionSchema = z.object({ id: z.string(), name: z.string(), isArchived: z.boolean(), shape: z.enum(STORY_SHAPES), look: lookSchema, hasOwnLook: z.boolean(), versions: z.number(), keyFramesId: z.string().nullable(), keyFramesShape: z.enum(STORY_SHAPES).nullable() });
+const editionsSchema = z.object({ editionId: z.string(), editions: z.array(editionSchema) });
+const editionStatesSchema = z.object({ editions: z.array(editionSchema.extend({ outdated: z.number().nullable(), isLookNew: z.boolean().nullable() })) });
+const lookAnswerSchema = z.object({ doc: storyboardDocSchema, version: storyboardVersionSchema });
 
 export interface PresetWithText<Id extends string> extends GuidePreset<Id> {
   text: string;
@@ -79,11 +88,51 @@ export async function createStoryboard(name?: string): Promise<StoryboardDoc> {
   return docOf(await json<unknown>(response), 'The storyboard could not be created.');
 }
 
-/** Null when there is none. */
-export async function readStoryboard(id: string): Promise<StoryboardDoc | null> {
-  const response = await fetch(`/api/storyboards/${encodeURIComponent(id)}`, { cache: 'no-store' });
+/** One variant of a storyboard, and the list of all. */
+export interface OpenStoryboard {
+  doc: StoryboardDoc;
+  editionId: string;
+  editions: EditionSummary[];
+}
+
+export const pathOf = (id: string): string => `/api/storyboards/${encodeURIComponent(id)}`;
+const inEdition = (editionId: string): string => `edition=${encodeURIComponent(editionId)}`;
+
+function openOf(answer: unknown, message: string): OpenStoryboard {
+  const doc = docOf(answer, message);
+  const parsed = editionsSchema.safeParse(answer);
+  if (!parsed.success) throw new Error(message);
+  return { doc, ...parsed.data };
+}
+
+/** The variant, or without an id the first that is not archived; null when there is none. */
+export async function readStoryboard(id: string, editionId: string | null): Promise<OpenStoryboard | null> {
+  const response = await fetch(`${pathOf(id)}${editionId === null ? '' : `?${inEdition(editionId)}`}`, { cache: 'no-store' });
   if (response.status === 404) return null;
-  return docOf(await json<unknown>(response), NOT_READ);
+  return openOf(await json<unknown>(response), NOT_READ);
+}
+
+async function sendEdition(url: string, method: 'POST' | 'PATCH', body: NewEdition | EditionChange): Promise<OpenStoryboard> {
+  let response: Response;
+  try {
+    response = await fetch(url, { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store' });
+  } catch {
+    throw new Error(NO_CONNECTION_READ);
+  }
+  return openOf(await json<unknown>(response), NOT_READ);
+}
+
+/** *New variant*: the answer has the new one open. No model is asked. Throws the route's sentence. */
+export const createEdition = (id: string, edition: NewEdition): Promise<OpenStoryboard> => sendEdition(`${pathOf(id)}/editions`, 'POST', edition);
+
+/** Renames a variant, archives it or brings it back, or gives it an own or the shared look. Throws the route's sentence. */
+export const changeEdition = (id: string, editionId: string, change: EditionChange): Promise<OpenStoryboard> => sendEdition(`${pathOf(id)}/editions/${encodeURIComponent(editionId)}`, 'PATCH', change);
+
+/** Every variant with how many of its scenes are out of date, and whether its key frames have its look. */
+export async function fetchEditionStates(id: string): Promise<EditionState[]> {
+  const answer = editionStatesSchema.safeParse(await json<unknown>(await getOrThrow(`${pathOf(id)}/editions`)));
+  if (!answer.success) throw new Error('The variants could not be read.');
+  return answer.data.editions;
 }
 
 async function errorText(response: Response, fallback: string): Promise<string> {
@@ -107,12 +156,41 @@ export async function restoreStoryboardVersion(id: string, versionId: string): P
   return docOf(await json<unknown>(response), NOT_READ);
 }
 
+/** *Delete all versions*: DELETE /api/storyboards/<id>/versions?edition=<e>&newest=<v>: the server's document without them. `newestId`: the newest version the author sees. Throws the route's sentence. */
+export async function deleteVersions(id: string, editionId: string, newestId: string): Promise<StoryboardDoc> {
+  let response: Response;
+  try {
+    response = await fetch(`${pathOf(id)}/versions?${inEdition(editionId)}&newest=${encodeURIComponent(newestId)}`, { method: 'DELETE', cache: 'no-store' });
+  } catch {
+    throw new Error(NO_CONNECTION_READ);
+  }
+  return docOf(await json<unknown>(response), 'The answer could not be read. Reload the page to see whether the versions were deleted.');
+}
+
+/** *Apply new look*: POST /api/storyboards/<id>/look with exactly `{ versionId }`: the server's document and the new version. No model is asked. Throws the route's sentence. */
+export async function applyLook(id: string, versionId: string): Promise<{ doc: StoryboardDoc; version: StoryboardVersion }> {
+  let response: Response;
+  try {
+    response = await fetch(`/api/storyboards/${encodeURIComponent(id)}/look`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ versionId }),
+      cache: 'no-store',
+    });
+  } catch {
+    throw new Error(NO_CONNECTION_READ);
+  }
+  const answer = lookAnswerSchema.safeParse(await json<unknown>(response));
+  if (!answer.success) throw new Error('The answer could not be read. Reload the page to see whether the new look was made.');
+  return answer.data;
+}
+
 /** Never throws. */
-export async function saveStoryboard(id: string, edit: StoryboardEdit, options: { keepalive?: boolean } = {}): Promise<SaveResult> {
+export async function saveStoryboard(id: string, editionId: string, edit: StoryboardSave, options: { keepalive?: boolean } = {}): Promise<SaveResult> {
   const body = JSON.stringify(edit);
   let response: Response;
   try {
-    response = await fetch(`/api/storyboards/${encodeURIComponent(id)}`, {
+    response = await fetch(`${pathOf(id)}?${inEdition(editionId)}`, {
       method: 'PUT',
       headers: { 'content-type': 'application/json' },
       body,
@@ -158,7 +236,7 @@ export interface CreateResponse {
   ok: boolean;
   done: boolean;
   mode: AgentMode;
-  /** An update: the version it started from. */
+  /** An update, or a run of scenes that keeps others: the version it started from. */
   basedOn?: string;
   /** An update: the notes of the built round that were not carried out, by note id; [] otherwise. */
   notApplied: VersionNotApplied[];
@@ -198,7 +276,7 @@ export const createResponseSchema: z.ZodType<CreateResponse> = z.object({
 
 const versionAnswerSchema = z.object({ version: storyboardVersionSchema, answer: z.string().nullable(), project: z.unknown() });
 
-async function getOrThrow(url: string): Promise<Response> {
+export async function getOrThrow(url: string): Promise<Response> {
   try {
     return await fetch(url, { cache: 'no-store' });
   } catch {
@@ -206,39 +284,69 @@ async function getOrThrow(url: string): Promise<Response> {
   }
 }
 
-/** GET /api/storyboards/<id>/estimate; throws the route's error text, or 'The estimate could not be read.' for a bad answer. */
-export async function fetchEstimates(id: string): Promise<EstimateAnswer> {
-  const response = await getOrThrow(`/api/storyboards/${encodeURIComponent(id)}/estimate`);
+/** GET /api/storyboards/<id>/estimate?edition=<e>; throws the route's error text, or 'The estimate could not be read.' for a bad answer. */
+export async function fetchEstimates(id: string, editionId: string): Promise<EstimateAnswer> {
+  const response = await getOrThrow(`${pathOf(id)}/estimate?${inEdition(editionId)}`);
   const answer = estimateAnswerSchema.safeParse(await json<unknown>(response));
-  if (!answer.success) throw new Error('The estimate could not be read.');
+  if (!answer.success) throw new Error(ESTIMATE_NOT_READ);
   return answer.data;
 }
 
-async function askAgent(body: Record<string, string>): Promise<CreateResponse> {
+/** The scenes to make, in the order of the script, and the version the others are kept from; null: there is none. */
+export interface ScenesAsk {
+  /** What that version holds; `key-frames` without one. */
+  mode: StoryboardMode;
+  sceneIds: readonly string[];
+  basedOn: string | null;
+}
+
+/** GET /api/storyboards/<id>/estimate?scenes=<ids>&base=<v>&edition=<e>; `base` is left out for null. Throws as `fetchEstimates`. */
+export async function fetchScenesEstimate(id: string, editionId: string, sceneIds: readonly string[], basedOn: string | null): Promise<ScenesEstimate> {
+  const base = basedOn === null ? '' : `&base=${encodeURIComponent(basedOn)}`;
+  const response = await getOrThrow(`${pathOf(id)}/estimate?scenes=${sceneIds.map(encodeURIComponent).join(',')}${base}&${inEdition(editionId)}`);
+  const answer = scenesEstimateSchema.safeParse(await json<unknown>(response));
+  if (!answer.success) throw new Error(ESTIMATE_NOT_READ);
+  return answer.data;
+}
+
+type OnAnswer = (answer: RunAnswer) => void;
+
+/** The run's result, unchecked: from its lines, or from plain JSON (an error before the run started). Throws the route's sentence. */
+function runResult(response: Response, onAnswer: OnAnswer): Promise<unknown> {
+  if (response.headers.get('content-type')?.startsWith(RUN_LINES_TYPE) !== true) return json<unknown>(response);
+  return response.body === null ? Promise.reject(new Error(RUN_LOST)) : readRun(response.body, onAnswer);
+}
+
+async function askAgent(body: Record<string, unknown>, onAnswer: OnAnswer = () => undefined): Promise<CreateResponse> {
   let response: Response;
   try {
     response = await fetch('/api/storyboard-agent', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(body),
+      body: JSON.stringify({ ...body, stream: true }),
       cache: 'no-store',
     });
   } catch {
     throw new Error('No connection to the app. Nothing was made.');
   }
-  const answer = createResponseSchema.safeParse(await json<unknown>(response));
-  if (!answer.success) throw new Error('The answer of the run could not be read.');
+  const answer = createResponseSchema.safeParse(await runResult(response, onAnswer));
+  if (!answer.success) throw new Error(RUN_NOT_READ);
   return answer.data;
 }
 
-/** POST /api/storyboard-agent with exactly `{ mode, storyboardId: id }`. */
-export function createVersion(id: string, mode: StoryboardMode): Promise<CreateResponse> {
-  return askAgent({ mode, storyboardId: id });
+/** POST /api/storyboard-agent with exactly `{ mode, storyboardId: id, editionId, stream: true }`; `onAnswer` gets each checked answer as it comes. */
+export function createVersion(id: string, editionId: string, mode: StoryboardMode, onAnswer?: OnAnswer): Promise<CreateResponse> {
+  return askAgent({ mode, storyboardId: id, editionId }, onAnswer);
 }
 
-/** *Update storyboard*: POST /api/storyboard-agent with exactly `{ mode: 'update', storyboardId: id, basedOn }`. */
-export function updateVersion(id: string, basedOn: string): Promise<CreateResponse> {
-  return askAgent({ mode: 'update', storyboardId: id, basedOn });
+/** Key frames, or animated scenes on a draft, for chosen scenes: POST /api/storyboard-agent with exactly `{ mode, storyboardId: id, editionId, sceneIds, basedOn, stream: true }`; `onAnswer` as in `createVersion`. */
+export function createScenes(id: string, editionId: string, { mode, sceneIds, basedOn }: ScenesAsk, onAnswer?: OnAnswer): Promise<CreateResponse> {
+  return askAgent({ mode, storyboardId: id, editionId, sceneIds, basedOn }, onAnswer);
+}
+
+/** *Update storyboard*: POST /api/storyboard-agent with exactly `{ mode: 'update', storyboardId: id, editionId, basedOn, stream: true }`; `onAnswer` as in `createVersion`. */
+export function updateVersion(id: string, editionId: string, basedOn: string, onAnswer?: OnAnswer): Promise<CreateResponse> {
+  return askAgent({ mode: 'update', storyboardId: id, editionId, basedOn }, onAnswer);
 }
 
 /** GET /api/storyboards/<id>/versions/<v>; the project is checked with `validateProject`. */

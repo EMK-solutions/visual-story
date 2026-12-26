@@ -31,10 +31,10 @@ describe('/api/storyboard-examples', () => {
     expect(await response.json()).toEqual({ error: 'The examples could not be read.' });
   });
 
-  it('is 404 outside development', async () => {
+  it('needs an account outside development', async () => {
     vi.stubEnv('NODE_ENV', 'production');
-    expect((await getList()).status).toBe(404);
-    expect((await getOne(request(), ctx('a-b'))).status).toBe(404);
+    expect((await getList()).status).toBe(401);
+    expect((await getOne(request(), ctx('a-b'))).status).toBe(401);
     expect(lib.listExamples).not.toHaveBeenCalled();
   });
 });

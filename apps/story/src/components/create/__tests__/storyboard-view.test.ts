@@ -1,7 +1,7 @@
 import { KEY_FRAMES_BLOCKS_FIXTURE, KEY_FRAMES_FIXTURES, assembleKeyFrames, stopTime, storylineOutline, type Project } from '@visual-flow/story-core';
 import { describe, expect, it } from 'vitest';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
-import { contrastWarnings, hintWords, segmentRange, sheetOfVersion, storyboardView, versionMeta } from '../storyboard-view';
+import { contrastWarnings, hintWords, sheetOfVersion, storyboardView, versionMeta } from '../storyboard-view';
 import { storedDoc } from './fake-api';
 
 const { parcel } = KEY_FRAMES_FIXTURES;
@@ -75,6 +75,14 @@ describe('storyboardView', () => {
     expect(sheetOfVersion(project, answerText)).toEqual(assembled.sheet);
   });
 
+  it('names only what really stays, also for an answer stored with more', () => {
+    const [, into] = view.scenes.flatMap((scene) => scene.frames);
+    const answer = structuredClone(parcel.answer) as { snapshots: Array<{ hint?: { keeps: string[] } }> };
+    for (const { hint } of answer.snapshots) hint?.keeps.push('house');
+    const row = sheetOfVersion(project, JSON.stringify(answer)).rows.find((one) => one.snapshotId === into?.snapshotId);
+    expect(row?.hint?.keeps).toEqual(assembled.sheet?.rows.find((one) => one.snapshotId === into?.snapshotId)?.hint?.keeps);
+  });
+
   it('gives rows without hints and no key visuals for a missing or unreadable answer', () => {
     for (const answer of [null, 'not json']) {
       const sheet = sheetOfVersion(project, answer);
@@ -89,14 +97,6 @@ describe('storyboardView', () => {
     const story = { ...renamed.story, scenes: Object.fromEntries(Object.entries(renamed.story.scenes).map(([id, scene]) => [id, { ...scene, beats: scene.beats.map((beat) => ({ ...beat, speechSegmentId: `line-${beat.speechSegmentId}` })) }])) };
     const odd = storyboardView({ ...renamed, story }, sheetOfVersion({ ...renamed, story }, answerText));
     expect(odd.scenes[0]?.frames.map((frame) => frame.segments.map((segment) => segment.number))).toEqual([[1], [2]]);
-  });
-});
-
-describe('segmentRange', () => {
-  it('names none, one and several segments', () => {
-    expect(segmentRange([])).toBe('');
-    expect(segmentRange([{ number: 3, text: 'x' }])).toBe('s3');
-    expect(segmentRange([{ number: 3, text: 'x' }, { number: 4, text: 'y' }])).toBe('s3–s4');
   });
 });
 
@@ -115,6 +115,13 @@ describe('versionMeta', () => {
   it('uses singular forms and leaves out a missing cost', () => {
     const one = made({ seconds: 41, costUsd: null }, { run: { at: 'x', attempts: 1, faults: 1, costUsd: null, seconds: 41 } });
     expect(versionMeta(one)).toBe('GPT-6.2 Sol · 1 answer · 41 s · 1 fault left');
+  });
+
+  it('says that a new look was made without a model, not that it took no time', () => {
+    const look = made({ mode: 'look', basedOn: 'v1', seconds: 0, costUsd: 0 }, { run: { at: 'x', attempts: 0, faults: 0, costUsd: 0, seconds: 0 } });
+    expect(versionMeta(look)).toBe('GPT-6.2 Sol · new look without a model · no faults left');
+    const faulty = made({ mode: 'look', basedOn: 'v1', seconds: 0, costUsd: 0 }, { run: { at: 'x', attempts: 0, faults: 2, costUsd: 0, seconds: 0 } });
+    expect(versionMeta(faulty)).toBe('GPT-6.2 Sol · new look without a model · 2 faults left');
   });
 
   it('marks an agent', () => {

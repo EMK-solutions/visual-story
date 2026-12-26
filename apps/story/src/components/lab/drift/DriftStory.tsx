@@ -46,6 +46,9 @@ function storyDrift(id: DriftStoryId, measured: MeasuredLayout, stills: StillDri
   };
 }
 
+/** A still is a third of the design size: 640 px wide in 16:9, 360 px in 9:16. */
+const STILL_SCALE = 1 / 3;
+
 interface Drawn {
   project: Project;
   measuring: Measuring;
@@ -58,7 +61,7 @@ function StillPair({ index, time, stored, measured }: { index: number; time: num
     <>
       {layouts.map(([layout, drawn]) =>
         drawn === null ? null : (
-          <div key={layout} data-still={index} data-layout={layout} className="storyboard-still w-[640px] [&_.stage-frame]:!w-full">
+          <div key={layout} data-still={index} data-layout={layout} className="storyboard-still [&_.stage-frame]:!w-full" style={{ width: drawn.project.frame.designWidth * STILL_SCALE }}>
             <StageMeasuringProvider measuring={drawn.measuring}>
               <Stage project={drawn.project} timeSeconds={time} wholeText />
             </StageMeasuringProvider>

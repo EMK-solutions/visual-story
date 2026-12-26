@@ -3,7 +3,7 @@ import { JudgeStill, type StillSource } from '@/components/lab/gallery/JudgeStil
 type StillParams = { pattern?: string; storyboard?: string; version?: string; t?: string };
 
 /**
- * One still at 1920 x 1080, with no other page furniture: what the judge's camera draws. A gallery version:
+ * One still at the size of its story, with no other page furniture: what the judge's camera draws. A gallery version:
  * `?pattern=&version=&t=`; a storyboard version of the studio: `?storyboard=&version=&t=`.
  */
 export default async function StillRoute({ searchParams }: { searchParams: Promise<StillParams> }) {

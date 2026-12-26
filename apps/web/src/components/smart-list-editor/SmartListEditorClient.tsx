@@ -185,6 +185,7 @@ function InlineEditableName({
   const [draft, setDraft] = useState(value);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the draft follows a name that changes from outside
     setDraft(value);
   }, [value]);
 

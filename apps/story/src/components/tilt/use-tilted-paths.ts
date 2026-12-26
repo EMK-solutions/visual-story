@@ -41,8 +41,8 @@ export function useTiltedPaths(mapId: string, detail: OutlineDetail, box: Elemen
   const [map, outlines] = [getMap(mapId), outlinesOf(mapId, detail)];
   return useMemo(
     () => (map && outlines && box ? tiltedPaths({ map, outlines, world: box }, tiltPlane(camera, frame, box.tilt ?? 0, box.half), frame, camera) : undefined),
-    // By their values: box and camera are new objects in every picture, also while nothing moves.
-    [map, outlines, box?.x, box?.y, box?.width, box?.height, box?.tilt, box?.half, camera.x, camera.y, camera.width, camera.height, frame],
+    // By their values: box, camera and frame are new objects in every picture, also while nothing moves.
+    [map, outlines, box?.x, box?.y, box?.width, box?.height, box?.tilt, box?.half, camera.x, camera.y, camera.width, camera.height, frame.designWidth, frame.designHeight],
   );
 }
 

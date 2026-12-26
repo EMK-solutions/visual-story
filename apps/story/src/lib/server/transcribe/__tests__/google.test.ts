@@ -118,6 +118,13 @@ describe('wordsFromReply', () => {
     expect(() => wordsFromReply({ ...googleReply(), status: 'failed' })).toThrowError(expect.objectContaining({ kind: 'failed' }));
   });
 
+  it.each([
+    ['incomplete', true],
+    ['failed', false],
+  ])('says whether an answer with the status %s was probably paid', (status, isAnswered) => {
+    expect(() => wordsFromReply({ ...googleReply(), status })).toThrowError(expect.objectContaining({ kind: 'failed', isAnswered }));
+  });
+
   it('refuses an answer of the wrong shape', () => {
     expect(() => wordsFromReply('text')).toThrowError(expect.objectContaining({ kind: 'bad-reply' }));
     expect(() => wordsFromReply({ steps: 'no' })).toThrowError(expect.objectContaining({ kind: 'bad-reply' }));
@@ -150,7 +157,7 @@ describe('googleTranscription errors', () => {
     ['429', () => new Response(SERVICE_TEXT, { status: 429 }), 'rate-limit', /limit for this key/],
     ['503', () => new Response(SERVICE_TEXT, { status: 503 }), 'failed', /error 503/],
     ['TypeError', () => new TypeError(`fetch failed ${SERVICE_TEXT}`), 'unreachable', /Could not reach Google/],
-    ['TimeoutError', () => new DOMException(SERVICE_TEXT, 'TimeoutError'), 'timeout', /within 2 minutes/],
+    ['TimeoutError', () => new DOMException(SERVICE_TEXT, 'TimeoutError'), 'timeout', /^Google did not answer in time\. Try again\.$/],
     ['an answer that is not JSON', () => new Response(`not json ${SERVICE_TEXT}`, { status: 200 }), 'bad-reply', /no usable word times/],
   ];
 

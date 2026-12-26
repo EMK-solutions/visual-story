@@ -1,4 +1,4 @@
-import { KEY_FRAMES_BLOCKS_FIXTURE, KEY_FRAMES_FIXTURES, KEY_FRAMES_VARIANTS_FIXTURE, assembleKeyFrames, type Project } from '@visual-flow/story-core';
+import { KEY_FRAMES_BLOCKS_FIXTURE, KEY_FRAMES_FIXTURES, KEY_FRAMES_VARIANTS_FIXTURE, assembleKeyFrames, speakerOf, viewportOf, type Project } from '@visual-flow/story-core';
 import { describe, expect, it } from 'vitest';
 import { KEY_VISUAL_MAX_ZOOM, KEY_VISUAL_PAD, keyVisualCamera, keyVisualProject } from '../key-visual-still';
 
@@ -61,6 +61,19 @@ describe('keyVisualProject', () => {
       if (snapshot.id !== 'p2') expect(snapshot).toEqual(project.story.snapshots.find((one) => one.id === snapshot.id));
     }
     expect(keyVisualProject(project, 'nope', 'parcel')).toBeNull();
+  });
+});
+
+describe('keyVisualProject of a picture with a speaker', () => {
+  it.each([{ kind: 'beside', side: 'left' }, { kind: 'speaker' }] as const)('shows the element on the whole output, without the speaker ($kind)', (staging) => {
+    const staged: Project = { ...project, story: { ...project.story, snapshots: project.story.snapshots.map((one) => (one.id === 'p2' ? { ...one, staging } : one)) } };
+    const made = keyVisualProject(staged, 'p2', 'parcel');
+    const still = made?.story.snapshots.find((one) => one.id === 'p2');
+    if (!made || !still) throw new Error('missing');
+    expect(still.staging).toEqual({ kind: 'content' });
+    expect((still.camera?.width ?? 0) / (still.camera?.height ?? 1)).toBeCloseTo(RATIO, 9);
+    expect(viewportOf(made, still)).toEqual({ x: 0, y: 0, width: 1920, height: 1080 });
+    expect(speakerOf(made, still)).toBeNull();
   });
 });
 

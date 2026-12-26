@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   captionAt,
   choiceForTrigger,
@@ -29,14 +29,13 @@ import { FrameInspector } from './FrameInspector';
 import { KeyFrameRail } from './KeyFrameRail';
 import { LayoutSwitch } from './LayoutSwitch';
 import { MotionOnlySwitch } from './MotionOnlySwitch';
+import { isControlBesidePlayer } from './player-keys';
+import { PlayerControls } from './PlayerControls';
 import { SoundSwitch } from './SoundSwitch';
 import { StageMeasuringProvider } from './stage-measuring';
 import { Stage } from './Stage';
-import { StorylineStrip } from './StorylineStrip';
 import { textEditView } from './TextEditPart';
 import { TimingSwitch, type TimingSource } from './TimingSwitch';
-import { TimeSlider } from './TimeSlider';
-import { ViewerControls } from './ViewerControls';
 import { useLayoutChoice, type LayoutChoice } from './use-layout-choice';
 import { useMapOutlines } from './use-map-outlines';
 import { useMotionOnly } from './use-motion-only';
@@ -46,6 +45,15 @@ import { useTextEdits } from './use-text-edits';
 import { useTextFit } from './use-text-fit';
 import { backTime, isStill, jumpTime, timeInOther } from './viewer-time';
 
+/** The key frame a viewer is on. */
+export interface ViewerPlace {
+  /** Null: the story has none. */
+  snapshotId: string | null;
+  /** Pauses on this key frame, at its first visit; the same function while the story plays. */
+  onPick: (snapshotId: string) => void;
+  isPlaying: boolean;
+}
+
 /**
  * Plays one project: the stage, the storyline strip, and the controls.
  * It starts paused. Play goes to the end, or only to the next key snapshot when "Play all" is off.
@@ -54,6 +62,7 @@ import { backTime, isStill, jumpTime, timeInOther } from './viewer-time';
  * With `frames`, a rail of its key frames and an inspector of the current one show below the controls.
  * With "Motion only" on, it plays without the waits for the speech: silent, without captions, and without the timing and sound switches.
  * With `layoutAnswer`, the story is laid out again here with the browser measurer, and a switch picks the stored or the measured layout.
+ * With `around`, the caller lays out the viewer beside something that shows and picks its key frames.
  * Give it a `key` per project so a new story starts from the beginning.
  */
 export function StoryViewer({
@@ -63,6 +72,7 @@ export function StoryViewer({
   frames,
   layoutAnswer,
   editKey,
+  around,
 }: {
   project: Project;
   soundUrl?: string | null;
@@ -73,6 +83,7 @@ export function StoryViewer({
   layoutAnswer?: unknown;
   /** The story's name for its local text edits (`localStorage`); with `layoutAnswer` and `frames`, the inspector can edit its texts. */
   editKey?: string;
+  around?: (viewer: ReactNode, place: ViewerPlace) => ReactNode;
 }) {
   const [source, setSource] = useState<TimingSource>('voice');
   const [media, setMedia] = useState<HTMLAudioElement | null>(null);
@@ -160,6 +171,13 @@ export function StoryViewer({
     pickKey.current = (index: number) => pauseAt(jumpTime(keyStops[index], playAll));
   });
   const onPick = useCallback((index: number) => pickKey.current(index), []);
+  const onPickSnapshot = useCallback(
+    (snapshotId: string) => {
+      const index = keyStops.findIndex((stop) => stop.snapshotId === snapshotId);
+      if (index >= 0) onPick(index);
+    },
+    [keyStops, onPick],
+  );
 
   const stepForward = useCallback(() => {
     const from = timeSeconds === openSeconds ? leaveSeconds : timeSeconds;
@@ -193,6 +211,8 @@ export function StoryViewer({
     const onKey = (event: KeyboardEvent) => {
       const target = event.target;
       if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return;
+      // A menu of the left panel has used the key.
+      if (event.defaultPrevented || (event.key === ' ' && isControlBesidePlayer(target))) return;
       // Space on a section header opens or closes it.
       if (event.key === ' ' && target instanceof Element && target.closest('summary')) return;
       if (event.key === 'ArrowRight' || event.key === 'PageDown') stepForward();
@@ -265,8 +285,8 @@ export function StoryViewer({
     setMenuChoiceByStory((current) => ({ ...current, [project.story.id]: choice.id }));
   }
 
-  return (
-    <StageMeasuringProvider measuring={layout.measuring}>
+  const viewer = (
+    <>
       <div ref={stageRoot} className="contents" data-testid="viewer-stage">
         <Stage
           project={played}
@@ -280,10 +300,10 @@ export function StoryViewer({
       </div>
       {/* With "Motion only" there are no words: the band stays empty, so the controls below keep their place. */}
       {captions ? <Captions caption={captionAt(played, timeSeconds)} /> : null}
-      <StorylineStrip outline={outline} timeSeconds={timeSeconds} onJump={(stop) => pauseAt(jumpTime(stop, playAll))} onSeek={pauseAt}>
-        <TimeSlider timeSeconds={timeSeconds} durationSeconds={duration} isDisabled={isWaiting} onSeek={pauseAt} />
-      </StorylineStrip>
-      <ViewerControls
+      <PlayerControls
+        outline={outline}
+        onJump={(stop) => pauseAt(jumpTime(stop, playAll))}
+        onSeek={pauseAt}
         timeSeconds={timeSeconds}
         durationSeconds={duration}
         isPlaying={playing}
@@ -305,7 +325,7 @@ export function StoryViewer({
         {project.voice && !isMotionOnly ? <TimingSwitch source={source} hasSound={sound !== null} onChange={changeTiming} voiceLabel={voiceLabel} /> : null}
         {sound !== null && isOnVoice ? <SoundSwitch isOn={isSoundOn} onChange={setSoundOn} /> : null}
         {layout.hasSource ? <LayoutSwitch choice={layout.choice} measured={layout.measured} onChange={changeLayout} edits={edits.count} isRefreshing={layout.isRefreshing} /> : null}
-      </ViewerControls>
+      </PlayerControls>
       {sound !== null ? <audio ref={setMedia} src={sound} preload="auto" muted={!isSoundOn} hidden data-testid="story-sound" /> : null}
       <p data-testid="frame" className="text-sm text-slate-600">
         {frameLabel}
@@ -330,8 +350,9 @@ export function StoryViewer({
             : 'Paused on the last frame. Choose an item on the left. The picture stays, and the note on the right changes.'}
         </p>
       ) : null}
-    </StageMeasuringProvider>
+    </>
   );
+  return <StageMeasuringProvider measuring={layout.measuring}>{around ? around(viewer, { snapshotId: currentSnapshotId, onPick: onPickSnapshot, isPlaying: playing }) : viewer}</StageMeasuringProvider>;
 }
 
 /** The project a base plays as: without its waits, on its voice, or on estimated time. */

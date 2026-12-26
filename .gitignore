@@ -65,3 +65,7 @@ packages/story-maps/sources/
 # Story voice: recordings and transcripts, never in this public repository
 *.voice.wav
 *.voice.json
+
+# Local Supabase
+supabase/.branches/
+supabase/.temp/

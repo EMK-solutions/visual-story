@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sample frame</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;700&amp;family=Lora:wght@400;700&amp;family=Manrope:wght@400;700&amp;family=Montserrat:wght@400;700&amp;family=Source+Serif+4:wght@400;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1d4ed8}a:hover{color:#1e3a8a}
+</style>
+</helmet>
+<div style="width: 100%; aspect-ratio: 16 / 9; container-type: inline-size; position: relative; overflow: hidden; background: {{t.bg}}; color: {{t.on}}; font-family: {{family}}">
+<sc-if value="{{isShotA}}" hint-placeholder-val="{{false}}"><div style="position: absolute; inset: 0; padding: 5cqw 5.5cqw; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between">
+<div style="font-size: 4.4cqw; font-weight: 700">From order to delivery</div>
+<div style="display: flex; align-items: center; gap: 1.6cqw"><div style="flex: 1 1 0; min-width: 0; height: 10cqw; box-sizing: border-box; border-radius: 1.2cqw; background: {{t.neutral}}; color: {{on.neutral}}; display: flex; align-items: center; justify-content: center; font-size: 2.6cqw; font-weight: 700">Order</div><svg viewBox="0 0 40 20" style="flex: 0 0 4.4cqw; width: 4.4cqw" aria-hidden="true"><path d="M2 10 H34 M26 3 L35 10 L26 17" fill="none" stroke="{{t.on}}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg><div style="flex: 1.35 1 0; min-width: 0; position: relative; display: flex"><div style="flex: 1.35 1 0; min-width: 0; height: 13cqw; box-sizing: border-box; border-radius: 1.2cqw; background: {{t.primary}}; color: {{on.primary}}; display: flex; align-items: center; justify-content: center; font-size: 3.4cqw; font-weight: 700">Warehouse</div><span style="position: absolute; top: -2.6cqw; right: -1.2cqw; background: {{t.accent}}; color: {{on.accent}}; border-radius: 3cqw; padding: 0.8cqw 1.8cqw; font-size: 2.3cqw; font-weight: 700">2 days</span></div><svg viewBox="0 0 40 20" style="flex: 0 0 4.4cqw; width: 4.4cqw" aria-hidden="true"><path d="M2 10 H34 M26 3 L35 10 L26 17" fill="none" stroke="{{t.on}}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg><div style="flex: 1 1 0; min-width: 0; height: 10cqw; box-sizing: border-box; border-radius: 1.2cqw; background: {{t.neutral}}; color: {{on.neutral}}; display: flex; align-items: center; justify-content: center; font-size: 2.6cqw; font-weight: 700">Delivery</div></div>
+<div style="background: {{t.surface}}; color: {{t.ink}}; border-radius: 1.2cqw; padding: 1.8cqw 2.4cqw; display: flex; align-items: center; justify-content: space-between; gap: 2cqw"><span style="font-size: 2.6cqw; font-weight: 700">Parcels today</span><span style="display: flex; gap: 1.2cqw"><span style="background: {{t.positive}}; color: {{on.positive}}; border-radius: 0.8cqw; padding: 0.9cqw 1.8cqw; font-size: 2.2cqw; font-weight: 700">On time</span><span style="background: {{t.warning}}; color: {{on.warning}}; border-radius: 0.8cqw; padding: 0.9cqw 1.8cqw; font-size: 2.2cqw; font-weight: 700">At risk</span><span style="background: {{t.negative}}; color: {{on.negative}}; border-radius: 0.8cqw; padding: 0.9cqw 1.8cqw; font-size: 2.2cqw; font-weight: 700">Late</span></span></div>
+</div></sc-if>
+<sc-if value="{{isShotB}}" hint-placeholder-val="{{false}}"><div style="position: absolute; inset: 0; padding: 5cqw 5.5cqw; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between">
+<div style="font-size: 4.4cqw; font-weight: 700">April was the best month</div>
+<div style="display: flex; align-items: flex-end; gap: 5cqw"><div style="flex: 1.35 1 0; display: flex; gap: 1cqw"><div style="flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 1cqw"><div style="height: 27cqw; display: flex; align-items: flex-end; gap: 0.6cqw"><div style="width: 3cqw; height: 10cqw; border-radius: 0.5cqw 0.5cqw 0 0; background: {{t.neutral}}"></div><div style="display: flex; flex-direction: column; align-items: center; gap: 0.6cqw"><span style="font-size: 2.2cqw; font-weight: 700">48</span><div style="width: 4.6cqw; height: 12cqw; border-radius: 0.5cqw 0.5cqw 0 0; background: {{t.primary}}"></div></div></div><span style="font-size: 2.1cqw">Jan</span></div><div style="flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 1cqw"><div style="height: 27cqw; display: flex; align-items: flex-end; gap: 0.6cqw"><div style="width: 3cqw; height: 11cqw; border-radius: 0.5cqw 0.5cqw 0 0; background: {{t.neutral}}"></div><div style="display: flex; flex-direction: column; align-items: center; gap: 0.6cqw"><span style="font-size: 2.2cqw; font-weight: 700">56</span><div style="width: 4.6cqw; height: 14cqw; border-radius: 0.5cqw 0.5cqw 0 0; background: {{t.primary}}"></div></div></div><span style="font-size: 2.1cqw">Feb</span></div><div style="flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 1cqw"><div style="height: 27cqw; display: flex; align-items: flex-end; gap: 0.6cqw"><div style="width: 3cqw; height: 12cqw; border-radius: 0.5cqw 0.5cqw 0 0; background: {{t.neutral}}"></div><div style="display: flex; flex-direction: column; align-items: center; gap: 0.6cqw"><span style="font-size: 2.2cqw; font-weight: 700">60</span><div style="width: 4.6cqw; height: 15cqw; border-radius: 0.5cqw 0.5cqw 0 0; background: {{t.primary}}"></div></div></div><span style="font-size: 2.1cqw">Mar</span></div><div style="flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 1cqw"><div style="height: 27cqw; display: flex; align-items: flex-end; gap: 0.6cqw"><div style="width: 3cqw; height: 13cqw; border-radius: 0.5cqw 0.5cqw 0 0; background: {{t.neutral}}"></div><div style="display: flex; flex-direction: column; align-items: center; gap: 0.6cqw"><span style="font-size: 2.2cqw; font-weight: 700">88</span><div style="width: 4.6cqw; height: 22cqw; border-radius: 0.5cqw 0.5cqw 0 0; background: {{t.accent}}"></div></div></div><span style="font-size: 2.1cqw">Apr</span></div></div>
+<div style="flex: 1 1 0; background: {{t.surface}}; color: {{t.ink}}; border-radius: 1.2cqw; padding: 2.4cqw; display: flex; flex-direction: column; gap: 1.6cqw"><div style="display: flex; align-items: center; justify-content: space-between; gap: 1cqw"><span style="font-size: 2.2cqw; font-weight: 600">Sales</span><span style="background: {{t.positive}}; color: {{on.positive}}; border-radius: 0.8cqw; padding: 0.9cqw 1.8cqw; font-size: 2.2cqw; font-weight: 700">+47%</span></div><div style="display: flex; align-items: center; justify-content: space-between; gap: 1cqw"><span style="font-size: 2.2cqw; font-weight: 600">Stock</span><span style="background: {{t.warning}}; color: {{on.warning}}; border-radius: 0.8cqw; padding: 0.9cqw 1.8cqw; font-size: 2.2cqw; font-weight: 700">Low</span></div><div style="display: flex; align-items: center; justify-content: space-between; gap: 1cqw"><span style="font-size: 2.2cqw; font-weight: 600">Returns</span><span style="background: {{t.negative}}; color: {{on.negative}}; border-radius: 0.8cqw; padding: 0.9cqw 1.8cqw; font-size: 2.2cqw; font-weight: 700">+9%</span></div></div></div>
+</div></sc-if>
+<sc-if value="{{isBusiness}}" hint-placeholder-val="{{true}}"><div style="position: absolute; inset: 0; padding: 5cqw 5.5cqw; box-sizing: border-box; display: flex; flex-direction: column; gap: 3cqw">
+<div style="font-size: 4.2cqw; font-weight: 700">October: planned against done</div>
+<div style="display: flex; gap: 2.6cqw; align-items: flex-start">
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 1.1cqw">
+<div style="border-top: 0.6cqw solid {{t.neutral}}; padding-top: 1cqw; font-size: 2.6cqw; font-weight: 700">Planned</div>
+<sc-for list="{{planned}}" as="x" hint-placeholder-count="2"><div style="background: {{t.surface}}; color: {{t.ink}}; border-radius: 0.8cqw; padding: 0.95cqw 1.3cqw; font-size: 2cqw; font-weight: 600">{{x}}</div></sc-for>
+</div>
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 1.1cqw">
+<div style="border-top: 0.6cqw solid {{t.accent}}; padding-top: 1cqw; font-size: 2.6cqw; font-weight: 700">In progress</div>
+<sc-for list="{{doing}}" as="x" hint-placeholder-count="2"><div style="background: {{t.surface}}; color: {{t.ink}}; border-radius: 0.8cqw; padding: 0.95cqw 1.3cqw; font-size: 2cqw; font-weight: 600">{{x}}</div></sc-for>
+</div>
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 1.1cqw">
+<div style="border-top: 0.6cqw solid {{t.positive}}; padding-top: 1cqw; font-size: 2.6cqw; font-weight: 700">Done</div>
+<sc-for list="{{done}}" as="x" hint-placeholder-count="2"><div style="background: {{t.surface}}; color: {{t.ink}}; border-radius: 0.8cqw; padding: 0.95cqw 1.3cqw; font-size: 2cqw; font-weight: 600">{{x}}</div></sc-for>
+</div>
+</div></div></sc-if>
+<sc-if value="{{isExplainer}}" hint-placeholder-val="{{false}}"><div style="position: absolute; inset: 0; padding: 5cqw 5.5cqw; box-sizing: border-box; display: flex; align-items: center; gap: 5cqw">
+<div style="flex: 0 0 34cqw; font-size: 4.6cqw; line-height: 1.2; font-weight: 700">The portal has four parts. Two are live.</div>
+<svg viewBox="0 0 520 380" style="flex: 1 1 0; min-width: 0; width: 100%" aria-hidden="true">
+<rect x="10" y="10" width="500" height="360" rx="26" fill="{{t.surface}}"></rect><path d="M10 78 V36 a26 26 0 0 1 26 -26 H484 a26 26 0 0 1 26 26 V78 Z" fill="{{t.primary}}"></path>
+<circle cx="44" cy="44" r="9" fill="#ffffff"></circle><circle cx="74" cy="44" r="9" fill="#ffffff"></circle><rect x="104" y="33" width="250" height="22" rx="11" fill="#ffffff"></rect>
+<g><rect x="52" y="112" width="196" height="96" rx="12" fill="{{t.positive}}"></rect><path d="M74 161 l11 11 l20 -24" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path><text x="118" y="169" font-size="25" font-weight="700" fill="#ffffff">Login</text></g><g><rect x="272" y="112" width="196" height="96" rx="12" fill="{{t.positive}}"></rect><path d="M294 161 l11 11 l20 -24" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path><text x="338" y="169" font-size="25" font-weight="700" fill="#ffffff">Orders</text></g><g><rect x="52" y="236" width="196" height="96" rx="12" fill="none" stroke="{{t.neutral}}" stroke-width="4" stroke-dasharray="11 9"></rect><text x="150" y="293" text-anchor="middle" font-size="25" font-weight="700" fill="{{t.ink}}">Payments</text></g><g><rect x="272" y="236" width="196" height="96" rx="12" fill="none" stroke="{{t.neutral}}" stroke-width="4" stroke-dasharray="11 9"></rect><text x="370" y="293" text-anchor="middle" font-size="25" font-weight="700" fill="{{t.ink}}">Invoices</text></g>
+</svg></div></sc-if>
+<sc-if value="{{isEditorial}}" hint-placeholder-val="{{false}}"><div style="position: absolute; inset: 0; padding: 5cqw 5.5cqw; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 3cqw">
+<div style="font-size: 2.3cqw">October in one line</div>
+<div style="font-size: 11cqw; line-height: 1.02; font-weight: 700; letter-spacing: -0.03em">Five of eight.<br>Done.</div>
+<div style="width: 11cqw; height: 0.7cqw; background: {{t.accent}}"></div>
+</div></sc-if>
+<sc-if value="{{isData}}" hint-placeholder-val="{{false}}"><div style="position: absolute; inset: 0; padding: 5cqw 5.5cqw; box-sizing: border-box; display: flex; align-items: center; gap: 7cqw">
+<div style="flex: 0 0 34cqw"><div style="font-size: 20cqw; line-height: 1; font-weight: 700; letter-spacing: -0.04em">5<span style="font-size: 9cqw; letter-spacing: 0">/8</span></div><div style="font-size: 2.6cqw; margin-top: 1.2cqw">October items done</div></div>
+<div style="flex: 1 1 0; display: flex; flex-direction: column; gap: 2.8cqw"><div style="display: flex; flex-direction: column; gap: 0.7cqw"><div style="display: flex; justify-content: space-between; font-size: 2.3cqw"><span>Done</span><strong>5</strong></div><div style="height: 3.4cqw; border-radius: 0.6cqw; background: {{t.positive}}; width: 100%"></div></div><div style="display: flex; flex-direction: column; gap: 0.7cqw"><div style="display: flex; justify-content: space-between; font-size: 2.3cqw"><span>In progress</span><strong>1</strong></div><div style="height: 3.4cqw; border-radius: 0.6cqw; background: {{t.accent}}; width: 20%"></div></div><div style="display: flex; flex-direction: column; gap: 0.7cqw"><div style="display: flex; justify-content: space-between; font-size: 2.3cqw"><span>Not started</span><strong>2</strong></div><div style="height: 3.4cqw; border-radius: 0.6cqw; background: {{t.neutral}}; width: 40%"></div></div></div>
+</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"look":{"editor":"enum","options":["shot-a","shot-b","business","explainer","editorial","data-story"],"default":"shot-a"},"theme":{"editor":"enum","options":["midnight","daylight","slate","ocean","forest","sunset"],"default":"midnight"},"font":{"editor":null},"$preview":{"width":960,"height":540}}'>
+const THEMES = [
+{ id: 'midnight', title: 'Midnight', note: 'Dark navy, blue and amber', bg: '#0b1220', on: '#f8fafc', primary: '#2563eb', accent: '#f59e0b', neutral: '#475569', surface: '#f8fafc', ink: '#0f172a', positive: '#059669', warning: '#d97706', negative: '#be123c' },
+{ id: 'daylight', title: 'Daylight', note: 'Light, blue and violet', bg: '#f8fafc', on: '#0f172a', primary: '#2563eb', accent: '#7c3aed', neutral: '#64748b', surface: '#ffffff', ink: '#0f172a', positive: '#059669', warning: '#d97706', negative: '#dc2626' },
+{ id: 'slate', title: 'Slate', note: 'Dark grey, blue and teal', bg: '#1f2937', on: '#f9fafb', primary: '#3b82f6', accent: '#14b8a6', neutral: '#6b7280', surface: '#f9fafb', ink: '#111827', positive: '#10b981', warning: '#f59e0b', negative: '#ef4444' },
+{ id: 'ocean', title: 'Ocean', note: 'Deep blue, sky and aqua', bg: '#082f49', on: '#f0f9ff', primary: '#0284c7', accent: '#2dd4bf', neutral: '#64748b', surface: '#f0f9ff', ink: '#0c4a6e', positive: '#10b981', warning: '#fbbf24', negative: '#f43f5e' },
+{ id: 'forest', title: 'Forest', note: 'Deep green, teal and yellow', bg: '#0c1f17', on: '#f7fee7', primary: '#0d9488', accent: '#facc15', neutral: '#78716c', surface: '#f7fee7', ink: '#1a2e05', positive: '#22c55e', warning: '#f97316', negative: '#ef4444' },
+{ id: 'sunset', title: 'Sunset', note: 'Warm cream, orange and magenta', bg: '#fff7ed', on: '#1c1917', primary: '#ea580c', accent: '#be185d', neutral: '#78716c', surface: '#ffffff', ink: '#1c1917', positive: '#15803d', warning: '#ca8a04', negative: '#b91c1c' }
+];
+class Component extends DCLogic {
+renderVals() {
+const look = this.props.look || 'shot-a';
+const t = THEMES.find((x) => x.id === this.props.theme) || THEMES[0];
+const lum = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4))).reduce((n, v, i) => n + v * [0.2126, 0.7152, 0.0722][i], 0);
+const on = {}; ['primary', 'accent', 'neutral', 'positive', 'warning', 'negative'].forEach((k) => { const l = lum(t[k]); on[k] = 1.05 / (l + 0.05) >= (l + 0.05) / 0.058 ? '#ffffff' : '#0f172a'; });
+return { t, on, isShotA: look === 'shot-a', isShotB: look === 'shot-b', family: this.props.font || 'Inter, sans-serif',
+isBusiness: look === 'business', isExplainer: look === 'explainer', isEditorial: look === 'editorial', isData: look === 'data-story',
+planned: ['Dark mode', 'Partner reports'], doing: ['Customer portal'], done: ['Invoice layout', 'Reminder emails', 'Excel export', 'Login fix', 'Price page'] };
+}
+}
+</script>
+</body>
+</html>

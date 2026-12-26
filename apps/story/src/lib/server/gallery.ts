@@ -3,12 +3,14 @@ import path from 'node:path';
 import {
   compileScript,
   compileStoryboardSpec,
+  isSpeakerOnly,
   lineWords,
   parseProject,
   parseStoryboardSpec,
   pictureIssues,
   storyLines,
   varietyReport,
+  viewFrame,
   type Project,
 } from '@visual-flow/story-core';
 import { DEMO_STORIES } from '@/components/demo-stories';
@@ -106,12 +108,12 @@ export async function compileVersion(entry: PatternEntry, version: GalleryVersio
   }
 }
 
-/** Key stills with a cut-off or an overlap, counted as `run-briefs measure` does. */
+/** Key stills with a cut-off or an overlap, counted as `run-briefs measure` does. The speaker covers what a `speaker` picture holds. */
 function pictureFaults(project: Project): number {
-  const { story, frame } = project;
+  const { story } = project;
   return story.snapshots
-    .filter((snapshot) => (snapshot.kind ?? 'key') === 'key')
-    .reduce((total, snapshot) => total + pictureIssues(story.elements, snapshot, frame).length, 0);
+    .filter((snapshot) => (snapshot.kind ?? 'key') === 'key' && !isSpeakerOnly(snapshot))
+    .reduce((total, snapshot) => total + pictureIssues(story.elements, snapshot, viewFrame(project, snapshot)).length, 0);
 }
 
 const joinedWords = (text: string): string => lineWords(text).join(' ');

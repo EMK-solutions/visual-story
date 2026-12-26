@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { inventedProject } from '@/lib/__tests__/invented-project';
 import { ModelError } from '@/lib/server/models/types';
+import { UsageError } from '@/lib/server/usage/usage-meter';
 import { POST } from '../route';
 
 const mocks = vi.hoisted(() => ({ vision: vi.fn(), found: vi.fn(), compile: vi.fn(), readVersion: vi.fn() }));
@@ -74,6 +75,12 @@ describe('POST /api/judge', () => {
     const response = await post(request);
     expect(response.status).toBe(200);
     expect((await response.json()).calls).toBe(2);
+  });
+
+  it('answers 402 when the credits do not allow a second answer', async () => {
+    mocks.vision.mockResolvedValueOnce('nope').mockRejectedValueOnce(new UsageError('limit', 'You have 5 left.'));
+    const response = await post(request);
+    expect([response.status, await response.json()]).toEqual([402, { error: 'You have 5 left.', kind: 'limit' }]);
   });
 
   it('turns a model failure into its status', async () => {

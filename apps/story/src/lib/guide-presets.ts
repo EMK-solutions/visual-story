@@ -20,17 +20,17 @@ export interface GuidePreset<Id extends string> {
 
 /** Shown in this order. */
 export const STYLE_PRESETS: readonly GuidePreset<StylePresetId>[] = [
-  { id: 'business', title: 'Business presentation', description: 'Clean shapes and icons, a few colours, one idea per picture.' },
+  { id: 'business', title: 'Business presentation', description: 'Clean shapes and icons in a few colours. At most about six things in a picture, and one of them leads. People are symbols, nothing is cartoon-like.' },
   { id: 'explainer', title: 'Explainer', description: 'Friendly and clear, with drawn objects that show how a thing works.' },
-  { id: 'editorial', title: 'Editorial', description: 'Calm and type-led: large words, few shapes, lots of space.' },
-  { id: 'data-story', title: 'Data story', description: 'Numbers and charts lead every picture.' },
+  { id: 'editorial', title: 'Editorial', description: 'Calm and led by type: large words, few shapes, lots of space.' },
+  { id: 'data-story', title: 'Data story', description: 'Numbers and charts lead every picture. Words explain what the figures mean.' },
 ];
 
 /** Shown in this order: calm, balanced, lively. */
 export const PACE_PRESETS: readonly GuidePreset<PacePresetId>[] = [
-  { id: 'calm', title: 'Calm', description: 'Quiet motion: only what the line is about moves.' },
-  { id: 'by-content', title: 'Balanced', description: 'Calm for figures and status, lively for change and flow, chosen per scene.' },
-  { id: 'lively', title: 'Lively', description: 'Every picture grows out of the one before; things arrive one after another.' },
+  { id: 'calm', title: 'Calm', description: 'Quiet motion. Only what the line is about moves, and the camera mostly keeps still.' },
+  { id: 'by-content', title: 'Balanced', description: 'Chosen scene by scene: calm for figures and status, lively for change, flow and plans.' },
+  { id: 'lively', title: 'Lively', description: 'Every picture grows out of the one before, and things that are alike arrive one after another.' },
 ];
 
 /** Characters of an own style or pace text. */

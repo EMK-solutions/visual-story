@@ -8,6 +8,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./vitest.setup.ts'],
     css: false,
+    // It imports `next/server` without an extension, which Node does not find.
+    server: { deps: { inline: ['next-intl'] } },
   },
   resolve: {
     alias: {

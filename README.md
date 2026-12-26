@@ -9,7 +9,7 @@ AI-powered visual presentation builder. Create, animate, and export video presen
 - **Styling**: Tailwind CSS 4, Radix UI, CVA
 - **State**: Zustand
 - **Animation**: motion.dev (web), Remotion (video export)
-- **Backend**: Supabase (PostgreSQL, Auth), Stripe, Cloudflare R2
+- **Backend**: Supabase (PostgreSQL, Auth), Cloudflare R2, Stripe (planned)
 - **AI**: OpenAI (GPT-4o), ElevenLabs (TTS)
 
 ## Project Structure

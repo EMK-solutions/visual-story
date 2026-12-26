@@ -17,6 +17,13 @@
  * Its run file is `test-runs/v3/<id>-<pace>-<model>[-agent]-key-frames-<time>.json`, with `mode` and the storyboard's `sheet`;
  * no draft answer and no gallery version are written. `prompt.json` records the mode, and `--answers` stops when it is
  * not the run's. Another `--mode`, or `--gallery` or `--keep-faults` with `key-frames`, is an error before any request.
+ *
+ * `--shape 16:9|9:16` and `--layout <word>[,<word>…]` (RS P4.6), on every path of both modes: the shape of the story and
+ * where a speaker is seen, one word for the whole story or one per scene of the author. Words: `content`, `speaker`,
+ * `beside-left`, `beside-right` (16:9; `-70` after one: the animation has 70%), `stacked-top`, `stacked-bottom` (9:16;
+ * `-60`), `over-left`, `over-right`. The run file and `prompt.json` keep the `layout`, the run file's name says it before
+ * the time (`…-9x16-stacked-bottom+content-<time>.json`), and `--answers` needs the flags of its prompt. A run with a
+ * layout writes no draft answer, and `--gallery` with one is an error before any request.
  */
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
@@ -28,6 +35,9 @@ import {
   agentPrompt,
   builtRound,
   draftAnswerName,
+  layoutKey,
+  runLayout,
+  samePromptLayout,
   samePromptMode,
   sameWords,
   v3ModelName,
@@ -40,6 +50,7 @@ import {
   type V3Words,
 } from '../src/lib/server/v3-run';
 import { inputFiles, v3Input } from '../src/lib/server/generation-input';
+import type { StoryLayout } from '../src/lib/story-format';
 import { parseFlags, postJson, writeNew } from './run-http';
 
 const STORY_DIR = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -88,6 +99,8 @@ interface RunContext {
   flags: Flags;
   /** Absent: the v3 story. */
   mode?: V3RunMode;
+  /** Absent: 16:9 without a speaker. */
+  layout?: StoryLayout;
 }
 
 const isFrameAreaId = (id: string): id is FrameAreaId => (FRAME_AREA_IDS as readonly string[]).includes(id);
@@ -99,8 +112,8 @@ function summary(data: V3Answer): string {
 }
 
 /** The request fields every mode sends. */
-function baseRequest({ words, pace }: RunContext): Record<string, unknown> {
-  return { segments: words.segments, guide: { pace }, ...(words.scenes.length > 0 ? { scenes: words.scenes } : {}), ...(words.style ? { style: words.style } : {}) };
+function baseRequest({ words, pace, layout }: RunContext): Record<string, unknown> {
+  return { segments: words.segments, guide: { pace }, ...(words.scenes.length > 0 ? { scenes: words.scenes } : {}), ...(words.style ? { style: words.style } : {}), ...(layout ? { layout } : {}) };
 }
 
 type AgentRun = 'model' | 'prompt' | 'answers';
@@ -127,14 +140,37 @@ function runMode(flags: Flags): V3RunMode | undefined {
   return known;
 }
 
-/** One v3 story: the mode the flags ask for. Returns the exit code. */
-export async function runV3(id: string, flags: Flags): Promise<number> {
+/** What a run of one v3 story needs, read and checked without a request. */
+async function contextOf(id: string, flags: Flags): Promise<RunContext> {
   if (!isFrameAreaId(id)) throw new Error(`Unknown frame-area story "${id}": ${FRAME_AREA_IDS.join(', ')}`);
   const mode = runMode(flags);
   const pace = flags.values.get('pace') ?? DEFAULT_PACE;
   if (!PACES.includes(pace)) throw new Error(`Unknown pace "${pace}": ${PACES.join(', ')}`);
   const host = new URL(flags.values.get('host') ?? 'http://localhost:3001');
-  const context: RunContext = { id, words: await v3Words(id, STORY_DIR), pace, host, flags, ...(mode === undefined ? {} : { mode }) };
+  const words = await v3Words(id, STORY_DIR);
+  const layout = runLayout({ shape: flags.values.get('shape'), layout: flags.values.get('layout') }, words);
+  if (layout !== undefined && flags.on.has('gallery')) throw new Error('--gallery keeps plain 16:9 stories: not with a layout');
+  return { id, words, pace, host, flags, ...(mode === undefined ? {} : { mode }), ...(layout === undefined ? {} : { layout }) };
+}
+
+/** The v3 stories one after another; every one is checked before the first request (a list of layouts must fit each). Returns the worst exit code. */
+export async function runV3(ids: readonly string[], flags: Flags): Promise<number> {
+  const contexts = await Promise.all(
+    ids.map((id) =>
+      contextOf(id, flags).catch((error: unknown) => {
+        const message = error instanceof Error ? error.message : String(error);
+        throw new Error(ids.length > 1 ? `${id}: ${message}` : message);
+      }),
+    ),
+  );
+  let worst = 0;
+  for (const context of contexts) worst = Math.max(worst, await runStory(context));
+  return worst;
+}
+
+/** One v3 story: the mode the flags ask for. Returns the exit code. */
+async function runStory(context: RunContext): Promise<number> {
+  const { flags } = context;
   const [promptDir, answersDir] = [flags.values.get('prompt'), flags.values.get('answers')];
   if (promptDir !== undefined && answersDir !== undefined) throw new Error('--prompt and --answers are two steps: give one');
   if (promptDir !== undefined) return writePrompt(context, resolve(promptDir));
@@ -155,6 +191,7 @@ async function writePrompt(context: RunContext, dir: string): Promise<number> {
   const meta = {
     story: context.id,
     ...(context.mode === undefined ? {} : { mode: context.mode }),
+    ...(context.layout === undefined ? {} : { layout: context.layout }),
     guideVersion: data.guideVersion,
     pace: context.pace,
     segments: words.segments,
@@ -183,9 +220,13 @@ async function checkAgentAnswers(context: RunContext, dir: string): Promise<numb
   const folder = join(dir, context.id);
   const names = agentAnswerFiles(await readdir(folder));
   if (names.length === 0) throw new Error(`No answer-1.txt in ${folder}`);
-  const meta = JSON.parse(await readFile(join(folder, 'prompt.json'), 'utf8')) as { guideVersion?: string; pace?: string; mode?: unknown } & StoredWords;
+  const meta = JSON.parse(await readFile(join(folder, 'prompt.json'), 'utf8')) as { guideVersion?: string; pace?: string; mode?: unknown; layout?: unknown } & StoredWords;
   if (!samePromptMode(meta, context.mode)) {
     console.log(`Stopped: ${join(folder, 'prompt.json')} was written for mode ${String(meta.mode ?? 'v3')}, this run is ${context.mode ?? 'v3'}. Start this story again from --prompt.`);
+    return 1;
+  }
+  if (!samePromptLayout(meta, context.layout)) {
+    console.log(`Stopped: ${join(folder, 'prompt.json')} was written for another shape or other layouts than this run has. Give the --shape and --layout of its prompt, or start this story again from --prompt.`);
     return 1;
   }
   if (!sameWords(meta, context.words)) {
@@ -232,8 +273,8 @@ async function finish(context: RunContext, data: V3Answer, isAgent: boolean): Pr
   const model = data.model ?? 'model';
   const time = new Date().toISOString().replace(/:/g, '-');
   await mkdir(RUNS_DIR, { recursive: true });
-  const { mode } = context;
-  const runFile = join(RUNS_DIR, v3RunFileName({ id: context.id, pace: context.pace, model, isAgent, ...(mode === undefined ? {} : { mode }), time }));
+  const { mode, layout } = context;
+  const runFile = join(RUNS_DIR, v3RunFileName({ id: context.id, pace: context.pace, model, isAgent, ...(mode === undefined ? {} : { mode }), ...(layout === undefined ? {} : { layoutKey: layoutKey(layout) }), time }));
   console.log(`${context.id} ${mode ?? 'v3'} ${model}${isAgent ? ' (agent)' : ''}: ${summary(data)}`);
   const built = builtRound(data);
   const gallery = context.flags.on.has('gallery') ? await toGallery(context, data, built, isAgent, runFile) : undefined;
@@ -241,6 +282,7 @@ async function finish(context: RunContext, data: V3Answer, isAgent: boolean): Pr
   const run = {
     story: context.id,
     ...(mode === undefined ? {} : { mode }),
+    ...(layout === undefined ? {} : { layout }),
     segments: words.segments,
     scenes: words.scenes,
     ...(words.style ? { style: words.style } : {}),
@@ -263,7 +305,7 @@ async function finish(context: RunContext, data: V3Answer, isAgent: boolean): Pr
   };
   await writeFile(runFile, `${JSON.stringify(run, null, 2)}\n`, { encoding: 'utf8', flag: 'wx' });
   console.log(`Run kept in ${runFile}`);
-  if (mode === undefined) await keepDraft(context.id, model, built?.answer ?? null);
+  if (mode === undefined && layout === undefined) await keepDraft(context.id, model, built?.answer ?? null);
   return 0;
 }
 

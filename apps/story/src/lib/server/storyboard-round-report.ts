@@ -445,7 +445,7 @@ function faultsTable(faults: readonly { text: string; count: number }[]): string
   return ['### Faults', '', ...header(['Fault', 'Count']), ...body];
 }
 
-const RAN: ReadonlySet<LedgerEntry['outcome']> = new Set(['kept', 'not-kept', 'error']);
+const RAN: ReadonlySet<LedgerEntry['outcome']> = new Set(['kept', 'not-kept', 'error', 'reserved']);
 
 function basisLine(rows: readonly StoryRows[]): string {
   const basis = keyFramesBasis(
@@ -461,9 +461,11 @@ function basisLine(rows: readonly StoryRows[]): string {
 function spendTable(state: RoundState, rows: readonly StoryRows[]): string[] {
   const body = ROUND_STEPS.map((step) => {
     const calls = state.ledger.filter((entry) => entry.step === step && RAN.has(entry.outcome));
-    return line([step, calls.length, usd(spentOf(calls)), secondsMedian(calls.map((entry) => entry.seconds))]);
+    return line([step, calls.length, usd(spentOf(calls)), secondsMedian(calls.filter((entry) => entry.outcome !== 'reserved').map((entry) => entry.seconds))]);
   });
-  return ['### Spend', '', ...header(['Step', 'Calls', 'USD', 'Median s']), ...body, '', `Total: ${usd(spentOf(state.ledger), 2)} of ${usd(state.cap, 2)}.`, basisLine(rows)];
+  const earlier = spentOf(state.ledger.filter((entry) => entry.outcome === 'earlier'));
+  const before = earlier === 0 ? '' : ` ${usd(earlier, 2)} of it in earlier rounds.`;
+  return ['### Spend', '', ...header(['Step', 'Calls', 'USD', 'Median s']), ...body, '', `Total: ${usd(spentOf(state.ledger), 2)} of ${usd(state.cap, 2)}.${before}`, basisLine(rows)];
 }
 
 /** The markdown of `summary.md`: the tables below, '—' for anything missing. */

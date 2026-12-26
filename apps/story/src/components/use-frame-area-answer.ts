@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { isFrameAreaId } from './frame-area-demos';
+import { isHandAnswerId } from './speaker-demos';
 
 export type FrameAreaAnswer = { status: 'none' } | { status: 'loading' } | { status: 'ready'; answer: unknown } | { status: 'failed' };
 
@@ -16,12 +16,12 @@ const FAILED: FrameAreaAnswer = Object.freeze({ status: 'failed' });
 
 const hasAnswer = (body: unknown): body is { answer: unknown } => typeof body === 'object' && body !== null && 'answer' in body;
 
-/** The v3 answer of a Frame areas story from `/api/frame-areas`; `none` for null or another id (no request). */
+/** The v3 answer of a story written by hand (`HandAnswerId`) from `/api/frame-areas`; `none` for null or another id (no request). */
 export function useFrameAreaAnswer(id: string | null): FrameAreaAnswer {
   const [held, setHeld] = useState<Held>({ id: null, answer: NONE });
 
   useEffect(() => {
-    if (id === null || !isFrameAreaId(id)) {
+    if (id === null || !isHandAnswerId(id)) {
       setHeld({ id, answer: NONE });
       return;
     }
@@ -42,5 +42,5 @@ export function useFrameAreaAnswer(id: string | null): FrameAreaAnswer {
   }, [id]);
 
   if (held.id === id) return held.answer;
-  return id !== null && isFrameAreaId(id) ? LOADING : NONE;
+  return id !== null && isHandAnswerId(id) ? LOADING : NONE;
 }

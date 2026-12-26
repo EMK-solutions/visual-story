@@ -2,17 +2,20 @@ import { estimateMeasurer, measureStyle, measuringFor, type Measuring, type Text
 import { resolveWorldStates } from '../nesting';
 import { bodyLines, twoLineFits, wrappedBodyLines } from '../text-lines';
 import { TEXT_STYLES, textKindOf } from '../text-styles';
-import type { Element, ElementState, Project, Snapshot } from '../types';
+import { isSpeakerOnly } from '../staging/types';
+import { isSameSize, viewOf } from '../staging/viewport';
+import type { Element, ElementState, Frame, Project, Snapshot, ViewBox } from '../types';
+import { outputBox } from '../staging/boxes';
 import { seenElements, type PanelRooms } from './design-faults';
 import { growingTypes } from './panel-types';
 
 /**
- * Checks of every still of a free answer, key and interim: a camera keeps the frame's shape, no text stands on
- * another text or an icon (sizes as seen, in design pixels of the frame), a two-line text needs no third line and a
- * body's lines fit its resting box (world boxes, TM P6.3).
+ * Checks of every still of a free answer, key and interim: a camera keeps the shape of the picture's viewport, no text
+ * stands on another text or an icon (sizes as seen, in design pixels of the viewport), a two-line text needs no third line and a
+ * body's lines fit its resting box (world boxes, TM P6.3). A picture that the speaker fills is not judged.
  */
 
-/** A camera's height may differ from its width × the frame's shape by this many world units. */
+/** A camera's height may differ from its width × the viewport's shape by this many world units. */
 const CAMERA_SHAPE_TOLERANCE = 1;
 /** Two boxes overlap when they share more than this share of the smaller one. */
 const TEXT_OVERLAP_SHARE = 0.2;
@@ -24,15 +27,29 @@ interface Box {
   height: number;
 }
 
+/** The stills whose elements are seen: all but those the speaker fills. */
+const judgedStills = (project: Project): Snapshot[] => project.story.snapshots.filter((snapshot) => !isSpeakerOnly(snapshot));
+
 const nameOf = (snapshot: Snapshot): string => `Picture "${snapshot.title || snapshot.id}"`;
 
-/** A camera whose height is not its width × the frame's shape (16:9: height = width × 9/16). */
+const greatestDivisor = (a: number, b: number): number => (b === 0 ? a : greatestDivisor(b, a % b));
+
+/** The shape a camera keeps in a viewport, in words: the frame's when the viewport has its size, else that of its place. */
+function shapeWords(viewport: ViewBox, frame: Frame): string {
+  const [width, height] = [Math.round(viewport.width), Math.round(viewport.height)];
+  const divisor = greatestDivisor(width, height);
+  const rule = `height = width × ${height / divisor}/${width / divisor}`;
+  return isSameSize(viewport, outputBox(frame)) ? `the frame's shape (${rule})` : `the shape of the place the animation has (${width} × ${height} here: ${rule})`;
+}
+
+/** A camera whose height is not its width × the shape of its viewport (16:9: height = width × 9/16). */
 export function cameraShapeFaults(project: Project): string[] {
-  const shape = project.frame.designHeight / project.frame.designWidth;
   return project.story.snapshots.flatMap((snapshot) => {
     const { camera } = snapshot;
-    if (camera === undefined || Math.abs(camera.height - camera.width * shape) <= CAMERA_SHAPE_TOLERANCE) return [];
-    return [`${nameOf(snapshot)}: a camera keeps the frame's shape (height = width × 9/16); this one is ${camera.width} × ${camera.height}.`];
+    if (camera === undefined || isSpeakerOnly(snapshot)) return [];
+    const { viewport } = viewOf(project, snapshot);
+    if (Math.abs(camera.height - camera.width * (viewport.height / viewport.width)) <= CAMERA_SHAPE_TOLERANCE) return [];
+    return [`${nameOf(snapshot)}: a camera keeps ${shapeWords(viewport, project.frame)}; this one is ${camera.width} × ${camera.height}.`];
   });
 }
 
@@ -64,8 +81,8 @@ interface Mark {
 
 /** The texts and icons a still shows, with their boxes as seen: a lane's title counts as a text of the lane, measured by `measuring`. */
 function marksOf(project: Project, snapshot: Snapshot, measuring: Measuring): Mark[] {
-  const camera = snapshot.camera ?? { x: 0, y: 0, width: project.frame.designWidth, height: project.frame.designHeight };
-  const scale = project.frame.designWidth / camera.width;
+  const { viewport, camera } = viewOf(project, snapshot);
+  const scale = viewport.width / camera.width;
   return seenElements(project, snapshot).flatMap(({ element, box }): Mark[] => {
     const { content } = element;
     if (content.kind === 'text') return [{ id: element.id, isText: true, box }];
@@ -86,7 +103,7 @@ function marksOf(project: Project, snapshot: Snapshot, measuring: Measuring): Ma
 export function textOverlapFaults(project: Project, measurer: TextMeasurer = estimateMeasurer): string[] {
   const byId = new Map(project.story.elements.map((element) => [element.id, element]));
   const measuring = measuringFor(project.theme, measurer);
-  return project.story.snapshots.flatMap((snapshot) => {
+  return judgedStills(project).flatMap((snapshot) => {
     const marks = marksOf(project, snapshot, measuring);
     return marks.flatMap((first, index) =>
       marks.slice(index + 1).flatMap((second) => {
@@ -110,7 +127,7 @@ const isSeen = (state: ElementState | undefined): state is ElementState => state
 export function twoLineFaults(project: Project, measurer: TextMeasurer = estimateMeasurer): string[] {
   const { elements } = project.story;
   const measuring = measuringFor(project.theme, measurer);
-  return project.story.snapshots.flatMap((snapshot) => {
+  return judgedStills(project).flatMap((snapshot) => {
     const world = resolveWorldStates(elements, snapshot.states);
     const cut = elements.filter(({ id, content, look }) => {
       const state = world[id];
@@ -158,7 +175,8 @@ function restingBox(stills: readonly WorldStill[], id: string): { snapshot: Snap
 
 /**
  * Bodies whose wrapped lines are more than their resting box holds. The stage draws a body at its resting box and scales
- * it, so its lines are the same in every still: one fault per body, named by the still it rests in.
+ * it, so its lines are the same in every still: one fault per body, named by the still it rests in. A body may rest in a
+ * picture that the speaker fills; it counts when another still shows it.
  */
 export function bodyCutFaults(project: Project, measurer: TextMeasurer = estimateMeasurer, panels: ReadonlySet<string> = NO_PANELS, room: PanelRooms = new Map()): string[] {
   const { elements, snapshots } = project.story;
@@ -169,7 +187,7 @@ export function bodyCutFaults(project: Project, measurer: TextMeasurer = estimat
   return bodies.flatMap(({ id, content, parentId }) => {
     if (content.kind !== 'text') return [];
     const rest = restingBox(stills, id);
-    if (rest === undefined) return [];
+    if (rest === undefined || !stills.some(({ snapshot, world }) => !isSpeakerOnly(snapshot) && isSeen(world[id]))) return [];
     const lines = wrappedBodyLines(measuring, content.text, rest.state.width);
     const fits = bodyLines(rest.state.height, content.lineHeight);
     if (lines <= fits) return [];

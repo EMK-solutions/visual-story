@@ -6,7 +6,7 @@ import {
   newStoryboard,
   newVersionSchema,
   storyboardDocSchema,
-  storyboardEditSchema,
+  storyboardSaveSchema,
   type StoryboardDoc,
   type StoryboardVersion,
 } from '@/lib/storyboard-doc';
@@ -71,6 +71,23 @@ describe('storyboardDocSchema', () => {
     expect(refuses({ ...doc, notes: [note({ scope: 'block', target: 'x'.repeat(201) })] })).toBe(true);
   });
 
+  it('reads a document and a save from before layouts as 16:9 without a speaker', () => {
+    const doc = base();
+    const { format: _format, ...settings } = doc.settings;
+    const plain = { shape: '16:9', staging: { kind: 'content' } };
+    expect(storyboardDocSchema.parse({ ...doc, settings }).settings.format).toEqual(plain);
+    const { name, scenes, notes, approvals } = doc;
+    expect(storyboardSaveSchema.parse({ name, settings, scenes, notes, approvals }).settings.format).toEqual(plain);
+  });
+
+  it('keeps the layout of a scene as it was chosen, also one for the other shape', () => {
+    const doc = base();
+    const stacked = { ...scene('scene-aaaa1111'), staging: { kind: 'stacked', speaker: 'top', share: 60 } };
+    expect(storyboardDocSchema.parse({ ...doc, scenes: [stacked] }).scenes).toEqual([stacked]);
+    expect(refuses({ ...doc, scenes: [{ ...stacked, staging: { ...stacked.staging, side: 'left' } }] })).toBe(true);
+    expect(refuses({ ...doc, settings: { ...doc.settings, format: { shape: '16:9', staging: { kind: 'speaker' } } } })).toBe(true);
+  });
+
   it('refuses unknown keys at every level', () => {
     const doc = base();
     expect(refuses({ ...doc, extra: 1 })).toBe(true);
@@ -105,14 +122,16 @@ describe('storyboardDocSchema', () => {
   });
 });
 
-describe('storyboardEditSchema and newVersionSchema', () => {
+describe('storyboardSaveSchema and newVersionSchema', () => {
   it('take what PUT may change and nothing else', () => {
     const { name, settings, scenes, notes, approvals } = base();
     const edit = { name, settings, scenes, notes, approvals };
-    expect(storyboardEditSchema.safeParse(edit).success).toBe(true);
-    expect(storyboardEditSchema.safeParse({ ...edit, currentVersionId: null }).success).toBe(false);
-    expect(storyboardEditSchema.safeParse({ ...edit, versions: [] }).success).toBe(false);
-    expect(storyboardEditSchema.safeParse({ ...edit, id: 'q3-review-1a2b3c' }).success).toBe(false);
+    expect(storyboardSaveSchema.safeParse(edit).success).toBe(true);
+    for (const knownVersionId of ['v3', null]) expect(storyboardSaveSchema.safeParse({ ...edit, knownVersionId }).success).toBe(true);
+    for (const knownVersionId of ['3', 3, '../v3']) expect(storyboardSaveSchema.safeParse({ ...edit, knownVersionId }).success).toBe(false);
+    expect(storyboardSaveSchema.safeParse({ ...edit, currentVersionId: null }).success).toBe(false);
+    expect(storyboardSaveSchema.safeParse({ ...edit, versions: [] }).success).toBe(false);
+    expect(storyboardSaveSchema.safeParse({ ...edit, id: 'q3-review-1a2b3c' }).success).toBe(false);
   });
 
   it('refuses a one-character answer and an update without basedOn', () => {
@@ -144,7 +163,7 @@ describe('approvals, update records and limits', () => {
 
   it('refuses an edit without approvals', () => {
     const { name, settings, scenes, notes } = base();
-    expect(storyboardEditSchema.safeParse({ name, settings, scenes, notes }).success).toBe(false);
+    expect(storyboardSaveSchema.safeParse({ name, settings, scenes, notes }).success).toBe(false);
   });
 
   it('refuses two approvals of the same version and frame, and a bad version id', () => {
@@ -163,6 +182,14 @@ describe('approvals, update records and limits', () => {
     expect(newVersionSchema.safeParse({ ...body, mode: 'update', basedOn: 'v1', update: update() }).success).toBe(true);
   });
 
+  it('reads notes to check that were sent, and refuses an unknown one and one that was not applied', () => {
+    const id = 'n-v1-frame-abc';
+    const docWith = (record: object): StoryboardDoc => withVersions(version('v1'), version('v2', { mode: 'update', basedOn: 'v1', update: { ...update(), ...record } }));
+    for (const record of [{}, { toCheck: [id] }]) expect(storyboardDocSchema.parse(docWith(record))).toEqual(docWith(record));
+    expect(refuses(docWith({ toCheck: ['n-other'] }))).toBe(true);
+    expect(refuses(docWith({ toCheck: [id], notApplied: [{ noteId: id, partly: true, reason: 'Half.' }] }))).toBe(true);
+  });
+
   it('takes 2000 notes and refuses 2001', () => {
     const notes = (count: number) => Array.from({ length: count }, (_, index) => ({ id: `n-${index}`, scope: 'story' as const, versionId: 'v1', text: 'T', at }));
     expect(storyboardDocSchema.safeParse({ ...base(), notes: notes(2000) }).success).toBe(true);
@@ -171,6 +198,44 @@ describe('approvals, update records and limits', () => {
 
   it('names the run modes of the agent route', () => {
     expect(AGENT_MODES).toEqual(['key-frames', 'animated', 'update']);
+  });
+});
+
+describe('where a note was written', () => {
+  const at = NOW.toISOString();
+  const part = { kind: 'element', id: 'brief--label' };
+  const note = (extra: object = {}) => ({ id: 'n-1', scope: 'frame', target: 'p3', versionId: 'v1', text: 'Bigger.', at, ...extra });
+  const updated = (one: object) => ({
+    ...base(),
+    versions: [version('v1'), { ...version('v2'), mode: 'update', basedOn: 'v1', update: { notes: [one], fixed: { frames: [], approved: [], keyVisuals: [] }, notApplied: [] } }],
+    currentVersionId: 'v2',
+    notes: [one],
+  });
+
+  it.each([
+    ['without on', note()],
+    ['with a key frame', note({ on: { frameId: 'p3' } })],
+    ['with an element', note({ on: { frameId: 'p3', part } })],
+    ['with an area', note({ on: { frameId: 'p3', part: { kind: 'area', id: 'rail' } } })],
+    ['on a scene, written on a key frame', note({ scope: 'scene', target: 'delivery', on: { frameId: 'p3', part } })],
+    ['on the story, written on a key frame', { id: 'n-1', scope: 'story', versionId: 'v1', text: 'Calmer.', at, on: { frameId: 'p3', part } }],
+  ])('reads a note %s, in the notes and in an update record, and gives it back equal', (_, one) => {
+    const doc = updated(one);
+    expect(storyboardDocSchema.parse(doc)).toEqual(doc);
+  });
+
+  it.each([
+    ['an unknown key in on', note({ on: { frameId: 'p3', extra: 1 } })],
+    ['an unknown key in the part', note({ on: { frameId: 'p3', part: { ...part, extra: 1 } } })],
+    ['an unknown kind of part', note({ on: { frameId: 'p3', part: { kind: 'line', id: 'x' } } })],
+    ['an empty frame id', note({ on: { frameId: '' } })],
+    ['an empty part id', note({ on: { frameId: 'p3', part: { kind: 'element', id: '' } } })],
+    ['on with a building block', note({ scope: 'block', target: 'element:parcel', on: { frameId: 'p3' } })],
+    ['on with a key visual', note({ scope: 'key-visual', target: 'parcel', on: { frameId: 'p3' } })],
+    ['a frame note written on another frame', note({ on: { frameId: 'p2' } })],
+  ])('refuses %s', (_, one) => {
+    expect(refuses({ ...base(), notes: [one] })).toBe(true);
+    expect(refuses({ ...updated(one), notes: [] })).toBe(true);
   });
 });
 

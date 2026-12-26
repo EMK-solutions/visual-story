@@ -3,6 +3,7 @@ import { readContents } from '../areas/schema';
 import { DIAGRAMS } from '../areas/diagram';
 import { assembleFreeScene } from '../free/assemble';
 import { expandFreeScene } from '../free/helpers';
+import { VERTICAL_FRAME, type Frame } from '../types';
 
 type Json = Record<string, unknown>;
 type State = { x: number; y: number; width: number; height: number; opacity: number; draw?: number };
@@ -60,8 +61,8 @@ function scene(elements: Json[], snapshots: Json[]): Json {
   };
 }
 
-function expanded(written: Json) {
-  const result = expandFreeScene(written);
+function expanded(written: Json, frame?: Frame) {
+  const result = expandFreeScene(written, frame ? { frame } : {});
   const snapshots = (result.scene.snapshots as Json[]) ?? [];
   const elements = (result.scene.elements as Json[]) ?? [];
   const states = (id: string) => (snapshots.find((snapshot) => snapshot.id === id)?.states ?? {}) as Record<string, State>;
@@ -92,7 +93,7 @@ describe('diagrams: the schema', () => {
     [{ diagram: 'hub', main: 'm', ids: ['a', 'b'], outputs: ['o'] }, `${AT}: a hub has no "outputs".`],
     [{ diagram: 'in-out', main: 'm', inputs: ['i'] }, `${AT}: an in-out needs "main", "inputs" and "outputs".`],
     [{ diagram: 'in-out', main: 'm', inputs: ['i'], outputs: ['o'], ids: ['a'] }, `${AT}: an in-out has no "ids".`],
-    [{ diagram: 'timeline', ids: ['a', 'b'], direction: 'down' }, `${AT}: only a flow has a "direction".`],
+    [{ diagram: 'tree', main: 'm', ids: ['a', 'b'], direction: 'down' }, `${AT}: only a flow or a timeline has a "direction".`],
     [{ diagram: 'tree', main: 'a', ids: ['a', 'b'] }, `${AT}: "a" is listed twice.`],
     [{ diagram: 'in-out', main: 'm', inputs: ['i'], outputs: ['i'] }, `${AT}: "i" is listed twice.`],
   ])('%j gives its fault', (entry, text) => {
@@ -224,6 +225,102 @@ describe('diagrams: placement and lines', () => {
     expect(faults).toEqual([]);
     expect(states('p1').a!.width).toBeGreaterThan(0);
     expect(states('p1').b!.x).toBeGreaterThan(states('p1').a!.x);
+  });
+});
+
+describe('diagrams: a timeline that goes down (RS P4.1)', () => {
+  const TALL = VERTICAL_FRAME;
+  const STACKED: Json = { staging: { kind: 'stacked', speaker: 'bottom', share: 50 } };
+  const ALL = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
+  /** Flat panels, as stops one under another want them: a name on paper, `width` wide. */
+  const flat = (id: string, width: number) => ({ kind: 'panel', width, height: 230, paper: 'dark', children: [{ id: `${id}-name`, content: { kind: 'text', text: 'Stop', style: 'title', align: 'left' }, box: { x: 30, y: 65, width: width - 60, height: 100 } }] });
+  const stops = (ids: readonly string[], widthOf: (index: number) => number = () => 700): Json[] => ids.map((id, index) => ({ id, content: flat(id, widthOf(index)) }));
+  const alone = (ids: readonly string[], extra: Json = {}, more: Json = {}): Json => ({ id: 'p1', areas: { template: 'main' }, contents: { main: { diagram: 'timeline', ids, direction: 'down', ...extra } }, ...more });
+
+  const expectStack = (ids: readonly string[], result: ReturnType<typeof expanded>): void => {
+    expect(result.faults).toEqual([]);
+    const boxes = ids.map((id) => result.states('p1')[id] as State);
+    const main = result.stored('p1').find((area) => area.name === 'main')?.box as State;
+    for (const box of boxes) {
+      expect(inside(box, main)).toBe(true);
+      expect(centre(box).x).toBeCloseTo(centre(boxes[0] as State).x, 3);
+    }
+    boxes.slice(1).forEach((box, index) => {
+      const before = boxes[index] as State;
+      expect(box.y).toBeGreaterThan(before.y + before.height);
+    });
+  };
+
+  it.each([2, 4, 7])('stands %i stops one under another in a whole tall picture', (count) => {
+    const ids = ALL.slice(0, count);
+    expectStack(ids, expanded(scene(stops(ids), [alone(ids)]), TALL));
+  });
+
+  it('stands three stops one under another in the half above a speaker', () => {
+    const ids = ALL.slice(0, 3);
+    const result = expanded(scene(stops(ids), [alone(ids, {}, STACKED)]), TALL);
+    expectStack(ids, result);
+    const last = result.states('p1').c as State;
+    expect(last.y + last.height).toBeLessThanOrEqual(960);
+  });
+
+  it('keeps stops of unequal width on one middle line, at one scale', () => {
+    const ids = ALL.slice(0, 4);
+    const widths = [700, 420, 560, 300];
+    const result = expanded(scene(stops(ids, (index) => widths[index] as number), [alone(ids)]), TALL);
+    expectStack(ids, result);
+    const scales = ids.map((id, index) => (result.states('p1')[id] as State).width / (widths[index] as number));
+    for (const scale of scales) expect(scale).toBeCloseTo(scales[0] as number, 3);
+  });
+
+  it('joins the stops with the lines of the same timeline across', () => {
+    const ids = ALL.slice(0, 3);
+    const linesOf = (extra: Json) => expanded(scene([title, ...cards(ids)], [picture('p1', { diagram: 'timeline', ids, ...extra })])).connectors;
+    expect(linesOf({ direction: 'down' })).toEqual(linesOf({}));
+    expect(linesOf({ direction: 'down' }).map((element) => [element.id, (element.content as Json).arrow])).toEqual([
+      ['a--b--line', 'none'],
+      ['b--c--line', 'none'],
+    ]);
+    expect(linesOf({ direction: 'down', lines: 'arrows' }).map((element) => [element.id, (element.content as Json).arrow])).toEqual([
+      ['a--b', 'end'],
+      ['b--c', 'end'],
+    ]);
+    expect(linesOf({ direction: 'down', lines: 'none' })).toEqual([]);
+  });
+
+  it('gives the same boxes for "across" as for no direction', () => {
+    const ids = ALL.slice(0, 4);
+    const statesOf = (extra: Json) => expanded(scene([title, ...cards(ids)], [picture('p1', { diagram: 'timeline', ids, ...extra })])).states('p1');
+    expect(statesOf({ direction: 'across' })).toEqual(statesOf({}));
+  });
+
+  it.each([
+    [1, 'a timeline needs at least 2 stops, not 1'],
+    [8, '8 items do not fit in a timeline: at most 7 stops. Use a grid, or fewer stops'],
+  ])('refuses %i stops as a timeline across does', (count, text) => {
+    const ids = [...ALL, 'h'].slice(0, count);
+    const faultsOf = (extra: Json) => expanded(scene(stops(ids), [alone(ids, extra)]), TALL).faults;
+    expect(faultsOf({})).toEqual([`${AT}: ${text}`]);
+    expect(faultsOf({ direction: 'across' })).toEqual([`${AT}: ${text}`]);
+  });
+
+  it('speaks of a timeline and its stops when they do not fit', () => {
+    const { faults } = expanded(scene([title, ...cards(ALL)], [picture('p1', { diagram: 'timeline', ids: ALL, direction: 'down' })]));
+    expect(faults).toHaveLength(1);
+    expect(faults[0]).toContain('7 items do not fit in a timeline: ');
+    expect(faults[0]).toMatch(/fewer stops$/);
+    expect(faults[0]).not.toMatch(/sequence|steps/);
+  });
+
+  it('brings each line with the second of its stops', () => {
+    const ids = ALL.slice(0, 3);
+    const written = scene(stops(ids), [alone(ids, {}, { reveal: 'one by one' })]);
+    ((written.beats as Json[])[0] as Json).moreSegmentIds = ['s2', 's3'];
+    const { faults, states } = expanded(written, TALL);
+    expect(faults).toEqual([]);
+    expect(states('p1--step-1')['a--b--line']).toMatchObject({ opacity: 0, draw: 0 });
+    expect(states('p1--step-2')['a--b--line']).toMatchObject({ opacity: 1, draw: 1 });
+    expect(states('p1--step-2')['b--c--line']).toMatchObject({ opacity: 0, draw: 0 });
   });
 });
 

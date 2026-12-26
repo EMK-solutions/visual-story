@@ -1,8 +1,6 @@
 import { ApiError, GoogleGenAI } from '@google/genai';
 import { toGeminiSchema } from './schema';
-import { addUsage, ModelError, splitSystem, type ChatFactory } from './types';
-
-const MAX_TOKENS = 16_000;
+import { addUsage, MAX_ANSWER_TOKENS, ModelError, splitSystem, type ChatFactory } from './types';
 
 function client(): GoogleGenAI {
   return new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY ?? process.env.GOOGLE_API_KEY });
@@ -38,7 +36,7 @@ export const googleChat: ChatFactory = ({ model, schema, usage }) => {
           systemInstruction: system,
           responseMimeType: 'application/json',
           responseJsonSchema,
-          maxOutputTokens: MAX_TOKENS,
+          maxOutputTokens: MAX_ANSWER_TOKENS,
         },
       });
       const meta = response.usageMetadata;

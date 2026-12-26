@@ -60,17 +60,11 @@ function renderGroup(section: StorySection, group: StoryGroup, props: StoryNavPr
   );
 }
 
-/** The player's list of stories: two links, then the six sections of `story-sections.ts`, all closed at first, and their groups (see `PanelGroup`). */
+/** The player's list of stories: the six sections of `story-sections.ts`, all closed at first, and their groups (see `PanelGroup`). */
 export function StoryNav(props: StoryNavProps) {
   const [openSections, setOpenSections] = useState<Partial<Record<SectionId, boolean>>>({});
   return (
     <nav aria-label="Demos" data-testid="demo-nav" className="sticky top-4 flex max-h-[calc(100vh-4.75rem)] w-56 shrink-0 flex-col gap-2 self-start overflow-y-auto overscroll-contain">
-      <a href="/lab" className="rounded-md bg-white px-2 py-1.5 text-sm font-medium text-slate-900 hover:bg-slate-100">
-        Script lab →
-      </a>
-      <a href="/lab/gallery" className="rounded-md bg-white px-2 py-1.5 text-sm font-medium text-slate-900 hover:bg-slate-100">
-        Pattern gallery →
-      </a>
       {STORY_SECTIONS.map((section) => {
         const open = openSections[section.id] ?? false;
         return (

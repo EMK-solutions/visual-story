@@ -7,6 +7,7 @@ import { chooseModel, modelErrorResponse, modelField, modelReport } from '@/lib/
 import { devOnly } from '@/lib/server/dev-only';
 import { freeNote, freePrompt, reviseNote, type FreeAttemptReport } from '@/lib/server/free-story';
 import { createChat } from '@/lib/server/models';
+import { usageMeter } from '@/lib/server/usage/request-meter';
 
 const MAX_ATTEMPTS = 3;
 const GUIDE_PATH = path.resolve(process.cwd(), 'gallery/free-scene-guide.md');
@@ -83,11 +84,13 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) return NextResponse.json({ error: 'Send the words as 10 to 6000 characters' }, { status: 400 });
   const choice = chooseModel(parsed.data.model);
   if (choice instanceof NextResponse) return choice;
+  const meter = await usageMeter();
+  if (meter instanceof NextResponse) return meter;
   const started = Date.now();
   const segments = freeSegments(parsed.data.words);
   try {
     const guide = await readFile(GUIDE_PATH, 'utf8');
-    const { chat, usage } = createChat(choice, FREE_SCHEMA);
+    const { chat, usage } = createChat(choice, FREE_SCHEMA, meter);
     const { revise } = parsed.data;
     const messages: ChatMessage[] = [{ role: 'user', content: freePrompt(guide, segments) }];
     if (revise) messages.push({ role: 'assistant', content: revise.answer }, { role: 'user', content: reviseNote(revise.notes) });

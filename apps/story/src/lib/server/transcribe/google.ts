@@ -11,7 +11,7 @@ const MESSAGES = {
   missingKey: 'Transcription needs a Google key. Add GEMINI_API_KEY to apps/story/.env.local and restart the app.',
   rejectedKey: 'Google rejected the key. Check GEMINI_API_KEY in apps/story/.env.local.',
   rateLimit: "Google's limit for this key is reached. Wait a minute and try again.",
-  timeout: 'Google did not answer within 2 minutes. Try again.',
+  timeout: 'Google did not answer in time. Try again.',
   unreachable: 'Could not reach Google. Check the internet connection and try again.',
   badReply: "Google's answer had no usable word times. Try again.",
 } as const;
@@ -29,7 +29,7 @@ const wordInfoSchema = z.looseObject({
 });
 
 function badReply(): TranscribeError {
-  return new TranscribeError('bad-reply', MESSAGES.badReply);
+  return new TranscribeError('bad-reply', MESSAGES.badReply, true);
 }
 
 function parseOffset(value: string | undefined): number | undefined {
@@ -54,7 +54,7 @@ export function wordsFromReply(reply: unknown): SpokenWord[] {
   const parsed = replySchema.safeParse(reply);
   if (!parsed.success) throw badReply();
   if (parsed.data.status !== undefined && parsed.data.status !== 'completed') {
-    throw new TranscribeError('failed', 'Google could not transcribe the recording.');
+    throw new TranscribeError('failed', 'Google could not transcribe the recording.', parsed.data.status !== 'failed');
   }
   const words: SpokenWord[] = [];
   const annotations = contentOf(parsed.data).flatMap((content) => listIn(content, 'annotations'));

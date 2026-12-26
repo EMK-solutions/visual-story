@@ -1,5 +1,5 @@
 import { ProjectValidationError, parseProject } from '../load';
-import type { Project } from '../types';
+import { DEMO_FRAME, type Frame, type Project } from '../types';
 import { splitSegments } from '../voice/narration';
 import { freeFaults, type FreeSegment } from './faults';
 import { compactPanels, expandFreeScene } from './helpers';
@@ -34,16 +34,29 @@ export function answerShapeFaults(answer: unknown): string[] {
   return KEYS.filter((key) => !Array.isArray(answer[key])).map((key) => `The answer has no "${key}" list.`);
 }
 
-/** Builds a schema-2 project around the model's answer and validates it. */
-export function assembleFreeProject(answer: unknown, segments: readonly FreeSegment[], id: string): FreeAssembly {
+/** Where an issue of the validation starts when it counts in a list of the story. */
+const LIST_ISSUE = /^story\.(elements|snapshots|transitions)\.(\d+)(?=[.:])/;
+
+/** An issue that names an entry by its id: the lists hold what the engine added or opened, so a position says nothing to the writer. An entry without an id keeps its position. */
+function issueById(issue: string, piece: Json): string {
+  return issue.replace(LIST_ISSUE, (start: string, field: string, index: string) => {
+    const list = piece[field];
+    const entry: unknown = Array.isArray(list) ? list[Number(index)] : undefined;
+    return isRecord(entry) && typeof entry.id === 'string' && entry.id !== '' ? `story.${field}["${entry.id}"]` : start;
+  });
+}
+
+/** Builds a schema-2 project around the model's answer and validates it. `frame`: the output (16:9 when omitted). */
+export function assembleFreeProject(answer: unknown, segments: readonly FreeSegment[], id: string, options: { frame?: Frame } = {}): FreeAssembly {
   const faults = answerShapeFaults(answer);
   if (faults.length > 0 || !isRecord(answer)) return { ok: false, faults };
   const scenes = (answer.scenes as unknown[]).filter(isRecord);
+  const { aspectRatio, designWidth, designHeight } = options.frame ?? DEMO_FRAME;
   const icons = isRecord(answer.icons) && Object.keys(answer.icons).length > 0 ? { assets: { icons: answer.icons } } : {};
   try {
     const project = parseProject({
       schemaVersion: 2,
-      frame: { aspectRatio: '16:9', designWidth: 1920, designHeight: 1080 },
+      frame: { aspectRatio, designWidth, designHeight },
       ...(isRecord(answer.palette) ? { theme: { palette: answer.palette } } : {}),
       ...icons,
       speech: { segments: segments.map(({ id: segmentId, text }) => ({ id: segmentId, text })) },
@@ -58,7 +71,7 @@ export function assembleFreeProject(answer: unknown, segments: readonly FreeSegm
     });
     return { ok: true, project };
   } catch (error) {
-    if (error instanceof ProjectValidationError) return { ok: false, faults: error.issues.slice(0, 30).map((issue) => `Invalid project: ${issue}`) };
+    if (error instanceof ProjectValidationError) return { ok: false, faults: error.issues.slice(0, 30).map((issue) => `Invalid project: ${issueById(issue, answer)}`) };
     return { ok: false, faults: ['The answer could not be read as a project.'] };
   }
 }
@@ -70,6 +83,8 @@ export interface FreeSceneOptions {
   palette?: Readonly<Json>;
   /** The answer's own icons, for `assets.icons`. */
   icons?: Readonly<Json>;
+  /** The output of the project (16:9 when omitted). */
+  frame?: Frame;
 }
 
 export interface FreeSceneAssembly {
@@ -82,7 +97,7 @@ export interface FreeSceneAssembly {
 export function assembleFreeScene(written: Json, segments: readonly FreeSegment[], id: string, options: FreeSceneOptions = {}): FreeSceneAssembly {
   // Templates written for the whole answer are known in every scene; a scene's own win.
   const templates = { ...(options.templates ?? {}), ...(isRecord(written.templates) ? written.templates : {}) };
-  const { scene, faults, choreographed = [], compact = {}, panels = [], room = {} } = expandFreeScene({ ...written, templates });
+  const { scene, faults, choreographed = [], compact = {}, panels = [], units = {}, room = {} } = expandFreeScene({ ...written, templates }, { frame: options.frame });
   if (faults.length > 0) return { project: null, faults };
   const piece = {
     elements: scene.elements,
@@ -92,7 +107,7 @@ export function assembleFreeScene(written: Json, segments: readonly FreeSegment[
     ...(options.palette ? { palette: options.palette } : {}),
     ...(options.icons ? { icons: options.icons } : {}),
   };
-  const assembled = assembleFreeProject(piece, segments, id);
+  const assembled = assembleFreeProject(piece, segments, id, { frame: options.frame });
   if (!assembled.ok) return { project: null, faults: assembled.faults };
-  return { project: assembled.project, faults: freeFaults(assembled.project, segments, new Set(choreographed), compactPanels(compact), undefined, undefined, new Set(panels), panelRooms(room)) };
+  return { project: assembled.project, faults: freeFaults(assembled.project, segments, new Set(choreographed), compactPanels(compact), undefined, undefined, new Set(panels), panelRooms(room), new Map(Object.entries(units))) };
 }

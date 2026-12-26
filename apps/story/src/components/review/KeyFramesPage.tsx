@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { StillLightbox } from '../lab/gallery/StillLightbox';
+import { isPanelKey } from '../panel-keys';
 import { FRAME_FAMILIES, markKey } from '@/lib/key-frame-types';
 import type { FrameFamily, FrameMark, FrameMarksFile, FrameVerdict, KeyFrame, KeyFrameList } from '@/lib/key-frame-types';
 import { FrameCard } from './FrameCard';
@@ -101,7 +102,7 @@ export function KeyFramesPage() {
   };
 
   const onKey = (event: KeyboardEvent) => {
-    if (largeId !== null || isTyping(event.target) || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (isPanelKey(event) || largeId !== null || isTyping(event.target) || event.ctrlKey || event.metaKey || event.altKey) return;
     const frame = allFrames.find((item) => item.id === selectedId);
     const moves: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: columns(), ArrowUp: -columns() };
     if (event.key in moves) {
@@ -144,18 +145,15 @@ export function KeyFramesPage() {
     setUnmarkedOnly(false);
   };
 
-  if (loadError) return <main className="p-8 text-sm text-red-700">{loadError}</main>;
-  if (!list) return <main className="p-8 text-sm text-slate-600">Loading…</main>;
+  if (loadError) return <div className="p-8 text-sm text-red-700">{loadError}</div>;
+  if (!list) return <div className="p-8 text-sm text-slate-600">Loading…</div>;
 
   const large = allFrames.find((frame) => frame.id === largeId) ?? null;
   const largeLabel = large ? `${sources.get(large.sourceKey)?.label ?? large.sourceKey} · ${large.title}` : '';
   return (
-    <main ref={gridRoot} className="mx-auto flex max-w-[1800px] flex-col gap-4 p-6">
+    <div ref={gridRoot} className="mx-auto flex w-full max-w-[1800px] flex-col gap-4 p-6">
       <header className="flex flex-wrap items-baseline gap-4">
-        <h1 className="text-xl font-semibold">Key frames</h1>
         <p data-testid="frame-count" className="text-sm text-slate-600">{`${visible.length} of ${allFrames.length} frames`}</p>
-        <Link href="/" className="text-sm text-slate-600 underline">← Player</Link>
-        <Link href="/lab/gallery" className="text-sm text-slate-600 underline">Pattern gallery</Link>
       </header>
       <p className="text-xs text-slate-500">{HELP}</p>
       {list.problems.length > 0 ? (
@@ -199,6 +197,6 @@ export function KeyFramesPage() {
         </section>
       ))}
       {large ? <LargeFrame frame={large} label={largeLabel} onClose={() => setLargeId(null)} /> : null}
-    </main>
+    </div>
   );
 }

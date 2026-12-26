@@ -189,3 +189,20 @@ describe('motionOnly', () => {
     });
   });
 });
+
+describe('motionOnly with a stay on key snapshots', () => {
+  it('adds it to every key snapshot and to no interim one, without captions', () => {
+    const story = project([picture('a'), picture('way'), picture('end')], [[['a', 5], ['way', 5], ['end', 5]]]);
+    const snapshots = story.story.snapshots.map((snapshot) => (snapshot.id === 'way' ? { ...snapshot, kind: 'interim' as const } : snapshot));
+    const played = motionOnly({ ...story, story: { ...story.story, snapshots } }, { keyStaySeconds: 2 });
+    [MOTION_REST_SECONDS + 2, MOTION_REST_SECONDS, MOTION_REST_SECONDS + 2].forEach((seconds, index) => expect(holdSeconds(played)[index]).toBeCloseTo(seconds));
+    expect(captionAt(played, holds(played)[0].startSeconds + 1)).toBeNull();
+  });
+
+  it('does not slow down a typed text or a count', () => {
+    const story = project([typingPicture('typed'), countingPicture], [[['typed', 3], ['count', 5]]]);
+    const [short, long] = [motionOnly(story), motionOnly(story, { keyStaySeconds: 2 })];
+    expect(elementOf(long, 0, 1, 'text')).toEqual(elementOf(short, 0, 1, 'text'));
+    expect(elementOf(long, 1, 0.5, 'figure')).toEqual(elementOf(short, 1, 0.5, 'figure'));
+  });
+});

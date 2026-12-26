@@ -3,7 +3,7 @@ import path from 'node:path';
 import { scenePlan, splitSegments } from '@visual-flow/story-core';
 import { describe, expect, it } from 'vitest';
 import { SCENE_ID, type StoryboardScene } from '@/lib/storyboard-doc';
-import { newSceneId, sceneStats, scenesFromScript, scenesToScript, storyboardPlan, storyboardTotals } from '@/lib/storyboard-scenes';
+import { firstSpokenLine, newSceneId, sceneProblems, sceneStats, scenesFromScript, scenesToScript, storyboardPlan, storyboardTotals } from '@/lib/storyboard-scenes';
 
 const STORY_ROOT = path.resolve(__dirname, '../../..');
 /** The plain narrations kept in git (not the files the lab writes beside them). */
@@ -111,9 +111,42 @@ describe('scenes and the script text', () => {
   });
 });
 
+describe('the problems of one scene', () => {
+  it('names a # line and a > line of the speech', () => {
+    const problems = sceneProblems(scene('scene-1', 'T', '', 'Fine.\n# not a heading\n> quoted'), 0);
+    expect(problems.join(' ')).toContain('"# not a heading"');
+    expect(problems.join(' ')).toContain('"> quoted"');
+  });
+
+  it('calls a scene without a title by its place', () => {
+    expect(sceneProblems(scene('scene-1', ' ', '', 'Fine.\n> quoted'), 2)[0]).toContain('"Scene 3"');
+  });
+
+  it('says nothing about a scene without words or without such lines', () => {
+    expect(sceneProblems(scene('scene-1', 'T', 'A chart.', ' \n'), 0)).toEqual([]);
+    expect(sceneProblems(scene('scene-1', 'T', '', 'Fine.'), 0)).toEqual([]);
+  });
+
+  it('gives together what the plan says, also for two scenes with the same title', () => {
+    const scenes = [scene('scene-1', 'Same', '', 'One.\n> a'), scene('scene-2', '', '', 'Fine.'), scene('scene-3', 'Same', '', 'Two.\n> b\nMore.\n> c'), scene('scene-4', '', '', 'Three.\n> d')];
+    const plan = storyboardPlan(scenes).problems;
+    expect(plan).toHaveLength(4);
+    expect(scenes.flatMap((item, index) => sceneProblems(item, index))).toEqual(plan);
+  });
+});
+
 describe('scene statistics', () => {
   it('counts nothing for no speech', () => {
     expect(sceneStats(scene('scene-1', 'T', '', ''))).toEqual({ words: 0, seconds: 0, segments: [] });
+  });
+
+  it('has a first spoken line exactly when the scene has segments', () => {
+    const first: [string, string][] = [['', ''], [' \n', ''], ['# Risks\n> Two boxes', ''], ['> A van\r\n\r\n It travels. Fast.\nOn.', 'It travels. Fast.'], ['One.\u2028# Two', 'One.']];
+    for (const [speech, line] of first) {
+      const item = scene('scene-1', 'T', '', speech);
+      expect(firstSpokenLine(item)).toBe(line);
+      expect(sceneStats(item).segments.length > 0).toBe(line !== '');
+    }
   });
 
   it('gives 60 seconds for 150 words and the engine segments', () => {
@@ -124,11 +157,9 @@ describe('scene statistics', () => {
     expect(sceneStats(scene('scene-1', 'T', '', speech)).segments).toEqual(texts(speech));
   });
 
-  it('sums the scenes and flags more than 360 words', () => {
-    const at360 = [scene('scene-1', 'A', '', words(200)), scene('scene-2', 'B', '', words(160))];
-    expect(storyboardTotals(at360)).toMatchObject({ scenes: 2, words: 360, isOverVoiceLimit: false });
-    const over = [scene('scene-1', 'A', '', words(200)), scene('scene-2', 'B', '', words(161))];
-    expect(storyboardTotals(over)).toMatchObject({ words: 361, isOverVoiceLimit: true });
-    expect(storyboardPlan(over).segments).toEqual(over.flatMap((item) => sceneStats(item).segments));
+  it('sums the scenes', () => {
+    const scenes = [scene('scene-1', 'A', '', words(200)), scene('scene-2', 'B', '', words(161))];
+    expect(storyboardTotals(scenes)).toEqual({ scenes: 2, words: 361, seconds: 144.4 });
+    expect(storyboardPlan(scenes).segments).toEqual(scenes.flatMap((item) => sceneStats(item).segments));
   });
 });

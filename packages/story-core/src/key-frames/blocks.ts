@@ -1,7 +1,8 @@
 import { isVersionOf } from '../areas/texts';
 import { insideOf } from '../nesting';
 import type { Element, Project } from '../types';
-import { keyVisualSchema, SEEN_OPACITY, type KeyVisual } from './types';
+import { isSeenIn } from './seen';
+import { keyVisualSchema, type KeyVisual } from './types';
 
 export { insideOf } from '../nesting';
 
@@ -93,9 +94,9 @@ interface Context {
   written: Map<string, Json>;
 }
 
-/** Rule 1: the snapshot of every beat, scenes in order, each once, only those of the project. */
+/** Rule 1: the key snapshot of every beat, scenes in order, each once, only those of the project; a step of a reveal is no key frame. */
 function keyFrameIds(project: Project): string[] {
-  const known = new Set(project.story.snapshots.map((snapshot) => snapshot.id));
+  const known = new Set(project.story.snapshots.filter((snapshot) => snapshot.kind !== 'interim').map((snapshot) => snapshot.id));
   const ids = project.story.sceneIds.flatMap((sceneId) => (project.story.scenes[sceneId]?.beats ?? []).map((beat) => beat.snapshotId));
   return [...new Set(ids)].filter((id) => known.has(id));
 }
@@ -127,14 +128,13 @@ function framesOf(context: Context, ids: ReadonlySet<string>): string[] {
   return context.frameIds.filter((frameId) => {
     const snapshot = context.project.story.snapshots.find((one) => one.id === frameId);
     if (snapshot === undefined) return false;
-    return Object.entries(snapshot.states).some(([stateId, state]) => state.opacity > SEEN_OPACITY && (ids.has(stateId) || list.some((id) => isVersionOf(stateId, id))));
+    return Object.keys(snapshot.states).some((stateId) => isSeenIn(snapshot, stateId) && (ids.has(stateId) || list.some((id) => isVersionOf(stateId, id))));
   });
 }
 
 /** Whether the element's own state (not a version) is seen in that key frame. */
 function isOwnSeen(context: Context, elementId: string, frameId: string): boolean {
-  const state = context.project.story.snapshots.find((one) => one.id === frameId)?.states[elementId];
-  return state !== undefined && state.opacity > SEEN_OPACITY;
+  return isSeenIn(context.project.story.snapshots.find((one) => one.id === frameId), elementId);
 }
 
 /** Rule 5: the template an element is a copy of, or null. */
@@ -163,13 +163,19 @@ function reachOf(context: Context, elementIds: ReadonlySet<string>): { reaches: 
   return { reaches: framesOf(context, all), reachElementIds: context.elements.filter((element) => all.has(element.id)).map((element) => element.id) };
 }
 
+/** Words as a name: on one line, cut at 60 characters with "…". */
+export function shortWords(words: string): string {
+  const line = words.trim().replace(/\s+/g, ' ');
+  return line.length > NAME_LIMIT ? `${line.slice(0, NAME_LIMIT - 1)}…` : line;
+}
+
 /** The name of an element block (rule 10). */
 function elementName(context: Context, element: Element): string {
   const visual = context.visuals.find((one) => one.elementId === element.id);
   if (visual !== undefined) return visual.name;
   if (element.content.kind === 'text') {
-    const words = element.content.text.trim();
-    if (words !== '') return words.length > NAME_LIMIT ? `${words.slice(0, NAME_LIMIT - 1)}…` : words;
+    const words = shortWords(element.content.text);
+    if (words !== '') return words;
   }
   return element.id;
 }

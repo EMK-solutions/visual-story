@@ -1,0 +1,1 @@
+- **The hint into the new layout says what your elements do** (`move`, `build`, `count`, `morph`, `replace`), never `zoom-in`, `zoom-out` or `pan`. A title that gets new words with `texts` does not count as kept: leave it out of `keeps`.

@@ -25,13 +25,14 @@ export interface KeyFramesAssembly {
  * `stills` here, and a panel without a `type` is `generic`. A project with faults is returned, as `assembleFreeStory` does; no project when the answer cannot be assembled.
  */
 export function assembleKeyFrames(answer: unknown, segments: readonly FreeSegment[], id: string, options: Omit<FreeStoryOptions, 'faults' | 'requirePanelTypes'> = {}): KeyFramesAssembly {
+  const capped = (found: string[]): string[] => (options.isUncapped === true ? found : capFaults(found));
   const read = readKeyFramesAnswer(answer);
   if (read.v3 === null || !read.canAssemble) return { project: null, sheet: null, faults: read.faults };
   // The storyboard studio's guide does not teach panel types yet (TM P8.7, lead decision): a missing type is `generic`.
   const assembled = assembleFreeStory(read.v3, segments, id, { ...options, faults: 'stills', requirePanelTypes: false });
-  if (assembled.project === null) return { project: null, sheet: null, faults: capFaults([...read.faults, ...assembled.faults]) };
+  if (assembled.project === null) return { project: null, sheet: null, faults: capped([...read.faults, ...assembled.faults]) };
   // Every coloured element gets a tone, so its colour never depends on its position in the element list.
   const project = withRoughTiming(withElementTones(assembled.project), read);
-  const faults = capFaults([...read.faults, ...assembled.faults, ...keyFrameFaults(project, read)]);
+  const faults = capped([...read.faults, ...assembled.faults, ...keyFrameFaults(project, read)]);
   return { project, sheet: keyFramesSheet(project, read), faults };
 }

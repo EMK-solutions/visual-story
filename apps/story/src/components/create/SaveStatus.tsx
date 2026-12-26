@@ -25,7 +25,7 @@ export function SaveStatus({ save, onRetry }: SaveStatusProps) {
 function statusText(save: SaveState): string {
   switch (save.kind) {
     case 'saved':
-      return 'All changes saved';
+      return 'Saved';
     case 'waiting':
     case 'saving':
       return 'Saving…';

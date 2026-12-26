@@ -88,13 +88,13 @@ function idLengthFaults(answer: Json): Faults {
   return { faults, stops: faults.length > 0 };
 }
 
-interface ShownBeat {
+export interface ShownBeat {
   id: string;
   snapshotId: string;
 }
 
 /** The beats of the answer that name a snapshot, scene by scene. */
-function shownBeats(answer: Json): ShownBeat[] {
+export function shownBeats(answer: Json): ShownBeat[] {
   return listOf(answer.scenes)
     .filter(isRecord)
     .flatMap((scene) => listOf(scene.beats).filter(isRecord))
@@ -124,10 +124,13 @@ function beatFaults(beats: readonly ShownBeat[], frameIds: readonly string[]): F
   return { faults, stops: faults.length > 0 };
 }
 
+/** How a fault names a key visual entry: by its id, or by its place in the list when it has none. */
+const keyVisualName = (entry: unknown, index: number): string => (isRecord(entry) && typeof entry.id === 'string' && entry.id !== '' ? `"${entry.id}"` : String(index + 1));
+
 /** One key visual entry: its fault, or the entry when it reads and is new. */
 function keyVisualEntry(entry: unknown, index: number, kept: readonly KeyVisual[], elementIds: ReadonlySet<string>): KeyVisual | string {
   const parsed = keyVisualSchema.safeParse(entry);
-  if (!parsed.success) return `Key visual ${index + 1}: ${issueText(parsed.error.issues[0])}`;
+  if (!parsed.success) return `Key visual ${keyVisualName(entry, index)}: ${issueText(parsed.error.issues[0])}`;
   const visual = parsed.data;
   if (kept.some((other) => other.id === visual.id)) return `Key visual "${visual.id}" is named twice.`;
   const same = kept.find((other) => other.elementId === visual.elementId);
@@ -138,11 +141,14 @@ function keyVisualEntry(entry: unknown, index: number, kept: readonly KeyVisual[
   return visual;
 }
 
-function readKeyVisuals(answer: Json, frameCount: number): { keyVisuals: KeyVisual[]; faults: string[] } {
+export const NO_KEY_VISUAL = 'Name at least one key visual: an element that recurs across the key frames.';
+
+/** `drawnCount`: the key frames that are not filled by the speaker. */
+function readKeyVisuals(answer: Json, drawnCount: number): { keyVisuals: KeyVisual[]; faults: string[] } {
   const list = answer.keyVisuals;
   if (!Array.isArray(list)) return { keyVisuals: [], faults: ['The answer has no "keyVisuals" list: name the elements that recur across key frames.'] };
   const faults: string[] = [];
-  if (list.length === 0 && frameCount >= 2) faults.push('Name at least one key visual: an element that recurs across the key frames.');
+  if (list.length === 0 && drawnCount >= 2) faults.push(NO_KEY_VISUAL);
   if (list.length > KEY_FRAME_LIMITS.keyVisuals) faults.push(`At most ${KEY_FRAME_LIMITS.keyVisuals} key visuals.`);
   const elementIds = new Set(
     listOf(answer.elements)
@@ -158,6 +164,9 @@ function readKeyVisuals(answer: Json, frameCount: number): { keyVisuals: KeyVisu
   });
   return { keyVisuals, faults };
 }
+
+/** Whether the speaker fills a frame (`staging/write.ts` wrote it): nothing on it is seen, so nothing can recur there. */
+const isSpeakerFrame = ({ staging }: Json): boolean => isRecord(staging) && staging.kind === 'speaker';
 
 const isHintMove = (value: unknown): value is HintMove => typeof value === 'string' && (HINT_MOVES as readonly string[]).includes(value);
 
@@ -231,7 +240,7 @@ export function readKeyFramesAnswer(answer: unknown): KeyFramesRead {
   const ids = idLengthFaults(answer);
   const snapshotRead = snapshotFaults(snapshots);
   const beats = beatFaults(shownBeats(answer), frameIds);
-  const visuals = readKeyVisuals(answer, frameIds.length);
+  const visuals = readKeyVisuals(answer, frames.filter((frame) => !isSpeakerFrame(frame)).length);
   const { hints, faults: hintFaults } = readHints(frames);
   return {
     v3: v3Of(answer, frameIds, hints),

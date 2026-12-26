@@ -1,5 +1,6 @@
 import type { ElementState } from '../types';
-import { areaMoveTiming, backdropSwapTiming, lineTiming, staggeredLineTiming, textSwapTiming } from '../areas/move-timing';
+import { viaStops } from '../areas/anchor-fields';
+import { areaMoveTiming, backdropSwapTiming, lineTiming, staggerAfterLeaving, staggeredLineTiming, textSwapTiming } from '../areas/move-timing';
 import type { ResolvedPicture } from '../areas/picture';
 import { walkthroughTiming } from '../areas/walkthrough';
 import type { RevealSpec } from './reveal';
@@ -24,6 +25,7 @@ const hasAreas = (one: ExpandedSnapshot | undefined): boolean => one !== undefin
 /**
  * The moves into pictures with the timing their helpers give, and the moves with a `stagger`, timed by it
  * (its path too); what the model wrote for an element wins. Also the snapshots whose move a helper timed.
+ * `isInStep(fromId, toId)`: the place the animation has changes its size between the two pictures, so what stays moves with it.
  */
 export function timedTransitions(
   transitions: Json[],
@@ -32,6 +34,7 @@ export function timedTransitions(
   known: ReadonlySet<string>,
   baseOf: (id: string) => string | undefined = () => undefined,
   parentOf: (id: string) => string | undefined = () => undefined,
+  isInStep: (fromId: string, toId: string) => boolean = () => false,
 ): { transitions: Json[]; staggered: string[]; faults: string[] } {
   const faults: string[] = [];
   const staggered: string[] = [];
@@ -51,16 +54,23 @@ export function timedTransitions(
     const own = isRecord(transition.timing) ? transition.timing : {};
     const helped = into && hasHelpers(into.helpers) ? helperTiming(into.helpers, before, after) : {};
     const path = spec ? (spec.path ?? (typeof transition.path === 'string' ? transition.path : 'arc')) : transition.path;
-    const swapped = derived ? backdropSwapTiming(from?.picture?.drawn.backdrops ?? {}, into?.picture?.drawn.backdrops ?? {}) : {};
+    const grounds = { before: from?.picture?.drawn.backdrops ?? {}, after: into?.picture?.drawn.backdrops ?? {} };
+    const swapped = derived ? backdropSwapTiming(grounds.before, grounds.after) : {};
     const lines = { ...(from?.picture?.drawn.lines ?? {}), ...(into?.picture?.drawn.lines ?? {}) };
     const lined = derived ? lineTiming(before, after, Object.keys(lines)) : {};
     // F10: the title morph crossfades in place between two pictures with areas, with or without a stagger.
     const texts = hasAreas(from) && hasAreas(into) ? textSwapTiming(before, after, baseOf) : {};
     const walked = walkthrough.length > 0 ? walkthroughTiming(walkthrough, before, after, parentOf) : {};
-    const staggerWindows = spec ? staggerTiming(spec, before, after) : {};
+    // The windows hold in the last leg of a move with a `via`.
+    const lastStart = viaStops(transition.via).pop() ?? String(transition.fromSnapshotId);
+    const inStep = isInStep(lastStart, String(transition.toSnapshotId));
+    const groupWindows = spec ? staggerTiming(spec, before, after) : {};
+    const skipped = new Set([...Object.keys(lines), ...Object.keys(texts), ...Object.keys(helped), ...Object.keys(own)]);
+    const staggerWindows = spec && inStep && hasAreas(from) && hasAreas(into) ? staggerAfterLeaving(groupWindows, { before, after, named: new Set(spec.groups.flat()), skipped, grounds, parentOf }) : groupWindows;
     // Nit 2 of the P5 review: a stagger does not name the lines; each draws with the later of its two ends.
     const staggeredLines = spec ? staggeredLineTiming(before, after, lines, staggerWindows) : {};
-    const timing = { ...(derived ? { ...areaMoveTiming(before, after), ...swapped, ...lined } : {}), ...texts, ...helped, ...walked, ...staggerWindows, ...staggeredLines, ...own };
+    const moved = derived ? areaMoveTiming(before, after, { isInStep: inStep }) : {};
+    const timing = { ...(derived ? { ...moved, ...swapped, ...lined } : {}), ...texts, ...helped, ...walked, ...staggerWindows, ...staggeredLines, ...own };
     return { ...transition, timing, ...(path !== undefined ? { path } : {}) };
   });
   return { transitions: timed, staggered, faults };

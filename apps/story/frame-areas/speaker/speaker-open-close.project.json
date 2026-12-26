@@ -1,0 +1,2534 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "speaker-open-close",
+    "elements": [
+      {
+        "id": "shop-1--slot-1",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "shop-1--slot-2",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "shop-1--slot-3",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "shop-1--slot-4",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "shop-1--slot-5",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "shop-1--slot-6",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "shop-1--slot-7",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "shop-1--slot-8",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "shop-1--slot-9",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "shop-1--slot-10",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "shop-1--slot-11",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "shop-1--slot-12",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "shop-1--slot-13",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "shop-1--slot-14",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "shop-1--slot-15",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "shop-1--slot-16",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "shop-1--slot-17",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "shop-1--slot-18",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "shop-1--slot-19",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "shop-1--slot-20",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "title",
+        "content": {
+          "kind": "text",
+          "text": "Power bill",
+          "style": "title",
+          "align": "left"
+        }
+      },
+      {
+        "id": "title--text-2",
+        "content": {
+          "kind": "text",
+          "text": "From 40 shops to 200",
+          "style": "title",
+          "align": "left"
+        }
+      },
+      {
+        "id": "saving",
+        "content": {
+          "kind": "stat",
+          "value": 18,
+          "label": "less than last year",
+          "suffix": " %",
+          "sizedBy": "box"
+        },
+        "tone": "positive",
+        "look": {
+          "surface": "none"
+        }
+      },
+      {
+        "id": "fridges",
+        "content": {
+          "kind": "drawing",
+          "width": 360,
+          "height": 620,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 70,
+                "y": 124,
+                "width": 220,
+                "height": 396,
+                "rx": 18,
+                "fill": "tone:positive"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 70,
+                "y": 490,
+                "width": 220,
+                "height": 30,
+                "fill": "tone:positive"
+              }
+            },
+            {
+              "tag": "line",
+              "attrs": {
+                "x1": 10,
+                "y1": 522,
+                "x2": 350,
+                "y2": 522,
+                "stroke": "tone:light",
+                "opacity": 0.5,
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 180,
+                "y": 100,
+                "fill": "tone:light",
+                "fontSize": 92,
+                "fontWeight": 700,
+                "textAnchor": "middle"
+              },
+              "text": "9"
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 180,
+                "y": 588,
+                "fill": "tone:light",
+                "fontSize": 50,
+                "fontWeight": 600,
+                "textAnchor": "middle"
+              },
+              "text": "Fridge doors"
+            }
+          ]
+        }
+      },
+      {
+        "id": "lights",
+        "content": {
+          "kind": "drawing",
+          "width": 360,
+          "height": 620,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 70,
+                "y": 300,
+                "width": 220,
+                "height": 220,
+                "rx": 18,
+                "fill": "tone:primary"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 70,
+                "y": 490,
+                "width": 220,
+                "height": 30,
+                "fill": "tone:primary"
+              }
+            },
+            {
+              "tag": "line",
+              "attrs": {
+                "x1": 10,
+                "y1": 522,
+                "x2": 350,
+                "y2": 522,
+                "stroke": "tone:light",
+                "opacity": 0.5,
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 180,
+                "y": 276,
+                "fill": "tone:light",
+                "fontSize": 92,
+                "fontWeight": 700,
+                "textAnchor": "middle"
+              },
+              "text": "5"
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 180,
+                "y": 588,
+                "fill": "tone:light",
+                "fontSize": 50,
+                "fontWeight": 600,
+                "textAnchor": "middle"
+              },
+              "text": "LED lights"
+            }
+          ]
+        }
+      },
+      {
+        "id": "heating",
+        "content": {
+          "kind": "drawing",
+          "width": 360,
+          "height": 620,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 70,
+                "y": 344,
+                "width": 220,
+                "height": 176,
+                "rx": 18,
+                "fill": "tone:primary"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 70,
+                "y": 490,
+                "width": 220,
+                "height": 30,
+                "fill": "tone:primary"
+              }
+            },
+            {
+              "tag": "line",
+              "attrs": {
+                "x1": 10,
+                "y1": 522,
+                "x2": 350,
+                "y2": 522,
+                "stroke": "tone:light",
+                "opacity": 0.5,
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 180,
+                "y": 320,
+                "fill": "tone:light",
+                "fontSize": 92,
+                "fontWeight": 700,
+                "textAnchor": "middle"
+              },
+              "text": "4"
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 180,
+                "y": 588,
+                "fill": "tone:light",
+                "fontSize": 50,
+                "fontWeight": 600,
+                "textAnchor": "middle"
+              },
+              "text": "Heating"
+            }
+          ]
+        }
+      },
+      {
+        "id": "shop-1",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:store",
+          "shape": "rounded"
+        },
+        "tone": "accent",
+        "template": {
+          "id": "shop"
+        }
+      },
+      {
+        "id": "shop-2",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:store",
+          "shape": "rounded"
+        },
+        "tone": "accent",
+        "template": {
+          "id": "shop"
+        }
+      },
+      {
+        "id": "shop-3",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:store",
+          "shape": "rounded"
+        },
+        "tone": "accent",
+        "template": {
+          "id": "shop"
+        }
+      },
+      {
+        "id": "shop-4",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:store",
+          "shape": "rounded"
+        },
+        "tone": "accent",
+        "template": {
+          "id": "shop"
+        }
+      },
+      {
+        "id": "shop-5",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:store",
+          "shape": "rounded"
+        },
+        "tone": "accent",
+        "template": {
+          "id": "shop"
+        }
+      },
+      {
+        "id": "shop-6",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:store",
+          "shape": "rounded"
+        },
+        "tone": "accent",
+        "template": {
+          "id": "shop"
+        }
+      },
+      {
+        "id": "shop-7",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:store",
+          "shape": "rounded"
+        },
+        "tone": "accent",
+        "template": {
+          "id": "shop"
+        }
+      },
+      {
+        "id": "shop-8",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:store",
+          "shape": "rounded"
+        },
+        "tone": "accent",
+        "template": {
+          "id": "shop"
+        }
+      },
+      {
+        "id": "shop-9",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:store",
+          "shape": "rounded"
+        },
+        "tone": "accent",
+        "template": {
+          "id": "shop"
+        }
+      },
+      {
+        "id": "shop-10",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:store",
+          "shape": "rounded"
+        },
+        "tone": "accent",
+        "template": {
+          "id": "shop"
+        }
+      },
+      {
+        "id": "shop-11",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:store",
+          "shape": "rounded"
+        },
+        "tone": "accent",
+        "template": {
+          "id": "shop"
+        }
+      },
+      {
+        "id": "shop-12",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:store",
+          "shape": "rounded"
+        },
+        "tone": "accent",
+        "template": {
+          "id": "shop"
+        }
+      },
+      {
+        "id": "shop-13",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:store",
+          "shape": "rounded"
+        },
+        "tone": "accent",
+        "template": {
+          "id": "shop"
+        }
+      },
+      {
+        "id": "shop-14",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:store",
+          "shape": "rounded"
+        },
+        "tone": "accent",
+        "template": {
+          "id": "shop"
+        }
+      },
+      {
+        "id": "shop-15",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:store",
+          "shape": "rounded"
+        },
+        "tone": "accent",
+        "template": {
+          "id": "shop"
+        }
+      },
+      {
+        "id": "shop-16",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:store",
+          "shape": "rounded"
+        },
+        "tone": "accent",
+        "template": {
+          "id": "shop"
+        }
+      },
+      {
+        "id": "shop-17",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:store",
+          "shape": "rounded"
+        },
+        "tone": "accent",
+        "template": {
+          "id": "shop"
+        }
+      },
+      {
+        "id": "shop-18",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:store",
+          "shape": "rounded"
+        },
+        "tone": "accent",
+        "template": {
+          "id": "shop"
+        }
+      },
+      {
+        "id": "shop-19",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:store",
+          "shape": "rounded"
+        },
+        "tone": "accent",
+        "template": {
+          "id": "shop"
+        }
+      },
+      {
+        "id": "shop-20",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:store",
+          "shape": "rounded"
+        },
+        "tone": "accent",
+        "template": {
+          "id": "shop"
+        }
+      },
+      {
+        "id": "key",
+        "content": {
+          "kind": "text",
+          "text": "One mark = ten shops",
+          "style": "caption",
+          "align": "left"
+        }
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "p1",
+        "title": "Good morning",
+        "kind": "key",
+        "states": {
+          "saving": {
+            "x": 80,
+            "y": 299.1463414634146,
+            "width": 1184,
+            "height": 631.7073170731708,
+            "opacity": 1,
+            "value": 0
+          },
+          "title": {
+            "x": 80,
+            "y": 80,
+            "width": 1184,
+            "height": 110,
+            "opacity": 1
+          }
+        },
+        "staging": {
+          "kind": "speaker"
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1184,
+              "height": 110
+            },
+            "ids": [
+              "title"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 1184,
+              "height": 770
+            },
+            "ids": [
+              "saving"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2",
+        "title": "Eighteen percent less",
+        "kind": "key",
+        "states": {
+          "saving": {
+            "x": 80,
+            "y": 299.1463414634146,
+            "width": 1184,
+            "height": 631.7073170731708,
+            "opacity": 1,
+            "value": 18,
+            "counting": true
+          },
+          "title": {
+            "x": 80,
+            "y": 80,
+            "width": 1184,
+            "height": 110,
+            "opacity": 1
+          }
+        },
+        "staging": {
+          "kind": "beside",
+          "side": "right",
+          "share": 70
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1184,
+              "height": 110
+            },
+            "ids": [
+              "title"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 1184,
+              "height": 770
+            },
+            "ids": [
+              "saving"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3--step-1",
+        "title": "What saved the most (1/3)",
+        "kind": "interim",
+        "states": {
+          "saving": {
+            "x": 80,
+            "y": 477.3475609756098,
+            "width": 516,
+            "height": 275.3048780487805,
+            "opacity": 1,
+            "value": 18
+          },
+          "title": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "fridges": {
+            "x": 636,
+            "y": 292.3703703703704,
+            "width": 374.6666666666667,
+            "height": 645.2592592592592,
+            "opacity": 1
+          },
+          "lights": {
+            "x": 1050.6666666666667,
+            "y": 518.2111111111111,
+            "width": 374.6666666666667,
+            "height": 645.2592592592592,
+            "opacity": 0
+          },
+          "heating": {
+            "x": 1465.3333333333335,
+            "y": 518.2111111111111,
+            "width": 374.6666666666667,
+            "height": 645.2592592592592,
+            "opacity": 0
+          }
+        },
+        "staging": {
+          "kind": "content"
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title"
+            ]
+          },
+          {
+            "name": "total",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 516,
+              "height": 770
+            },
+            "ids": [
+              "saving"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 636,
+              "y": 230,
+              "width": 1204,
+              "height": 770
+            },
+            "ids": [
+              "fridges",
+              "lights",
+              "heating"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3--step-2",
+        "title": "What saved the most (2/3)",
+        "kind": "interim",
+        "states": {
+          "saving": {
+            "x": 80,
+            "y": 477.3475609756098,
+            "width": 516,
+            "height": 275.3048780487805,
+            "opacity": 1,
+            "value": 18
+          },
+          "title": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "fridges": {
+            "x": 636,
+            "y": 292.3703703703704,
+            "width": 374.6666666666667,
+            "height": 645.2592592592592,
+            "opacity": 1
+          },
+          "lights": {
+            "x": 1050.6666666666667,
+            "y": 292.3703703703704,
+            "width": 374.6666666666667,
+            "height": 645.2592592592592,
+            "opacity": 1
+          },
+          "heating": {
+            "x": 1465.3333333333335,
+            "y": 518.2111111111111,
+            "width": 374.6666666666667,
+            "height": 645.2592592592592,
+            "opacity": 0
+          }
+        },
+        "staging": {
+          "kind": "content"
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title"
+            ]
+          },
+          {
+            "name": "total",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 516,
+              "height": 770
+            },
+            "ids": [
+              "saving"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 636,
+              "y": 230,
+              "width": 1204,
+              "height": 770
+            },
+            "ids": [
+              "fridges",
+              "lights",
+              "heating"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3",
+        "title": "What saved the most",
+        "kind": "key",
+        "states": {
+          "saving": {
+            "x": 80,
+            "y": 477.3475609756098,
+            "width": 516,
+            "height": 275.3048780487805,
+            "opacity": 1,
+            "value": 18
+          },
+          "title": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "fridges": {
+            "x": 636,
+            "y": 292.3703703703704,
+            "width": 374.6666666666667,
+            "height": 645.2592592592592,
+            "opacity": 1
+          },
+          "lights": {
+            "x": 1050.6666666666667,
+            "y": 292.3703703703704,
+            "width": 374.6666666666667,
+            "height": 645.2592592592592,
+            "opacity": 1
+          },
+          "heating": {
+            "x": 1465.3333333333335,
+            "y": 292.3703703703704,
+            "width": 374.6666666666667,
+            "height": 645.2592592592592,
+            "opacity": 1
+          }
+        },
+        "staging": {
+          "kind": "content"
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title"
+            ]
+          },
+          {
+            "name": "total",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 516,
+              "height": 770
+            },
+            "ids": [
+              "saving"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 636,
+              "y": 230,
+              "width": 1204,
+              "height": 770
+            },
+            "ids": [
+              "fridges",
+              "lights",
+              "heating"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p4",
+        "title": "Forty shops",
+        "kind": "key",
+        "states": {
+          "title--text-2": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "key": {
+            "x": 80,
+            "y": 783.4,
+            "width": 1760,
+            "height": 64,
+            "opacity": 1
+          },
+          "shop-1--slot-1": {
+            "x": 80,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1": {
+            "x": 80,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-2": {
+            "x": 258.4,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-2": {
+            "x": 258.4,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-3": {
+            "x": 436.8,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-3": {
+            "x": 436.8,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-4": {
+            "x": 615.2,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-4": {
+            "x": 615.2,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-5": {
+            "x": 793.6,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-5": {
+            "x": 839.9200000000001,
+            "y": 438.32,
+            "width": 61.760000000000005,
+            "height": 61.760000000000005,
+            "opacity": 0
+          },
+          "shop-1--slot-6": {
+            "x": 972,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-6": {
+            "x": 1018.32,
+            "y": 438.32,
+            "width": 61.760000000000005,
+            "height": 61.760000000000005,
+            "opacity": 0
+          },
+          "shop-1--slot-7": {
+            "x": 1150.4,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-7": {
+            "x": 1196.72,
+            "y": 438.32,
+            "width": 61.760000000000005,
+            "height": 61.760000000000005,
+            "opacity": 0
+          },
+          "shop-1--slot-8": {
+            "x": 1328.8,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-8": {
+            "x": 1375.12,
+            "y": 438.32,
+            "width": 61.760000000000005,
+            "height": 61.760000000000005,
+            "opacity": 0
+          },
+          "shop-1--slot-9": {
+            "x": 1507.2,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-9": {
+            "x": 1553.52,
+            "y": 438.32,
+            "width": 61.760000000000005,
+            "height": 61.760000000000005,
+            "opacity": 0
+          },
+          "shop-1--slot-10": {
+            "x": 1685.6000000000001,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-10": {
+            "x": 1731.92,
+            "y": 438.32,
+            "width": 61.760000000000005,
+            "height": 61.760000000000005,
+            "opacity": 0
+          },
+          "shop-1--slot-11": {
+            "x": 80,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-11": {
+            "x": 126.32,
+            "y": 617.52,
+            "width": 61.760000000000005,
+            "height": 61.760000000000005,
+            "opacity": 0
+          },
+          "shop-1--slot-12": {
+            "x": 258.4,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-12": {
+            "x": 304.71999999999997,
+            "y": 617.52,
+            "width": 61.760000000000005,
+            "height": 61.760000000000005,
+            "opacity": 0
+          },
+          "shop-1--slot-13": {
+            "x": 436.8,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-13": {
+            "x": 483.12,
+            "y": 617.52,
+            "width": 61.760000000000005,
+            "height": 61.760000000000005,
+            "opacity": 0
+          },
+          "shop-1--slot-14": {
+            "x": 615.2,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-14": {
+            "x": 661.5200000000001,
+            "y": 617.52,
+            "width": 61.760000000000005,
+            "height": 61.760000000000005,
+            "opacity": 0
+          },
+          "shop-1--slot-15": {
+            "x": 793.6,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-15": {
+            "x": 839.9200000000001,
+            "y": 617.52,
+            "width": 61.760000000000005,
+            "height": 61.760000000000005,
+            "opacity": 0
+          },
+          "shop-1--slot-16": {
+            "x": 972,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-16": {
+            "x": 1018.32,
+            "y": 617.52,
+            "width": 61.760000000000005,
+            "height": 61.760000000000005,
+            "opacity": 0
+          },
+          "shop-1--slot-17": {
+            "x": 1150.4,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-17": {
+            "x": 1196.72,
+            "y": 617.52,
+            "width": 61.760000000000005,
+            "height": 61.760000000000005,
+            "opacity": 0
+          },
+          "shop-1--slot-18": {
+            "x": 1328.8,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-18": {
+            "x": 1375.12,
+            "y": 617.52,
+            "width": 61.760000000000005,
+            "height": 61.760000000000005,
+            "opacity": 0
+          },
+          "shop-1--slot-19": {
+            "x": 1507.2,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-19": {
+            "x": 1553.52,
+            "y": 617.52,
+            "width": 61.760000000000005,
+            "height": 61.760000000000005,
+            "opacity": 0
+          },
+          "shop-1--slot-20": {
+            "x": 1685.6000000000001,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-20": {
+            "x": 1731.92,
+            "y": 617.52,
+            "width": 61.760000000000005,
+            "height": 61.760000000000005,
+            "opacity": 0
+          }
+        },
+        "staging": {
+          "kind": "content"
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title--text-2"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 391.6,
+              "width": 1760,
+              "height": 334.4
+            },
+            "ids": [
+              "shop-1",
+              "shop-2",
+              "shop-3",
+              "shop-4",
+              "shop-5",
+              "shop-6",
+              "shop-7",
+              "shop-8",
+              "shop-9",
+              "shop-10",
+              "shop-11",
+              "shop-12",
+              "shop-13",
+              "shop-14",
+              "shop-15",
+              "shop-16",
+              "shop-17",
+              "shop-18",
+              "shop-19",
+              "shop-20"
+            ]
+          },
+          {
+            "name": "footer",
+            "role": "footer",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 766,
+              "width": 1760,
+              "height": 98.79999999999995
+            },
+            "ids": [
+              "key"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p5",
+        "title": "Two hundred shops",
+        "kind": "key",
+        "states": {
+          "title--text-2": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "key": {
+            "x": 80,
+            "y": 783.4,
+            "width": 1760,
+            "height": 64,
+            "opacity": 1
+          },
+          "shop-1--slot-1": {
+            "x": 80,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1": {
+            "x": 80,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-2": {
+            "x": 258.4,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-2": {
+            "x": 258.4,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-3": {
+            "x": 436.8,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-3": {
+            "x": 436.8,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-4": {
+            "x": 615.2,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-4": {
+            "x": 615.2,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-5": {
+            "x": 793.6,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-5": {
+            "x": 793.6,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-6": {
+            "x": 972,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-6": {
+            "x": 972,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-7": {
+            "x": 1150.4,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-7": {
+            "x": 1150.4,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-8": {
+            "x": 1328.8,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-8": {
+            "x": 1328.8,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-9": {
+            "x": 1507.2,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-9": {
+            "x": 1507.2,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-10": {
+            "x": 1685.6000000000001,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-10": {
+            "x": 1685.6000000000001,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-11": {
+            "x": 80,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-11": {
+            "x": 80,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-12": {
+            "x": 258.4,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-12": {
+            "x": 258.4,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-13": {
+            "x": 436.8,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-13": {
+            "x": 436.8,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-14": {
+            "x": 615.2,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-14": {
+            "x": 615.2,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-15": {
+            "x": 793.6,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-15": {
+            "x": 793.6,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-16": {
+            "x": 972,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-16": {
+            "x": 972,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-17": {
+            "x": 1150.4,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-17": {
+            "x": 1150.4,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-18": {
+            "x": 1328.8,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-18": {
+            "x": 1328.8,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-19": {
+            "x": 1507.2,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-19": {
+            "x": 1507.2,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-20": {
+            "x": 1685.6000000000001,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-20": {
+            "x": 1685.6000000000001,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          }
+        },
+        "staging": {
+          "kind": "content"
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title--text-2"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 391.6,
+              "width": 1760,
+              "height": 334.4
+            },
+            "ids": [
+              "shop-1",
+              "shop-2",
+              "shop-3",
+              "shop-4",
+              "shop-5",
+              "shop-6",
+              "shop-7",
+              "shop-8",
+              "shop-9",
+              "shop-10",
+              "shop-11",
+              "shop-12",
+              "shop-13",
+              "shop-14",
+              "shop-15",
+              "shop-16",
+              "shop-17",
+              "shop-18",
+              "shop-19",
+              "shop-20"
+            ]
+          },
+          {
+            "name": "footer",
+            "role": "footer",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 766,
+              "width": 1760,
+              "height": 98.79999999999995
+            },
+            "ids": [
+              "key"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p6",
+        "title": "Thank you",
+        "kind": "key",
+        "states": {
+          "title--text-2": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "key": {
+            "x": 80,
+            "y": 783.4,
+            "width": 1760,
+            "height": 64,
+            "opacity": 1
+          },
+          "shop-1--slot-1": {
+            "x": 80,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1": {
+            "x": 80,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-2": {
+            "x": 258.4,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-2": {
+            "x": 258.4,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-3": {
+            "x": 436.8,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-3": {
+            "x": 436.8,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-4": {
+            "x": 615.2,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-4": {
+            "x": 615.2,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-5": {
+            "x": 793.6,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-5": {
+            "x": 793.6,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-6": {
+            "x": 972,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-6": {
+            "x": 972,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-7": {
+            "x": 1150.4,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-7": {
+            "x": 1150.4,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-8": {
+            "x": 1328.8,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-8": {
+            "x": 1328.8,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-9": {
+            "x": 1507.2,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-9": {
+            "x": 1507.2,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-10": {
+            "x": 1685.6000000000001,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-10": {
+            "x": 1685.6000000000001,
+            "y": 392,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-11": {
+            "x": 80,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-11": {
+            "x": 80,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-12": {
+            "x": 258.4,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-12": {
+            "x": 258.4,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-13": {
+            "x": 436.8,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-13": {
+            "x": 436.8,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-14": {
+            "x": 615.2,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-14": {
+            "x": 615.2,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-15": {
+            "x": 793.6,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-15": {
+            "x": 793.6,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-16": {
+            "x": 972,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-16": {
+            "x": 972,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-17": {
+            "x": 1150.4,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-17": {
+            "x": 1150.4,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-18": {
+            "x": 1328.8,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-18": {
+            "x": 1328.8,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-19": {
+            "x": 1507.2,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-19": {
+            "x": 1507.2,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-1--slot-20": {
+            "x": 1685.6000000000001,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          },
+          "shop-20": {
+            "x": 1685.6000000000001,
+            "y": 571.1999999999999,
+            "width": 154.4,
+            "height": 154.4,
+            "opacity": 1
+          }
+        },
+        "staging": {
+          "kind": "speaker"
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title--text-2"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 391.6,
+              "width": 1760,
+              "height": 334.4
+            },
+            "ids": [
+              "shop-1",
+              "shop-2",
+              "shop-3",
+              "shop-4",
+              "shop-5",
+              "shop-6",
+              "shop-7",
+              "shop-8",
+              "shop-9",
+              "shop-10",
+              "shop-11",
+              "shop-12",
+              "shop-13",
+              "shop-14",
+              "shop-15",
+              "shop-16",
+              "shop-17",
+              "shop-18",
+              "shop-19",
+              "shop-20"
+            ]
+          },
+          {
+            "name": "footer",
+            "role": "footer",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 766,
+              "width": 1760,
+              "height": 98.79999999999995
+            },
+            "ids": [
+              "key"
+            ]
+          }
+        ]
+      }
+    ],
+    "sceneIds": [
+      "opening",
+      "reasons",
+      "plan"
+    ],
+    "scenes": {
+      "opening": {
+        "id": "opening",
+        "title": "Good morning",
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "p1",
+            "speechSegmentId": "s1",
+            "moreSegmentIds": [
+              "s2"
+            ]
+          },
+          {
+            "id": "b2",
+            "snapshotId": "p2",
+            "speechSegmentId": "s3"
+          }
+        ]
+      },
+      "reasons": {
+        "id": "reasons",
+        "title": "What helped",
+        "beats": [
+          {
+            "id": "b3--step-1",
+            "snapshotId": "p3--step-1",
+            "speechSegmentId": "s4"
+          },
+          {
+            "id": "b3--step-2",
+            "snapshotId": "p3--step-2",
+            "speechSegmentId": "s5"
+          },
+          {
+            "id": "b3--step-3",
+            "snapshotId": "p3",
+            "speechSegmentId": "s6"
+          }
+        ]
+      },
+      "plan": {
+        "id": "plan",
+        "title": "This year",
+        "beats": [
+          {
+            "id": "b4",
+            "snapshotId": "p4",
+            "speechSegmentId": "s7"
+          },
+          {
+            "id": "b5",
+            "snapshotId": "p5",
+            "speechSegmentId": "s8"
+          },
+          {
+            "id": "b6",
+            "snapshotId": "p6",
+            "speechSegmentId": "s9",
+            "moreSegmentIds": [
+              "s10"
+            ]
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "t1",
+        "fromSnapshotId": "p1",
+        "toSnapshotId": "p2",
+        "durationSeconds": 1.2,
+        "ease": "settle",
+        "timing": {}
+      },
+      {
+        "id": "t2",
+        "fromSnapshotId": "p2",
+        "toSnapshotId": "p3--step-1",
+        "durationSeconds": 1.2,
+        "ease": "settle",
+        "timing": {
+          "fridges": {
+            "start": 0.5,
+            "end": 1
+          },
+          "lights": {
+            "start": 0.5,
+            "end": 1
+          },
+          "heating": {
+            "start": 0.5,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t3",
+        "fromSnapshotId": "p3",
+        "toSnapshotId": "p4",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "timing": {
+          "saving": {
+            "start": 0,
+            "end": 0.4
+          },
+          "title": {
+            "start": 0,
+            "end": 0.5
+          },
+          "fridges": {
+            "start": 0,
+            "end": 0.4
+          },
+          "lights": {
+            "start": 0,
+            "end": 0.4
+          },
+          "heating": {
+            "start": 0,
+            "end": 0.4
+          },
+          "title--text-2": {
+            "start": 0.3,
+            "end": 0.8
+          },
+          "key": {
+            "start": 0.5,
+            "end": 1
+          },
+          "shop-1--slot-1": {
+            "start": 0,
+            "end": 0.3
+          },
+          "shop-1": {
+            "start": 0.25,
+            "end": 0.55
+          },
+          "shop-1--slot-2": {
+            "start": 0,
+            "end": 0.3
+          },
+          "shop-2": {
+            "start": 0.4,
+            "end": 0.7
+          },
+          "shop-1--slot-3": {
+            "start": 0,
+            "end": 0.3
+          },
+          "shop-3": {
+            "start": 0.55,
+            "end": 0.85
+          },
+          "shop-1--slot-4": {
+            "start": 0,
+            "end": 0.3
+          },
+          "shop-4": {
+            "start": 0.7,
+            "end": 1
+          },
+          "shop-1--slot-5": {
+            "start": 0,
+            "end": 0.3
+          },
+          "shop-1--slot-6": {
+            "start": 0,
+            "end": 0.3
+          },
+          "shop-1--slot-7": {
+            "start": 0,
+            "end": 0.3
+          },
+          "shop-1--slot-8": {
+            "start": 0,
+            "end": 0.3
+          },
+          "shop-1--slot-9": {
+            "start": 0,
+            "end": 0.3
+          },
+          "shop-1--slot-10": {
+            "start": 0,
+            "end": 0.3
+          },
+          "shop-1--slot-11": {
+            "start": 0,
+            "end": 0.3
+          },
+          "shop-1--slot-12": {
+            "start": 0,
+            "end": 0.3
+          },
+          "shop-1--slot-13": {
+            "start": 0,
+            "end": 0.3
+          },
+          "shop-1--slot-14": {
+            "start": 0,
+            "end": 0.3
+          },
+          "shop-1--slot-15": {
+            "start": 0,
+            "end": 0.3
+          },
+          "shop-1--slot-16": {
+            "start": 0,
+            "end": 0.3
+          },
+          "shop-1--slot-17": {
+            "start": 0,
+            "end": 0.3
+          },
+          "shop-1--slot-18": {
+            "start": 0,
+            "end": 0.3
+          },
+          "shop-1--slot-19": {
+            "start": 0,
+            "end": 0.3
+          },
+          "shop-1--slot-20": {
+            "start": 0,
+            "end": 0.3
+          }
+        }
+      },
+      {
+        "id": "t4",
+        "fromSnapshotId": "p4",
+        "toSnapshotId": "p5",
+        "durationSeconds": 2,
+        "ease": "settle",
+        "timing": {
+          "shop-5": {
+            "start": 0.05,
+            "end": 0.3
+          },
+          "shop-6": {
+            "start": 0.097,
+            "end": 0.347
+          },
+          "shop-7": {
+            "start": 0.143,
+            "end": 0.393
+          },
+          "shop-8": {
+            "start": 0.19,
+            "end": 0.44
+          },
+          "shop-9": {
+            "start": 0.237,
+            "end": 0.487
+          },
+          "shop-10": {
+            "start": 0.283,
+            "end": 0.533
+          },
+          "shop-11": {
+            "start": 0.33,
+            "end": 0.58
+          },
+          "shop-12": {
+            "start": 0.377,
+            "end": 0.627
+          },
+          "shop-13": {
+            "start": 0.423,
+            "end": 0.673
+          },
+          "shop-14": {
+            "start": 0.47,
+            "end": 0.72
+          },
+          "shop-15": {
+            "start": 0.517,
+            "end": 0.767
+          },
+          "shop-16": {
+            "start": 0.563,
+            "end": 0.813
+          },
+          "shop-17": {
+            "start": 0.61,
+            "end": 0.86
+          },
+          "shop-18": {
+            "start": 0.657,
+            "end": 0.907
+          },
+          "shop-19": {
+            "start": 0.703,
+            "end": 0.953
+          },
+          "shop-20": {
+            "start": 0.75,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t5",
+        "fromSnapshotId": "p5",
+        "toSnapshotId": "p6",
+        "durationSeconds": 1.2,
+        "ease": "settle",
+        "timing": {}
+      },
+      {
+        "id": "p3--build-1",
+        "fromSnapshotId": "p3--step-1",
+        "toSnapshotId": "p3--step-2",
+        "durationSeconds": 0.8,
+        "ease": "settle"
+      },
+      {
+        "id": "p3--build-2",
+        "fromSnapshotId": "p3--step-2",
+        "toSnapshotId": "p3",
+        "durationSeconds": 0.8,
+        "ease": "settle"
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "s1",
+        "text": "Good morning."
+      },
+      {
+        "id": "s2",
+        "text": "I have one number for you today."
+      },
+      {
+        "id": "s3",
+        "text": "Our forty shops cut their power bill by eighteen percent."
+      },
+      {
+        "id": "s4",
+        "text": "New fridge doors saved the most."
+      },
+      {
+        "id": "s5",
+        "text": "LED lights came second."
+      },
+      {
+        "id": "s6",
+        "text": "Heating that follows the opening hours did the rest."
+      },
+      {
+        "id": "s7",
+        "text": "That was forty shops."
+      },
+      {
+        "id": "s8",
+        "text": "This year the plan goes to all two hundred."
+      },
+      {
+        "id": "s9",
+        "text": "I will show you the first results in May."
+      },
+      {
+        "id": "s10",
+        "text": "Thank you."
+      }
+    ]
+  },
+  "theme": {
+    "palette": {
+      "primary": "#0284c7",
+      "accent": "#2dd4bf",
+      "neutral": "#64748b",
+      "surface": "#f0f9ff",
+      "ink": "#0c4a6e",
+      "positive": "#10b981",
+      "warning": "#fbbf24",
+      "negative": "#f43f5e"
+    },
+    "background": "#082f49"
+  }
+}

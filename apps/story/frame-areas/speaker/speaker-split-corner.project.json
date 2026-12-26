@@ -1,0 +1,2689 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "speaker-split-corner",
+    "elements": [
+      {
+        "id": "march--april--line",
+        "content": {
+          "kind": "connector",
+          "fromId": "march",
+          "toId": "april",
+          "arrow": "none"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "april--may--line",
+        "content": {
+          "kind": "connector",
+          "fromId": "april",
+          "toId": "may",
+          "arrow": "none"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "may--june--line",
+        "content": {
+          "kind": "connector",
+          "fromId": "may",
+          "toId": "june",
+          "arrow": "none"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "title",
+        "content": {
+          "kind": "text",
+          "text": "Our office in Lyon",
+          "style": "title",
+          "align": "left"
+        }
+      },
+      {
+        "id": "title--text-2",
+        "content": {
+          "kind": "text",
+          "text": "Three months to go",
+          "style": "title",
+          "align": "left"
+        }
+      },
+      {
+        "id": "title--text-3",
+        "content": {
+          "kind": "text",
+          "text": "Still open",
+          "style": "title",
+          "align": "left"
+        }
+      },
+      {
+        "id": "office",
+        "content": {
+          "kind": "drawing",
+          "width": 600,
+          "height": 600,
+          "parts": [
+            {
+              "tag": "ellipse",
+              "attrs": {
+                "rx": 270,
+                "ry": 16,
+                "cx": 290,
+                "cy": 566,
+                "fill": "tone:dark",
+                "opacity": 0.12
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 505,
+                "y": 420,
+                "width": 16,
+                "height": 146,
+                "rx": 6,
+                "fill": "#7c4a24"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 513,
+                "cy": 360,
+                "r": 66,
+                "fill": "tone:positive"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 478,
+                "cy": 402,
+                "r": 44,
+                "fill": "tone:positive"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 548,
+                "cy": 404,
+                "r": 42,
+                "fill": "tone:positive"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 496,
+                "cy": 338,
+                "r": 26,
+                "fill": "tone:light",
+                "opacity": 0.22
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 100,
+                "y": 80,
+                "width": 350,
+                "height": 486,
+                "rx": 6,
+                "fill": "url(#wall)"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 84,
+                "y": 56,
+                "width": 382,
+                "height": 32,
+                "rx": 6,
+                "fill": "tone:dark",
+                "opacity": 0.85
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 134,
+                "y": 126,
+                "width": 74,
+                "height": 98,
+                "rx": 6,
+                "fill": "tone:light"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 238,
+                "y": 126,
+                "width": 74,
+                "height": 98,
+                "rx": 6,
+                "fill": "tone:light"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 342,
+                "y": 126,
+                "width": 74,
+                "height": 98,
+                "rx": 6,
+                "fill": "tone:light"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M171 126v98M134 175h74 M275 126v98M238 175h74 M379 126v98M342 175h74",
+                "fill": "none",
+                "stroke": "tone:primary",
+                "strokeWidth": 5
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 134,
+                "y": 262,
+                "width": 74,
+                "height": 98,
+                "rx": 6,
+                "fill": "tone:light"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 238,
+                "y": 262,
+                "width": 74,
+                "height": 98,
+                "rx": 6,
+                "fill": "tone:light"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 342,
+                "y": 262,
+                "width": 74,
+                "height": 98,
+                "rx": 6,
+                "fill": "tone:light"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M171 262v98M134 311h74 M275 262v98M238 311h74 M379 262v98M342 311h74",
+                "fill": "none",
+                "stroke": "tone:primary",
+                "strokeWidth": 5
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 122,
+                "y": 440,
+                "width": 100,
+                "height": 92,
+                "rx": 4,
+                "fill": "tone:light"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 328,
+                "y": 440,
+                "width": 100,
+                "height": 92,
+                "rx": 4,
+                "fill": "tone:light"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 240,
+                "y": 436,
+                "width": 70,
+                "height": 130,
+                "rx": 4,
+                "fill": "tone:dark"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 296,
+                "cy": 504,
+                "r": 5,
+                "fill": "tone:accent"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M112 392H438L452 440H98Z",
+                "fill": "tone:light"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M112 392h46.6l-6.6 48H98ZM205.1 392h46.6l-2.3 48h-50.6ZM298.3 392h46.6l6.9 48h-50.6ZM391.4 392H438l14 48h-50.6Z",
+                "fill": "tone:accent"
+              }
+            }
+          ],
+          "gradients": [
+            {
+              "id": "wall",
+              "kind": "linear",
+              "stops": [
+                {
+                  "offset": 0,
+                  "color": "tone:primary"
+                },
+                {
+                  "offset": 1,
+                  "color": "#1e40af"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "lease",
+        "content": {
+          "kind": "plate"
+        },
+        "tone": "primary",
+        "look": {
+          "shadow": "soft"
+        },
+        "template": {
+          "id": "fact"
+        }
+      },
+      {
+        "id": "lease--icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:file-check",
+          "shape": "rounded"
+        },
+        "tone": "primary",
+        "parentId": "lease",
+        "template": {
+          "id": "fact",
+          "part": "icon"
+        }
+      },
+      {
+        "id": "lease--name",
+        "content": {
+          "kind": "text",
+          "text": "Lease signed",
+          "tone": "dark",
+          "style": "title",
+          "align": "center"
+        },
+        "parentId": "lease",
+        "template": {
+          "id": "fact",
+          "part": "name"
+        }
+      },
+      {
+        "id": "people",
+        "content": {
+          "kind": "plate"
+        },
+        "tone": "primary",
+        "look": {
+          "shadow": "soft"
+        },
+        "template": {
+          "id": "fact"
+        }
+      },
+      {
+        "id": "people--icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:users",
+          "shape": "rounded"
+        },
+        "tone": "primary",
+        "parentId": "people",
+        "template": {
+          "id": "fact",
+          "part": "icon"
+        }
+      },
+      {
+        "id": "people--name",
+        "content": {
+          "kind": "text",
+          "text": "12 people hired",
+          "tone": "dark",
+          "style": "title",
+          "align": "center"
+        },
+        "parentId": "people",
+        "template": {
+          "id": "fact",
+          "part": "name"
+        }
+      },
+      {
+        "id": "march",
+        "content": {
+          "kind": "plate"
+        },
+        "tone": "primary",
+        "look": {
+          "shadow": "soft"
+        },
+        "template": {
+          "id": "month"
+        }
+      },
+      {
+        "id": "march--icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:hammer",
+          "shape": "rounded"
+        },
+        "tone": "primary",
+        "parentId": "march",
+        "template": {
+          "id": "month",
+          "part": "icon"
+        }
+      },
+      {
+        "id": "march--name",
+        "content": {
+          "kind": "text",
+          "text": "March",
+          "tone": "dark",
+          "style": "title",
+          "align": "center"
+        },
+        "parentId": "march",
+        "template": {
+          "id": "month",
+          "part": "name"
+        }
+      },
+      {
+        "id": "march--what",
+        "content": {
+          "kind": "text",
+          "text": "Rooms",
+          "tone": "dark",
+          "style": "caption",
+          "align": "center"
+        },
+        "parentId": "march",
+        "template": {
+          "id": "month",
+          "part": "what"
+        }
+      },
+      {
+        "id": "april",
+        "content": {
+          "kind": "plate"
+        },
+        "tone": "primary",
+        "look": {
+          "shadow": "soft"
+        },
+        "template": {
+          "id": "month"
+        }
+      },
+      {
+        "id": "april--icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:wifi",
+          "shape": "rounded"
+        },
+        "tone": "primary",
+        "parentId": "april",
+        "template": {
+          "id": "month",
+          "part": "icon"
+        }
+      },
+      {
+        "id": "april--name",
+        "content": {
+          "kind": "text",
+          "text": "April",
+          "tone": "dark",
+          "style": "title",
+          "align": "center"
+        },
+        "parentId": "april",
+        "template": {
+          "id": "month",
+          "part": "name"
+        }
+      },
+      {
+        "id": "april--what",
+        "content": {
+          "kind": "text",
+          "text": "Network",
+          "tone": "dark",
+          "style": "caption",
+          "align": "center"
+        },
+        "parentId": "april",
+        "template": {
+          "id": "month",
+          "part": "what"
+        }
+      },
+      {
+        "id": "may",
+        "content": {
+          "kind": "plate"
+        },
+        "tone": "primary",
+        "look": {
+          "shadow": "soft"
+        },
+        "template": {
+          "id": "month"
+        }
+      },
+      {
+        "id": "may--icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:graduation-cap",
+          "shape": "rounded"
+        },
+        "tone": "primary",
+        "parentId": "may",
+        "template": {
+          "id": "month",
+          "part": "icon"
+        }
+      },
+      {
+        "id": "may--name",
+        "content": {
+          "kind": "text",
+          "text": "May",
+          "tone": "dark",
+          "style": "title",
+          "align": "center"
+        },
+        "parentId": "may",
+        "template": {
+          "id": "month",
+          "part": "name"
+        }
+      },
+      {
+        "id": "may--what",
+        "content": {
+          "kind": "text",
+          "text": "Training",
+          "tone": "dark",
+          "style": "caption",
+          "align": "center"
+        },
+        "parentId": "may",
+        "template": {
+          "id": "month",
+          "part": "what"
+        }
+      },
+      {
+        "id": "june",
+        "content": {
+          "kind": "plate"
+        },
+        "tone": "positive",
+        "look": {
+          "shadow": "soft"
+        },
+        "template": {
+          "id": "month"
+        }
+      },
+      {
+        "id": "june--icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:door-open",
+          "shape": "rounded"
+        },
+        "tone": "positive",
+        "parentId": "june",
+        "template": {
+          "id": "month",
+          "part": "icon"
+        }
+      },
+      {
+        "id": "june--name",
+        "content": {
+          "kind": "text",
+          "text": "1 June",
+          "tone": "dark",
+          "style": "title",
+          "align": "center"
+        },
+        "parentId": "june",
+        "template": {
+          "id": "month",
+          "part": "name"
+        }
+      },
+      {
+        "id": "june--what",
+        "content": {
+          "kind": "text",
+          "text": "Doors open",
+          "tone": "dark",
+          "style": "caption",
+          "align": "center"
+        },
+        "parentId": "june",
+        "template": {
+          "id": "month",
+          "part": "what"
+        }
+      },
+      {
+        "id": "desk",
+        "content": {
+          "kind": "plate"
+        },
+        "tone": "warning",
+        "look": {
+          "shadow": "soft"
+        },
+        "template": {
+          "id": "month"
+        }
+      },
+      {
+        "id": "desk--icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:concierge-bell",
+          "shape": "rounded"
+        },
+        "tone": "warning",
+        "parentId": "desk",
+        "template": {
+          "id": "month",
+          "part": "icon"
+        }
+      },
+      {
+        "id": "desk--name",
+        "content": {
+          "kind": "text",
+          "text": "Front desk",
+          "tone": "dark",
+          "style": "title",
+          "align": "center"
+        },
+        "parentId": "desk",
+        "template": {
+          "id": "month",
+          "part": "name"
+        }
+      },
+      {
+        "id": "desk--what",
+        "content": {
+          "kind": "text",
+          "text": "Who?",
+          "tone": "dark",
+          "style": "caption",
+          "align": "center"
+        },
+        "parentId": "desk",
+        "template": {
+          "id": "month",
+          "part": "what"
+        }
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "p1",
+        "title": "Our office in Lyon",
+        "kind": "key",
+        "states": {
+          "title": {
+            "x": 80,
+            "y": 80,
+            "width": 992,
+            "height": 110,
+            "opacity": 1
+          },
+          "office": {
+            "x": 190.99999999999994,
+            "y": 229.99999999999994,
+            "width": 770.0000000000001,
+            "height": 770.0000000000001,
+            "opacity": 1
+          }
+        },
+        "staging": {
+          "kind": "beside",
+          "side": "left",
+          "share": 60
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 992,
+              "height": 110
+            },
+            "ids": [
+              "title"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 992,
+              "height": 770
+            },
+            "ids": [
+              "office"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2--step-1",
+        "title": "Lease and people (1/2)",
+        "kind": "interim",
+        "states": {
+          "title": {
+            "x": 80,
+            "y": 80,
+            "width": 992,
+            "height": 110,
+            "opacity": 1
+          },
+          "office": {
+            "x": 80,
+            "y": 377,
+            "width": 476,
+            "height": 476,
+            "opacity": 1
+          },
+          "lease": {
+            "x": 596,
+            "y": 241.76086956521738,
+            "width": 476,
+            "height": 341.47826086956525,
+            "opacity": 1
+          },
+          "people": {
+            "x": 596,
+            "y": 766.2782608695652,
+            "width": 476,
+            "height": 341.47826086956525,
+            "opacity": 0
+          },
+          "lease--icon": {
+            "x": 0.34782608695652173,
+            "y": 0.10303030303030303,
+            "width": 0.30434782608695654,
+            "height": 0.42424242424242425,
+            "opacity": 1
+          },
+          "lease--name": {
+            "x": 0.034782608695652174,
+            "y": 0.6242424242424243,
+            "width": 0.9304347826086956,
+            "height": 0.2727272727272727,
+            "opacity": 1
+          },
+          "people--icon": {
+            "x": 0.34782608695652173,
+            "y": 0.10303030303030303,
+            "width": 0.30434782608695654,
+            "height": 0.42424242424242425,
+            "opacity": 1
+          },
+          "people--name": {
+            "x": 0.034782608695652174,
+            "y": 0.6242424242424243,
+            "width": 0.9304347826086956,
+            "height": 0.2727272727272727,
+            "opacity": 1
+          }
+        },
+        "staging": {
+          "kind": "beside",
+          "side": "left",
+          "share": 60
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 992,
+              "height": 110
+            },
+            "ids": [
+              "title"
+            ]
+          },
+          {
+            "name": "office",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 476,
+              "height": 770
+            },
+            "ids": [
+              "office"
+            ]
+          },
+          {
+            "name": "facts",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 596,
+              "y": 230,
+              "width": 476,
+              "height": 770
+            },
+            "ids": [
+              "lease",
+              "people"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2",
+        "title": "Lease and people",
+        "kind": "key",
+        "states": {
+          "title": {
+            "x": 80,
+            "y": 80,
+            "width": 992,
+            "height": 110,
+            "opacity": 1
+          },
+          "office": {
+            "x": 80,
+            "y": 377,
+            "width": 476,
+            "height": 476,
+            "opacity": 1
+          },
+          "lease": {
+            "x": 596,
+            "y": 241.76086956521738,
+            "width": 476,
+            "height": 341.47826086956525,
+            "opacity": 1
+          },
+          "people": {
+            "x": 596,
+            "y": 646.7608695652174,
+            "width": 476,
+            "height": 341.47826086956525,
+            "opacity": 1
+          },
+          "lease--icon": {
+            "x": 0.34782608695652173,
+            "y": 0.10303030303030303,
+            "width": 0.30434782608695654,
+            "height": 0.42424242424242425,
+            "opacity": 1
+          },
+          "lease--name": {
+            "x": 0.034782608695652174,
+            "y": 0.6242424242424243,
+            "width": 0.9304347826086956,
+            "height": 0.2727272727272727,
+            "opacity": 1
+          },
+          "people--icon": {
+            "x": 0.34782608695652173,
+            "y": 0.10303030303030303,
+            "width": 0.30434782608695654,
+            "height": 0.42424242424242425,
+            "opacity": 1
+          },
+          "people--name": {
+            "x": 0.034782608695652174,
+            "y": 0.6242424242424243,
+            "width": 0.9304347826086956,
+            "height": 0.2727272727272727,
+            "opacity": 1
+          }
+        },
+        "staging": {
+          "kind": "beside",
+          "side": "left",
+          "share": 60
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 992,
+              "height": 110
+            },
+            "ids": [
+              "title"
+            ]
+          },
+          {
+            "name": "office",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 476,
+              "height": 770
+            },
+            "ids": [
+              "office"
+            ]
+          },
+          {
+            "name": "facts",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 596,
+              "y": 230,
+              "width": 476,
+              "height": 770
+            },
+            "ids": [
+              "lease",
+              "people"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2-p3",
+        "title": "The speaker makes room",
+        "kind": "interim",
+        "states": {
+          "title": {
+            "x": 848,
+            "y": 80,
+            "width": 992,
+            "height": 110,
+            "opacity": 1
+          },
+          "office": {
+            "x": 848,
+            "y": 377,
+            "width": 476,
+            "height": 476,
+            "opacity": 1
+          },
+          "lease": {
+            "x": 1364,
+            "y": 230,
+            "width": 476,
+            "height": 365,
+            "opacity": 0
+          },
+          "people": {
+            "x": 1364,
+            "y": 635,
+            "width": 476,
+            "height": 365,
+            "opacity": 0
+          },
+          "lease--icon": {
+            "x": 0.34782608695652173,
+            "y": 0.12861226920786178,
+            "width": 0.30434782608695654,
+            "height": 0.39690291840381187,
+            "opacity": 1
+          },
+          "lease--name": {
+            "x": 0.034782608695652174,
+            "y": 0.616235854675402,
+            "width": 0.9304347826086956,
+            "height": 0.2551518761167362,
+            "opacity": 1
+          },
+          "people--icon": {
+            "x": 0.34782608695652173,
+            "y": 0.12861226920786178,
+            "width": 0.30434782608695654,
+            "height": 0.39690291840381187,
+            "opacity": 1
+          },
+          "people--name": {
+            "x": 0.034782608695652174,
+            "y": 0.616235854675402,
+            "width": 0.9304347826086956,
+            "height": 0.2551518761167362,
+            "opacity": 1
+          }
+        },
+        "staging": {
+          "kind": "over",
+          "corner": "bottom-left"
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 1760,
+              "height": 770
+            },
+            "ids": [
+              "office"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3--step-1",
+        "title": "Three months to go (1/4)",
+        "kind": "interim",
+        "states": {
+          "title--text-2": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "office": {
+            "x": 220.4,
+            "y": 230,
+            "width": 235.2,
+            "height": 235.2,
+            "opacity": 1
+          },
+          "march": {
+            "x": 636,
+            "y": 387.55357142857144,
+            "width": 271,
+            "height": 454.89285714285717,
+            "opacity": 1
+          },
+          "april": {
+            "x": 947,
+            "y": 546.7660714285714,
+            "width": 271,
+            "height": 454.89285714285717,
+            "opacity": 0
+          },
+          "may": {
+            "x": 1258,
+            "y": 546.7660714285714,
+            "width": 271,
+            "height": 454.89285714285717,
+            "opacity": 0
+          },
+          "june": {
+            "x": 1569,
+            "y": 546.7660714285714,
+            "width": 271,
+            "height": 454.89285714285717,
+            "opacity": 0
+          },
+          "march--icon": {
+            "x": 0.23214285714285715,
+            "y": 0.09361702127659574,
+            "width": 0.5357142857142857,
+            "height": 0.3191489361702128,
+            "opacity": 1
+          },
+          "march--name": {
+            "x": 0.09285714285714286,
+            "y": 0.502127659574468,
+            "width": 0.8142857142857143,
+            "height": 0.1829787234042553,
+            "opacity": 1
+          },
+          "march--what": {
+            "x": 0.04285714285714286,
+            "y": 0.7319148936170212,
+            "width": 0.9142857142857143,
+            "height": 0.15319148936170213,
+            "opacity": 1
+          },
+          "april--icon": {
+            "x": 0.23214285714285715,
+            "y": 0.09361702127659574,
+            "width": 0.5357142857142857,
+            "height": 0.3191489361702128,
+            "opacity": 1
+          },
+          "april--name": {
+            "x": 0.09285714285714286,
+            "y": 0.502127659574468,
+            "width": 0.8142857142857143,
+            "height": 0.1829787234042553,
+            "opacity": 1
+          },
+          "april--what": {
+            "x": 0.04285714285714286,
+            "y": 0.7319148936170212,
+            "width": 0.9142857142857143,
+            "height": 0.15319148936170213,
+            "opacity": 1
+          },
+          "may--icon": {
+            "x": 0.23214285714285715,
+            "y": 0.09361702127659574,
+            "width": 0.5357142857142857,
+            "height": 0.3191489361702128,
+            "opacity": 1
+          },
+          "may--name": {
+            "x": 0.09285714285714286,
+            "y": 0.502127659574468,
+            "width": 0.8142857142857143,
+            "height": 0.1829787234042553,
+            "opacity": 1
+          },
+          "may--what": {
+            "x": 0.04285714285714286,
+            "y": 0.7319148936170212,
+            "width": 0.9142857142857143,
+            "height": 0.15319148936170213,
+            "opacity": 1
+          },
+          "june--icon": {
+            "x": 0.23214285714285715,
+            "y": 0.09361702127659574,
+            "width": 0.5357142857142857,
+            "height": 0.3191489361702128,
+            "opacity": 1
+          },
+          "june--name": {
+            "x": 0.09285714285714286,
+            "y": 0.502127659574468,
+            "width": 0.8142857142857143,
+            "height": 0.1829787234042553,
+            "opacity": 1
+          },
+          "june--what": {
+            "x": 0.04285714285714286,
+            "y": 0.7319148936170212,
+            "width": 0.9142857142857143,
+            "height": 0.15319148936170213,
+            "opacity": 1
+          },
+          "march--april--line": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 0,
+            "draw": 0
+          },
+          "april--may--line": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 0,
+            "draw": 0
+          },
+          "may--june--line": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 0,
+            "draw": 0
+          }
+        },
+        "staging": {
+          "kind": "over",
+          "corner": "bottom-left"
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title--text-2"
+            ]
+          },
+          {
+            "name": "office",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 516,
+              "height": 235.2
+            },
+            "ids": [
+              "office"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 636,
+              "y": 230,
+              "width": 1204,
+              "height": 770
+            },
+            "ids": [
+              "march",
+              "april",
+              "may",
+              "june"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3--step-2",
+        "title": "Three months to go (2/4)",
+        "kind": "interim",
+        "states": {
+          "title--text-2": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "office": {
+            "x": 220.4,
+            "y": 230,
+            "width": 235.2,
+            "height": 235.2,
+            "opacity": 1
+          },
+          "march": {
+            "x": 636,
+            "y": 387.55357142857144,
+            "width": 271,
+            "height": 454.89285714285717,
+            "opacity": 1
+          },
+          "april": {
+            "x": 947,
+            "y": 387.55357142857144,
+            "width": 271,
+            "height": 454.89285714285717,
+            "opacity": 1
+          },
+          "may": {
+            "x": 1258,
+            "y": 546.7660714285714,
+            "width": 271,
+            "height": 454.89285714285717,
+            "opacity": 0
+          },
+          "june": {
+            "x": 1569,
+            "y": 546.7660714285714,
+            "width": 271,
+            "height": 454.89285714285717,
+            "opacity": 0
+          },
+          "march--icon": {
+            "x": 0.23214285714285715,
+            "y": 0.09361702127659574,
+            "width": 0.5357142857142857,
+            "height": 0.3191489361702128,
+            "opacity": 1
+          },
+          "march--name": {
+            "x": 0.09285714285714286,
+            "y": 0.502127659574468,
+            "width": 0.8142857142857143,
+            "height": 0.1829787234042553,
+            "opacity": 1
+          },
+          "march--what": {
+            "x": 0.04285714285714286,
+            "y": 0.7319148936170212,
+            "width": 0.9142857142857143,
+            "height": 0.15319148936170213,
+            "opacity": 1
+          },
+          "april--icon": {
+            "x": 0.23214285714285715,
+            "y": 0.09361702127659574,
+            "width": 0.5357142857142857,
+            "height": 0.3191489361702128,
+            "opacity": 1
+          },
+          "april--name": {
+            "x": 0.09285714285714286,
+            "y": 0.502127659574468,
+            "width": 0.8142857142857143,
+            "height": 0.1829787234042553,
+            "opacity": 1
+          },
+          "april--what": {
+            "x": 0.04285714285714286,
+            "y": 0.7319148936170212,
+            "width": 0.9142857142857143,
+            "height": 0.15319148936170213,
+            "opacity": 1
+          },
+          "may--icon": {
+            "x": 0.23214285714285715,
+            "y": 0.09361702127659574,
+            "width": 0.5357142857142857,
+            "height": 0.3191489361702128,
+            "opacity": 1
+          },
+          "may--name": {
+            "x": 0.09285714285714286,
+            "y": 0.502127659574468,
+            "width": 0.8142857142857143,
+            "height": 0.1829787234042553,
+            "opacity": 1
+          },
+          "may--what": {
+            "x": 0.04285714285714286,
+            "y": 0.7319148936170212,
+            "width": 0.9142857142857143,
+            "height": 0.15319148936170213,
+            "opacity": 1
+          },
+          "june--icon": {
+            "x": 0.23214285714285715,
+            "y": 0.09361702127659574,
+            "width": 0.5357142857142857,
+            "height": 0.3191489361702128,
+            "opacity": 1
+          },
+          "june--name": {
+            "x": 0.09285714285714286,
+            "y": 0.502127659574468,
+            "width": 0.8142857142857143,
+            "height": 0.1829787234042553,
+            "opacity": 1
+          },
+          "june--what": {
+            "x": 0.04285714285714286,
+            "y": 0.7319148936170212,
+            "width": 0.9142857142857143,
+            "height": 0.15319148936170213,
+            "opacity": 1
+          },
+          "march--april--line": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 1
+          },
+          "april--may--line": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 0,
+            "draw": 0
+          },
+          "may--june--line": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 0,
+            "draw": 0
+          }
+        },
+        "staging": {
+          "kind": "over",
+          "corner": "bottom-left"
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title--text-2"
+            ]
+          },
+          {
+            "name": "office",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 516,
+              "height": 235.2
+            },
+            "ids": [
+              "office"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 636,
+              "y": 230,
+              "width": 1204,
+              "height": 770
+            },
+            "ids": [
+              "march",
+              "april",
+              "may",
+              "june"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3--step-3",
+        "title": "Three months to go (3/4)",
+        "kind": "interim",
+        "states": {
+          "title--text-2": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "office": {
+            "x": 220.4,
+            "y": 230,
+            "width": 235.2,
+            "height": 235.2,
+            "opacity": 1
+          },
+          "march": {
+            "x": 636,
+            "y": 387.55357142857144,
+            "width": 271,
+            "height": 454.89285714285717,
+            "opacity": 1
+          },
+          "april": {
+            "x": 947,
+            "y": 387.55357142857144,
+            "width": 271,
+            "height": 454.89285714285717,
+            "opacity": 1
+          },
+          "may": {
+            "x": 1258,
+            "y": 387.55357142857144,
+            "width": 271,
+            "height": 454.89285714285717,
+            "opacity": 1
+          },
+          "june": {
+            "x": 1569,
+            "y": 546.7660714285714,
+            "width": 271,
+            "height": 454.89285714285717,
+            "opacity": 0
+          },
+          "march--icon": {
+            "x": 0.23214285714285715,
+            "y": 0.09361702127659574,
+            "width": 0.5357142857142857,
+            "height": 0.3191489361702128,
+            "opacity": 1
+          },
+          "march--name": {
+            "x": 0.09285714285714286,
+            "y": 0.502127659574468,
+            "width": 0.8142857142857143,
+            "height": 0.1829787234042553,
+            "opacity": 1
+          },
+          "march--what": {
+            "x": 0.04285714285714286,
+            "y": 0.7319148936170212,
+            "width": 0.9142857142857143,
+            "height": 0.15319148936170213,
+            "opacity": 1
+          },
+          "april--icon": {
+            "x": 0.23214285714285715,
+            "y": 0.09361702127659574,
+            "width": 0.5357142857142857,
+            "height": 0.3191489361702128,
+            "opacity": 1
+          },
+          "april--name": {
+            "x": 0.09285714285714286,
+            "y": 0.502127659574468,
+            "width": 0.8142857142857143,
+            "height": 0.1829787234042553,
+            "opacity": 1
+          },
+          "april--what": {
+            "x": 0.04285714285714286,
+            "y": 0.7319148936170212,
+            "width": 0.9142857142857143,
+            "height": 0.15319148936170213,
+            "opacity": 1
+          },
+          "may--icon": {
+            "x": 0.23214285714285715,
+            "y": 0.09361702127659574,
+            "width": 0.5357142857142857,
+            "height": 0.3191489361702128,
+            "opacity": 1
+          },
+          "may--name": {
+            "x": 0.09285714285714286,
+            "y": 0.502127659574468,
+            "width": 0.8142857142857143,
+            "height": 0.1829787234042553,
+            "opacity": 1
+          },
+          "may--what": {
+            "x": 0.04285714285714286,
+            "y": 0.7319148936170212,
+            "width": 0.9142857142857143,
+            "height": 0.15319148936170213,
+            "opacity": 1
+          },
+          "june--icon": {
+            "x": 0.23214285714285715,
+            "y": 0.09361702127659574,
+            "width": 0.5357142857142857,
+            "height": 0.3191489361702128,
+            "opacity": 1
+          },
+          "june--name": {
+            "x": 0.09285714285714286,
+            "y": 0.502127659574468,
+            "width": 0.8142857142857143,
+            "height": 0.1829787234042553,
+            "opacity": 1
+          },
+          "june--what": {
+            "x": 0.04285714285714286,
+            "y": 0.7319148936170212,
+            "width": 0.9142857142857143,
+            "height": 0.15319148936170213,
+            "opacity": 1
+          },
+          "march--april--line": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 1
+          },
+          "april--may--line": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 1
+          },
+          "may--june--line": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 0,
+            "draw": 0
+          }
+        },
+        "staging": {
+          "kind": "over",
+          "corner": "bottom-left"
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title--text-2"
+            ]
+          },
+          {
+            "name": "office",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 516,
+              "height": 235.2
+            },
+            "ids": [
+              "office"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 636,
+              "y": 230,
+              "width": 1204,
+              "height": 770
+            },
+            "ids": [
+              "march",
+              "april",
+              "may",
+              "june"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3",
+        "title": "Three months to go",
+        "kind": "key",
+        "states": {
+          "title--text-2": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "office": {
+            "x": 220.4,
+            "y": 230,
+            "width": 235.2,
+            "height": 235.2,
+            "opacity": 1
+          },
+          "march": {
+            "x": 636,
+            "y": 387.55357142857144,
+            "width": 271,
+            "height": 454.89285714285717,
+            "opacity": 1
+          },
+          "april": {
+            "x": 947,
+            "y": 387.55357142857144,
+            "width": 271,
+            "height": 454.89285714285717,
+            "opacity": 1
+          },
+          "may": {
+            "x": 1258,
+            "y": 387.55357142857144,
+            "width": 271,
+            "height": 454.89285714285717,
+            "opacity": 1
+          },
+          "june": {
+            "x": 1569,
+            "y": 387.55357142857144,
+            "width": 271,
+            "height": 454.89285714285717,
+            "opacity": 1
+          },
+          "march--icon": {
+            "x": 0.23214285714285715,
+            "y": 0.09361702127659574,
+            "width": 0.5357142857142857,
+            "height": 0.3191489361702128,
+            "opacity": 1
+          },
+          "march--name": {
+            "x": 0.09285714285714286,
+            "y": 0.502127659574468,
+            "width": 0.8142857142857143,
+            "height": 0.1829787234042553,
+            "opacity": 1
+          },
+          "march--what": {
+            "x": 0.04285714285714286,
+            "y": 0.7319148936170212,
+            "width": 0.9142857142857143,
+            "height": 0.15319148936170213,
+            "opacity": 1
+          },
+          "april--icon": {
+            "x": 0.23214285714285715,
+            "y": 0.09361702127659574,
+            "width": 0.5357142857142857,
+            "height": 0.3191489361702128,
+            "opacity": 1
+          },
+          "april--name": {
+            "x": 0.09285714285714286,
+            "y": 0.502127659574468,
+            "width": 0.8142857142857143,
+            "height": 0.1829787234042553,
+            "opacity": 1
+          },
+          "april--what": {
+            "x": 0.04285714285714286,
+            "y": 0.7319148936170212,
+            "width": 0.9142857142857143,
+            "height": 0.15319148936170213,
+            "opacity": 1
+          },
+          "may--icon": {
+            "x": 0.23214285714285715,
+            "y": 0.09361702127659574,
+            "width": 0.5357142857142857,
+            "height": 0.3191489361702128,
+            "opacity": 1
+          },
+          "may--name": {
+            "x": 0.09285714285714286,
+            "y": 0.502127659574468,
+            "width": 0.8142857142857143,
+            "height": 0.1829787234042553,
+            "opacity": 1
+          },
+          "may--what": {
+            "x": 0.04285714285714286,
+            "y": 0.7319148936170212,
+            "width": 0.9142857142857143,
+            "height": 0.15319148936170213,
+            "opacity": 1
+          },
+          "june--icon": {
+            "x": 0.23214285714285715,
+            "y": 0.09361702127659574,
+            "width": 0.5357142857142857,
+            "height": 0.3191489361702128,
+            "opacity": 1
+          },
+          "june--name": {
+            "x": 0.09285714285714286,
+            "y": 0.502127659574468,
+            "width": 0.8142857142857143,
+            "height": 0.1829787234042553,
+            "opacity": 1
+          },
+          "june--what": {
+            "x": 0.04285714285714286,
+            "y": 0.7319148936170212,
+            "width": 0.9142857142857143,
+            "height": 0.15319148936170213,
+            "opacity": 1
+          },
+          "march--april--line": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 1
+          },
+          "april--may--line": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 1
+          },
+          "may--june--line": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 1
+          }
+        },
+        "staging": {
+          "kind": "over",
+          "corner": "bottom-left"
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title--text-2"
+            ]
+          },
+          {
+            "name": "office",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 516,
+              "height": 235.2
+            },
+            "ids": [
+              "office"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 636,
+              "y": 230,
+              "width": 1204,
+              "height": 770
+            },
+            "ids": [
+              "march",
+              "april",
+              "may",
+              "june"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3-done",
+        "title": "The months are over",
+        "kind": "interim",
+        "states": {
+          "march": {
+            "x": 636,
+            "y": 387.55357142857144,
+            "width": 271,
+            "height": 454.89285714285717,
+            "opacity": 0
+          },
+          "april": {
+            "x": 947,
+            "y": 387.55357142857144,
+            "width": 271,
+            "height": 454.89285714285717,
+            "opacity": 0
+          },
+          "may": {
+            "x": 1258,
+            "y": 387.55357142857144,
+            "width": 271,
+            "height": 454.89285714285717,
+            "opacity": 0
+          },
+          "june": {
+            "x": 1569,
+            "y": 387.55357142857144,
+            "width": 271,
+            "height": 454.89285714285717,
+            "opacity": 0
+          },
+          "title--text-2": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "office": {
+            "x": 220.4,
+            "y": 230,
+            "width": 235.2,
+            "height": 235.2,
+            "opacity": 1
+          },
+          "march--icon": {
+            "x": 0.23214285714285715,
+            "y": 0.09361702127659574,
+            "width": 0.5357142857142857,
+            "height": 0.3191489361702128,
+            "opacity": 1
+          },
+          "march--name": {
+            "x": 0.09285714285714286,
+            "y": 0.502127659574468,
+            "width": 0.8142857142857143,
+            "height": 0.1829787234042553,
+            "opacity": 1
+          },
+          "march--what": {
+            "x": 0.04285714285714286,
+            "y": 0.7319148936170212,
+            "width": 0.9142857142857143,
+            "height": 0.15319148936170213,
+            "opacity": 1
+          },
+          "april--icon": {
+            "x": 0.23214285714285715,
+            "y": 0.09361702127659574,
+            "width": 0.5357142857142857,
+            "height": 0.3191489361702128,
+            "opacity": 1
+          },
+          "april--name": {
+            "x": 0.09285714285714286,
+            "y": 0.502127659574468,
+            "width": 0.8142857142857143,
+            "height": 0.1829787234042553,
+            "opacity": 1
+          },
+          "april--what": {
+            "x": 0.04285714285714286,
+            "y": 0.7319148936170212,
+            "width": 0.9142857142857143,
+            "height": 0.15319148936170213,
+            "opacity": 1
+          },
+          "may--icon": {
+            "x": 0.23214285714285715,
+            "y": 0.09361702127659574,
+            "width": 0.5357142857142857,
+            "height": 0.3191489361702128,
+            "opacity": 1
+          },
+          "may--name": {
+            "x": 0.09285714285714286,
+            "y": 0.502127659574468,
+            "width": 0.8142857142857143,
+            "height": 0.1829787234042553,
+            "opacity": 1
+          },
+          "may--what": {
+            "x": 0.04285714285714286,
+            "y": 0.7319148936170212,
+            "width": 0.9142857142857143,
+            "height": 0.15319148936170213,
+            "opacity": 1
+          },
+          "june--icon": {
+            "x": 0.23214285714285715,
+            "y": 0.09361702127659574,
+            "width": 0.5357142857142857,
+            "height": 0.3191489361702128,
+            "opacity": 1
+          },
+          "june--name": {
+            "x": 0.09285714285714286,
+            "y": 0.502127659574468,
+            "width": 0.8142857142857143,
+            "height": 0.1829787234042553,
+            "opacity": 1
+          },
+          "june--what": {
+            "x": 0.04285714285714286,
+            "y": 0.7319148936170212,
+            "width": 0.9142857142857143,
+            "height": 0.15319148936170213,
+            "opacity": 1
+          }
+        },
+        "staging": {
+          "kind": "over",
+          "corner": "bottom-left"
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title--text-2"
+            ]
+          },
+          {
+            "name": "office",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 516,
+              "height": 235.2
+            },
+            "ids": [
+              "office"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 636,
+              "y": 230,
+              "width": 1204,
+              "height": 770
+            },
+            "ids": [
+              "march",
+              "april",
+              "may",
+              "june"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3-p4",
+        "title": "The office makes room",
+        "kind": "interim",
+        "states": {
+          "title--text-2": {
+            "x": 848,
+            "y": 80,
+            "width": 992,
+            "height": 110,
+            "opacity": 1
+          },
+          "title--text-3": {
+            "x": 848,
+            "y": 80,
+            "width": 992,
+            "height": 110,
+            "opacity": 0
+          },
+          "office": {
+            "x": 848,
+            "y": 377,
+            "width": 476,
+            "height": 476,
+            "opacity": 1
+          }
+        },
+        "staging": {
+          "kind": "over",
+          "corner": "bottom-left"
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title--text-2"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 1760,
+              "height": 770
+            },
+            "ids": [
+              "office"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p4",
+        "title": "Still open",
+        "kind": "key",
+        "states": {
+          "title--text-3": {
+            "x": 80,
+            "y": 80,
+            "width": 992,
+            "height": 110,
+            "opacity": 1
+          },
+          "office": {
+            "x": 80,
+            "y": 377,
+            "width": 476,
+            "height": 476,
+            "opacity": 1
+          },
+          "desk": {
+            "x": 636.7489361702128,
+            "y": 283.9,
+            "width": 394.5021276595745,
+            "height": 662.2,
+            "opacity": 1
+          },
+          "desk--icon": {
+            "x": 0.23214285714285715,
+            "y": 0.09361702127659574,
+            "width": 0.5357142857142857,
+            "height": 0.3191489361702128,
+            "opacity": 1
+          },
+          "desk--name": {
+            "x": 0.09285714285714286,
+            "y": 0.5112765957446808,
+            "width": 0.8142857142857143,
+            "height": 0.1646808510638298,
+            "opacity": 1
+          },
+          "desk--what": {
+            "x": 0.04285714285714286,
+            "y": 0.7319148936170212,
+            "width": 0.9142857142857143,
+            "height": 0.15319148936170213,
+            "opacity": 1
+          }
+        },
+        "staging": {
+          "kind": "beside",
+          "side": "left",
+          "share": 60
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 992,
+              "height": 110
+            },
+            "ids": [
+              "title--text-3"
+            ]
+          },
+          {
+            "name": "office",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 476,
+              "height": 770
+            },
+            "ids": [
+              "office"
+            ]
+          },
+          {
+            "name": "desk",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 596,
+              "y": 230,
+              "width": 476,
+              "height": 770
+            },
+            "ids": [
+              "desk"
+            ]
+          }
+        ]
+      }
+    ],
+    "sceneIds": [
+      "office",
+      "plan",
+      "open"
+    ],
+    "scenes": {
+      "office": {
+        "id": "office",
+        "title": "The new office",
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "p1",
+            "speechSegmentId": "s1"
+          },
+          {
+            "id": "b2--step-1",
+            "snapshotId": "p2--step-1",
+            "speechSegmentId": "s2"
+          },
+          {
+            "id": "b2--step-2",
+            "snapshotId": "p2",
+            "speechSegmentId": "s3"
+          }
+        ]
+      },
+      "plan": {
+        "id": "plan",
+        "title": "The months ahead",
+        "beats": [
+          {
+            "id": "b3--step-1",
+            "snapshotId": "p3--step-1",
+            "speechSegmentId": "s4"
+          },
+          {
+            "id": "b3--step-2",
+            "snapshotId": "p3--step-2",
+            "speechSegmentId": "s5"
+          },
+          {
+            "id": "b3--step-3",
+            "snapshotId": "p3--step-3",
+            "speechSegmentId": "s6"
+          },
+          {
+            "id": "b3--step-4",
+            "snapshotId": "p3",
+            "speechSegmentId": "s7"
+          }
+        ]
+      },
+      "open": {
+        "id": "open",
+        "title": "What is open",
+        "beats": [
+          {
+            "id": "b4",
+            "snapshotId": "p4",
+            "speechSegmentId": "s8"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "t1",
+        "fromSnapshotId": "p1",
+        "toSnapshotId": "p2--step-1",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "timing": {
+          "office": {
+            "start": 0.2,
+            "end": 1
+          },
+          "lease": {
+            "start": 0.5,
+            "end": 1
+          },
+          "people": {
+            "start": 0.5,
+            "end": 1
+          },
+          "lease--icon": {
+            "start": 0.5,
+            "end": 1
+          },
+          "lease--name": {
+            "start": 0.5,
+            "end": 1
+          },
+          "people--icon": {
+            "start": 0.5,
+            "end": 1
+          },
+          "people--name": {
+            "start": 0.5,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t2",
+        "fromSnapshotId": "p2",
+        "toSnapshotId": "p3--step-1",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "via": [
+          {
+            "snapshotId": "p2-p3",
+            "durationSeconds": 1.2
+          }
+        ],
+        "timing": {
+          "title": {
+            "start": 0,
+            "end": 0.5
+          },
+          "office": {
+            "start": 0.2,
+            "end": 1
+          },
+          "lease": {
+            "start": 0,
+            "end": 0.4
+          },
+          "people": {
+            "start": 0,
+            "end": 0.4
+          },
+          "lease--icon": {
+            "start": 0,
+            "end": 0.4
+          },
+          "lease--name": {
+            "start": 0,
+            "end": 0.4
+          },
+          "people--icon": {
+            "start": 0,
+            "end": 0.4
+          },
+          "people--name": {
+            "start": 0,
+            "end": 0.4
+          },
+          "title--text-2": {
+            "start": 0.3,
+            "end": 0.8
+          },
+          "march": {
+            "start": 0.5,
+            "end": 1
+          },
+          "april": {
+            "start": 0.5,
+            "end": 1
+          },
+          "may": {
+            "start": 0.5,
+            "end": 1
+          },
+          "june": {
+            "start": 0.5,
+            "end": 1
+          },
+          "march--icon": {
+            "start": 0.5,
+            "end": 1
+          },
+          "march--name": {
+            "start": 0.5,
+            "end": 1
+          },
+          "march--what": {
+            "start": 0.5,
+            "end": 1
+          },
+          "april--icon": {
+            "start": 0.5,
+            "end": 1
+          },
+          "april--name": {
+            "start": 0.5,
+            "end": 1
+          },
+          "april--what": {
+            "start": 0.5,
+            "end": 1
+          },
+          "may--icon": {
+            "start": 0.5,
+            "end": 1
+          },
+          "may--name": {
+            "start": 0.5,
+            "end": 1
+          },
+          "may--what": {
+            "start": 0.5,
+            "end": 1
+          },
+          "june--icon": {
+            "start": 0.5,
+            "end": 1
+          },
+          "june--name": {
+            "start": 0.5,
+            "end": 1
+          },
+          "june--what": {
+            "start": 0.5,
+            "end": 1
+          },
+          "march--april--line": {
+            "start": 0.6,
+            "end": 1
+          },
+          "april--may--line": {
+            "start": 0.6,
+            "end": 1
+          },
+          "may--june--line": {
+            "start": 0.6,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t3",
+        "fromSnapshotId": "p3",
+        "toSnapshotId": "p4",
+        "durationSeconds": 1.2,
+        "ease": "settle",
+        "via": [
+          {
+            "snapshotId": "p3-done",
+            "durationSeconds": 0.4
+          },
+          {
+            "snapshotId": "p3-p4",
+            "durationSeconds": 0.8
+          }
+        ],
+        "timing": {
+          "title--text-2": {
+            "start": 0,
+            "end": 0.5
+          },
+          "march": {
+            "start": 0,
+            "end": 0.4
+          },
+          "april": {
+            "start": 0,
+            "end": 0.4
+          },
+          "may": {
+            "start": 0,
+            "end": 0.4
+          },
+          "june": {
+            "start": 0,
+            "end": 0.4
+          },
+          "march--icon": {
+            "start": 0,
+            "end": 0.4
+          },
+          "march--name": {
+            "start": 0,
+            "end": 0.4
+          },
+          "march--what": {
+            "start": 0,
+            "end": 0.4
+          },
+          "april--icon": {
+            "start": 0,
+            "end": 0.4
+          },
+          "april--name": {
+            "start": 0,
+            "end": 0.4
+          },
+          "april--what": {
+            "start": 0,
+            "end": 0.4
+          },
+          "may--icon": {
+            "start": 0,
+            "end": 0.4
+          },
+          "may--name": {
+            "start": 0,
+            "end": 0.4
+          },
+          "may--what": {
+            "start": 0,
+            "end": 0.4
+          },
+          "june--icon": {
+            "start": 0,
+            "end": 0.4
+          },
+          "june--name": {
+            "start": 0,
+            "end": 0.4
+          },
+          "june--what": {
+            "start": 0,
+            "end": 0.4
+          },
+          "march--april--line": {
+            "start": 0,
+            "end": 0.35
+          },
+          "april--may--line": {
+            "start": 0,
+            "end": 0.35
+          },
+          "may--june--line": {
+            "start": 0,
+            "end": 0.35
+          },
+          "title--text-3": {
+            "start": 0.3,
+            "end": 0.8
+          },
+          "desk": {
+            "start": 0.5,
+            "end": 1
+          },
+          "desk--icon": {
+            "start": 0.5,
+            "end": 1
+          },
+          "desk--name": {
+            "start": 0.5,
+            "end": 1
+          },
+          "desk--what": {
+            "start": 0.5,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "p2--build-1",
+        "fromSnapshotId": "p2--step-1",
+        "toSnapshotId": "p2",
+        "durationSeconds": 0.8,
+        "ease": "settle"
+      },
+      {
+        "id": "p3--build-1",
+        "fromSnapshotId": "p3--step-1",
+        "toSnapshotId": "p3--step-2",
+        "durationSeconds": 0.8,
+        "ease": "settle",
+        "timing": {
+          "march--april--line": {
+            "start": 0.6,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "p3--build-2",
+        "fromSnapshotId": "p3--step-2",
+        "toSnapshotId": "p3--step-3",
+        "durationSeconds": 0.8,
+        "ease": "settle",
+        "timing": {
+          "april--may--line": {
+            "start": 0.6,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "p3--build-3",
+        "fromSnapshotId": "p3--step-3",
+        "toSnapshotId": "p3",
+        "durationSeconds": 0.8,
+        "ease": "settle",
+        "timing": {
+          "may--june--line": {
+            "start": 0.6,
+            "end": 1
+          }
+        }
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "s1",
+        "text": "We open our second office in Lyon on the first of June."
+      },
+      {
+        "id": "s2",
+        "text": "The lease is signed."
+      },
+      {
+        "id": "s3",
+        "text": "The first twelve people are hired."
+      },
+      {
+        "id": "s4",
+        "text": "First, in March, we fit out the rooms."
+      },
+      {
+        "id": "s5",
+        "text": "In April the network goes in."
+      },
+      {
+        "id": "s6",
+        "text": "In May the team trains in Paris."
+      },
+      {
+        "id": "s7",
+        "text": "And on the first of June, the doors open."
+      },
+      {
+        "id": "s8",
+        "text": "One thing is still open: who runs the front desk."
+      }
+    ]
+  },
+  "theme": {
+    "palette": {
+      "primary": "#2563eb",
+      "accent": "#7c3aed",
+      "neutral": "#64748b",
+      "surface": "#ffffff",
+      "ink": "#0f172a",
+      "positive": "#059669",
+      "warning": "#d97706",
+      "negative": "#dc2626"
+    },
+    "background": "#f8fafc"
+  }
+}

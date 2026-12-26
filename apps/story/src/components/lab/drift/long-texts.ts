@@ -10,6 +10,8 @@ import { FRAME_AREA_STORIES } from '../../frame-area-demos';
 import type { FrameAreaId } from '../../frame-area-demos';
 import { LONG_TEXTS_FIXTURE } from '../../long-texts-fixture';
 import { PANEL_SIZES_FIXTURE } from '../../panel-sizes-fixture';
+import { SPEAKER_STORIES, isSpeakerId } from '../../speaker-demos';
+import type { SpeakerId } from '../../speaker-demos';
 
 export const LONG_TEXTS_ID = 'tm-long-texts';
 export const LONG_TEXTS_LABEL = 'Long texts (fixture)';
@@ -19,8 +21,8 @@ export const PANEL_SIZES_LABEL = 'Panel sizes (fixture)';
 /** A fixture the drift check runs. */
 export type DriftFixtureId = typeof LONG_TEXTS_ID | typeof PANEL_SIZES_ID;
 
-/** A story the drift check runs: one of the twelve reference stories, or a fixture. */
-export type DriftStoryId = FrameAreaId | DriftFixtureId;
+/** A story the drift check runs: one of the twelve reference stories, a story with a speaker, or a fixture. */
+export type DriftStoryId = FrameAreaId | SpeakerId | DriftFixtureId;
 
 const FIXTURES: Readonly<Record<DriftFixtureId, { label: string; file: string; value: unknown }>> = {
   [LONG_TEXTS_ID]: { label: LONG_TEXTS_LABEL, file: 'long-texts.json', value: LONG_TEXTS_FIXTURE },
@@ -31,7 +33,8 @@ export const isDriftFixture = (id: DriftStoryId): id is DriftFixtureId => id ===
 
 /** The name of a story in the drift check's status and report. */
 export function driftLabel(id: DriftStoryId): string {
-  return isDriftFixture(id) ? FIXTURES[id].label : FRAME_AREA_STORIES[id].label;
+  if (isDriftFixture(id)) return FIXTURES[id].label;
+  return isSpeakerId(id) ? SPEAKER_STORIES[id].label : FRAME_AREA_STORIES[id].label;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);

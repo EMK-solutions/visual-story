@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import type { Project } from '@visual-flow/story-core';
 import { keyStillsOf } from '@/lib/key-stills';
 import { Stage } from '../../Stage';
+import { isPortrait } from '../../stage-shape';
 import { StillLightbox, type Still } from './StillLightbox';
 
 /** The key snapshots of a story as stills, wrapping to the next line (about five per row at 1600 px). A click shows one large. */
@@ -12,7 +13,7 @@ export function KeyStills({ project }: { project: Project }) {
   const [open, setOpen] = useState<number | null>(null);
   return (
     <>
-      <ol className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))' }}>
+      <ol className="grid gap-3" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${isPortrait(project.frame) ? 140 : 240}px, 1fr))` }}>
         {stills.map((still, index) => (
           <li key={still.id} data-testid="gallery-still" className="flex min-w-0 flex-col gap-1">
             <p className="text-xs font-semibold text-slate-700">{still.label}</p>

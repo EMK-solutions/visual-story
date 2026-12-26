@@ -8,6 +8,9 @@ interface ClockState {
   playing: boolean;
 }
 
+/** Sent to an element that refused to play, which it has no event of its own for. */
+export const PLAY_REFUSED = 'playrefused';
+
 /** How far an element's time may differ from the time it was given. */
 const ROUNDING_SECONDS = 0.01;
 
@@ -113,6 +116,7 @@ class MediaClock {
       // A pause right after play ends the request with this error; the story may be playing again by now.
       const isInterrupted = error instanceof DOMException && error.name === 'AbortError';
       if (!isInterrupted || media.paused) this.pause();
+      if (!isInterrupted) media.dispatchEvent(new Event(PLAY_REFUSED));
     });
   }
 

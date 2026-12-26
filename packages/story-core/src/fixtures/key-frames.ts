@@ -150,30 +150,34 @@ export const KEY_FRAMES_FIXTURES: Readonly<Record<'parcel' | 'shops', KeyFramesF
 export interface KeyFramesUpdateFixture {
   base: KeyFramesFixture;
   request: UpdateRequest;
-  /** The update answer, as `parseAnswer` gives it, with its `notApplied` field. */
+  /** The update answer as a whole storyboard, as `parseAnswer` gives it, with its `notApplied` field. */
   answer: Record<string, unknown>;
+  /** The same update as its changes only (ADR-013), for `mergeUpdateAnswer` after `splitUpdateAnswer`. */
+  changes: Record<string, unknown>;
 }
 
-/** The parcel answer with the house replaced by a truck in p3; N2 (a green parcel) is not applied: the parcel is in the approved frame p2. */
-function parcelUpdateAnswer(): Record<string, unknown> {
-  const answer = PARCEL.answer;
-  const elements = (answer.elements as Array<Record<string, unknown>>).map((element) => (element.id === 'house' ? icon('truck', 'truck', 'primary') : element));
-  const snapshots = (answer.snapshots as Array<Record<string, unknown>>).map((snapshot) =>
-    snapshot.id === 'p3'
-      ? {
-          ...snapshot,
-          contents: row(['parcel', 'truck']),
-          hint: { ...(snapshot.hint as Record<string, unknown>), text: "The parcel goes on while a truck takes the warehouse's place." },
-        }
-      : snapshot,
-  );
-  return {
-    ...answer,
-    elements,
-    snapshots,
-    notApplied: [{ note: 'N2', partly: false, reason: 'The parcel is in the approved key frame 1.2, so its colour stays as it is.' }],
-  };
-}
+const PARCEL_P3 = (PARCEL.answer.snapshots as Array<Record<string, unknown>>)[2];
+
+const TRUCK = icon('truck', 'truck', 'primary');
+/** p3 with the truck in the house's place. */
+const TRUCK_FRAME: Record<string, unknown> = {
+  ...PARCEL_P3,
+  contents: row(['parcel', 'truck']),
+  hint: { ...(PARCEL_P3.hint as Record<string, unknown>), text: "The parcel goes on while a truck takes the warehouse's place." },
+};
+/** N2 (a green parcel) is not applied: the parcel is in the approved frame p2. */
+const NOT_APPLIED = [{ note: 'N2', partly: false, reason: 'The parcel is in the approved key frame 1.2, so its colour stays as it is.' }];
+
+/** The whole parcel answer with the house replaced by a truck in p3. */
+const PARCEL_UPDATE_ANSWER: Record<string, unknown> = {
+  ...PARCEL.answer,
+  elements: (PARCEL.answer.elements as Array<Record<string, unknown>>).map((element) => (element.id === 'house' ? TRUCK : element)),
+  snapshots: (PARCEL.answer.snapshots as Array<Record<string, unknown>>).map((snapshot) => (snapshot.id === 'p3' ? TRUCK_FRAME : snapshot)),
+  notApplied: NOT_APPLIED,
+};
+
+/** The same update as its changes only (ADR-013). */
+const PARCEL_UPDATE_CHANGES: Record<string, unknown> = { elements: [TRUCK], snapshots: [TRUCK_FRAME], remove: { elements: ['house'] }, notApplied: NOT_APPLIED };
 
 /** An update of `parcel`: a note on p3 (a truck), a note on the parcel (green), p1 and p2 approved. Fixed: p1, p2 (approved), the warehouse. */
 export const KEY_FRAMES_UPDATE_FIXTURE: KeyFramesUpdateFixture = {
@@ -185,5 +189,6 @@ export const KEY_FRAMES_UPDATE_FIXTURE: KeyFramesUpdateFixture = {
     ],
     approved: ['p1', 'p2'],
   },
-  answer: parcelUpdateAnswer(),
+  answer: PARCEL_UPDATE_ANSWER,
+  changes: PARCEL_UPDATE_CHANGES,
 };

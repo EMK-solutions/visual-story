@@ -95,17 +95,17 @@ export async function GET(request: NextRequest) {
 
 Apply rate limiting on mutation endpoints (POST, PUT, DELETE) and expensive operations (AI generation, TTS, export). Use Upstash Redis rate limiter or equivalent.
 
-## Multi-Tenant Data Access
+## Workspace Data Access
 
-All data queries must be tenant-scoped. Never return data without filtering by the authenticated user's tenant. Supabase RLS policies enforce this at the database level, but application code should also filter explicitly as defence in depth.
+Content belongs to a workspace. Never return data without filtering by the workspace of the authenticated user. RLS policies enforce this in the database, but application code should also filter explicitly as defence in depth. Rules and an example: [Supabase patterns](../../lib/supabase/AGENTS.md#workspace-data).
 
 ## API Route Organisation
 
 ```
 app/api/
 ├── projects/           # Project CRUD, generation, export
-├── billing/            # Stripe checkout, portal
-├── webhooks/stripe/    # Stripe webhook handler (signature verified)
+├── billing/            # Checkout, portal (placeholders, 501)
+├── webhooks/stripe/    # Webhook of Stripe (placeholder, 501)
 ├── ai/                 # AI endpoints (script feedback, generation)
 ├── exports/            # Export status polling
 └── dev/                # Development/debugging (disabled in production)

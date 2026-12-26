@@ -1,5 +1,9 @@
 import { TONE_ROLES, type Camera, type Element, type ElementState, type Project, type Snapshot, type StateLook, type ToneRole } from '../types';
-import { TEXT_VERSION_MARK } from '../areas/texts';
+import { textVersionBase } from '../areas/texts';
+import { isSpeakerOnly, sameStaging, stagingOf } from '../staging/types';
+import { viewOf } from '../staging/viewport';
+import { contentChanges } from './content-change';
+import { movesInto, sameMove } from './moves';
 import { SEEN_OPACITY, type KeyFramesSheet } from './sheet';
 
 /**
@@ -31,6 +35,8 @@ export type FrameDifference =
   | { kind: 'hint' }
   /** Its title: free in a fixed frame, as its hint. */
   | { kind: 'title' }
+  /** Its layout with the speaker, or the shape of its story. No `camera` difference comes with it: the views do not compare. */
+  | { kind: 'staging' }
   | { kind: 'camera' }
   /** Seen now, not before. */
   | { kind: 'shown'; elementId: string }
@@ -41,7 +47,12 @@ export type FrameDifference =
   /** Its look in this still: the variant it shows (`ElementState.look`, TT P5); null is its own look. The same name on both sides: that variant looks different. */
   | { kind: 'look'; elementId: string; before: string | null; after: string | null }
   /** Its record: content, tone, look, …, the drawing of a `custom:` icon it uses, and with `palette` the colours of its tones. */
-  | { kind: 'element'; elementId: string };
+  | { kind: 'element'; elementId: string }
+  /**
+   * The move into it, only with `CompareOptions.moves` (animated drafts): `from` names the frames it comes from whose
+   * move into it differs or is new (the transition, the stills it crosses, hidden places); `reveal`: its steps differ.
+   */
+  | { kind: 'move'; from: string[]; reveal: boolean };
 
 export interface FrameChange {
   frameId: string;
@@ -59,7 +70,7 @@ export interface KeyFramesComparison {
   keyVisuals: KeyVisualChange[];
 }
 
-/** What an update must return as it was: key frames (approved ones also in `approved`) and key visuals, by id. */
+/** What an update must keep as it was: key frames (approved ones also in `approved`) and key visuals, by id. */
 export interface FixedInput {
   frames: string[];
   approved: string[];
@@ -85,17 +96,43 @@ function stableJson(value: unknown): string {
  * does: one drawing is shared by every key frame.
  */
 export interface CompareOptions {
+  /** Fixed frames that get a new move from the frame before them anyway: only their reveal is held. */
+  newMoves?: ReadonlySet<string>;
   /** The palette is the model's (theme "Let the model choose"): the colours (`project.theme.palette`) of the tones an element uses count as part of it. Omitted: false. */
   palette?: boolean;
   /** For the faults' words only: whether the model wrote an element as in the base answer (`writtenAlike`); a change of it then came from the engine. */
   isWrittenAlike?: (elementId: string) => boolean;
+  /** For the faults' words only: the frames' labels (`1.2`) when `before` does not number them as the author sees them. Omitted: `frameLabels(before.sheet)`. */
+  labels?: ReadonlyMap<string, string>;
+  /** For the faults' words only: why input is fixed. `notes` (omitted): no note is about it; `scenes`: it belongs to kept scenes (a run of scenes, `scene-run.ts`). */
+  fixedBy?: FixedBy;
+  /** An animated draft (ADR-022): the move into a frame is part of it. Omitted: false, a storyboard's moves are made by code. */
+  moves?: boolean;
+  /** For the faults' words only: the move into a frame as the base answer writes it (`writtenMoveInto`). */
+  writtenMove?: (frameId: string) => string | undefined;
 }
 
-/** Whether an element is written the same in two answers (the values `parseAnswer` gives), by its id; false when either lacks it. */
+type FixedBy = 'notes' | 'scenes';
+/** The words that differ by what fixes the input. */
+const FIXED_WORDS: Readonly<Record<FixedBy, { frame: string; visual: string; lastResort: string }>> = {
+  notes: { frame: 'no note is about it', visual: 'no note names it', lastResort: 'list the note that needs the change in "notApplied"' },
+  scenes: { frame: 'its scene is kept', visual: 'kept key frames show it', lastResort: 'leave the number that needs it out of the new key frames' },
+};
+const fixedWords = (options: CompareOptions) => FIXED_WORDS[options.fixedBy ?? 'notes'];
+
+/** The templates a written value is made from, by name: those it uses at any depth, and those they use. */
+function usedTemplates(value: unknown, templates: Json, found: ReadonlyMap<string, unknown> = new Map()): ReadonlyMap<string, unknown> {
+  const names = entriesDeep(value).flatMap(([key, inner]) => (key === 'use' && typeof inner === 'string' && Object.hasOwn(templates, inner) ? [inner] : []));
+  return names.reduce((known, name) => (known.has(name) ? known : usedTemplates(templates[name], templates, new Map([...known, [name, templates[name]]]))), found);
+}
+
+/** Whether an element is written the same in two answers (the values `parseAnswer` gives), by its id, with the templates it is made from; false when either lacks it. */
 export function writtenAlike(before: unknown, after: unknown): (elementId: string) => boolean {
   const written = (answer: unknown): Map<string, string> => {
     const elements = isJson(answer) && Array.isArray(answer.elements) ? answer.elements.filter(isJson) : [];
-    return new Map(elements.filter((element) => typeof element.id === 'string').map((element) => [element.id as string, stableJson(element)]));
+    const templates = isJson(answer) && isJson(answer.templates) ? answer.templates : {};
+    const textOf = (element: Json): string => stableJson({ element, templates: Object.fromEntries(usedTemplates(element, templates)) });
+    return new Map(elements.filter((element) => typeof element.id === 'string').map((element) => [element.id as string, textOf(element)]));
   };
   const was = written(before);
   const is = written(after);
@@ -166,7 +203,7 @@ function usesOf(project: Project, record: Json): { icons: string[]; tones: ToneR
  * would fault a fixed one (a known leak, in the phase file's Risks).
  */
 function ownRecord(element: Element): Json {
-  const { id: _id, focusSnapshotId: _focus, anchor: _anchor, template: _template, ...record } = element;
+  const { id: _id, focusSnapshotId: _focus, anchor: _anchor, template: _template, colorSlot: _slot, ...record } = element;
   return { ...record, content: withDefaultDecimals(element.content) };
 }
 
@@ -198,9 +235,7 @@ const sameRecord = (before: Project, after: Project, id: string | undefined, opt
 /** Ids the engine numbers in order of first appearance: an area's backdrop by look (`<area>--area`, `<area>--area-2`), a text's wording (`<id>--text-2`). The base the number is on, or null. */
 function numberedBase(id: string): string | null {
   const backdrop = /^(.+--area)(?:-\d+)?$/.exec(id);
-  if (backdrop?.[1] !== undefined) return backdrop[1];
-  const at = id.lastIndexOf(TEXT_VERSION_MARK);
-  return at > 0 && /^\d+$/.test(id.slice(at + TEXT_VERSION_MARK.length)) ? id.slice(0, at) : null;
+  return backdrop?.[1] ?? textVersionBase(id);
 }
 
 /** What an element of a still is matched by: its id, or for an engine-numbered one its base and its own record, so renumbering alone is never a difference. */
@@ -257,13 +292,18 @@ function lookText(project: Project, look: StateLook | undefined, options: Compar
   return stableJson({ look: look ?? null, palette });
 }
 
-/** A still's camera; none is the whole frame. */
-function cameraOf(project: Project, snapshot: Snapshot): Camera {
-  return snapshot.camera ?? { x: 0, y: 0, width: project.frame.designWidth, height: project.frame.designHeight };
-}
-
 function sameCamera(a: Camera, b: Camera): boolean {
   return (['x', 'y', 'width', 'height'] as const).every((field) => Math.abs(a[field] - b[field]) <= BOX_TOLERANCE);
+}
+
+/** Whether the outputs of two stories have one size. Else every place in one means something else in the other. */
+const sameOutput = ({ frame: a }: Project, { frame: b }: Project): boolean => a.designWidth === b.designWidth && a.designHeight === b.designHeight;
+
+/** The layout of a frame, else its camera; one that the speaker fills has none of its own. */
+function viewDifferences(before: Project, after: Project, was: Snapshot, is: Snapshot): FrameDifference[] {
+  if (!sameOutput(before, after) || !sameStaging(stagingOf(was), stagingOf(is))) return [{ kind: 'staging' }];
+  if (isSpeakerOnly(is) || sameCamera(viewOf(before, was).camera, viewOf(after, is).camera)) return [];
+  return [{ kind: 'camera' }];
 }
 
 const sameList = (a: readonly string[], b: readonly string[]): boolean => a.length === b.length && a.every((id, index) => id === b[index]);
@@ -272,6 +312,12 @@ const sameList = (a: readonly string[], b: readonly string[]): boolean => a.leng
 interface MatchedIds {
   was?: string;
   is?: string;
+}
+
+/** Elements by their ids before and after. */
+interface ElementIds {
+  was: readonly string[];
+  is: readonly string[];
 }
 
 /** The differences of one element in one frame, in the order shown, hidden, state, look, element; named by its id after (before when it is hidden). */
@@ -284,7 +330,9 @@ function elementDifferences(before: KeyFramesSide, after: KeyFramesSide, stills:
   const elementId = ids.is ?? '';
   const differences: FrameDifference[] = [];
   const isChild = elementOf(before.project, ids.was ?? '')?.parentId !== undefined;
-  if (!sameState(was, is, isChild)) differences.push({ kind: 'state', elementId });
+  // The boxes under a speaker who fills both follow the view of the neighbour: they move with it, and nobody sees them.
+  const isCovered = isSpeakerOnly(stills.was) && isSpeakerOnly(stills.is);
+  if (!isCovered && !sameState(was, is, isChild)) differences.push({ kind: 'state', elementId });
   if (lookText(before.project, was.look, options) !== lookText(after.project, is.look, options)) {
     differences.push({ kind: 'look', elementId, before: was.look?.variant ?? null, after: is.look?.variant ?? null });
   }
@@ -292,12 +340,26 @@ function elementDifferences(before: KeyFramesSide, after: KeyFramesSide, stills:
   return differences;
 }
 
-/** The differences of the elements of two stills, matched by `matchKey`, in key order. */
-function stillDifferences(before: KeyFramesSide, after: KeyFramesSide, stills: { was: Snapshot; is: Snapshot }, options: CompareOptions): FrameDifference[] {
-  const wasIds = keyedIds(before.project, stills.was);
-  const isIds = keyedIds(after.project, stills.is);
+/** The differences of the elements of two stills, matched by `matchKey`, in key order; `only`: of the elements named there. */
+function stillDifferences(before: KeyFramesSide, after: KeyFramesSide, stills: { was: Snapshot; is: Snapshot }, options: CompareOptions, only?: ElementIds): FrameDifference[] {
+  const named = (keyed: Map<string, string>, ids: readonly string[] | undefined): Map<string, string> => (ids === undefined ? keyed : new Map([...keyed].filter(([, id]) => ids.includes(id))));
+  const wasIds = named(keyedIds(before.project, stills.was), only?.was);
+  const isIds = named(keyedIds(after.project, stills.is), only?.is);
   const keys = [...new Set([...wasIds.keys(), ...isIds.keys()])].sort();
   return keys.flatMap((key) => elementDifferences(before, after, stills, { was: wasIds.get(key), is: isIds.get(key) }, options));
+}
+
+/** The id an element of a key frame has after, matched as `frameDifferences` matches; null when it is not in that still. */
+export function matchedElementId(before: KeyFramesSide, after: KeyFramesSide, frameId: string, id: string): string | null {
+  const still = snapshotOf(after.project, frameId);
+  return still === undefined ? null : (keyedIds(after.project, still).get(matchKey(before.project, id)) ?? null);
+}
+
+/** Whether the named elements of a key frame differ in nothing `frameDifferences` sees; `ids`: theirs before and after. False when a side does not have the frame. */
+export function elementsAlike(before: KeyFramesSide, after: KeyFramesSide, frameId: string, ids: ElementIds, options: CompareOptions = {}): boolean {
+  const was = snapshotOf(before.project, frameId);
+  const is = snapshotOf(after.project, frameId);
+  return was !== undefined && is !== undefined && stillDifferences(before, after, { was, is }, options, ids).length === 0;
 }
 
 type SheetRow = KeyFramesSheet['rows'][number];
@@ -312,7 +374,18 @@ function rowDifferences(beforeRow: SheetRow | undefined, afterRow: SheetRow): Fr
   return differences;
 }
 
-/** [] when the frame is the same (Decision 4); `[{ kind: 'missing' }]` when `after` has no row for it. Order: segments, hint, title, camera, then per element (by id; an engine-numbered one by its base and record) shown, hidden, state, look, element. */
+/** The move into the frame, when moves count and both sides have the frame's row. */
+function moveDifferences(before: Project, after: Project, frameId: string, options: CompareOptions): FrameDifference[] {
+  if (options.moves !== true) return [];
+  const [was, is] = [before, after].map((project) => movesInto(project, frameId, (id) => matchKey(project, id)));
+  if (was === undefined || is === undefined) return [];
+  // A move that is gone is no difference: the frames no longer follow each other, so another move comes in.
+  const from = [...is.into].filter(([source, move]) => !sameMove(move, was.into.get(source))).map(([source]) => source);
+  const reveal = !sameMove(was.reveal, is.reveal);
+  return from.length === 0 && !reveal ? [] : [{ kind: 'move', from, reveal }];
+}
+
+/** [] when the frame is the same (Decision 4); `[{ kind: 'missing' }]` when `after` has no row for it. With another layout the elements are compared by their content alone (`contentChanges`); with another shape, or a speaker who fills one of the two, not at all. Order: segments, hint, title, staging or camera, then per element (by id; an engine-numbered one by its base and record) shown, hidden, state, look, element, and last the move (`options.moves`). */
 export function frameDifferences(before: KeyFramesSide, after: KeyFramesSide, frameId: string, options: CompareOptions = {}): FrameDifference[] {
   const beforeRow = before.sheet.rows.find((row) => row.snapshotId === frameId);
   const afterRow = after.sheet.rows.find((row) => row.snapshotId === frameId);
@@ -320,9 +393,15 @@ export function frameDifferences(before: KeyFramesSide, after: KeyFramesSide, fr
   const afterStill = snapshotOf(after.project, frameId);
   if (afterRow === undefined || afterStill === undefined) return [{ kind: 'missing' }];
   const differences = rowDifferences(beforeRow, afterRow);
-  if (beforeStill === undefined) return [...differences, { kind: 'camera' }];
-  if (!sameCamera(cameraOf(before.project, beforeStill), cameraOf(after.project, afterStill))) differences.push({ kind: 'camera' });
-  return [...differences, ...stillDifferences(before, after, { was: beforeStill, is: afterStill }, options)];
+  const moves = beforeRow === undefined ? [] : moveDifferences(before.project, after.project, frameId, options);
+  if (beforeStill === undefined) return [...differences, { kind: 'camera' }, ...moves];
+  const views = viewDifferences(before.project, after.project, beforeStill, afterStill);
+  if (!sameOutput(before.project, after.project)) return [...differences, ...views, ...moves];
+  if (views.some(({ kind }) => kind === 'staging')) {
+    const isCovered = isSpeakerOnly(beforeStill) || isSpeakerOnly(afterStill);
+    return [...differences, ...views, ...(isCovered ? [] : contentChanges(before.project, after.project, beforeStill, afterStill)), ...moves];
+  }
+  return [...differences, ...views, ...stillDifferences(before, after, { was: beforeStill, is: afterStill }, options), ...moves];
 }
 
 /** A key visual is the same when `after` has it with the same name, role and element, and that element's record is equal. */
@@ -359,20 +438,20 @@ export function compareKeyFrames(before: KeyFramesSide, after: KeyFramesSide, op
 /**
  * What to write on a number of a fixed frame to keep it, from the base's assembled number: its shared width (only when the
  * engine gave it one: a number with its own `width` keeps it, `areas/stat-widths.ts`) and its decimals. Without a width to
- * copy, the change may not come from the numbers beside it, so the model is told to list the note instead.
+ * copy, the change may not come from the numbers beside it, so the model is told what else to do (`FIXED_WORDS`).
  */
-function numberAdvice(before: KeyFramesSide, elementId: string): string {
+function numberAdvice(before: KeyFramesSide, elementId: string, options: CompareOptions): string {
   const content = elementOf(before.project, elementId)?.content;
   if (content?.kind !== 'stat') return 'keep the other key frames that show it as they were';
   const decimals = `"decimals": ${content.decimals ?? 0}`;
   const shared = 'numbers side by side share one width across the story, and a number keeps the decimals it has anywhere';
   if (content.sizedBy === 'box' && typeof content.width === 'number') return `${shared}: set "width": ${content.width} and ${decimals} on "${elementId}" to keep this frame`;
-  return `${shared}: set ${decimals} on "${elementId}" to keep this frame; if it still changes, list the note that needs the change in "notApplied"`;
+  return `${shared}: set ${decimals} on "${elementId}" to keep this frame; if it still changes, ${fixedWords(options).lastResort}`;
 }
 
 /** Why an element the model wrote as before looks different: the engine changed it because of another key frame. */
-function engineChange(before: KeyFramesSide, elementId: string): string {
-  return `"${elementId}" looks different though it is written as before: the engine changed it because of another key frame (${numberAdvice(before, elementId)})`;
+function engineChange(before: KeyFramesSide, elementId: string, options: CompareOptions): string {
+  return `"${elementId}" looks different though it is written as before: the engine changed it because of another key frame (${numberAdvice(before, elementId, options)})`;
 }
 
 /** The words of a look of a still: a variant by name, or the element's own look. */
@@ -387,7 +466,7 @@ function lookPart(difference: { elementId: string; before: string | null; after:
 
 /** One difference of a fixed frame in words for the model. */
 function differencePart(difference: FrameDifference, before: KeyFramesSide, options: CompareOptions): string {
-  if (difference.kind === 'element' && options.isWrittenAlike?.(difference.elementId) === true) return engineChange(before, difference.elementId);
+  if (difference.kind === 'element' && options.isWrittenAlike?.(difference.elementId) === true) return engineChange(before, difference.elementId, options);
   switch (difference.kind) {
     case 'missing':
       return 'it is missing';
@@ -397,6 +476,8 @@ function differencePart(difference: FrameDifference, before: KeyFramesSide, opti
       return 'the hint into it changed';
     case 'title':
       return 'its title changed';
+    case 'staging':
+      return 'its layout changed';
     case 'camera':
       return 'its camera moved';
     case 'shown':
@@ -407,6 +488,8 @@ function differencePart(difference: FrameDifference, before: KeyFramesSide, opti
       return `"${difference.elementId}" has another place or size`;
     case 'look':
       return lookPart(difference);
+    case 'move':
+      return 'the move into it changed';
     case 'element':
       return `"${difference.elementId}" looks different (an element, its own icon and the colours of its tones look the same in every key frame: change them only when the element is in no fixed key frame)`;
   }
@@ -418,32 +501,60 @@ interface FaultContext {
   options: CompareOptions;
 }
 
+/** Whether the move from `source` may change: the pair is new, or that frame looks different (ADR-022). */
+function isMoveFree(before: KeyFramesSide, after: KeyFramesSide, frameId: string, source: string, options: CompareOptions): boolean {
+  if (!movesInto(before.project, frameId, (id) => matchKey(before.project, id)).into.has(source)) return true;
+  return frameDifferences(before, after, source, { ...options, moves: false }).some((difference) => difference.kind !== 'hint' && difference.kind !== 'title');
+}
+
+/** The difference with the moves that may change taken out; the reveal of a fixed frame always stays. */
+function keptMove(before: KeyFramesSide, after: KeyFramesSide, frameId: string, difference: FrameDifference, options: CompareOptions): FrameDifference[] {
+  if (difference.kind !== 'move') return [difference];
+  const from = options.newMoves?.has(frameId) ? [] : difference.from.filter((source) => !isMoveFree(before, after, frameId, source, options));
+  return from.length === 0 && !difference.reveal ? [] : [{ ...difference, from }];
+}
+
+/** How to keep the move, in words for the model. */
+function moveAdvice(frameId: string, options: CompareOptions): string {
+  const written = options.writtenMove?.(frameId);
+  return written === undefined ? ' Keep its transition and its reveal as they were.' : ` Keep it as it was: ${written}`;
+}
+
+/**
+ * The differences a fixed frame must not have. Decision 4: the hint into it may change (the frame before it may have
+ * changed), and so may its title; with `options.moves` the move from a frame that is new before it or looks different.
+ */
+export function fixedFrameDifferences(before: KeyFramesSide, after: KeyFramesSide, frameId: string, options: CompareOptions = {}): FrameDifference[] {
+  const found = frameDifferences(before, after, frameId, options).filter((difference) => difference.kind !== 'hint' && difference.kind !== 'title');
+  return found.flatMap((difference) => keptMove(before, after, frameId, difference, options));
+}
+
 function fixedFrameFault(before: KeyFramesSide, after: KeyFramesSide, frameId: string, context: FaultContext): string | null {
   const { fixed, labels } = context;
-  // Decision 4: the hint into a fixed frame may change (the frame before it may have changed), and so may its title.
-  const differences = frameDifferences(before, after, frameId, context.options).filter((difference) => difference.kind !== 'hint' && difference.kind !== 'title');
+  const differences = fixedFrameDifferences(before, after, frameId, context.options);
   if (differences.length === 0) return null;
-  const why = fixed.approved.includes(frameId) ? 'approved' : 'no note is about it';
+  const why = fixed.approved.includes(frameId) ? 'approved' : fixedWords(context.options).frame;
   const head = `Key frame "${frameId}" (${labels.get(frameId) ?? '?'}) is fixed (${why})`;
-  if (differences.some((difference) => difference.kind === 'missing')) return `${head} but is missing. Return it exactly as it was.`;
-  return `${head} but changed: ${differences.map((difference) => differencePart(difference, before, context.options)).join('; ')}. Return it exactly as it was.`;
+  if (differences.some((difference) => difference.kind === 'missing')) return `${head} but is missing. Keep it, and the beat that shows it.`;
+  return `${head} but changed: ${differences.map((difference) => differencePart(difference, before, context.options)).join('; ')}. It must look exactly as it was.${differences.some((difference) => difference.kind === 'move') ? moveAdvice(frameId, context.options) : ''}`;
 }
 
 function fixedKeyVisualFault(before: KeyFramesSide, after: KeyFramesSide, id: string, options: CompareOptions): string | null {
   const was = before.sheet.keyVisuals.find((visual) => visual.id === id);
   const is = after.sheet.keyVisuals.find((visual) => visual.id === id);
   if (was === undefined) return null;
-  if (is === undefined) return `Key visual "${id}" is fixed (no note names it) but is missing. Keep it in "keyVisuals" with the same element.`;
+  const why = fixedWords(options).visual;
+  if (is === undefined) return `Key visual "${id}" is fixed (${why}) but is missing. Keep it in "keyVisuals" with the same element.`;
   if (was.name !== is.name || was.role !== is.role || was.elementId !== is.elementId) {
-    return `Key visual "${id}" is fixed (no note names it) but changed: its name, role or element changed. Return it as it was.`;
+    return `Key visual "${id}" is fixed (${why}) but changed: its name, role or element changed. Keep it as it was.`;
   }
   if (sameRecord(before.project, after.project, was.elementId, options)) return null;
-  return `Key visual "${id}" is fixed (no note names it) but changed: its element "${was.elementId}" looks different. Return it as it was.`;
+  return `Key visual "${id}" is fixed (${why}) but changed: its element "${was.elementId}" looks different. It must look as it was.`;
 }
 
 /** The faults of an answer that changed fixed input, in words for the model; [] when it kept it. `options.palette`: the run's theme is the model's. */
 export function fixedFrameFaults(before: KeyFramesSide, after: KeyFramesSide, fixed: FixedInput, options: CompareOptions = {}): string[] {
-  const context: FaultContext = { fixed, labels: frameLabels(before.sheet), options };
+  const context: FaultContext = { fixed, labels: options.labels ?? frameLabels(before.sheet), options };
   const frames = fixed.frames.map((id) => fixedFrameFault(before, after, id, context));
   const visuals = fixed.keyVisuals.map((id) => fixedKeyVisualFault(before, after, id, options));
   return [...frames, ...visuals].filter((fault): fault is string => fault !== null);

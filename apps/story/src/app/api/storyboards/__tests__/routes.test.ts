@@ -11,7 +11,7 @@ import { GET as getVersion } from '../[id]/versions/[versionId]/route';
 const store = vi.hoisted(() => ({
   listStoryboards: vi.fn(),
   createStoryboard: vi.fn(),
-  readStoryboard: vi.fn(),
+  openEdition: vi.fn(),
   updateStoryboard: vi.fn(),
   addVersion: vi.fn(),
   restoreVersion: vi.fn(),
@@ -60,12 +60,12 @@ describe('/api/storyboards', () => {
 describe('/api/storyboards/[id]', () => {
   it('GET: 400 for a bad id, 404 for none, 200', async () => {
     expect((await getOne(request(), ctx({ id: '..%2Fx' }))).status).toBe(400);
-    store.readStoryboard.mockResolvedValueOnce(null);
+    store.openEdition.mockResolvedValueOnce(null);
     expect((await getOne(request(), ctx({ id: ID }))).status).toBe(404);
-    store.readStoryboard.mockResolvedValueOnce({ id: ID });
+    store.openEdition.mockResolvedValueOnce({ doc: { id: ID }, editionId: 'e1', editions: [] });
     const response = await getOne(request(), ctx({ id: ID }));
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ doc: { id: ID } });
+    expect(await response.json()).toEqual({ doc: { id: ID }, editionId: 'e1', editions: [] });
   });
 
   it('PUT: 400 for a body with versions or a current version, 404 from the store, 200', async () => {
@@ -85,7 +85,7 @@ describe('/api/storyboards/[id]', () => {
     const approvals = [{ versionId: 'v1', frameId: 'p1', at: '2026-12-19T10:00:00.000Z' }];
     store.updateStoryboard.mockResolvedValueOnce({ kind: 'ok', value: { id: ID } });
     expect((await putOne(request({ ...edit, approvals }), ctx({ id: ID }))).status).toBe(200);
-    expect(store.updateStoryboard).toHaveBeenCalledWith(ID, expect.objectContaining({ approvals }));
+    expect(store.updateStoryboard).toHaveBeenCalledWith(ID, expect.objectContaining({ approvals }), expect.any(Date), undefined);
     const withoutApprovals = { name: edit.name, settings: edit.settings, scenes: edit.scenes, notes: edit.notes };
     const refused = await putOne(request(withoutApprovals), ctx({ id: ID }));
     expect(refused.status).toBe(400);
@@ -168,7 +168,7 @@ describe('/api/storyboards/[id]/versions/[versionId]', () => {
 });
 
 describe('every route', () => {
-  it('answers 404 outside development', async () => {
+  it('needs an account outside development', async () => {
     vi.stubEnv('NODE_ENV', 'production');
     const answers = await Promise.all([
       getList(),
@@ -179,14 +179,14 @@ describe('every route', () => {
       postRestore(request({ versionId: 'v1' }), ctx({ id: ID })),
       getVersion(request(), ctx({ id: ID, versionId: 'v1' })),
     ]);
-    expect(answers.map((answer) => answer.status)).toEqual([404, 404, 404, 404, 404, 404, 404]);
+    expect(answers.map((answer) => answer.status)).toEqual([401, 401, 401, 401, 401, 401, 401]);
   });
 
   it('answers 500 with a fixed sentence, never the error text', async () => {
     const boom = new Error('EACCES: secret path C:\\private');
     store.listStoryboards.mockRejectedValue(boom);
     store.createStoryboard.mockRejectedValue(boom);
-    store.readStoryboard.mockRejectedValue(boom);
+    store.openEdition.mockRejectedValue(boom);
     store.updateStoryboard.mockRejectedValue(boom);
     store.addVersion.mockRejectedValue(boom);
     store.restoreVersion.mockRejectedValue(boom);

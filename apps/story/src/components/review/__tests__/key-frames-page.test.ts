@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { DEMO_FRAME } from '@visual-flow/story-core';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -44,7 +45,7 @@ beforeEach(() => {
         }
         return jsonResponse({ marks });
       }
-      if (url.startsWith('/api/key-frames/project')) return jsonResponse({ project: {} });
+      if (url.startsWith('/api/key-frames/project')) return jsonResponse({ project: { frame: DEMO_FRAME } });
       return jsonResponse(LIST);
     }),
   );

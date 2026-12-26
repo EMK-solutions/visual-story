@@ -76,6 +76,12 @@ export function textVersions(snapshots: readonly Json[], elements: readonly Elem
   return { elements: added, bySnapshot, faults };
 }
 
+/** The id a numbered wording was made from (`title` for `title--text-2`); null for an id without such a number. By the id alone: a panel's own child `text-2` looks the same. */
+export function textVersionBase(id: string): string | null {
+  const at = id.lastIndexOf(TEXT_VERSION_MARK);
+  return at > 0 && /^\d+$/.test(id.slice(at + TEXT_VERSION_MARK.length)) ? id.slice(0, at) : null;
+}
+
 /** Whether `id` is the text `base` or one of its versions. */
 export const isVersionOf = (id: string, base: string): boolean =>
   id === base || (id.startsWith(`${base}${TEXT_VERSION_MARK}`) && /^\d+$/.test(id.slice(base.length + TEXT_VERSION_MARK.length)));

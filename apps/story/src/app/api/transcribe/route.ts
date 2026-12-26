@@ -3,23 +3,14 @@ import { z } from 'zod';
 import { devOnly } from '@/lib/server/dev-only';
 import { isSameSound } from '@/lib/server/same-sound';
 import { SCRIPT_NAME, readVoiceLines, readVoiceOrigin, readVoiceSound, replaceVoiceSound, writeVoiceRecord } from '@/lib/server/scripts-store';
-import { TranscribeError, transcribeWav, type TranscribeErrorKind } from '@/lib/server/transcribe';
+import { transcribeWav } from '@/lib/server/transcribe';
+import { transcribeFailure } from '@/lib/server/transcribe/failure';
 import { endWithScript } from '@/lib/server/transcribe/script-end';
 import { unreadableVoice } from '@/lib/server/unreadable-voice';
+import { usageMeter } from '@/lib/server/usage/request-meter';
 import type { VoiceRecord } from '@/lib/voice-record';
 
 const body = z.object({ name: z.string().regex(SCRIPT_NAME) });
-
-const STATUS: Record<TranscribeErrorKind, number> = {
-  'no-key': 401,
-  'bad-sound': 400,
-  'no-speech': 422,
-  'rate-limit': 429,
-  timeout: 504,
-  unreachable: 502,
-  'bad-reply': 502,
-  failed: 502,
-};
 
 const replacedMeanwhile = () => NextResponse.json({ error: 'The recording was replaced or deleted while it was transcribed.' }, { status: 409 });
 
@@ -37,10 +28,12 @@ export async function POST(request: NextRequest) {
   const sound = await readVoiceSound(name).catch(() => undefined);
   if (sound === undefined) return unreadableVoice();
   if (sound === null) return NextResponse.json({ error: 'There is no recording for this story.' }, { status: 404 });
+  const meter = await usageMeter();
+  if (meter instanceof NextResponse) return meter;
   const lines = (await readVoiceLines(name)) ?? [];
   const origin = await readVoiceOrigin(name);
   try {
-    const { service, transcript } = await transcribeWav(sound);
+    const { service, transcript } = await transcribeWav(sound, meter);
     // Transcribing can take two minutes. Words must never end up beside another recording, or beside none.
     const soundNow = await readVoiceSound(name).catch(() => undefined);
     if (soundNow === undefined) return unreadableVoice();
@@ -56,9 +49,6 @@ export async function POST(request: NextRequest) {
     const record: VoiceRecord = { lines, ...details };
     return NextResponse.json({ record });
   } catch (error) {
-    if (error instanceof TranscribeError) {
-      return NextResponse.json({ error: error.message, kind: error.kind }, { status: STATUS[error.kind] });
-    }
-    return NextResponse.json({ error: 'Google could not transcribe the recording.', kind: 'failed' }, { status: STATUS.failed });
+    return transcribeFailure(error);
   }
 }

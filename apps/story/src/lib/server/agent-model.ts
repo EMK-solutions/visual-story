@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { costOf, ModelError, resolveChoice, type ModelChoice, type ModelUsage } from './models';
 import { CATALOG } from './models/catalog';
 import { PROVIDERS } from './models/types';
+import { usageFailure } from './usage/usage-meter';
 
 /** The optional `model` field of an agent request: which provider and model to use for this run. */
 export const modelField = z
@@ -37,8 +38,10 @@ const STATUS: Record<ModelError['kind'], number> = {
   failed: 502,
 };
 
-/** A model failure as `{ error, kind }` with a fitting status; no provider internals in the message. */
+/** A failure of a model, or a request that the credits do not allow, as `{ error, kind }` with a fitting status; no provider internals in the message. */
 export function modelErrorResponse(error: unknown, choice: ModelChoice): NextResponse {
+  const refused = usageFailure(error);
+  if (refused !== null) return refused;
   const known = error instanceof ModelError ? error : new ModelError('failed', `The call to "${choice.model}" failed.`);
   return NextResponse.json({ error: known.message, kind: known.kind }, { status: STATUS[known.kind] });
 }

@@ -17,8 +17,8 @@ describe('/api/storyboard-presets', () => {
     for (const part of [...body.styles, ...body.paces]) expect(part.text).not.toContain('\r');
   });
 
-  it('answers 404 outside development', async () => {
+  it('needs an account outside development', async () => {
     vi.stubEnv('NODE_ENV', 'production');
-    expect((await GET()).status).toBe(404);
+    expect((await GET()).status).toBe(401);
   });
 });

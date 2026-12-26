@@ -29,7 +29,7 @@ import { readWalkthrough, withWalkthrough } from './walkthrough';
 export interface PictureContext {
   elements: readonly Element[];
   sizes: KnownSizes;
-  /** `DEMO_FRAME` for free scenes. */
+  /** The frame the picture's camera fills: its viewport (`frameOfViewport`), the output without a staging. */
   frame: Frame;
   /** The previous picture with areas in the chain (D9). */
   before?: ResolvedPicture;
@@ -116,7 +116,7 @@ const storedArea = (area: ResolvedArea, idsByLeaf: Readonly<Record<string, strin
 });
 
 /** Ids the snapshot places with its own `arrange` and `slots`: a kept area leaves them to those. */
-function placedOutside(snapshot: Json, where: string): Set<string> {
+export function placedOutside(snapshot: Json, where: string): Set<string> {
   const slots = readRenamedField(snapshot, 'slots', where).value;
   const ids = [...entries(snapshot.arrange), ...entries(slots)].flatMap((entry) => (isRecord(entry) && Array.isArray(entry.ids) ? entry.ids : []));
   return new Set(ids.filter((id): id is string => typeof id === 'string'));

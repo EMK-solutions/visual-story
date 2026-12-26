@@ -79,6 +79,13 @@ describe('autosave', () => {
     expect(Object.keys(save.mock.calls[0]?.[0] ?? {}).sort()).toEqual(['approvals', 'name', 'notes', 'scenes', 'settings']);
   });
 
+  it('sends the version the edit knew, not one that came since', async () => {
+    const { autosave, save } = setup();
+    autosave.push({ ...edit('A'), knownVersionId: 'v1' });
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS);
+    expect(save.mock.calls[0]?.[0]).toEqual({ ...edit('A'), knownVersionId: 'v1' });
+  });
+
   it('refuses a blank name without sending', async () => {
     const { autosave, save, states } = setup();
     autosave.push(edit('  '));
@@ -124,6 +131,7 @@ describe('autosave', () => {
     autosave.push(edit('A'));
     await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS);
     expect(states.at(-1)).toEqual({ kind: 'gone' });
+    expect([autosave.hasUnsaved(), autosave.isSaved()]).toEqual([false, false]);
     autosave.push(edit('B'));
     await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS * 2);
     expect(save).toHaveBeenCalledTimes(1);
@@ -163,7 +171,7 @@ describe('autosave', () => {
     expect(autosave.hasUnsaved()).toBe(true);
     autosave.retry();
     await vi.advanceTimersByTimeAsync(0);
-    expect(autosave.hasUnsaved()).toBe(false);
+    expect([autosave.hasUnsaved(), autosave.isSaved()]).toEqual([false, true]);
     autosave.push(edit(' '));
     await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS);
     expect(autosave.hasUnsaved()).toBe(true);

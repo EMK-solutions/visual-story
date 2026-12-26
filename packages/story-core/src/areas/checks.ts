@@ -1,4 +1,5 @@
 import { resolveWorldStates } from '../nesting';
+import { isSpeakerOnly } from '../staging/types';
 import type { ElementState, Project, Snapshot } from '../types';
 import { ROLE_FACTS } from './roles';
 import type { SnapshotArea } from './types';
@@ -19,6 +20,8 @@ export const AREA_CHECK_LIMITS = {
 const PERCENT = 100;
 /** The ids the slots helper gives its placeholders (`placeholderId` of `free/moves.ts`: `<name>--slot-<n>`). */
 const PLACEHOLDER_ID = /--slot-\d+$/;
+/** Whether an id is one the slots helper gives a placeholder. */
+export const isPlaceholderId = (id: string): boolean => PLACEHOLDER_ID.test(id);
 
 type Box = { x: number; y: number; width: number; height: number };
 
@@ -33,15 +36,16 @@ function outsideShare(inner: Box, outer: Box): number {
 
 const isSeen = (state: ElementState | undefined): state is ElementState => state !== undefined && state.opacity >= AREA_CHECK_LIMITS.seenOpacity;
 
+/** Whether the centre of a box lies in another, its edges counted. */
+export function isCentreIn(inner: Box, outer: Box): boolean {
+  const x = inner.x + inner.width / 2;
+  const y = inner.y + inner.height / 2;
+  return x >= outer.x && x <= outer.x + outer.width && y >= outer.y && y <= outer.y + outer.height;
+}
+
 /** Whether a seen placeholder of the slots helper (a `shape` with a placeholder id) stands in the leaf (its centre inside the leaf's box). */
 function holdsPlaceholders(area: SnapshotArea, world: Readonly<Record<string, ElementState>>, shapes: ReadonlySet<string>): boolean {
-  const { box } = area;
-  return Object.entries(world).some(([id, state]) => {
-    if (!shapes.has(id) || !PLACEHOLDER_ID.test(id) || !isSeen(state)) return false;
-    const x = state.x + state.width / 2;
-    const y = state.y + state.height / 2;
-    return x >= box.x && x <= box.x + box.width && y >= box.y && y <= box.y + box.height;
-  });
+  return Object.entries(world).some(([id, state]) => shapes.has(id) && isPlaceholderId(id) && isSeen(state) && isCentreIn(state, area.box));
 }
 
 /** The faults of one leaf: empty, or elements that reach outside it. */
@@ -72,7 +76,7 @@ function snapshotFaults(project: Project, snapshot: Snapshot): string[] {
   return leaves.flatMap((area) => leafFaults(name, area, world, shapes));
 }
 
-/** Faults of the key snapshots with areas: empty leaf areas, elements outside their area. */
+/** Faults of the key snapshots with areas: empty leaf areas, elements outside their area. None where the speaker fills the picture. */
 export function areaFaults(project: Project): string[] {
-  return project.story.snapshots.filter((snapshot) => (snapshot.kind ?? 'key') === 'key').flatMap((snapshot) => snapshotFaults(project, snapshot));
+  return project.story.snapshots.filter((snapshot) => (snapshot.kind ?? 'key') === 'key' && !isSpeakerOnly(snapshot)).flatMap((snapshot) => snapshotFaults(project, snapshot));
 }

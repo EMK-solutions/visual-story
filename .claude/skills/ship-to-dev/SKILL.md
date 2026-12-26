@@ -39,7 +39,7 @@ Stop and report, without merging, when any of these happens:
 
 ## 4. Wait for CI, then squash-merge
 
-1. Wait once for the checks: `gh pr checks <number> --watch --fail-fast` (timeout about 10 minutes). CI runs `pnpm test`, `pnpm typecheck` and `pnpm lint` (`.github/workflows/ci.yml`).
+1. Wait once for the checks: `gh pr checks <number> --watch --fail-fast` (timeout about 10 minutes). CI runs `pnpm test`, `pnpm typecheck`, `pnpm lint` and `pnpm build`, and beside them `pnpm test:db` (`.github/workflows/ci.yml`).
 2. If a check fails, stop. Show the failing job (`gh run view <run-id> --log-failed`) and leave the PR open.
 3. If everything passes, run `gh pr merge <number> --squash --delete-branch`.
 4. Confirm with `gh pr view <number> --json state,mergeCommit`. The state should be `MERGED`.

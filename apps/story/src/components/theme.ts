@@ -15,7 +15,7 @@ export function toneColor(project: Project, tone: ToneRole): string {
 export function elementColor(project: Project, element: Element, index: number): string {
   if (element.tone) return toneColor(project, element.tone);
   const match = /(?:chapter|topic)-(\d+)/.exec(element.id);
-  const paletteIndex = match ? Number(match[1]) - 1 : index;
+  const paletteIndex = match ? Number(match[1]) - 1 : (element.colorSlot ?? index);
   return LEGACY_PALETTE[paletteIndex % LEGACY_PALETTE.length] ?? '#334155';
 }
 

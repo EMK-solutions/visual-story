@@ -220,6 +220,7 @@ export function IconPanel({ slide, onAddIcon }: IconPanelProps) {
   // TODO: Search icon library with debounce
   useEffect(() => {
     if (!searchQuery.trim()) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- an emptied search clears its results
       setSearchResults([]);
       return;
     }

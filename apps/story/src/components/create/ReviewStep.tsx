@@ -1,97 +1,34 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo } from 'react';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
-import { AnimatedDraftView } from './AnimatedDraftView';
-import { boardReview } from './board-review';
-import { CreateProgress } from './CreateProgress';
-import { sceneLabel, type CreateOutcome } from './create-outcome';
-import { BoardControls } from './BoardControls';
+import { comparableEditions } from './compare-variants';
+import type { CreateOutcome } from './create-outcome';
 import { CompareView } from './CompareView';
-import type { ReviewActions } from './review-actions';
-import { StoryboardBoard } from './StoryboardBoard';
-import { compareCandidates, defaultCompareWith } from './storyboard-compare';
-import { VersionBar } from './VersionBar';
-import type { BoardLayout } from './ViewToggle';
-import { useStoryboardVersion, type VersionView } from './use-storyboard-version';
+import { useLoadedBoard } from './loaded-board';
+import { reviewScenes } from './review-scenes';
+import { openingPlace } from './review-view';
+import { ReviewBoard } from './ReviewBoard';
+import { ReviewStepBar, type ReviewStepBarInput } from './ReviewStepBar';
+import { RunProgress } from './RunProgress';
+import { useBaseVersion } from './use-base-version';
+import { useCompare } from './use-compare';
+import { useReviewPlaces, type ReviewPlaces } from './use-review-places';
+import { useStoryboardVersion } from './use-storyboard-version';
+import { useVoicedVersion, type HeldVoice, type ReviewVoice } from './use-voiced-version';
 
-export interface ReviewStepProps {
+export interface ReviewStepProps extends ReviewStepBarInput {
   storyboardId: string;
-  versions: readonly StoryboardVersion[];
-  currentVersionId: string | null;
-  /** The version shown. */
-  versionId: string;
-  onView: (versionId: string) => void;
   /** What the last create run did, shown above the version until hidden (without `actions`; with them, the run's own state is shown). */
   outcome: CreateOutcome | null;
   onHideOutcome: () => void;
-  /** Notes, approvals and the run; absent: step 4 is view only. */
-  actions?: ReviewActions;
+  /** Where the author is in each version, kept by the caller through a change of step; absent: kept here. */
+  places?: ReviewPlaces;
+  /** The voice of the storyboard; absent: it plays without one. */
+  voice?: ReviewVoice;
 }
 
-type Ready = Extract<VersionView, { status: 'ready' }>;
-
-const ANIMATED_LINE = 'Notes and updates are for storyboards. Make a new animated draft in step 3.';
-
-interface VersionProps {
-  view: Ready;
-  layout: BoardLayout;
-  isPlaying: boolean;
-  actions?: ReviewActions;
-}
-
-function Version({ view, layout, isPlaying, actions }: VersionProps) {
-  const { version, project, answer } = view;
-  if (project === null) return <p className="text-sm text-slate-600">This version has no pictures.</p>;
-  if (version.mode === 'animated') {
-    return (
-      <div className="space-y-3">
-        <AnimatedDraftView project={project} versionId={version.id} />
-        {actions && <p className="text-sm text-slate-600">{ANIMATED_LINE}</p>}
-      </div>
-    );
-  }
-  const review = actions ? boardReview(actions, version.id) : undefined;
-  const update = actions ? { actions, onUpdate: () => void actions.run.update(version.id) } : undefined;
-  return <StoryboardBoard version={version} project={project} answer={answer} layout={layout} isPlaying={isPlaying} review={review} update={update} />;
-}
-
-/** The run as it goes (create or update) with `actions`; else the last outcome only. */
-function RunProgress({ outcome, onHideOutcome, actions }: Pick<ReviewStepProps, 'outcome' | 'onHideOutcome' | 'actions'>) {
-  if (actions) {
-    const sceneTitles = actions.scenes.map((scene, index) => sceneLabel(index + 1, scene.title));
-    return <CreateProgress state={actions.run.state} sceneTitles={sceneTitles} estimateSeconds={null} onHide={actions.run.clear} notes={actions.notes} />;
-  }
-  if (outcome === null) return null;
-  return <CreateProgress state={{ kind: 'done', mode: outcome.mode, outcome }} sceneTitles={[]} estimateSeconds={null} onHide={onHideOutcome} />;
-}
-
-/** *Compare* of the shown version: the other version's id while on, null while off; off again once another version is shown. */
-function useCompare(versions: readonly StoryboardVersion[], shown: StoryboardVersion | null) {
-  const [state, setState] = useState<{ versionId: string; compareWith: string } | null>(null);
-  const compareWith = state !== null && shown !== null && state.versionId === shown.id ? state.compareWith : null;
-  const choose = (id: string | null) => setState(shown !== null && id !== null ? { versionId: shown.id, compareWith: id } : null);
-  return {
-    compareWith,
-    choose,
-    canCompare: shown !== null && compareCandidates(versions, shown.id).length > 0,
-    toggle: () => choose(compareWith === null && shown !== null ? defaultCompareWith(versions, shown) : null),
-  };
-}
-
-/** The progress of the run, then the version bar (it stays mounted while a version loads). */
-function ReviewHead({ versions, currentVersionId, shown, onView, outcome, onHideOutcome, actions, children }: Pick<ReviewStepProps, 'versions' | 'currentVersionId' | 'onView' | 'outcome' | 'onHideOutcome' | 'actions'> & { shown: StoryboardVersion | null; children: React.ReactNode }) {
-  return (
-    <>
-      <RunProgress outcome={outcome} onHideOutcome={onHideOutcome} actions={actions} />
-      {shown !== null && (
-        <VersionBar versions={versions} currentVersionId={currentVersionId} version={shown} onView={onView} onRestore={actions ? () => actions.restore(shown.id) : undefined}>
-          {children}
-        </VersionBar>
-      )}
-    </>
-  );
-}
+const LOADING = <p className="text-sm text-slate-600">Loading the version…</p>;
 
 function VersionFailed({ message, retry }: { message: string; retry: () => void }) {
   return (
@@ -106,37 +43,73 @@ function VersionFailed({ message, retry }: { message: string; retry: () => void 
   );
 }
 
-/** Step 4: a kept version, shown by its mode; a storyboard can be compared with another one (read-only). */
-export function ReviewStep({ storyboardId, versions, currentVersionId, versionId, onView, outcome, onHideOutcome, actions }: ReviewStepProps) {
+/** The version shown, its scenes beside the script, what it is compared with, and its voice. */
+function useReview(props: ReviewStepProps) {
+  const { storyboardId, variants, versions, versionId, script } = props;
   const view = useStoryboardVersion(storyboardId, versionId);
-  const [layout, setLayout] = useState<BoardLayout>('sheet');
-  const [isPlaying, setPlaying] = useState(false);
+  const board = useLoadedBoard(view);
+  const scriptScenes = script?.scenes;
+  const format = script?.format;
+  const scenes = useMemo(
+    () => (board === null ? null : reviewScenes(scriptScenes === undefined || format === undefined ? null : { scenes: scriptScenes, format }, board)),
+    [scriptScenes, format, board],
+  );
+  const base = useBaseVersion(storyboardId, board);
   const shown = versions.find((one) => one.id === versionId) ?? (view.status === 'ready' ? view.version : null);
-  const compare = useCompare(versions, shown);
-  const board = view.status === 'ready' && view.project !== null && view.version.mode !== 'animated' ? { version: view.version, project: view.project, answer: view.answer } : null;
-  const selectVersion = (id: string) => {
-    setPlaying(false);
-    compare.choose(null);
-    onView(id);
-  };
-  const toggleCompare = () => {
-    setPlaying(false);
-    compare.toggle();
-  };
-  const isComparing = board !== null && compare.compareWith !== null;
+  const others = useMemo(() => (variants === undefined ? [] : comparableEditions(variants.editions, variants.editionId)), [variants]);
+  const compare = useCompare(versions, shown, others);
+  const own = useReviewPlaces();
+  const shownVoice = useVoicedVersion(board, scriptScenes, props.voice);
+  return { view, board, scenes, base, shown, others, compare, places: props.places ?? own, shownVoice };
+}
+
+type Review = ReturnType<typeof useReview>;
+
+/** In place of the board: what is loading or failed, the comparison, or a version without a board. */
+function WithoutBoard({ step, review }: { step: ReviewStepProps; review: Review }) {
+  const { storyboardId, variants, versions, currentVersionId } = step;
+  const { view, board, others, compare, shownVoice } = review;
+  const { compareWith } = compare;
   return (
-    <div className="space-y-4">
-      <ReviewHead versions={versions} currentVersionId={currentVersionId} shown={shown} onView={selectVersion} outcome={outcome} onHideOutcome={onHideOutcome} actions={actions}>
-        {board !== null && (
-          <BoardControls layout={layout} onLayout={setLayout} isPlaying={isPlaying} onPlaying={setPlaying} compare={{ isOn: isComparing, canCompare: compare.canCompare, onToggle: toggleCompare }} />
-        )}
-      </ReviewHead>
-      {view.status === 'loading' && <p className="text-sm text-slate-600">Loading the version…</p>}
+    <div className="relative min-h-0 flex-1 overflow-y-auto">
+      {(view.status === 'loading' || (board !== null && compareWith === null && shownVoice.isWaiting)) && LOADING}
       {view.status === 'failed' && <VersionFailed message={view.message} retry={view.retry} />}
-      {isComparing && compare.compareWith !== null && (
-        <CompareView storyboardId={storyboardId} versions={versions} currentVersionId={currentVersionId} shown={board} compareWith={compare.compareWith} onCompareWith={compare.choose} />
+      {board !== null && compareWith !== null && (
+        <CompareView storyboardId={storyboardId} versions={versions} currentVersionId={currentVersionId} shown={board} compareWith={compareWith} others={others} ownName={variants?.editions.find(({ id }) => id === variants.editionId)?.name ?? ''} onCompareWith={compare.choose} />
       )}
-      {view.status === 'ready' && !isComparing && <Version view={view} layout={layout} isPlaying={isPlaying} actions={actions} />}
+      {view.status === 'ready' && board === null && <p className="text-sm text-slate-600">This version has no pictures.</p>}
     </div>
+  );
+}
+
+/** Step 4: the top bar, the run, then a kept version by its mode; a storyboard can be compared with another one (read-only). */
+export function ReviewStep(props: ReviewStepProps) {
+  const { storyboardId, outcome, onHideOutcome, actions, updateTabs, script, voice } = props;
+  const review = useReview(props);
+  const { board, scenes, base, shown, compare, places } = review;
+  const { isWaiting, voiced, playKey, onPlaying } = review.shownVoice;
+  return (
+    <>
+      <ReviewStepBar {...props} shown={shown} board={board} toCreate={scenes?.toCreate ?? []} compare={compare} />
+      <RunProgress outcome={outcome} onHideOutcome={onHideOutcome} actions={actions} />
+      {board !== null && compare.compareWith === null && !isWaiting ? (
+        // Mounted anew for another version or voice: it starts at that version's first frame, or where `openingPlace` says.
+        <ReviewBoard
+          key={playKey}
+          board={board}
+          voiced={voiced && { storyboardId, version: voiced, voice }}
+          entries={scenes?.entries}
+          script={script}
+          actions={actions}
+          start={openingPlace(board.version, board.view, scenes?.entries ?? [], places)}
+          onPlace={places.keep}
+          onPlaying={onPlaying}
+          updateTabs={updateTabs}
+          base={base}
+        />
+      ) : (
+        <WithoutBoard step={props} review={review} />
+      )}
+    </>
   );
 }

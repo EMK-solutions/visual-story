@@ -1,4 +1,4 @@
-import { DEMO_FRAME, type Element, type ElementState, type Snapshot, type Transition } from '../types';
+import { DEMO_FRAME, type Element, type ElementState, type Frame, type Snapshot, type Transition } from '../types';
 import { anchoredIn, keptAcross, viewAnchors, type PictureIndex } from '../areas/anchor-fields';
 import { withSharedStatWidths } from '../areas/stat-widths';
 import { compactChildren } from '../areas/compact';
@@ -21,10 +21,15 @@ import { helperElements, readHelpers, withHelpers } from './moves';
 import { countOnce, stepPictures } from './steps';
 import { hasHelpers, timedStepMoves, timedTransitions, type ExpandedSnapshot } from './timing';
 import { expandTemplates } from './templates';
+import { contentFaults } from './content-faults';
 import { unknownFieldFaults } from './fields';
 import { pickedLooks, readVariants, unshownPicks, variantDefinitionFaults, withLooks, withoutWrittenLooks, type Variants } from './variants';
 import { TEXT_VERSION_MARK, isVersionOf, textVersions, type TextVersions } from '../areas/texts';
 import { hugHeightsOf } from '../areas/contents';
+import { withLayoutPace } from '../staging/pace';
+import { stagingFaults } from '../staging/read';
+import { frameOfViewport, moveView, stillView, type StillView, type ViewSource } from '../staging/viewport';
+import { writtenStill, writtenViews } from '../staging/written-views';
 
 /**
  * The helpers a free scene may use, turned into plain project parts before it is assembled:
@@ -46,6 +51,8 @@ export interface ExpandedScene {
   compact?: Record<string, string[]>;
   /** The ids of the scene's panels (TM P8.3): the shape check skips them, their children keep their size (D4). */
   panels?: string[];
+  /** The units each panel's children are written in (RS P5): the check of the place under a speaker gives its edges in them. */
+  units?: Record<string, { width: number; height: number }>;
   /** The panels of each picture (by snapshot id) that could still grow on each axis in their cell (TM P8.fix, B2): the faults offer `hug` only for them. */
   room?: Record<string, StoredRoom>;
 }
@@ -75,7 +82,9 @@ interface Expanded {
  */
 function expandedElements(scene: Json, measuring: Measuring, requirePanelTypes: boolean, variantsFaulted = false): Expanded {
   const templated = expandTemplates(list(scene.elements), scene.templates);
-  if (templated.faults.length > 0) return { elements: [], places: new Map(), sizes: new Map(), plans: new Map(), planOf: () => undefined, variants: new Map(), faults: templated.faults };
+  // What the layout could not measure stops here: it runs before the project is validated.
+  const unread = templated.faults.length > 0 ? templated.faults : contentFaults(templated.elements);
+  if (unread.length > 0) return { elements: [], places: new Map(), sizes: new Map(), plans: new Map(), planOf: () => undefined, variants: new Map(), faults: unread };
   const read = readVariants(templated.elements);
   if (read.faults.length > 0 && !variantsFaulted) return { elements: [], places: new Map(), sizes: new Map(), plans: new Map(), planOf: () => undefined, variants: new Map(), faults: read.faults };
   const { variants } = read;
@@ -134,10 +143,13 @@ function placed(states: Record<string, ElementState>, panels: { places: Readonly
   return ids.size === 0 ? next : shrunkLabels(next, elements, ids, measuring, seenScale, compactIds);
 }
 
-/** The scale a snapshot's camera shows the world at (the frame's width / the camera's); 1 without a camera. */
-function seenScaleOf(snapshot: Json): number {
-  const { camera } = snapshot;
-  return isRecord(camera) && typeof camera.width === 'number' && camera.width > 0 ? DEMO_FRAME.designWidth / camera.width : 1;
+/** The view of a written snapshot, or of a step of its reveal: its viewport and camera, or those of a neighbour (`speaker`). */
+const viewIn = (views: ViewSource, snapshot: Json): StillView => stillView(views, writtenStill(snapshot));
+
+/** The scale a snapshot's camera shows the world at (its viewport's width / the camera's); 1 without a camera. */
+function seenScaleOf(views: ViewSource, snapshot: Json): number {
+  const { viewport, camera } = viewIn(views, snapshot);
+  return viewport.width / camera.width;
 }
 
 const isKeySnapshot = (snapshot: Json): boolean => snapshot.kind === undefined || snapshot.kind === 'key';
@@ -149,8 +161,8 @@ const isKeySnapshot = (snapshot: Json): boolean => snapshot.kind === undefined |
  * frame's size in the in-between pictures, and between two keys the timeline moves its box from one size to the other.
  * The steps of a `reveal` are pictures of their written snapshot and share its camera, so they share its floor too.
  */
-function floorScales(snapshots: readonly Json[]): number[] {
-  const own = snapshots.map(seenScaleOf);
+function floorScales(snapshots: readonly Json[], views: ViewSource): number[] {
+  const own = snapshots.map((snapshot) => seenScaleOf(views, snapshot));
   const keys = snapshots.flatMap((snapshot, index) => (isKeySnapshot(snapshot) ? [index] : []));
   return snapshots.map((snapshot, index) => {
     if (isKeySnapshot(snapshot)) return own[index];
@@ -167,15 +179,21 @@ interface Chain {
   texts: Readonly<Record<string, string>> | undefined;
   /** The seen scale of the key snapshot whose readable floor its panel labels keep (`floorScales`). */
   seenScale: number;
+  /** The views of the scene's pictures. */
+  views: ViewSource;
 }
+
+/** A snapshot as its areas are measured: one that the speaker fills has no camera of its own and takes its neighbour's. */
+const underSpeaker = (snapshot: Json, { camera }: StillView): Json => (isRecord(snapshot.staging) && snapshot.staging.kind === 'speaker' ? { ...snapshot, camera } : snapshot);
 
 /**
  * The picture of a snapshot with areas, and the fields that meet them (D2, D10), as the P2 readers read them.
  * Without areas a string `reveal` is left as it is: the readers ignore it, as before (a `build` beside it still reveals).
  */
 function withAreas(snapshot: Json, expanded: Expanded, chain: Chain, where: string, measuring: Measuring): { source: Json; picture: ResolvedPicture | null; faults: string[] } {
-  const { before, drawn, texts } = chain;
-  const picture = resolvePicture(snapshot, { elements: expanded.elements, sizes: expanded.sizes, plans: expanded.plans, frame: DEMO_FRAME, drawn, measuring, ...(before ? { before } : {}), ...(texts ? { texts } : {}) });
+  const { before, drawn, texts, views } = chain;
+  const view = viewIn(views, snapshot);
+  const picture = resolvePicture(underSpeaker(snapshot, view), { elements: expanded.elements, sizes: expanded.sizes, plans: expanded.plans, frame: frameOfViewport(view.viewport, views.frame), drawn, measuring, ...(before ? { before } : {}), ...(texts ? { texts } : {}) });
   const hasContents = snapshot.contents !== undefined && snapshot.contents !== null;
   const missing = picture === null && hasContents ? [`${where}: "contents" needs "areas": name the areas of the picture first.`] : [];
   if (picture === null && snapshot.walkthrough !== undefined) missing.push(`${where}: walkthrough needs areas: an aside or a nav for the items.`);
@@ -321,17 +339,17 @@ const isEarlyGrowth = (decided: ReadonlyMap<string, number>, interim: ReadonlyMa
  * pictures decided, given only to the interim pictures before the key picture that decides each (P8.fix2): a key picture
  * before it keeps its own size rules, and the deciding picture decides again.
  */
-function expandSnapshots(written: readonly Json[], expanded: Expanded, versions: TextVersions, measuring: Measuring, seed: ReadonlyMap<string, number>): SnapshotRun {
+function expandSnapshots(written: readonly Json[], expanded: Expanded, versions: TextVersions, measuring: Measuring, views: ViewSource, seed: ReadonlyMap<string, number>): SnapshotRun {
   const run: SnapshotRun = { snapshots: [], done: new Map(), drawn: new Map(), beforeOf: new Map(), faults: [], decided: new Map(), isEarly: false, room: {} };
   const known = new Set(expanded.elements.map((element) => element.id));
   const interim = new Map<string, number>();
-  const scales = floorScales(written);
+  const scales = floorScales(written, views);
   let chain: PanelChain = { decided: run.decided, drawnAs: new Map(), panelIds: new Set(expanded.sizes.keys()) };
   let before: ResolvedPicture | undefined;
   for (const [index, snapshot] of written.entries()) {
     const plans = picturePlans(snapshot, expanded, isKeySnapshot(snapshot) ? chain : { ...chain, decided: withSeed(run.decided, seed) });
     chain = { ...chain, drawnAs: plans.drawnAs };
-    const one = expandSnapshot(snapshot, { ...expanded, plans: plans.plans }, known, { before, drawn: run.drawn, texts: versions.bySnapshot.get(String(snapshot.id)), seenScale: scales[index] }, measuring);
+    const one = expandSnapshot(snapshot, { ...expanded, plans: plans.plans }, known, { before, drawn: run.drawn, texts: versions.bySnapshot.get(String(snapshot.id)), seenScale: scales[index], views }, measuring);
     const heights = newHeights(run.decided, one.hugHeights);
     for (const [id, height] of heights) if (isKeySnapshot(snapshot)) run.decided.set(id, height);
     else if (!interim.has(id)) interim.set(id, height);
@@ -349,20 +367,22 @@ function expandSnapshots(written: readonly Json[], expanded: Expanded, versions:
 }
 
 /** The written snapshots expanded; done again, with the heights the key pictures decided, when an interim picture came first (X2). */
-function expandedSnapshots(written: readonly Json[], expanded: Expanded, versions: TextVersions, measuring: Measuring): SnapshotRun {
-  const first = expandSnapshots(written, expanded, versions, measuring, new Map());
-  return first.isEarly ? expandSnapshots(written, expanded, versions, measuring, first.decided) : first;
+function expandedSnapshots(written: readonly Json[], expanded: Expanded, versions: TextVersions, measuring: Measuring, views: ViewSource): SnapshotRun {
+  const first = expandSnapshots(written, expanded, versions, measuring, views, new Map());
+  return first.isEarly ? expandSnapshots(written, expanded, versions, measuring, views, first.decided) : first;
 }
 
 /**
  * A free scene with its helpers turned into plain project parts. `measuring`: the measurer and font its texts are laid out
  * with (omitted: the estimate). `requirePanelTypes` (spec v3, TM P8): a panel without a `type` is a fault; otherwise it is `generic`.
+ * `frame`: the output (16:9 when omitted); a picture is laid out in the part of it that its `staging` leaves the animation.
  */
-export function expandFreeScene(scene: Json, options: { measuring?: Measuring; requirePanelTypes?: boolean } = {}): ExpandedScene {
+export function expandFreeScene(scene: Json, options: { measuring?: Measuring; requirePanelTypes?: boolean; frame?: Frame } = {}): ExpandedScene {
   const measuring = options.measuring ?? ESTIMATE_MEASURING;
   // Fields the engine does not read are faults: a field of spec v3 written in the wrong place, or misspelled.
   const definitions = variantDefinitionFaults(scene);
-  const fields = [...unknownFieldFaults(scene), ...definitions];
+  const frame = options.frame ?? DEMO_FRAME;
+  const fields = [...unknownFieldFaults(scene), ...stagingFaults(list(scene.snapshots), frame), ...definitions];
   const read = expandedElements(scene, measuring, options.requirePanelTypes ?? false, definitions.length > 0);
   if (fields.length > 0 || read.faults.length > 0) return { scene, faults: [...fields, ...read.faults] };
   const versioned = withVersions(read, scene);
@@ -372,7 +392,8 @@ export function expandFreeScene(scene: Json, options: { measuring?: Measuring; r
   const { elements } = expanded;
   const known = new Set(elements.map((element) => element.id));
   let beats = list(scene.beats);
-  const { snapshots, done, drawn, beforeOf, room, faults: pictureFaults } = expandedSnapshots(list(scene.snapshots), expanded, versions, measuring);
+  const views = writtenViews(scene, frame);
+  const { snapshots, done, drawn, beforeOf, room, faults: pictureFaults } = expandedSnapshots(list(scene.snapshots), expanded, versions, measuring, views);
   const faults = [...versions.faults, ...pictureFaults];
   const pictures = new Map(snapshots.map((snapshot) => [String(snapshot.id), (isRecord(snapshot.states) ? snapshot.states : {}) as Record<string, ElementState>]));
   const bases = new Map(versions.elements.flatMap((version) => {
@@ -381,7 +402,12 @@ export function expandFreeScene(scene: Json, options: { measuring?: Measuring; r
   }));
   const baseOf = (id: string): string | undefined => bases.get(id);
   const parents = new Map(elements.flatMap((element) => (element.parentId === undefined ? [] : [[element.id, element.parentId] as const])));
-  const timed = timedTransitions(list(scene.transitions), done, pictures, known, baseOf, (id) => parents.get(id));
+  const stills = new Map(views.stills.map((still) => [still.id, still]));
+  const isInStep = (fromId: string, toId: string): boolean => {
+    const [from, to] = [stills.get(fromId), stills.get(toId)];
+    return from !== undefined && to !== undefined && moveView(views, from, to, 0, 'settle').isResized;
+  };
+  const timed = timedTransitions(list(scene.transitions), done, pictures, known, baseOf, (id) => parents.get(id), isInStep);
   faults.push(...timed.faults);
   let { transitions } = timed;
   for (const [id, one] of done) {
@@ -391,11 +417,11 @@ export function expandFreeScene(scene: Json, options: { measuring?: Measuring; r
     beats = split.beats;
     transitions = split.transitions;
   }
-  transitions = timedStepMoves(transitions, done, pictures);
+  transitions = withLayoutPace(timedStepMoves(transitions, done, pictures), snapshots);
   const choreographed = [...new Set([...[...done].filter(([, one]) => hasHelpers(one.helpers)).map(([id]) => id), ...timed.staggered])];
   const all = withStatDecimals([...drawn.values(), ...elements], snapshots);
   const index: PictureIndex = { pictureOf: new Map([...done.values()].flatMap((one) => one.pictures.map((picture) => [String(picture.id), one.picture] as const))), beforeOf };
-  const anchored = viewAnchors({ elements: all, snapshots: snapshots as unknown as Snapshot[], transitions: transitions as unknown as Transition[], frame: DEMO_FRAME, anchoredIn: anchoredIn(index), keptAcross: keptAcross(index) });
+  const anchored = viewAnchors({ elements: all, snapshots: snapshots as unknown as Snapshot[], transitions: transitions as unknown as Transition[], viewOf: (snapshot) => viewIn(views, snapshot as unknown as Json), anchoredIn: anchoredIn(index), keptAcross: keptAcross(index) });
   const compact = Object.fromEntries([...done.values()].flatMap((one) => (one.picture && one.picture.compact.size > 0 ? one.pictures.map((picture) => [String(picture.id), [...(one.picture?.compact ?? [])]]) : [])));
-  return { scene: { ...scene, elements: anchored, snapshots, beats, transitions }, faults, choreographed, ...(Object.keys(compact).length > 0 ? { compact } : {}), panels: [...expanded.sizes.keys()], room };
+  return { scene: { ...scene, elements: anchored, snapshots, beats, transitions }, faults, choreographed, ...(Object.keys(compact).length > 0 ? { compact } : {}), panels: [...expanded.sizes.keys()], units: Object.fromEntries(expanded.sizes), room };
 }

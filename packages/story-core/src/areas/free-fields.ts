@@ -1,7 +1,7 @@
 import { readRenamedField } from '../free/aliases';
 import type { ResolvedPicture } from './picture';
 import { readingOrder } from './roles';
-import type { AreaRole } from './types';
+import type { AreaRole, SnapshotArea } from './types';
 
 /**
  * The fields of a free snapshot that meet its areas: `area` of `arrange` and `slots` entries as the name of an
@@ -73,9 +73,14 @@ const REVEALED_ROLES: ReadonlySet<AreaRole> = new Set<AreaRole>(['main', 'sectio
  * leaves of a `main` or a `section` reveal (P4.1b): what a header, nav, aside or footer holds is there at once.
  */
 export function oneByOneSteps(picture: ResolvedPicture, before: ResolvedPicture | undefined): string[][] {
-  return readingOrder(picture.stored)
+  return newLeavesIn(picture.stored, (id) => before?.leafOf.has(id) === true);
+}
+
+/** The steps from the areas of a picture as they are stored; `isThere`: the picture before it holds the element too. */
+export function newLeavesIn(areas: readonly SnapshotArea[], isThere: (id: string) => boolean): string[][] {
+  return readingOrder(areas)
     .filter((area) => REVEALED_ROLES.has(area.role))
     .flatMap((area) => area.ids ?? [])
-    .filter((id) => before?.leafOf.has(id) !== true)
+    .filter((id) => !isThere(id))
     .map((id) => [id]);
 }

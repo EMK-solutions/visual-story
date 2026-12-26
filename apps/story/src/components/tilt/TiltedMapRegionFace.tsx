@@ -100,6 +100,6 @@ function useSeenRegion(regionRef: string, detail: OutlineDetail, box: ElementSta
     const country = { code: '', raise, anchor, outline: raisedOutline(ringsOf(outline), place, plane, frame, high) };
     const [side, top] = raisedParts([country], plane);
     return { ...lying, path: top?.path ?? '', ...(side ? { side: side.path } : {}), shadow: raisedShadow([country], plane) };
-    // By their values: box and camera are new objects in every picture.
-  }, [region, outline, x, y, width, height, tilt, raise, camera.x, camera.y, camera.width, camera.height, frame, half]);
+    // By their values: box, camera and frame are new objects in every picture.
+  }, [region, outline, x, y, width, height, tilt, raise, camera.x, camera.y, camera.width, camera.height, frame.designWidth, frame.designHeight, half]);
 }

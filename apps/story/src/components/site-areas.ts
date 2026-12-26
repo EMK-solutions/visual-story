@@ -1,4 +1,4 @@
-/** The three areas of the story app and their pages, for the top bar. No React: tests read it. */
+/** The three areas of the story app and their pages, for the left panel. No React: tests read it. */
 
 export interface AreaPage {
   href: string;
@@ -29,14 +29,17 @@ export const SITE_AREAS: Area[] = [
   },
 ];
 
-/** Pages drawn for a machine (the judge's stills): no bar. */
-const BARE = ['/lab/gallery/still'];
+export const isDevelopment = (): boolean => process.env.NODE_ENV !== 'production';
 
-export const showsBar = (pathname: string): boolean => !BARE.some((bare) => pathname === bare || pathname.startsWith(`${bare}/`));
+/** The areas of this site: a hosted one has no pages under `/lab` and `/review`, which work with files of the repository. */
+export const siteAreas = (hasLab: boolean = isDevelopment()): Area[] =>
+  hasLab ? SITE_AREAS : SITE_AREAS.map((area) => ({ ...area, pages: area.pages.filter(({ href }) => !/^\/(lab|review)(\/|$)/.test(href)) })).filter(({ pages }) => pages.length > 0);
 
-/** The page of the bar that a path belongs to: the longest matching href. */
-export function currentPage(pathname: string): string | null {
-  const hrefs = SITE_AREAS.flatMap((area) => area.pages.map((page) => page.href));
-  const matches = hrefs.filter((href) => (href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`)));
-  return matches.sort((a, b) => b.length - a.length)[0] ?? null;
-}
+/**
+ * Pages without the panel: drawn for a machine (the judge's stills), developer checks that measure or picture the
+ * page, and signing in.
+ */
+const BARE = ['/lab/gallery/still', '/lab/measure', '/lab/drift', '/lab/samples', '/auth'];
+
+/** Whether a page stands alone, without the app's panel. */
+export const isBare = (pathname: string): boolean => BARE.some((bare) => pathname === bare || pathname.startsWith(`${bare}/`));

@@ -6,6 +6,8 @@ const SCALE_LAG = 0.15;
 export interface MotionSample {
   ease?: TransitionEase;
   path?: TransitionPath;
+  /** Size and place on one curve for every ease: a box then keeps to the edge of a viewport that changes its size. */
+  isInStep?: boolean;
 }
 
 function lerp(from: number, to: number, t: number): number {
@@ -47,7 +49,7 @@ export function easeProgress(ease: TransitionEase, t: number): number {
 
 /**
  * Box at progress `t` from 0 to 1.
- * Settle and arrive ease size later than position when the box actually resizes.
+ * Settle and arrive ease size later than position when the box actually resizes, unless the move is in step.
  * An arc bends a long travel off the straight line and is zero at both ends.
  */
 export function interpolateElementState(
@@ -64,7 +66,7 @@ export function interpolateElementState(
       ? easeProgress(ease, lagClock(clock))
       : travel;
   const sizeChanges = from.width !== to.width || from.height !== to.height;
-  const scale = sizeChanges ? resize : travel;
+  const scale = sizeChanges && motion.isInStep !== true ? resize : travel;
   const place = placeOnPath(from, to, travel, motion.path ?? 'straight');
   const selection = from.selection == null && to.selection == null ? undefined : lerp(from.selection ?? 0, to.selection ?? 0, travel);
   const draw = from.draw == null && to.draw == null ? undefined : lerp(from.draw ?? 1, to.draw ?? 1, travel);

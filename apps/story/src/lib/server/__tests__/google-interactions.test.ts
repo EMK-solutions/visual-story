@@ -76,6 +76,7 @@ describe('postInteraction failures', () => {
     ['503', () => new Response(SERVICE_TEXT, { status: 503 }), 'failed', 503],
     ['TypeError', () => new TypeError(`fetch failed ${SERVICE_TEXT}`), 'unreachable', null],
     ['TimeoutError', () => new DOMException(SERVICE_TEXT, 'TimeoutError'), 'timeout', null],
+    ['the time limit of fetch itself', () => new TypeError('fetch failed', { cause: { code: 'UND_ERR_HEADERS_TIMEOUT' } }), 'timeout', null],
     ['AbortError', () => new DOMException(SERVICE_TEXT, 'AbortError'), 'timeout', null],
     ['another error', () => new Error(SERVICE_TEXT), 'failed', null],
     ['an answer that is not JSON', () => new Response(`not json ${SERVICE_TEXT}`, { status: 200 }), 'not-json', null],

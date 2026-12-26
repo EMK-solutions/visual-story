@@ -30,6 +30,8 @@
  * files for an agent; `--answers <dir> --model <id>` checks the agent's `answer-<n>.txt` files instead of calling a model.
  * `mixed-run <fa id> --format v3 --mode key-frames …` (SB P3.6) asks `/api/storyboard-agent` for a storyboard (key frames
  * and hints) on the same paths; the run file ends `-key-frames-<time>.json` and holds the sheet; not with `--gallery` or `--keep-faults`.
+ * Both take `--shape 16:9|9:16` and `--layout <word>[,<word>…]` (RS P4.6): one word for the whole story, or one per scene, as
+ * `beside-left`, `stacked-bottom` or `content` (all of them in `v3-run.ts`); not with `--gallery`.
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
@@ -80,6 +82,8 @@ function summary(data: MixedAnswer): string {
 }
 
 type Flags = ReturnType<typeof parseFlags>;
+/** The flags with a value, those of `--format v3` (`v3-run.ts`) included. */
+const VALUED = ['about', 'answers', 'format', 'group', 'host', 'layout', 'mode', 'model', 'notes', 'pace', 'prompt', 'provider', 'revise', 'set', 'shape', 'tag', 'variant'];
 
 /** The ids of a named set of a gallery group (`scripts/briefs/<group>.json`). */
 async function setIds(group: string, set: string): Promise<string[]> {
@@ -91,10 +95,11 @@ async function setIds(group: string, set: string): Promise<string[]> {
 }
 
 async function main(): Promise<number> {
-  const flags = parseFlags(process.argv.slice(2), ['save', 'keep-faults', 'gallery', 'ask-helpers']);
+  const flags = parseFlags(process.argv.slice(2), ['save', 'keep-faults', 'gallery', 'ask-helpers'], VALUED);
   const set = flags.values.get('set');
   const format = flags.values.get('format');
   if (format !== undefined) return runFormat(format, set, flags);
+  if (flags.values.has('shape') || flags.values.has('layout')) throw new Error('--shape and --layout go with --format v3');
   if (set === undefined) return runOne(flags.positional[0] ?? '', flags);
   if (flags.on.has('save') || flags.values.has('revise') || flags.values.has('about')) throw new Error('--set runs new stories only: not with --save, --revise or --about');
   let worst = 0;
@@ -105,10 +110,7 @@ async function main(): Promise<number> {
 /** `--format v3`: a frame-area story, or each of a set of `scripts/briefs/frame-areas.json`, through the v3 route (`v3-run.ts`). */
 async function runFormat(format: string, set: string | undefined, flags: Flags): Promise<number> {
   if (format !== 'v3') throw new Error(`Unknown format "${format}": the only one is v3`);
-  if (set === undefined) return runV3(flags.positional[0] ?? '', flags);
-  let worst = 0;
-  for (const id of await setIds('frame-areas', set)) worst = Math.max(worst, await runV3(id, flags));
-  return worst;
+  return runV3(set === undefined ? [flags.positional[0] ?? ''] : await setIds('frame-areas', set), flags);
 }
 
 async function runOne(id: string, { values, on }: Flags): Promise<number> {

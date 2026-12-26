@@ -294,14 +294,24 @@ describe('readKeyFramesAnswer: the key visuals', () => {
     expect(faultsOf(one)).toEqual([]);
   });
 
+  it('counts the frames that show something: not those the speaker fills', () => {
+    const answer = withVisuals([]);
+    const frames = snapshotsOf(answer);
+    const staged = (drawn: number): Json => ({ ...answer, snapshots: frames.map((frame, index) => (index < drawn ? frame : { ...frame, staging: { kind: 'speaker' } })) });
+    expect(frames.length).toBeGreaterThanOrEqual(3);
+    expect(faultsOf(staged(1))).toEqual([]);
+    expect(faultsOf(staged(2))).toEqual(['Name at least one key visual: an element that recurs across the key frames.']);
+  });
+
   it('takes at most 12', () => {
     const answer = withVisuals(Array.from({ length: 13 }, () => visual('x')));
     expect(faultsOf(answer)[0]).toBe('At most 12 key visuals.');
   });
 
   it.each<[string, unknown[], string | RegExp]>([
-    ['a bad id', [visual('Parcel!')], /^Key visual 1: id: /],
-    ['a blank name', [{ ...visual('parcel'), name: ' ' }], /^Key visual 1: name: /],
+    ['a bad id', [visual('Parcel!')], /^Key visual "Parcel!": id: /],
+    ['no id', [{ name: 'The parcel', role: 'One order.', elementId: 'parcel' }], /^Key visual 1: id: /],
+    ['a blank name', [{ ...visual('parcel'), name: ' ' }], /^Key visual "parcel": name: /],
     ['an id twice', [visual('parcel'), visual('parcel', 'house')], 'Key visual "parcel" is named twice.'],
     ['two on one element', [visual('parcel'), visual('box')], 'Key visuals "parcel" and "box" are one element, "parcel".'],
     [

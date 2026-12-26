@@ -25,8 +25,8 @@ export function GalleryPage({ patternId }: { patternId: string | null }) {
       .catch((caught: unknown) => setError(caught instanceof Error ? caught.message : String(caught)));
   }, []);
 
-  if (error) return <main className="p-8 text-sm text-red-700">{error}</main>;
-  if (!data) return <main className="p-8 text-sm text-slate-600">Loading…</main>;
+  if (error) return <div className="p-8 text-sm text-red-700">{error}</div>;
+  if (!data) return <div className="p-8 text-sm text-slate-600">Loading…</div>;
 
   const chosen = chosenPattern(data.patterns, chosenId);
   const afterDelete = (marks: MarksFile) => {
@@ -41,9 +41,8 @@ export function GalleryPage({ patternId }: { patternId: string | null }) {
   };
 
   return (
-    <main className="mx-auto flex max-w-[1800px] gap-6 p-6">
-      <nav aria-label="Patterns" className="sticky top-6 flex max-h-[calc(100vh-3rem)] w-72 shrink-0 flex-col gap-4 self-start overflow-y-auto">
-        <h1 className="text-xl font-semibold">Pattern gallery</h1>
+    <div className="mx-auto flex w-full max-w-[1800px] shrink-0 gap-6 p-6">
+      <nav aria-label="Patterns" className="sticky top-6 flex max-h-[calc(100dvh-6rem)] w-72 shrink-0 flex-col gap-4 self-start overflow-y-auto">
         {data.problems && data.problems.length > 0 ? (
           <ul data-testid="gallery-problems" className="list-disc pl-5 text-xs text-amber-800">
             {data.problems.map((problem, index) => (
@@ -85,6 +84,6 @@ export function GalleryPage({ patternId }: { patternId: string | null }) {
           <p className="text-sm text-slate-600">No pattern in the gallery yet.</p>
         )}
       </div>
-    </main>
+    </div>
   );
 }

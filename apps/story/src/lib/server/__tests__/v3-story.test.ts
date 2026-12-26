@@ -25,6 +25,29 @@ function answer(extra: { elements?: unknown[]; snapshot?: Record<string, unknown
 
 const ONE = segmentsOf(['The room has twenty seats.']);
 
+describe('checkV3Answer with layouts', () => {
+  const TWO = segmentsOf(['The room has twenty seats.', 'All of them are taken.']);
+  const beat = (id: string, segment: string) => ({ id, snapshotId: 'p1', speechSegmentId: segment });
+  /** No camera: its shape would have to fit the layout. */
+  const written = answer({ snapshot: { camera: undefined, staging: { kind: 'speaker' } } });
+
+  it('ignores a "staging" of the model, with and without them', () => {
+    const plain = checkV3Answer(JSON.stringify(written), ONE, 'x').project;
+    expect(plain?.story.snapshots.some((snapshot) => 'staging' in snapshot)).toBe(false);
+    const { project } = checkV3Answer(JSON.stringify(written), ONE, 'x', { layout: { shape: '9:16', scenes: [{ first: 1, last: 1, staging: { kind: 'stacked', speaker: 'top' } }] } });
+    expect(project?.frame.designHeight).toBe(1920);
+    expect(project?.story.snapshots[0]?.staging).toEqual({ kind: 'stacked', speaker: 'top' });
+  });
+
+  it('assembles nothing when one picture would have two', () => {
+    const scenes = [{ id: 'a', title: 'A', beats: [beat('b1', 's1')] }, { id: 'b', title: 'B', beats: [beat('b2', 's2')] }];
+    const layout = { shape: '16:9' as const, scenes: [{ first: 1, last: 1, staging: { kind: 'beside' as const, side: 'left' as const } }, { first: 2, last: 2, staging: { kind: 'content' as const } }] };
+    const { project, faults } = checkV3Answer(JSON.stringify(answer({ snapshot: { camera: undefined }, scenes })), TWO, 'x', { layout });
+    expect(project).toBeNull();
+    expect(faults).toEqual(['Snapshot "p1" is shown in scenes with different layouts, so it cannot fit both. Give each scene a snapshot of its own.']);
+  });
+});
+
 describe('checkV3Answer with the hand answers', () => {
   it.each(FRAME_AREA_IDS)('%s gives no faults and the stored project', async (id) => {
     const text = await readFile(path.join(frameAreasDir(), `${id}.answer.json`), 'utf8');

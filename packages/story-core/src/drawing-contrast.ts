@@ -3,7 +3,9 @@ import { boxOf, isPainted, itemsOf, lettersBox, overlaps, SOLID, type Item } fro
 import { resolveWorldStates } from './nesting';
 import { drawingToneColour, stageBackground, stageLook } from './theme';
 import { COLOUR_TONES, contrastRatio } from './theme-presets';
-import type { Element, ElementState, Project } from './types';
+import { isSpeakerOnly } from './staging/types';
+import { viewOf } from './staging/viewport';
+import type { Element, ElementState, Project, ViewBox } from './types';
 
 /** Least WCAG contrast ratio of the words in a drawing against what they stand on. Below it they hardly show. */
 export const DRAWING_CONTRAST = 3;
@@ -38,9 +40,11 @@ const SHADOW = 40;
 
 /** Where a drawing stands in a picture and where it rests: Stage lays it out in the resting box (meet), then stretches that to the picture's box. */
 interface Placement {
-  /** A point of the drawing on the frame. */
+  /** The size of the picture's viewport. */
+  viewport: ViewBox;
+  /** A point of the drawing in the viewport. */
   at: (x: number, y: number) => [number, number];
-  /** Boxes of the other elements, grown by `SHADOW`, on the frame. */
+  /** Boxes of the other elements, grown by `SHADOW`, in the viewport. */
   others: Rect[];
 }
 
@@ -60,8 +64,8 @@ function placeIn(project: Project, snapshot: Project['story']['snapshots'][numbe
   const world = resolveWorldStates(project.story.elements, snapshot.states);
   const state = world[element.id];
   if (content.kind !== 'drawing' || !state || state.opacity < SOLID || (state.draw ?? 1) < 1 || state.width <= 0 || state.height <= 0) return null;
-  const camera = snapshot.camera ?? { x: 0, y: 0, width: project.frame.designWidth };
-  const scale = project.frame.designWidth / camera.width;
+  const { viewport, camera } = viewOf(project, snapshot);
+  const scale = viewport.width / camera.width;
   const meet = Math.min(rest.width / content.width, rest.height / content.height);
   const [originX, originY] = [rest.x + (rest.width - content.width * meet) / 2, rest.y + (rest.height - content.height * meet) / 2];
   const at = (x: number, y: number): [number, number] => [
@@ -74,7 +78,7 @@ function placeIn(project: Project, snapshot: Project['story']['snapshots'][numbe
     const [x0, y0] = [(other.x - camera.x) * scale - SHADOW, (other.y - camera.y) * scale - SHADOW];
     return [{ x0, y0, x1: x0 + other.width * scale + 2 * SHADOW, y1: y0 + other.height * scale + 2 * SHADOW }];
   });
-  return { at, others };
+  return { viewport, at, others };
 }
 
 // ---------------------------------------------------------------- inside the drawing
@@ -83,14 +87,14 @@ function placeIn(project: Project, snapshot: Project['story']['snapshots'][numbe
 const isJudgeable = (item: Item): boolean => item.node.tag === 'text' && item.stroke === undefined && !item.isMoved && !item.isFaded && item.alpha >= SOLID && (item.node.text ?? '').trim() !== '';
 
 /** Whether the letters of a word keep clear of every other part of the drawing (words included; a part drawn after it counts too) and lie on the bare stage: no other element under them. */
-function isOnBareStage(items: readonly Item[], at: number, placement: Placement, frame: { designWidth: number; designHeight: number }): boolean {
+function isOnBareStage(items: readonly Item[], at: number, placement: Placement): boolean {
   const word = items[at];
   if (!word) return false;
   const letters = lettersBox(word);
   if (items.some((item, index) => index !== at && isPainted(item) && overlaps(boxOf(item), letters))) return false;
   const [[x0, y0], [x1, y1]] = [placement.at(letters.x0, letters.y0), placement.at(letters.x1, letters.y1)];
   const seen = { x0: Math.min(x0, x1), y0: Math.min(y0, y1), x1: Math.max(x0, x1), y1: Math.max(y0, y1) };
-  const isInside = seen.x0 >= 0 && seen.y0 >= 0 && seen.x1 <= frame.designWidth && seen.y1 <= frame.designHeight;
+  const isInside = seen.x0 >= 0 && seen.y0 >= 0 && seen.x1 <= placement.viewport.width && seen.y1 <= placement.viewport.height;
   return isInside && !placement.others.some((other) => overlaps(other, seen));
 }
 
@@ -110,7 +114,7 @@ function judgeDrawing(project: Project, element: Element, placement: Placement, 
   const items = itemsOf(element.content.parts);
   return items.flatMap((word, at): Judged[] => {
     const ink = isJudgeable(word) ? colour(word.fill) : null;
-    if (ink === null || stage === null || !isOnBareStage(items, at, placement, project.frame)) return [];
+    if (ink === null || stage === null || !isOnBareStage(items, at, placement)) return [];
     const ratio = contrastRatio(ink, stage);
     return ratio >= DRAWING_CONTRAST ? [] : [{ tone: toneOfColour(word.fill), text: (word.node.text ?? '').trim(), ratio }];
   });
@@ -149,7 +153,7 @@ function linesOf(id: string, { faults, warnings }: Collected, advice: string): D
  * Words in a drawing that hardly show on the stage (a WCAG ratio under `DRAWING_CONTRAST`). Only the sure case is judged: a plain word (a hex or tone fill,
  * no stroke, no transform, no fade, the drawing fully drawn and opaque) whose letters, with generous room around them, touch no other part of the drawing
  * (words and later parts included; a stroke reaches twice its width) and lie over no other element (shadows and glows included): straight on the bare stage.
- * Everything else is skipped. Nothing is repainted. A word in one of the theme's meaning tones is a warning for the author, never a fault; every other colour is a fault.
+ * Everything else is skipped, and so is a picture that the speaker fills. Nothing is repainted. A word in one of the theme's meaning tones is a warning for the author, never a fault; every other colour is a fault.
  */
 export function drawingContrast(project: Project): DrawingContrast {
   const stage = hexOf(stageBackground(project)) ?? '';
@@ -160,7 +164,7 @@ export function drawingContrast(project: Project): DrawingContrast {
   const collected = new Map<string, Collected>();
   for (const element of project.story.elements.filter(({ content }) => content.kind === 'drawing')) {
     const rest = restOf(project, element.id);
-    for (const snapshot of project.story.snapshots.filter((still) => (still.kind ?? 'key') === 'key')) {
+    for (const snapshot of project.story.snapshots.filter((still) => (still.kind ?? 'key') === 'key' && !isSpeakerOnly(still))) {
       const placement = rest ? placeIn(project, snapshot, element, rest) : null;
       if (!placement) continue;
       const into = collected.get(element.id) ?? { faults: new Map(), warnings: new Map() };

@@ -3,6 +3,7 @@
 import { memo } from 'react';
 import type { OutlineBeat, Project } from '@visual-flow/story-core';
 import { Stage } from './Stage';
+import { isPortrait, stageVars } from './stage-shape';
 
 /** The key frames of a story as small stills in a row; a click jumps there. */
 export function KeyFrameRail({
@@ -60,9 +61,9 @@ const Thumb = memo(function Thumb({
       aria-current={isCurrent ? 'true' : undefined}
       title={title}
       onClick={() => onPick(index)}
-      className={`flex w-36 shrink-0 flex-col gap-1 rounded-md bg-white p-1 text-left ${isCurrent ? 'ring-2 ring-slate-900' : 'ring-1 ring-slate-200 hover:ring-slate-400'}`}
+      className={`flex ${isPortrait(project.frame) ? 'w-24' : 'w-36'} shrink-0 flex-col gap-1 rounded-md bg-white p-1 text-left ${isCurrent ? 'ring-2 ring-slate-900' : 'ring-1 ring-slate-200 hover:ring-slate-400'}`}
     >
-      <span className="storyboard-still pointer-events-none block aspect-video overflow-hidden rounded bg-slate-200 [&_.stage-frame]:!w-full">
+      <span style={stageVars(project.frame)} className="storyboard-still still-shape pointer-events-none block overflow-hidden rounded bg-slate-200 [&_.stage-frame]:!w-full">
         <Stage project={project} timeSeconds={seconds} wholeText />
       </span>
       <span className="truncate px-1 text-xs text-slate-700">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aboutSeconds, aboutUsd, estimateAnswerSchema, estimateLines, type ModeEstimate } from '../storyboard-estimate';
+import { aboutSeconds, aboutUsd, estimateAnswerSchema, estimateWords, type ModeEstimate } from '../storyboard-estimate';
 
 const NOTE = 'From measured runs of GPT-6.2 Sol, for 4 segments; prices of GPT-6.2 Sol.';
 
@@ -31,36 +31,34 @@ describe('aboutUsd', () => {
   });
 });
 
-describe('estimateLines', () => {
-  it('gives time and cost, the most, and the note', () => {
-    expect(estimateLines(estimate())).toEqual(['about 30 s · about $0.04', 'up to 85 s · $0.14 if the model must answer again', NOTE]);
+describe('estimateWords', () => {
+  it('gives time and cost in short, and the most and the note as more', () => {
+    expect(estimateWords(estimate())).toEqual({ short: 'About 30 s, about $0.04', more: ['Up to 85 s, $0.14 if the model must answer again.', NOTE] });
   });
 
   it('says the time is not measured for a model without seconds', () => {
-    const lines = estimateLines(estimate({ model: { provider: 'anthropic', id: 'claude-opus-5-5', label: 'Claude Opus 5.5' }, seconds: null }));
-    expect(lines[0]).toBe('time not measured for Claude Opus 5.5 · about $0.04');
-    expect(lines[1]).toBe('up to $0.14 if the model must answer again');
+    const words = estimateWords(estimate({ model: { provider: 'anthropic', id: 'claude-opus-5-5', label: 'Claude Opus 5.5' }, seconds: null }));
+    expect(words).toEqual({ short: 'Time not measured for Claude Opus 5.5, about $0.04', more: ['Up to $0.14 if the model must answer again.', NOTE] });
   });
 
   it('says the cost is not known', () => {
-    const lines = estimateLines(estimate({ costUsd: null, seconds: { one: 20, most: 60 } }));
-    expect(lines[0]).toBe('about 20 s · cost not known');
-    expect(lines[1]).toBe('up to 60 s if the model must answer again');
+    const words = estimateWords(estimate({ costUsd: null, seconds: { one: 20, most: 60 } }));
+    expect(words).toEqual({ short: 'About 20 s, cost not known', more: ['Up to 60 s if the model must answer again.', NOTE] });
   });
 
-  it('names a local model as free and gives no second line without seconds', () => {
-    const lines = estimateLines(estimate({ model: { provider: 'ollama', id: 'qwen3.5:9b', label: 'Qwen 3.5 9B' }, costUsd: { one: 0, most: 0 }, seconds: null }));
-    expect(lines[0]).toBe('time not measured for Qwen 3.5 9B · no cost (local model)');
-    expect(lines).toEqual([lines[0], NOTE]);
+  it('names a local model as free and gives no upper limit without seconds', () => {
+    const words = estimateWords(estimate({ model: { provider: 'ollama', id: 'qwen3.5:9b', label: 'Qwen 3.5 9B' }, costUsd: { one: 0, most: 0 }, seconds: null }));
+    expect(words).toEqual({ short: 'Time not measured for Qwen 3.5 9B, no cost (local model)', more: [NOTE] });
   });
 
-  it('gives no second line when nothing is known', () => {
-    const lines = estimateLines(estimate({ model: { provider: 'google', id: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro' }, costUsd: null, seconds: null }));
-    expect(lines).toEqual(['time not measured for Gemini 2.5 Pro · cost not known', NOTE]);
+  it('gives no upper limit when nothing is known', () => {
+    const words = estimateWords(estimate({ model: { provider: 'google', id: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro' }, costUsd: null, seconds: null }));
+    expect(words).toEqual({ short: 'Time not measured for Gemini 2.5 Pro, cost not known', more: [NOTE] });
   });
 
-  it('says not measured yet in one line', () => {
-    expect(estimateLines(estimate({ basis: 'not-measured', costUsd: null, seconds: null, basisNote: null }))).toEqual(['Time and cost not measured yet: the first run shows them.']);
+  it('says not measured yet and no more', () => {
+    const words = estimateWords(estimate({ basis: 'not-measured', costUsd: null, seconds: null, basisNote: null }));
+    expect(words).toEqual({ short: 'Time and cost not measured yet: the first run shows them.', more: [] });
   });
 });
 

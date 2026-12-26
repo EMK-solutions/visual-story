@@ -26,21 +26,21 @@ export function StoryboardPrint({ name }: { name: string | null }) {
       .catch((caught: unknown) => setError(caught instanceof Error ? caught.message : String(caught)));
   }, [name]);
 
-  if (error) return <main className="p-8 text-sm text-red-700">{error}</main>;
-  if (!compiled.ok) return <main className="p-8 text-sm text-slate-600">{text ? compiled.issues.join(' · ') : 'Loading…'}</main>;
+  if (error) return <div className="p-8 text-sm text-red-700">{error}</div>;
+  if (!compiled.ok) return <div className="p-8 text-sm text-slate-600">{text ? compiled.issues.join(' · ') : 'Loading…'}</div>;
   const script = compiled.script as { title?: unknown };
   const title = typeof script.title === 'string' ? script.title : name;
 
   return (
-    <main className="storyboard-print mx-auto flex max-w-6xl flex-col gap-4 p-8">
+    <div className="storyboard-print mx-auto flex w-full max-w-6xl shrink-0 flex-col gap-4 p-8">
       <header className="flex items-baseline gap-4">
-        <h1 className="text-2xl font-semibold">{title}</h1>
+        <h2 className="text-2xl font-semibold">{title}</h2>
         <span className="text-sm text-slate-500">Storyboard · {compiled.summary}</span>
         <button type="button" onClick={() => window.print()} className="no-print ml-auto rounded-md bg-slate-900 px-3 py-1 text-sm text-white">
           Print
         </button>
       </header>
       <Storyboard project={compiled.project} script={compiled.script} review={review} />
-    </main>
+    </div>
   );
 }

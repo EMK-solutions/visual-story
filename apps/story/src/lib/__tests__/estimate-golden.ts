@@ -1,6 +1,3 @@
-import { createHash } from 'node:crypto';
-import { readdir, readFile } from 'node:fs/promises';
-import path from 'node:path';
 import {
   childLayout,
   compileScript,
@@ -15,38 +12,7 @@ import {
   type Project,
   type StatContent,
 } from '@visual-flow/story-core';
-
-/** Folders under `apps/story` whose stored projects are read (recursively). */
-const PROJECT_DIRS = ['frame-areas', 'use-cases/v2', 'gallery', 'src/components/box-demos'] as const;
-const SCRIPT_DIR = 'scripts';
-const PROJECT_SUFFIX = '.project.json';
-const SCRIPT_SUFFIX = '.script.json';
-const DIGEST_LENGTH = 16;
-
-type Run = () => unknown;
-
-/** The result of one call, or its error message: a throw is a result too. */
-function attempt(run: Run): unknown {
-  try {
-    return run();
-  } catch (error) {
-    return { error: error instanceof Error ? error.message : String(error) };
-  }
-}
-
-function digest(results: unknown): string {
-  return createHash('sha256').update(JSON.stringify(results)).digest('hex').slice(0, DIGEST_LENGTH);
-}
-
-/** Paths from `storyDir`, with forward slashes, of the files under `dir` whose names end in `suffix`. */
-async function filesIn(storyDir: string, dir: string, suffix: string, recursive: boolean): Promise<string[]> {
-  const names = await readdir(path.join(storyDir, dir), { recursive });
-  return names.filter((name) => name.endsWith(suffix)).map((name) => `${dir}/${name.split(path.sep).join('/')}`);
-}
-
-async function readJson(storyDir: string, file: string): Promise<unknown> {
-  return JSON.parse(await readFile(path.join(storyDir, file), 'utf8'));
-}
+import { attempt, digest, goldenText, storedProjects, storedScripts } from './golden-files';
 
 function boxStat(element: Element): StatContent | undefined {
   const { content } = element;
@@ -86,15 +52,9 @@ function projectResults(project: Project): Record<string, unknown[]> {
  */
 export async function estimateDigests(storyDir: string): Promise<string> {
   const lines: string[] = [];
-  for (const dir of PROJECT_DIRS) {
-    for (const file of await filesIn(storyDir, dir, PROJECT_SUFFIX, true)) {
-      const project = (await readJson(storyDir, file)) as Project;
-      for (const [name, results] of Object.entries(projectResults(project))) lines.push(`${file} ${name} ${digest(results)}`);
-    }
+  for await (const { file, value } of storedProjects(storyDir)) {
+    for (const [name, results] of Object.entries(projectResults(value))) lines.push(`${file} ${name} ${digest(results)}`);
   }
-  for (const file of await filesIn(storyDir, SCRIPT_DIR, SCRIPT_SUFFIX, false)) {
-    const script = await readJson(storyDir, file);
-    lines.push(`${file} compileScript ${digest(attempt(() => compileScript(script)))}`);
-  }
-  return `${[...lines].sort().join('\n')}\n`;
+  for await (const { file, value } of storedScripts(storyDir)) lines.push(`${file} compileScript ${digest(attempt(() => compileScript(value)))}`);
+  return goldenText(lines);
 }

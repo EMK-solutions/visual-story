@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { storyLayoutSchema, type StoryLayout } from '@/lib/story-format';
 
 /**
  * What one version of a story was made from: the speech script and the instructions guide (an always-included core,
@@ -38,6 +39,8 @@ export const generationInputSchema = z.object({
   /** The answer format: spec v3 (areas), a storyboard of the studio (key frames, ADR-010), mixed mode, a storyboard spec, a free scene. */
   format: z.enum(['v3', 'key-frames', 'mixed', 'spec', 'free']),
   script: z.object({ segments: z.array(z.string()) }),
+  /** The shape of the story and the layout of each scene (`format` is the answer's); left out for 16:9 without a speaker. */
+  layout: storyLayoutSchema.optional(),
   /** Left out for a version written by hand. */
   guide: z
     .object({
@@ -95,10 +98,13 @@ export function authorAdded(input: GenerationInput): string {
   return added.length === 0 ? 'words only' : added.join(', ');
 }
 
-/** The short chips of a record: who made it, each parameter's preset, what the author added. */
+/** `9:16`, `16:9 with a speaker`, `9:16 with a speaker`. */
+const layoutChip = ({ shape, scenes }: StoryLayout): string => (scenes.some(({ staging }) => staging.kind !== 'content') ? `${shape} with a speaker` : shape);
+
+/** The short chips of a record: who made it, each parameter's preset, the layout when it has one, what the author added. */
 export function inputChips(input: GenerationInput): string[] {
   const params = (input.guide?.params ?? []).map((param) => `${param.name}: ${param.text === undefined ? param.preset : `own (${param.preset})`}`);
-  return [madeBy(input), ...params, ...(input.made === 'hand' ? [] : [authorAdded(input)])];
+  return [madeBy(input), ...params, ...(input.layout === undefined ? [] : [layoutChip(input.layout)]), ...(input.made === 'hand' ? [] : [authorAdded(input)])];
 }
 
 /** The facets two variants can differ in, each as a comparable value. */
@@ -109,6 +115,7 @@ function facets(input: GenerationInput): Record<string, string> {
     'made by': madeBy(input),
     format: input.format,
     script: input.script.segments.join('\n'),
+    layout: input.layout === undefined ? '' : JSON.stringify(input.layout),
     // The core file only: its hash changes with every parameter, which are facets of their own.
     guide: input.guide?.core ?? 'none',
     ...params,

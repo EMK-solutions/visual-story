@@ -7,6 +7,7 @@ import { guideVersion, loadScriptSpecGuide, loadSpecGuide } from '@/lib/server/g
 import { isKnownIcon } from '@/lib/server/icons';
 import { chooseModel, modelErrorResponse, modelField, modelReport } from '@/lib/server/agent-model';
 import { createChat } from '@/lib/server/models';
+import { usageMeter } from '@/lib/server/usage/request-meter';
 import { specFingerprint } from '@/lib/server/spec-fingerprint';
 
 /** The longest text that is read at all; `scriptProblem` says what a script may have. */
@@ -70,10 +71,12 @@ export async function POST(request: NextRequest) {
   if (problem !== null) return NextResponse.json({ error: problem }, { status: 400 });
   const choice = chooseModel(parsed.data.model);
   if (choice instanceof NextResponse) return choice;
+  const meter = await usageMeter();
+  if (meter instanceof NextResponse) return meter;
   const started = Date.now();
   const { guide, schema, run } = await draftJob(parsed.data);
   try {
-    const { chat, usage } = createChat(choice, schema);
+    const { chat, usage } = createChat(choice, schema, meter);
     const result = await run(chat);
     return NextResponse.json({
       ok: result.ok,

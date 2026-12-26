@@ -4,11 +4,11 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { createElement, type ComponentProps } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { VoicePanel } from '../VoicePanel';
-import type { EndReason, RecordedSound, RecordingSession } from '../recording';
+import type { EndReason, RecordedSound, RecordingSession } from '../../voice/recording';
 import { useSavedVoice } from '../use-saved-voice';
 
 const recording = vi.hoisted(() => ({ openRecording: vi.fn() }));
-vi.mock('../recording', async (original) => ({ ...(await original<typeof import('../recording')>()), openRecording: recording.openRecording }));
+vi.mock('../../voice/recording', async (original) => ({ ...(await original<typeof import('../../voice/recording')>()), openRecording: recording.openRecording }));
 const api = vi.hoisted(() => ({ fetchVoice: vi.fn(), fetchVoiceSound: vi.fn(), saveVoiceSound: vi.fn(), transcribeVoice: vi.fn(), deleteVoice: vi.fn() }));
 vi.mock('../voice-api', () => api);
 
@@ -75,12 +75,56 @@ describe('VoicePanel while recording', () => {
     expect((button('Record again') as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it('goes back to Record with a message when the recorder fails', async () => {
+  it('goes back to Record with a message when the recorder fails and nothing was recorded', async () => {
+    session.stop.mockRejectedValue(new Error('x'));
     await startRecording();
     act(() => ended('failed'));
     expect(button('Stop')).toBeNull();
-    expect(button('Record')).not.toBeNull();
+    await waitFor(() => expect(button('Record')).not.toBeNull());
     expect(screen.getByRole('alert').textContent).toContain('The recording did not work');
+  });
+
+  it('keeps what was recorded before the recorder failed', async () => {
+    await startRecording();
+    act(() => ended('failed'));
+    await waitFor(() => expect(button('Transcribe')).not.toBeNull());
+    expect(screen.getByRole('alert').textContent).toBe('The recording stopped. What was recorded so far is kept.');
+  });
+
+  it.each([
+    ['disconnected', 'The microphone was disconnected. The earlier recording was kept, not the new one.'],
+    ['failed', 'The recording stopped. The earlier recording was kept, not the new one.'],
+  ] as const)('keeps the earlier take when a new one ends by itself: %s', async (reason, words) => {
+    await startRecording();
+    press('Stop');
+    await waitFor(() => expect(button('Record again')).not.toBeNull());
+    session.stop.mockResolvedValue({ ...sound, wav: new Blob(['fragment']) });
+    press('Record again');
+    await waitFor(() => expect(button('Stop')).not.toBeNull());
+    act(() => ended(reason));
+    await waitFor(() => expect(button('Transcribe')).not.toBeNull());
+    expect(screen.getByRole('alert').textContent).toBe(words);
+    api.transcribeVoice.mockRejectedValue(new Error('No key.'));
+    press('Transcribe');
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('No key.'));
+    expect(api.saveVoiceSound).toHaveBeenCalledWith('story', wav, ['Line as read.']);
+  });
+
+  it('takes the new one when the earlier take is almost silent', async () => {
+    session.stop.mockResolvedValue({ ...sound, isSilent: true });
+    await startRecording();
+    press('Stop');
+    await waitFor(() => expect(button('Record again')).not.toBeNull());
+    const read = new Blob(['read']);
+    session.stop.mockResolvedValue({ ...sound, wav: read });
+    press('Record again');
+    await waitFor(() => expect(button('Stop')).not.toBeNull());
+    act(() => ended('disconnected'));
+    await waitFor(() => expect(button('Transcribe')).not.toBeNull());
+    api.transcribeVoice.mockRejectedValue(new Error('No key.'));
+    press('Transcribe');
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('No key.'));
+    expect(api.saveVoiceSound).toHaveBeenCalledWith('story', read, ['Line as read.']);
   });
 
   it('cancels a microphone that is allowed after the panel went away', async () => {

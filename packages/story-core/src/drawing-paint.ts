@@ -1,4 +1,4 @@
-import type { DrawingNode } from './drawing';
+import type { DrawingContent, DrawingNode } from './drawing';
 import { DEFAULT_FONT_ID } from './fonts';
 import { estimateMeasurer, measureStyle } from './measure';
 
@@ -205,11 +205,11 @@ export function lettersBox({ node, fontSize, textAnchor }: Item): Box {
 export const overlaps = (a: Box, b: Box): boolean => a.x0 <= b.x1 && b.x0 <= a.x1 && a.y0 <= b.y1 && b.y0 <= a.y1;
 
 /** The place a part may paint, widened by its stroke and 2; everywhere when it cannot be told. */
-export function boxOf(item: Item): Box {
+export function boxOf(item: Item, room?: number): Box {
   const { node, strokeWidth } = item;
   const a = node.attrs ?? {};
   // A mitred corner reaches twice the stroke width.
-  const pad = (item.stroke === undefined ? 0 : 2 * strokeWidth) + 2;
+  const pad = room ?? (item.stroke === undefined ? 0 : 2 * strokeWidth) + 2;
   if (item.isMoved) return EVERYWHERE;
   switch (node.tag) {
     case 'text':
@@ -235,3 +235,25 @@ export function boxOf(item: Item): Box {
   }
 }
 
+/** How far words may reach out of their drawing, as a share of its sides. */
+const WORDS_OUT = 0.1;
+/** How far the middle of another part's outline may lie outside, in the drawing's units: numbers a model rounded. */
+const OTHERS_OUT = 1;
+const reachingOut = new WeakMap<DrawingContent, boolean>();
+
+/**
+ * Whether only words reach out of a drawing, and only a little: a label set too close to its edge. The stage then shows
+ * them whole. With another part outside, or one whose place cannot be told, the edge cuts as it always did.
+ */
+export function wordsReachOut(content: DrawingContent): boolean {
+  const known = reachingOut.get(content);
+  if (known !== undefined) return known;
+  const isWithin = ({ x0, y0, x1, y1 }: Box, [across, down]: readonly [number, number]): boolean => Math.max(-x0, x1 - content.width) <= across && Math.max(-y0, y1 - content.height) <= down;
+  const wordsOut = [WORDS_OUT * content.width, WORDS_OUT * content.height] as const;
+  const items = itemsOf(content.parts);
+  const words = items.filter(({ node, isMoved }) => node.tag === 'text' && !isMoved).map(lettersBox);
+  const others = items.filter(({ node, isMoved }) => node.tag !== 'text' || isMoved).map((item) => boxOf(item, 0));
+  const result = words.some((box) => !isWithin(box, [0, 0])) && words.every((box) => isWithin(box, wordsOut)) && others.every((box) => isWithin(box, [OTHERS_OUT, OTHERS_OUT]));
+  reachingOut.set(content, result);
+  return result;
+}

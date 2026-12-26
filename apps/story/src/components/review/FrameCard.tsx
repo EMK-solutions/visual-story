@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Stage } from '../Stage';
+import { isPortrait } from '../stage-shape';
 import type { FrameMarkState, FrameSource, KeyFrame } from '@/lib/key-frame-types';
 import { useSourceProject } from './use-source-project';
 
@@ -51,6 +52,8 @@ export function FrameCard({ frame, source, state, selected, onSelect, onOpen, ch
   const [ref, near] = useNearViewport();
   const loaded = useSourceProject(near ? frame.sourceKey : null);
   const label = `${source?.label ?? frame.sourceKey} · ${frame.title}`;
+  // Every card keeps one box, so that the rows of many stories stay even.
+  const isVertical = 'project' in loaded && isPortrait(loaded.project.frame);
   return (
     <div
       ref={ref}
@@ -61,7 +64,7 @@ export function FrameCard({ frame, source, state, selected, onSelect, onOpen, ch
       onClick={() => onSelect(frame.id)}
       onDoubleClick={() => onOpen(frame.id)}
     >
-      <div className="storyboard-still aspect-video overflow-hidden rounded bg-slate-200 [&_.stage-frame]:!w-full">
+      <div className={`storyboard-still aspect-video overflow-hidden rounded bg-slate-200 ${isVertical ? 'still-fit' : '[&_.stage-frame]:!w-full'}`}>
         {'project' in loaded ? <Stage project={loaded.project} timeSeconds={frame.timeSeconds} wholeText /> : null}
         {'failed' in loaded ? <p className="p-2 text-xs text-red-700">Story failed to load</p> : null}
       </div>

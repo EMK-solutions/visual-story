@@ -8,10 +8,27 @@ import { retryNote } from './agent-fields';
 
 export const MAX_ROUNDS = 3;
 
+/** The user turn after an answer with faults. */
+export type RetryNote = (faults: readonly string[]) => string;
+
+export interface RoundOptions {
+  /** Omitted: `retryNote`. */
+  retry?: RetryNote;
+}
+
 export interface RoundReport {
   seconds: number;
   answerChars: number;
   faults: string[];
+}
+
+/** Told of each checked answer, `round` from 1. Must not throw. */
+export type OnRound = (report: RoundReport, round: number) => void;
+
+export interface ChatRoundOptions extends RoundOptions {
+  onRound?: OnRound;
+  /** The most answers. Omitted: `MAX_ROUNDS`. */
+  most?: number;
 }
 
 /** One answer checked: what it built (null when nothing) and its faults. */
@@ -36,6 +53,20 @@ export interface Rounds<T> {
   ok: boolean;
 }
 
+/** The fault of an answer whose check broke: the reason is for the log, not for the model or the page. */
+export const UNCHECKED_ANSWER =
+  'The answer could not be checked: a part of it has a form that cannot be laid out. Compare every element, key frame and scene with the forms in the guide, and write each with all the fields it needs.';
+
+/** `check(answer)`; a check that throws makes one faulty answer, so that the run goes on and what it cost is reported. */
+function checkedAnswer<T>(check: (answer: string) => Checked<T>, answer: string): Checked<T> {
+  try {
+    return check(answer);
+  } catch (error) {
+    console.error('The check of a model answer broke.', error);
+    return { value: null, faults: [UNCHECKED_ANSWER] };
+  }
+}
+
 const secondsSince = (started: number): number => Math.round((Date.now() - started) / 100) / 10;
 
 /** Adds one checked answer to the rounds so far; never changes them. */
@@ -47,17 +78,25 @@ function withRound<T>(rounds: Rounds<T>, answer: string, checked: Checked<T>, se
 
 const NO_ROUNDS = { attempts: [], built: null, answer: '', ok: false } as const;
 
-/** Up to three answers in one chat that starts with `messages`; after a faulty one, the answer and `retryNote(faults)` are added and the model asked again. `built`: the last round whose answer built a value. */
-export async function chatRoundsFrom<T>(chat: ChatFn, messages: readonly ChatMessage[], check: (answer: string) => Checked<T>): Promise<Rounds<T>> {
+/** Up to three answers (`options.most`) in one chat that starts with `messages`; after a faulty one, the answer and the retry note (`options.retry`) are added and the model asked again. `options.onRound` is told of each checked answer, the last one too. `built`: the last round whose answer built a value. A check that throws counts as a fault (`UNCHECKED_ANSWER`); a chat that throws ends the rounds. */
+export async function chatRoundsFrom<T>(
+  chat: ChatFn,
+  messages: readonly ChatMessage[],
+  check: (answer: string) => Checked<T>,
+  options: ChatRoundOptions = {},
+): Promise<Rounds<T>> {
+  const { retry = retryNote, onRound, most = MAX_ROUNDS } = options;
   let turns: ChatMessage[] = [...messages];
   let rounds: Rounds<T> = { ...NO_ROUNDS, attempts: [] };
-  for (let round = 1; round <= MAX_ROUNDS; round += 1) {
+  for (let round = 1; round <= most; round += 1) {
     const started = Date.now();
     const answer = await chat([...turns]);
-    const checked = check(answer);
-    rounds = withRound(rounds, answer, checked, secondsSince(started));
+    const checked = checkedAnswer(check, answer);
+    const seconds = secondsSince(started);
+    rounds = withRound(rounds, answer, checked, seconds);
+    onRound?.({ seconds, answerChars: answer.length, faults: checked.faults }, round);
     if (rounds.ok) break;
-    turns = [...turns, { role: 'assistant', content: answer }, { role: 'user', content: retryNote(checked.faults) }];
+    turns = [...turns, { role: 'assistant', content: answer }, { role: 'user', content: retry(checked.faults) }];
   }
   return rounds;
 }
@@ -74,9 +113,14 @@ export function chatRounds<T>(chat: ChatFn, system: string, user: string, check:
   );
 }
 
-/** Mode answers: each answer checked in order; `done` when the last has no faults or three were given; `next` = `retryNote` when not done. */
-export function answerRounds<T>(answers: readonly string[], check: (answer: string) => Checked<T>): Rounds<T> & { done: boolean; next?: string } {
-  const rounds = answers.reduce<Rounds<T>>((so, answer) => withRound(so, answer, check(answer), 0), { ...NO_ROUNDS, attempts: [] });
+/** Mode answers: each answer checked in order; `done` when the last has no faults or three were given; `next` = the retry note (`options.retry`) when not done. */
+export function answerRounds<T>(
+  answers: readonly string[],
+  check: (answer: string) => Checked<T>,
+  options: RoundOptions = {},
+): Rounds<T> & { done: boolean; next?: string } {
+  const { retry = retryNote } = options;
+  const rounds = answers.reduce<Rounds<T>>((so, answer) => withRound(so, answer, checkedAnswer(check, answer), 0), { ...NO_ROUNDS, attempts: [] });
   const done = rounds.ok || rounds.attempts.length >= MAX_ROUNDS;
-  return done ? { ...rounds, done } : { ...rounds, done, next: retryNote(rounds.attempts.at(-1)?.faults ?? []) };
+  return done ? { ...rounds, done } : { ...rounds, done, next: retry(rounds.attempts.at(-1)?.faults ?? []) };
 }

@@ -13,11 +13,11 @@ describe('the preset catalogue', () => {
     expect(PACE_PRESETS.find((preset) => preset.id === 'by-content')?.title).toBe('Balanced');
   });
 
-  it('describes each preset in one short line', () => {
+  it('describes each preset in one or two short sentences', () => {
     for (const preset of [...STYLE_PRESETS, ...PACE_PRESETS]) {
       expect(preset.description).not.toMatch(/\n/);
       expect(preset.description.length).toBeGreaterThan(0);
-      expect(preset.description.length).toBeLessThanOrEqual(100);
+      expect(preset.description.length).toBeLessThanOrEqual(160);
     }
   });
 });

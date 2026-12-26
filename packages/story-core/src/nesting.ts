@@ -172,7 +172,7 @@ export function blendNested(elements: readonly Element[], move: NestedMove): Rec
       const { cameras } = move;
       const blended =
         element.anchor === 'view' && cameras !== undefined
-          ? fromView(between(start && toView(start, cameras.from), end && toView(end, cameras.to), t, move.motion, fade), cameras.now)
+          ? betweenInView(start, end, t, move.motion, cameras, fade)
           : between(start, end, t, move.motion, fade);
       world[element.id] = stripDetached(blended);
       continue;
@@ -294,7 +294,7 @@ function keptSize(element: Element, axes: KeptAxes, relative: ElementState, ends
   const { cameras } = move;
   const inView = cameras !== undefined && rootOf(element, byId).anchor === 'view';
   const t = move.progressOf(parent);
-  const size = inView ? fromView(between(start && toView(start, cameras.from), end && toView(end, cameras.to), t, move.motion), cameras.now) : between(start, end, t, move.motion);
+  const size = inView ? betweenInView(start, end, t, move.motion, cameras) : between(start, end, t, move.motion);
   const width = axes.width ? size.width : relative.width;
   const height = axes.height ? size.height : relative.height;
   return { ...relative, x: relative.x + (relative.width - width) / 2, y: relative.y + (relative.height - height) / 2, width, height };
@@ -323,6 +323,11 @@ function between(from: ElementState | undefined, to: ElementState | undefined, t
   const [start, end] = [from ?? hiddenLike(to), to ?? hiddenLike(from)];
   const state = interpolateElementState(start, end, t, motion);
   return fade === undefined ? state : { ...state, opacity: interpolateElementState(start, end, fade, motion).opacity };
+}
+
+/** The same for what is anchored to the view: blended where its ends are seen, and placed through the camera of this moment. */
+function betweenInView(from: ElementState | undefined, to: ElementState | undefined, t: number, motion: MotionSample, { from: before, to: after, now, sizes }: MoveCameras, fade?: number): ElementState {
+  return fromView(between(from && toView(from, before, sizes?.from), to && toView(to, after, sizes?.to), t, motion, fade), now, sizes?.now);
 }
 
 function hiddenLike(state: ElementState | undefined): ElementState {
