@@ -1,6 +1,6 @@
 # Feature: Authentication
 
-> **Status:** `InProgress`: works with the local Supabase project. The hosted project is set up ([ADR-023](../../technical-architecture/adr-023-hosted-stories.md)), with the settings for an own email sender and a bot check ready in `supabase/config.toml` and not sent yet. Google and GitHub are not tested, because they need keys.
+> **Status:** `InProgress`: works with the local Supabase project and, since 2026-12-26, on app.animastory.app ([ADR-023](../../technical-architecture/adr-023-hosted-stories.md)), with Resend as the email sender and the bot check on. Google and GitHub are not tested, because they need keys.
 
 ## What a person can do
 
@@ -85,7 +85,7 @@ Steps for the owner of the accounts:
 
 1. Create a Supabase project, and apply `supabase/migrations/`.
 2. Copy the settings of `supabase/config.toml`: sign-up on, *Confirm email* on, codes of 8 digits for 600 seconds, and `supabase/templates/code.html` for both the *Confirm signup* and the *Magic link* email. The standard emails hold a link, and no page here confirms a link. Do not copy the local email limits (`max_frequency`, `[auth.rate_limit]`): they are loose on purpose.
-3. Set up an email sender. The built-in one of Supabase is only for tests. On the free plan Supabase also refuses our email template until an own sender is set (seen on 2026-12-25). Its standard email holds a link and no code, so **nobody can log in on the hosted site before this step**. We use Resend: the domain `animastory.app` with its DNS records in Vercel, and a key that may only send. The free plan sends 100 emails a day.
+3. Set up an email sender. The built-in one of Supabase is only for tests. On the free plan Supabase also refuses our email template until an own sender is set (seen on 2026-12-25). Its standard email holds a link and no code, so nobody can log in on a hosted site before this step. We use Resend: the domain `animastory.app` with its DNS records in Vercel, and a key that may only send. The free plan sends 100 emails a day.
    With it goes the bot check: a Turnstile widget for `app.animastory.app`. **The order matters.** First set its site key as `NEXT_PUBLIC_TURNSTILE_SITE_KEY` in the hosting service and release the app. Then run `supabase config push`, which switches on the sender and the bot check together. In the other order, no code goes out. See [Change the hosted settings](#change-the-hosted-settings).
 4. Add the address of the site and `<site>/auth/callback` to the allowed redirect addresses.
 5. For Google and GitHub: create the keys, add them in Supabase, and set `NEXT_PUBLIC_AUTH_PROVIDERS=google,github`.
@@ -106,8 +106,8 @@ Work in this repository before model keys are set on the hosted site and anybody
 `supabase config push` needs both secrets in the terminal, each time. Type them there. They never go into a file of the repository.
 
 ```powershell
-$env:RESEND_API_KEY = "..."
-$env:TURNSTILE_SECRET_KEY = "..."
+$env:RESEND_API_KEY = Read-Host "Resend API key"
+$env:TURNSTILE_SECRET_KEY = Read-Host "Turnstile secret key"
 pnpm --allow-build=supabase dlx supabase@2.122.1 config push --project-ref kxonplratpgfkmibwmlh
 ```
 
