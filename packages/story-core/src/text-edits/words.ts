@@ -66,8 +66,9 @@ function templateOf(answer: Json, { id, template }: Element): Element['template'
  * `answer`: parsed.
  */
 export function withTemplateLinks(project: Project, answer: unknown): Project {
+  if (!isRecord(answer) || !isRecord(answer.templates)) return project;
   const { elements } = project.story;
-  if (!isRecord(answer) || !isRecord(answer.templates) || elements.some(({ template }) => template !== undefined)) return project;
+  if (elements.some(({ template }) => template !== undefined)) return project;
   const linked = elements.map((element) => {
     const template = templateOf(answer, element);
     return template === undefined ? element : { ...element, template };
