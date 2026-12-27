@@ -24,17 +24,17 @@ export interface TextOnPictureProps {
 
 /** On the picture, over the selected text: the field for its words, or the handles of its box. */
 export function TextOnPicture({ project, editing, box, parentBox, viewWidth, onLeave }: TextOnPictureProps) {
-  const { selected, isTyping, stopTyping, lock } = editing;
+  const { selected, typing, stopTyping, lock } = editing;
   const text = selected?.text;
   const lines = useMemo(() => (text ? snapLines([...(parentBox ? [parentBox] : []), ...textNeighbours(project, text).map(({ view }) => view)]) : null), [project, text, parentBox]);
   if (!selected || !text || !box || !lines) return null;
-  const { style, words } = text;
-  if (isTyping) {
+  const { style } = text;
+  if (typing) {
     const onDone = (byKey: boolean) => {
       stopTyping();
       if (byKey) onLeave();
     };
-    return <TextEditField key={text.element.id} project={project} text={text} box={style?.place.view ?? box} viewWidth={viewWidth} onKeep={(typed) => words[0] && selected.write(words[0].field, typed)} onDone={onDone} />;
+    return <TextEditField key={`${text.element.id}/${typing.field}`} project={project} style={style} word={typing} viewWidth={viewWidth} onKeep={(typed) => selected.write(typing.field, typed)} onDone={onDone} />;
   }
   if (lock !== null || !style) return null;
   return <TextBoxHandles box={style.place.view} hasBottom={style.isBody} lines={lines} room={dragRoom(project, selected)} onBox={(to) => putBox(selected, to, true)} />;

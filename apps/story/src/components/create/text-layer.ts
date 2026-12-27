@@ -17,10 +17,12 @@ export function putBox({ text, change }: SelectedText, to: TextBox, isApart = fa
   if (made) change(made, isApart);
 }
 
-export function layerTexts({ selected, lock, startTyping, textAt }: TextEditing, project: Project): LayerTexts {
+/** `isFirst`: whoever clicks is there for the texts. */
+export function layerTexts({ selected, lock, startTyping, textAt }: TextEditing, project: Project, isFirst: boolean): LayerTexts {
   return {
     edit: startTyping,
     at: textAt,
+    isFirst,
     nudge: (part: FramePart, by) => {
       if (lock !== null || !selected?.text.style || part.kind !== 'element' || part.id !== selected.text.element.id) return false;
       const kind: DragKind = 'move';

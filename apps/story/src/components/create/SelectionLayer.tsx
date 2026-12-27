@@ -30,8 +30,10 @@ type Point = { x: number; y: number };
 
 /** What the keys and a double click do to a text. */
 export interface LayerTexts {
-  /** Starts typing in a part; false when it holds no words. */
-  edit: (part: FramePart) => boolean;
+  /** Starts typing in a part, in the words at a point when there are several; false when it holds none. */
+  edit: (part: FramePart, at?: Point) => boolean;
+  /** A click selects the text under it at once, not first the card around it. */
+  isFirst: boolean;
   /** The text under a point; null: none. */
   at: (point: Point) => FramePart | null;
   /** Moves the part, when it is the selected text; false when it cannot. */
@@ -55,21 +57,21 @@ function pointIn(box: HTMLElement | null, event: MouseEvent): Point | null {
 }
 
 /** The part a click reaches. On the speaker and beside the animation there is none. */
-const partAt = (parts: readonly FramePart[], place: PicturePlace, point: Point, selected: FramePartRef | null): FramePart | null =>
-  isOnAnimation(place, point) ? clickedPart(parts, point, selected) : null;
+const partAt = ({ parts, place, selected, texts }: Pick<SelectionLayerProps, 'parts' | 'place' | 'selected' | 'texts'>, point: Point): FramePart | null =>
+  isOnAnimation(place, point) ? ((texts?.isFirst ? texts.at(point) : null) ?? clickedPart(parts, point, selected)) : null;
 
 /** The part the next click reaches, also after the selection or the frame changed under a pointer at rest. */
-function useHoveredPart(parts: readonly FramePart[], place: PicturePlace, selected: FramePartRef | null) {
+function useHoveredPart({ parts, place, selected, texts }: Pick<SelectionLayerProps, 'parts' | 'place' | 'selected' | 'texts'>) {
   const [hovered, setHovered] = useState<FramePartRef | null>(null);
   const point = useRef<Point | null>(null);
   const hoverAt = (at: Point | null) => {
     point.current = at;
-    const next = at && partAt(parts, place, at, selected);
+    const next = at && partAt({ parts, place, selected, texts }, at);
     setHovered((last) => (isSamePart(last, next) ? last : next));
   };
   const hoverRef = useRef(hoverAt);
   hoverRef.current = hoverAt;
-  useEffect(() => hoverRef.current(point.current), [parts, place, selected]);
+  useEffect(() => hoverRef.current(point.current), [parts, place, selected, texts]);
   return { hovered, hoverAt };
 }
 
@@ -136,19 +138,19 @@ export function SelectionLayer({ frameId, label, parts, place, selected, onSelec
   const animation = useRef<HTMLDivElement>(null);
   useImperativeHandle<HTMLDivElement | null, HTMLDivElement | null>(ref, () => root.current, []);
   const [focused, setFocused] = useState<FramePartRef | null>(null);
-  const { hovered, hoverAt } = useHoveredPart(parts, place, selected);
+  const { hovered, hoverAt } = useHoveredPart({ parts, place, selected, texts });
   const setLeaving = useFollowingFocus(root, frameId, selected);
   const all = useMemo(() => flatParts(parts), [parts]);
   const tabStop = all.find((part) => isSamePart(part, selected)) ?? all.find((part) => isSamePart(part, focused)) ?? all[0] ?? null;
 
   const onClick = (event: MouseEvent<HTMLDivElement>) => {
     const point = pointIn(animation.current, event);
-    if (point) onSelect(partAt(parts, place, point, selected));
+    if (point) onSelect(partAt({ parts, place, selected, texts }, point));
   };
   const onDoubleClick = (event: MouseEvent<HTMLDivElement>) => {
     const point = pointIn(animation.current, event);
     const text = point && isOnAnimation(place, point) ? texts?.at(point) : null;
-    if (text) texts?.edit(text);
+    if (text && point) texts?.edit(text, point);
   };
   const onPress = (part: FramePart) => {
     const next = isSamePart(part, selected) ? part.children[0] : part;

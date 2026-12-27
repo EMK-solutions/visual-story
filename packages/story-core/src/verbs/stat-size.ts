@@ -80,3 +80,27 @@ export function statFit(content: StatContent, width: number | undefined, height:
   const two = fit({ ...content, labelLines: 2 });
   return two > one * TWO_LINES_GAIN ? { scale: two, lines: 2 } : { scale: one, lines: 1 };
 }
+
+/** Space between the number and its label, at natural size. */
+export const STAT_GAP = 18;
+
+/** Where one of the two texts of a stat stands: from the top of its box, in the units of the box, with its type size. */
+export interface StatLine {
+  y: number;
+  height: number;
+  font: number;
+}
+
+/** The number and the label of a stat that follows its box, as `StatFace` stacks them about the middle. */
+export function statLines(content: StatContent, width: number, height: number, measuring: Measuring = ESTIMATE_MEASURING): { number: StatLine; label: StatLine | null } {
+  const { scale, lines } = statFit(content, width, height, measuring);
+  const row = (kind: 'stat-number' | 'stat-label', count: number): Omit<StatLine, 'y'> => {
+    const { size, lineHeight } = TEXT_STYLES[kind];
+    return { height: size * scale * lineHeight * count, font: size * scale };
+  };
+  const [number, label] = [row('stat-number', 1), row('stat-label', lines)];
+  const hasLabel = content.label !== '';
+  const gap = STAT_GAP * scale;
+  const top = (height - number.height - (hasLabel || lines === 2 ? gap + label.height : 0)) / 2;
+  return { number: { ...number, y: top }, label: hasLabel ? { ...label, y: top + number.height + gap } : null };
+}

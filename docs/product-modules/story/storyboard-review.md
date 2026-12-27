@@ -132,7 +132,7 @@ Keys, everywhere but in a field:
 
 Nothing here calls a model ([ADR-024](../../technical-architecture/adr-024-text-edits-by-hand.md)).
 
-1. A double click on a text, or Enter or F2 on a selected one, opens its words on the picture. Ctrl+Enter or a click outside keeps them, *Esc* drops them. In anything but running text, Enter keeps them too. A single click still selects.
+1. A double click on a text, or Enter or F2 on a selected one, opens its words on the picture. Ctrl+Enter or a click outside keeps them, *Esc* drops them. In anything but running text, Enter keeps them too. A single click still selects: first the card, then what is in it; while the tab *Text* is open, at once the text under it. A number and its label are one part with two texts: a double click opens the one it is on.
 2. Beside the selected text: size, bold, italic, left, centre, right, colour from the theme, *Reset text*. In *Enlarge* these are on top of the note. The tab *Text* has the same tools; while it is open nothing lies on the picture.
 3. The handles at the sides change the width, the box itself can be dragged; a body also has a handle for its height. It rests on the middle of the frame, the edges of its area and other texts (Alt: exactly where it is let go). Alt with an arrow key moves it, with Shift in small steps. A text in a card stays in the card.
 4. ⚠ *Also changes frames 1.3 and 1.4*, or *Size, style and place change all 4 copies made from this template*, shows before the first change. A press lists the frames and names the approved ones, which stay approved.
@@ -235,6 +235,7 @@ As an author I want to change the words and the look of a text on the frame myse
 | AC-TE-6 | Edits are saved by themselves; undo works step by step, also after a reload, back to the identical original | auto, browser | `use-text-steps.test.ts`, `storyboards-text-edits.test.ts` |
 | AC-TE-7 | An update starts from my words and keeps my looks; words that fail the checks do not stop it | auto, browser with a prepared answer | `storyboards-text-edits.test.ts` |
 | AC-TE-9 | A change of a copy is for all copies unless I choose *Only this one*; that copy keeps its difference when all change later | auto, browser | `review-text-edits.test.ts`, `text-edits.test.ts` |
+| AC-TE-10 | A double click on the label of a number opens the label, on the number the number; with the tab *Text* open one click selects a text in a card | auto, browser | `review-text-stat.test.ts` |
 | AC-TE-8 | Nothing can be edited during a run, while the story plays, or by people who may only read | auto | `review-text-edits.test.ts` |
 
 ## What the code did before

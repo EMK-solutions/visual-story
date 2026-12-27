@@ -1,10 +1,8 @@
 'use client';
 
-import { STAT_SIDE, TEXT_STYLES, formatStat, statFit, type StatContent } from '@visual-flow/story-core';
+import { STAT_GAP, STAT_SIDE, TEXT_STYLES, formatStat, statFit, type StatContent } from '@visual-flow/story-core';
 import { useStageMeasuring } from './stage-measuring';
 
-/** Space between the number and its caption, at the natural size of a stat that follows its box. */
-const GAP = 18;
 /** The rows of the text-style table a stat that follows its box is drawn by, as the engine measures it. */
 const NUMBER = TEXT_STYLES['stat-number'];
 const LABEL = TEXT_STYLES['stat-label'];
@@ -59,7 +57,7 @@ export function StatFace({
   const caption = LABEL.size * scale;
   const finalText = formatStat(content, final);
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: GAP * scale, width: '100%', height: '100%', padding: `0 ${STAT_SIDE * scale}px`, boxSizing: 'border-box', textAlign: 'center' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: STAT_GAP * scale, width: '100%', height: '100%', padding: `0 ${STAT_SIDE * scale}px`, boxSizing: 'border-box', textAlign: 'center' }}>
       {/* The number in its final width sets the box, so the digits that come do not move it. The marks are read by the drift check. */}
       <span
         data-text-kind="stat-number"

@@ -7,7 +7,7 @@ import type { BoardReview } from './board-review';
 import type { LoadedBoard } from './loaded-board';
 import type { ReviewActions } from './review-actions';
 import { flatParts } from './selection';
-import { cutElsewhere, differingCopies, editableText, editReach, ownReach, placeWarnings, textFit, withoutOwnSteps, withoutTextSteps, type EditableText, type EditReach, type TextFit } from './text-editing';
+import { cutElsewhere, differingCopies, editableText, editReach, ownReach, placeWarnings, textFit, withoutOwnSteps, withoutTextSteps, wordAt, wordPlaces, type EditableText, type EditReach, type TextFit, type WordPlace } from './text-editing';
 import type { SelectionState } from './use-selection';
 import { useTextSteps, useUndoKeys, type TextSteps } from './use-text-steps';
 
@@ -24,6 +24,8 @@ export interface CopyScope {
 /** The text that is selected on the frame shown, and what can be done with it. */
 export interface SelectedText {
   text: EditableText;
+  /** Where its words stand on the picture, one or a number and its label. */
+  places: readonly WordPlace[];
   reach: EditReach;
   /** Null: it is no copy, or only its words can be changed, which are its own. */
   scope: CopyScope | null;
@@ -49,10 +51,10 @@ export interface TextEditing {
   isFull: boolean;
   /** Why nothing can be changed now; null: it can. */
   lock: string | null;
-  /** The words of the selected text are being typed on the picture. */
-  isTyping: boolean;
-  /** Selects a text of the frame shown, when it is not, and starts typing in it; false when the part holds no words. */
-  startTyping(part: FramePart): boolean;
+  /** The words of the selected text that are being typed on the picture; null: none. */
+  typing: WordPlace | null;
+  /** Selects a text of the frame shown, when it is not, and starts typing in it: in `field`, or in the words at a point, else in its first ones. False when the part holds no words. */
+  startTyping(part: FramePart, at?: WordField | { x: number; y: number }): boolean;
   stopTyping(): void;
   /** The text under a point (shares of the view): the smallest one. */
   textAt(point: { x: number; y: number }): FramePart | null;
@@ -93,9 +95,8 @@ const RUNNING = 'Texts cannot be changed while a run is on.';
 const MOVING = 'Pause the story to change its texts.';
 
 /** What is known of the selected text; null for any other part. */
-function useSelectedText(board: LoadedBoard, frameId: string, elementId: string | null, history: TextSteps, onFull: (isFull: boolean) => void): SelectedText | null {
+function useSelectedText(board: LoadedBoard, measuring: Measuring, frameId: string, elementId: string | null, history: TextSteps, onFull: (isFull: boolean) => void): SelectedText | null {
   const { project, answer, hand } = board;
-  const measuring = useMeasuring(project);
   const text = useMemo(() => (elementId === null ? null : editableText(project, frameId, elementId)), [project, frameId, elementId]);
   const shared = useMemo(() => text && editReach(project, answer, text), [project, answer, text]);
   const { add, replace, steps } = history;
@@ -113,6 +114,7 @@ function useSelectedText(board: LoadedBoard, frameId: string, elementId: string 
     const rest = steps.length === 0 ? steps : isOwn ? withoutOwnSteps(steps, id) : withoutTextSteps(original, steps, id);
     return {
       text,
+      places: wordPlaces(measuring, project, text),
       reach: isOwn ? ownReach(project, text) : shared,
       scope: hasScope ? { copies: shared.copies, isOwn, differing: differingCopies(project, steps, text), setOwn: (next) => setChosen({ elementId: id, isOwn: next }) } : null,
       fit: textFit(measuring, project, text),
@@ -145,24 +147,28 @@ export function useTextEditing({ board, actions, review, selection, parts, frame
   const [isFull, setFull] = useState(false);
   const { target } = selection.selection;
   const elementId = target.kind === 'part' && target.part.kind === 'element' ? target.part.id : null;
-  const selected = useSelectedText(board, frameId, elementId, history, setFull);
+  const measuring = useMeasuring(board.project);
+  const selected = useSelectedText(board, measuring, frameId, elementId, history, setFull);
 
-  const [typing, setTyping] = useState<{ frameId: string; elementId: string } | null>(null);
-  const isTyping = lock === null && selected !== null && typing?.elementId === elementId && typing?.frameId === frameId;
+  const [typedIn, setTypedIn] = useState<{ frameId: string; elementId: string; field: WordField } | null>(null);
+  const typing = (lock === null && typedIn?.elementId === elementId && typedIn?.frameId === frameId && selected?.places.find(({ field }) => field === typedIn.field)) || null;
   // Selected something else, or locked: typing is over for good.
-  if (typing !== null && !isTyping) setTyping(null);
+  if (typedIn !== null && typing === null) setTypedIn(null);
   const { project } = board;
   const { select } = selection;
   const startTyping = useCallback(
-    (part: FramePart) => {
-      if (lock !== null || part.kind !== 'element' || editableText(project, frameId, part.id) === null) return false;
+    (part: FramePart, at?: WordField | { x: number; y: number }) => {
+      const text = lock !== null || part.kind !== 'element' ? null : editableText(project, frameId, part.id);
+      const places = text === null ? [] : wordPlaces(measuring, project, text);
+      const field = typeof at === 'string' ? at : at ? wordAt(places, at.y) : places[0]?.field;
+      if (field === undefined) return false;
       select({ kind: 'part', part });
-      setTyping({ frameId, elementId: part.id });
+      setTypedIn({ frameId, elementId: part.id, field });
       return true;
     },
-    [lock, project, frameId, select],
+    [lock, measuring, project, frameId, select],
   );
-  const stopTyping = useCallback(() => setTyping(null), []);
+  const stopTyping = useCallback(() => setTypedIn(null), []);
   const textAt = useCallback(
     (point: { x: number; y: number }) => {
       const texts = flatParts(parts).filter((part) => part.kind === 'element' && contains(part, point) && editableText(project, frameId, part.id) !== null);
@@ -172,7 +178,7 @@ export function useTextEditing({ board, actions, review, selection, parts, frame
   );
   const { replace, steps } = history;
   return useMemo(
-    () => (canEdit ? { selected, history, toOriginal: steps.length > 0 && lock === null ? () => replace([]) : null, isFull, lock, isTyping, startTyping, stopTyping, textAt } : null),
-    [canEdit, selected, history, steps, replace, isFull, lock, isTyping, startTyping, stopTyping, textAt],
+    () => (canEdit ? { selected, history, toOriginal: steps.length > 0 && lock === null ? () => replace([]) : null, isFull, lock, typing, startTyping, stopTyping, textAt } : null),
+    [canEdit, selected, history, steps, replace, isFull, lock, typing, startTyping, stopTyping, textAt],
   );
 }

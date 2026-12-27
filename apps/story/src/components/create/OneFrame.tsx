@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useRef, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
-import type { FramePart, FramePartRef, Project } from '@visual-flow/story-core';
+import type { FramePart, FramePartRef, Project, WordField } from '@visual-flow/story-core';
 import { BeforePicture } from './BeforePicture';
 import type { BoardReview } from './board-review';
 import { HoldBeforeButton } from './HoldBeforeButton';
@@ -72,9 +72,9 @@ export interface OneFrameProps {
 function textTools({ project, view, texts, selection, review, playback, onOpen }: OneFrameProps): TextToolsProps | null {
   if (!texts?.selected || !review || playback.status !== 'still') return null;
   const { startTyping, selected, lock } = texts;
-  const onEditWords = () => {
+  const onEditWords = (field: WordField) => {
     const part = selection.path.at(-1);
-    if (part) startTyping(part);
+    if (part) startTyping(part, field);
   };
   return { project, view, selected, isLocked: lock !== null, isApproved: review.isApproved, onOpen, onEditWords };
 }
@@ -160,7 +160,8 @@ export function OneFrame(props: OneFrameProps) {
     onTab('notes');
     note?.askField();
   };
-  const textKeys = useMemo(() => (texts ? layerTexts(texts, project) : undefined), [texts, project]);
+  const isTextFirst = props.tab === 'text' && !isEnlarged;
+  const textKeys = useMemo(() => (texts ? layerTexts(texts, project, isTextFirst) : undefined), [texts, project, isTextFirst]);
   const onSelect = (part: FramePartRef | null) => selection.select(part && { kind: 'part', part });
   return (
     <>

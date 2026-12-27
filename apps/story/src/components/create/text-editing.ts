@@ -2,6 +2,7 @@ import {
   bodyNeed,
   letterSize,
   localBox,
+  statLines,
   parseAnswer,
   textAlignOf,
   textFamily,
@@ -85,6 +86,36 @@ export function editableText(project: Project, frameId: string, elementId: strin
   const element = elementOf(project, elementId);
   const words = element ? wordsOf(element) : [];
   return element && words.length > 0 ? { element, frameId, words, style: styleOf(project, frameId, element) } : null;
+}
+
+/** One of the words of a text where it stands on the picture. */
+export interface WordPlace {
+  field: WordField;
+  value: string | number;
+  /** In shares of the view. */
+  box: TextBox;
+  /** The letters in pixels of the output; null: unknown. */
+  size: number | null;
+}
+
+/** Where the words of a text stand: the number and the label of a stat each in a place of their own. */
+export function wordPlaces(measuring: Measuring, project: Project, { element, frameId, words, style }: EditableText): WordPlace[] {
+  const place = textPlace(project, frameId, element.id);
+  if (!place) return [];
+  const { view, world, zoom } = place;
+  const { content } = element;
+  if (content.kind !== 'stat') return words.slice(0, 1).map((word) => ({ ...word, box: view, size: style?.size ?? null }));
+  const { number, label } = statLines(content, world.width, world.height, measuring);
+  return words.flatMap((word) => {
+    const line = word.field === 'value' ? number : word.field === 'label' ? label : null;
+    return line ? [{ ...word, box: { ...view, y: view.y + (line.y / world.height) * view.height, height: (line.height / world.height) * view.height }, size: line.font * zoom }] : [];
+  });
+}
+
+/** The words nearest to a height in the view. */
+export function wordAt(places: readonly WordPlace[], y: number): WordField | undefined {
+  const away = ({ box }: WordPlace): number => Math.max(box.y - y, y - box.y - box.height, 0);
+  return [...places].sort((a, b) => away(a) - away(b))[0]?.field;
 }
 
 /** A size inside what letters may have. */
