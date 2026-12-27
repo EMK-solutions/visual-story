@@ -323,6 +323,15 @@ An author can change a text and see the picture reflow in the browser at once (T
 
 **Result** (TM P7.6, 2026-12-19, the dev server in the desktop app's built-in browser, Chrome 156): an edit's layout pass (assembly, checks and box comparison, with a warm measurer) stays under the **50 ms target** in the three reference stories, in Inter and in Lora. Medians: *Monthly planning board* 12.6 to 13.5 ms (largest 23.2 to 28.5), *A place with a route* 5.4 to 6.4 ms (largest 7.3 to 9.7), *Launch review* 2.3 to 3.5 ms (largest 5.9 to 7.7). The slowest edit by hand was 42.0 ms: a planning-board label made long enough to be cut in 11 pictures. Most of the time until the edit is on screen goes to React drawing the key-frame rail and the inspector, about 100 ms for the planning board in the dev build. See [P7 *Results*](./plans/text-measure/P7-live-edit.md#results).
 
+### Text edits in Review (TE)
+
+In the studio's *Review* an author changes texts on the picture, and the edits are saved with the version: [storyboard-review.md](./storyboard-review.md#7-change-a-text-by-hand), [ADR-024](../../technical-architecture/adr-024-text-edits-by-hand.md). What it adds to the drawing of texts:
+
+- `ElementLook.text` (`weight`, `italic`, `align`, `size`) is the author's look of a text. A model that writes it gets a fault. It wins over the style, the kind's weight and `align`.
+- The size of a title, caption or statement is still the height of its box, so another size is another height about the same middle, in every snapshot. A body has a size of its own there (`look.text.size`), which its line height and its wrapping follow.
+- Italic files are loaded for the fonts that have them; the others are slanted by the browser.
+- A colour of the author (`tone`) also counts for words on a card, which else take the colour that reads there.
+
 ## Font picker
 
 The player's inspector (*How this frame was made*, shown where a story has key frames: the player and the gallery's versions, not the Script lab) opens with a **Project font** picker. It redraws the stage and the rail in the chosen catalogue font, or in the project's own font (*As in the project*). The choice is for the session only: it is never saved, and another demo or a reload starts in its own font. Under the select, a preview line shows Latin, Cyrillic and digits at two weights in the shown font. When the project's `theme.font` is not a catalogue id, a note shows the same warning as `compile-script`, and the story is drawn in Inter. A story laid out here (*Layout in the browser*) is laid out again in the chosen font.
