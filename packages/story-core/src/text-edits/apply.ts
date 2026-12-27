@@ -159,10 +159,19 @@ export function withTextSteps(project: Project, answer: unknown, steps: readonly
   return { project: now.project, answer: now.answer, stale, inAnswer };
 }
 
-/** The steps a version made from an edited one takes along: not the words its answer had already, nor what no longer fits. */
-export function carriedTextSteps(base: { project: Project; answer: unknown }, next: { project: Project; answer: unknown }, steps: readonly TextStep[]): TextStep[] {
-  const { inAnswer, stale } = withTextSteps(base.project, base.answer, steps);
-  const left = steps.filter(({ id }) => !inAnswer.includes(id) && !stale.includes(id));
-  const gone = withTextSteps(next.project, next.answer, left).stale;
-  return left.filter(({ id }) => !gone.includes(id));
+/** The steps of an edited version that still fit one made from it. Words that its answer has already no longer fit, so they stay behind by themselves. */
+export function carriedTextSteps(next: { project: Project; answer: unknown }, steps: readonly TextStep[]): TextStep[] {
+  if (steps.length === 0) return [];
+  const { stale } = withTextSteps(next.project, next.answer, steps);
+  return steps.filter(({ id }) => !stale.includes(id));
+}
+
+/**
+ * The story with only the words that its answer can hold: what a model is sent and what is made from this version without
+ * one. The two stay alike, so a key frame that is kept is drawn as its answer says.
+ */
+export function withTextStepsInAnswer(project: Project, answer: unknown, steps: readonly TextStep[]): Pick<EditedStory, 'project' | 'answer'> {
+  if (!steps.some(({ change }) => change.kind === 'words')) return { project, answer };
+  const { inAnswer } = withTextSteps(project, answer, steps);
+  return withTextSteps(project, answer, steps.filter(({ id }) => inAnswer.includes(id)));
 }

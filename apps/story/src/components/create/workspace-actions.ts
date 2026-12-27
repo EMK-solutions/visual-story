@@ -1,5 +1,6 @@
 import type { StoryboardDoc } from '@/lib/storyboard-doc';
 import { removeNote, withApproval, withNote, writeNote } from '@/lib/storyboard-notes';
+import { withTextStepsOf } from '@/lib/version-text-edits';
 import type { ReviewActions } from './review-actions';
 import type { CreateRun } from './use-create-run';
 import type { StoryboardState } from './use-storyboard';
@@ -29,6 +30,7 @@ export function reviewActions(doc: StoryboardDoc, change: Change, run: CreateRun
       if (withApproval(doc.approvals, versionId, frameId, approved, new Date()) === doc.approvals) return;
       change((edit) => ({ ...edit, approvals: withApproval(edit.approvals, versionId, frameId, approved, new Date()) }));
     },
+    setTextSteps: (versionId, steps) => change((edit) => ({ ...edit, textEdits: withTextStepsOf(edit.textEdits, versionId, steps) })),
     run,
     restore,
     deleteAll,

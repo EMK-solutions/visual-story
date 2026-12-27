@@ -20,7 +20,7 @@ export function letterSize(element: Element, box: Size): number | null {
 export function bodyNeed(measuring: Measuring, element: Element, width: number): number {
   const { content, look } = element;
   if (content.kind !== 'text') return 0;
-  const style = { ...bodyStyle(measuring.font), size: bodySize(element), ...(look?.text?.weight === undefined ? {} : { weight: drawnWeight(FONT_CATALOGUE[measuring.font], LOOK_WEIGHTS[look.text.weight]) }) };
+  const style = { ...bodyStyle(measuring.font), size: bodySize(element), ...(look?.text?.weight === 'bold' ? { weight: drawnWeight(FONT_CATALOGUE[measuring.font], LOOK_WEIGHTS.bold) } : {}) };
   return Math.max(1, measuring.measurer.wrap(content.text, style, width).lines.length) * bodyLine(content.lineHeight, style.size);
 }
 

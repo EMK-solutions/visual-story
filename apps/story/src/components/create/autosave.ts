@@ -14,9 +14,9 @@ export type SaveState =
   | { kind: 'refused'; message: string }
   | { kind: 'gone' };
 
-/** The five fields PUT may change, picked by name: never `currentVersionId`, `versions`, `id` or times. */
+/** The fields PUT may change, picked by name; `textEdits` only when there are any or were: never `currentVersionId`, `versions`, `id` or times. */
 export function editOf(doc: StoryboardEdit): StoryboardEdit {
-  return { name: doc.name, settings: doc.settings, scenes: doc.scenes, notes: doc.notes, approvals: doc.approvals };
+  return { name: doc.name, settings: doc.settings, scenes: doc.scenes, notes: doc.notes, approvals: doc.approvals, ...(doc.textEdits === undefined ? {} : { textEdits: doc.textEdits }) };
 }
 
 /** What is sent of an edit: those fields, the newest version the page knew when it was made, and whose look it took it for. */

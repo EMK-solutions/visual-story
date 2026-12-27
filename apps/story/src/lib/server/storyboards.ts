@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { validateProject, type Project } from '@visual-flow/story-core';
+import { carriedTextSteps, parseAnswer, validateProject, withTextStepsInAnswer, type Project, type TextStep } from '@visual-flow/story-core';
 import { promptRecordSchema, type PromptRecord } from '@/lib/generation-input';
 import { layoutOfVersion } from '@/lib/story-format';
 import { approvalsOf, carriedApprovals, newNoteId, notesOf } from '@/lib/storyboard-notes';
@@ -41,6 +41,7 @@ import {
   type StoredVersion,
   type StoryEdition,
 } from '@/lib/story-editions';
+import { textStepsOf, withTextStepsOf } from '@/lib/version-text-edits';
 import { EditionError } from './edition-error';
 import { jsonText } from './files';
 import { createQueue } from './queue';
@@ -281,6 +282,12 @@ function approvalsAfter(doc: StoryboardDoc, version: NewVersion, versionId: stri
   return [...doc.approvals, ...carriedApprovals(doc.approvals, version.basedOn, versionId, version.update.fixed.frames, now)];
 }
 
+/** The text edits of the base version that still fit the new one, as the document has them now: also those made during the run. */
+function carriedSteps({ textEdits }: StoryboardDoc, { basedOn, answer }: NewVersion, project: Project | null): TextStep[] {
+  if (basedOn === undefined || project === null) return [];
+  return carriedTextSteps({ project, answer: parseAnswer(answer) }, textStepsOf(textEdits, basedOn));
+}
+
 /**
  * Keeps a version's files and makes it the current one. A project that is not a story is refused before any file is
  * written. An update keeps its `update` record and starts with the base version's approvals on the frames that stayed fixed.
@@ -323,7 +330,9 @@ export function addVersion(
       ...(version.kept !== undefined ? { kept: version.kept } : {}),
     };
     const withVersion: StoredStoryboard = { ...withEdition(stored, edition, { currentVersionId: versionId }), versions: [...stored.versions, { ...record, editionId: edition }], updatedAt: now.toISOString() };
-    const next = withEditionMarks(withVersion, edition, marksAfter(doc, version, versionId, now, carry));
+    const steps = carriedSteps(doc, version, checked.project);
+    const marks = marksAfter(doc, version, versionId, now, carry);
+    const next = withEditionMarks(withVersion, edition, { ...marks, ...(steps.length > 0 ? { textEdits: withTextStepsOf(doc.textEdits, versionId, steps) } : {}) });
     const content = {
       answer: version.answer,
       project: checked.project === null ? null : jsonText(checked.project),
@@ -364,7 +373,7 @@ function copySource(stored: StoredStoryboard, from: StoryEdition, shape: NewEdit
   return source;
 }
 
-/** The storyboard with a new variant: the settings and layouts of another in a shape, the shared look or a copy of the other's as its own, and with `copy` its key frames with their notes and approvals. */
+/** The storyboard with a new variant: the settings and layouts of another in a shape, the shared look or a copy of the other's as its own, and with `copy` its key frames with their notes, approvals and text edits. */
 export function createEdition(id: string, { name, from, shape, start, look }: NewEdition, now: Date = new Date()): Promise<EditionView | null> {
   if (!STORYBOARD_ID.test(id)) return Promise.resolve(null);
   return inQueue(id, async (store) => {
@@ -389,6 +398,7 @@ export function createEdition(id: string, { name, from, shape, start, look }: Ne
       next = withEditionMarks(withVersion, editionId, {
         notes: notesOf(stored.notes, source.id).map((note) => ({ ...note, id: newNoteId(), versionId })),
         approvals: approvalsOf(stored.approvals, source.id).map((approval) => ({ ...approval, versionId })),
+        textEdits: withTextStepsOf([], versionId, textStepsOf(stored.textEdits, source.id)),
       });
     }
     await writeDoc(store, id, next, held, added);
@@ -427,15 +437,20 @@ function readProject(text: string): Project {
   return checked.project;
 }
 
-/** A version with the files it points to; null for a bad id or none. */
-export async function readVersion(
-  id: string,
-  versionId: string,
-): Promise<{ version: StoryboardVersion; answer: string | null; project: Project | null; prompt: PromptRecord | null } | null> {
+export interface VersionRead {
+  version: StoryboardVersion;
+  answer: string | null;
+  project: Project | null;
+  prompt: PromptRecord | null;
+}
+
+/** A version as a run made it, with the text edits of the author beside it; null for a bad id or none. */
+export async function readStoredVersion(id: string, versionId: string): Promise<(VersionRead & { textSteps: readonly TextStep[] }) | null> {
   if (!STORYBOARD_ID.test(id) || !VERSION_ID.test(versionId)) return null;
   const store = await storyStore();
-  const found = (await readDoc(id, store))?.stored.versions.find((candidate) => candidate.id === versionId);
-  if (!found) return null;
+  const stored = (await readDoc(id, store))?.stored;
+  const found = stored?.versions.find((candidate) => candidate.id === versionId);
+  if (!stored || !found) return null;
   const version = plainVersion(found);
   const { answer, project: projectText, prompt: promptText } = await store.readVersion(id, version);
   return {
@@ -443,5 +458,20 @@ export async function readVersion(
     answer,
     project: projectText === null ? null : readProject(projectText),
     prompt: promptText === null ? null : promptRecordSchema.parse(JSON.parse(promptText)),
+    textSteps: textStepsOf(stored.textEdits, versionId),
   };
+}
+
+/**
+ * A version as runs work with it: the project and the answer have the words the author wrote by hand (TE), as far as the
+ * answer can hold them. Looks and places stay steps, which `addVersion` copies to the new version.
+ */
+export async function readVersion(id: string, versionId: string): Promise<VersionRead | null> {
+  const read = await readStoredVersion(id, versionId);
+  if (read === null) return null;
+  const { textSteps, ...version } = read;
+  if (version.project === null || version.answer === null || textSteps.length === 0) return version;
+  const original = parseAnswer(version.answer);
+  const { project, answer } = withTextStepsInAnswer(version.project, original, textSteps);
+  return { ...version, project, answer: answer === original ? version.answer : JSON.stringify(answer, null, 2) };
 }

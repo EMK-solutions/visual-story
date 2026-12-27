@@ -19,7 +19,7 @@ const root = (container: HTMLElement) => container.firstElementChild as HTMLElem
 
 beforeEach(() => {
   mocks.fetchVersion.mockReset().mockResolvedValue({ project });
-  mocks.readVersion.mockReset().mockResolvedValue({ version: {}, answer: null, project });
+  mocks.readVersion.mockReset().mockResolvedValue({ version: {}, answer: null, project, textSteps: [] });
 });
 afterEach(cleanup);
 
@@ -50,7 +50,7 @@ describe('JudgeStill', () => {
   });
 
   it('says so when the storyboard version has no project', async () => {
-    mocks.readVersion.mockResolvedValue({ version: {}, answer: null, project: null });
+    mocks.readVersion.mockResolvedValue({ version: {}, answer: null, project: null, textSteps: [] });
     const { container } = show(STORYBOARD);
     await waitFor(() => expect(root(container).getAttribute('data-problem')).toBe('This version has no project.'));
     expect(screen.queryByTestId('stage')).toBeNull();

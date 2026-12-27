@@ -1,6 +1,6 @@
 import type { Element, ElementFrameState, Project, Snapshot } from '@visual-flow/story-core';
 import { inLook, mixCss } from './paper-look';
-import { toneColor, wordColor } from './theme';
+import { toneColor, wordColor, wordColorOnPaper } from './theme';
 
 /** What is drawn now: how visible each element is, and the stills it is drawn from (two during a move). */
 export interface Drawn {
@@ -38,6 +38,15 @@ export function labelColor(project: Project, drawn: Drawn, element: Element): st
   const hasLeft = drawn.stills.some(({ states }) => states[element.id]?.detached === true);
   const tone = element.tone ?? (parent?.content.kind === 'card' && hasLeft ? parent.tone : undefined);
   return tone && TELLING_TONES.has(tone) ? wordColor(project, toneColor(project, tone)) : undefined;
+}
+
+/** The colour the author chose by hand for a text (TE), also on the light paper of a card, where it is made darker to be read. */
+export function handColor(project: Project, drawn: Drawn, element: Element): string | undefined {
+  const tone = element.look?.text?.tone;
+  if (tone === undefined) return undefined;
+  const parent = parentOf(project, element);
+  const isOnCard = parent !== undefined && parent.content.kind !== 'group' && onPaper(project, drawn, element);
+  return isOnCard ? wordColorOnPaper(toneColor(project, tone)) : wordColor(project, toneColor(project, tone));
 }
 
 /**

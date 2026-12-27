@@ -47,7 +47,7 @@ import {
 } from '@visual-flow/story-core';
 import { DrawingFace } from './DrawingFace';
 import { CustomIconsProvider } from './IconGlyph';
-import { isSurfaceless, labelColorAt, onPaper } from './label-color';
+import { handColor, isSurfaceless, labelColorAt, onPaper } from './label-color';
 import { LabelGhost } from './LabelGhost';
 import { LegendFace } from './LegendFace';
 import { MapFace } from './MapFace';
@@ -270,7 +270,8 @@ function StageView({
           const onCountry = onRegion ?? (isMapLabel && !isRegionLabel && parent && !hasLeft ? markerInk(project, element, parent, ends, { zoom: (boxes[parent.id]?.width ?? 0) / zoomWidth, tilt: boxes[parent.id]?.tilt ?? 0, boxes }) : undefined);
           const plate = isRegionLabel && parent ? plateOf(parent) : undefined;
           const landInk = plate && onCountry ? mixColors(onCountry.color, DEFAULT_PALETTE.ink, plate.strength) : onCountry?.color;
-          const ink = element.content.kind === 'text' && textStyle !== 'body' ? (labelColorAt(project, drawn, element, box) ?? landInk) : undefined;
+          const byHand = element.look?.text;
+          const ink = element.content.kind === 'text' ? (handColor(project, drawn, element) ?? (textStyle !== 'body' ? (labelColorAt(project, drawn, element, box) ?? landInk) : undefined)) : undefined;
           return (
             <article
               key={element.id}
@@ -332,7 +333,9 @@ function StageView({
                     ? 'stretch'
                     : textStyle === 'title' || textStyle === 'caption'
                       ? FLEX_ALIGN[slide !== undefined ? 'left' : (textAlign ?? 'left')]
-                      : 'center',
+                      : isLabel && byHand?.align
+                        ? FLEX_ALIGN[byHand.align]
+                        : 'center',
                 justifyContent: kind === 'lane' || textStyle === 'body' || side === 'top' || under ? 'flex-start' : side === 'bottom' ? 'flex-end' : 'center',
                 ...(side ? { padding: `${STOP_TEXT_MARGIN}em 0` } : {}),
                 ...(under ? { paddingTop: `${under.share * (FIRST_LINE_MARGIN - (lines === 2 ? 0 : DESCENDERS))}em` } : {}),
@@ -345,6 +348,7 @@ function StageView({
                     : kind === 'shape'
                       ? Math.min(rest.height * 0.36, 56)
                       : undefined,
+                ...(byHand?.italic ? { fontStyle: 'italic' as const } : {}),
               }}
             >
               {under ? <LabelGhost under={under} /> : null}
@@ -401,7 +405,8 @@ function StageView({
                 {...(isMapLabel ? labelHalo(project, onCountry, plate?.strength) : {})}
                 {...(plate ? { plate } : {})}
                 {...(kind === 'icon' ? { iconShape: iconShapeOf(project.story.elements, element) } : {})}
-                {...(element.look?.weight ? { weight: element.look.weight } : {})}
+                {...((byHand?.weight ?? element.look?.weight) ? { weight: byHand?.weight ?? element.look?.weight } : {})}
+                {...(byHand ? { byHand } : {})}
                 {...(listRow && parent ? { marker: listMarker(project, parent, element) } : {})}
               />
               {under && under.share < 1 ? <span style={{ flexGrow: 1 }} /> : null}

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { TEXT_STYLES, bodyLines, lineHeightOf, textWeight, type IconShape, type SlotContent, type TextAlign } from '@visual-flow/story-core';
+import { LOOK_WEIGHTS, TEXT_STYLES, bodyLines, lineHeightOf, textWeight, type IconShape, type SlotContent, type TextAlign, type TextLook } from '@visual-flow/story-core';
 import { ChipFace } from './ChipFace';
 import { IconGlyph } from './IconGlyph';
 import { StatFace } from './StatFace';
@@ -82,6 +82,7 @@ export function SlotFace({
   haloAround = tone,
   plate,
   weight,
+  byHand,
 }: {
   content: SlotContent;
   accent: string;
@@ -119,6 +120,8 @@ export function SlotFace({
   plate?: Plate;
   /** Weight of a text's letters (`Element.look.weight`). Omitted: by its style. */
   weight?: 'regular' | 'bold';
+  /** What the author changed by hand (`ElementLook.text`): a body takes its size and weight from here, a statement its side. */
+  byHand?: TextLook;
 }) {
   const { strong, muted } = INK[tone === 'light' ? 'dark' : 'light'];
   const ink = ownInk ?? strong;
@@ -190,13 +193,13 @@ export function SlotFace({
         data-text-kind="body"
         style={{
           width: '100%',
-          fontSize: TEXT_STYLES.body.size,
-          fontWeight: TEXT_STYLES.body.weight,
+          fontSize: byHand?.size ?? TEXT_STYLES.body.size,
+          fontWeight: byHand?.weight === 'bold' ? LOOK_WEIGHTS.bold : TEXT_STYLES.body.weight,
           lineHeight: lineHeightOf('body', content.lineHeight),
-          color: muted,
+          color: ownInk ?? muted,
           textAlign: align,
           // The lines its box holds, as the body-cut check counts them.
-          ...(height !== undefined ? clampTo(bodyLines(height, content.lineHeight)) : {}),
+          ...(height !== undefined ? clampTo(bodyLines(height, content.lineHeight, byHand?.size)) : {}),
         }}
       >
         <TypedText text={content.text} letters={letters} />
@@ -205,7 +208,7 @@ export function SlotFace({
   }
   if (content.kind === 'text') {
     return (
-      <span data-text-kind="statement" style={{ fontSize: 'inherit', fontWeight: textWeight('statement', weight), color: ink, textAlign: 'center', lineHeight: lineHeightOf('statement', content.lineHeight), ...(content.lines === 2 ? { textWrap: 'balance' as const, ...TWO_LINE_CLAMP } : {}) }}>
+      <span data-text-kind="statement" style={{ fontSize: 'inherit', fontWeight: textWeight('statement', weight), color: ink, textAlign: byHand?.align ?? 'center', lineHeight: lineHeightOf('statement', content.lineHeight), ...(content.lines === 2 ? { textWrap: 'balance' as const, ...TWO_LINE_CLAMP } : {}) }}>
         <TypedText text={content.text} letters={letters} />
       </span>
     );

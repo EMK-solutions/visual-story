@@ -4,7 +4,7 @@ import { KEY_FRAMES_BLOCKS_FIXTURE } from '../fixtures/key-frames-blocks';
 import { answerTextFields } from '../free/text-fields';
 import { assembleKeyFrames } from '../key-frames/assemble';
 import { ESTIMATE_MEASURING } from '../measure';
-import { bodySize, carriedTextSteps, withTextSteps } from '../text-edits/apply';
+import { bodySize, carriedTextSteps, withTextSteps, withTextStepsInAnswer } from '../text-edits/apply';
 import { letterSize, textFits } from '../text-edits/fit';
 import { textReach, wordsAreShared } from '../text-edits/reach';
 import { MAX_TEXT_STEPS, ONE_STEP_MS, withTextStep } from '../text-edits/steps';
@@ -210,17 +210,28 @@ describe('steps', () => {
   });
 });
 
+describe('what a run works with', () => {
+  it('has the new words, without looks and without words the answer cannot hold', () => {
+    const words = step('title', { kind: 'words', field: 'text', from: 'From shelf to door', to: 'Shelf to door' });
+    const { project, answer } = withTextStepsInAnswer(PARCEL.project, PARCEL.answer, [step('title', { kind: 'weight', to: 'bold' }), words]);
+    expect(wordsIn(project, 'title')).toBe('Shelf to door');
+    expect(elementOf(project, 'title').look?.text).toBeUndefined();
+    expect(answer).not.toEqual(PARCEL.answer);
+    expect(withTextStepsInAnswer(PARCEL.project, { elements: [] }, [words]).project).toBe(PARCEL.project);
+  });
+});
+
 describe('a new version', () => {
   it('takes along the looks, not the words that its answer had already', () => {
     const [words, bold] = [step('title', { kind: 'words', field: 'text', from: 'From shelf to door', to: 'Shelf to door' }), step('title', { kind: 'weight', to: 'regular' })];
     const next = storyOf({ ...parcel, answer: lay(PARCEL, words).answer as KeyFramesFixture['answer'] });
-    expect(carriedTextSteps(PARCEL, next, [words, bold])).toEqual([bold]);
+    expect(carriedTextSteps(next, [words, bold])).toEqual([bold]);
   });
 
   it('leaves behind the place of a text that the update moved', () => {
     const from = box(stateOf(PARCEL.project, 'p1', 'title'));
     const placed = step('title', { kind: 'box', from, to: { ...from, x: from.x + 40 } });
     const moved = lay(PARCEL, step('title', { kind: 'size', from: 50, to: 80 })).project;
-    expect(carriedTextSteps(PARCEL, { project: moved, answer: PARCEL.answer }, [placed])).toEqual([]);
+    expect(carriedTextSteps({ project: moved, answer: PARCEL.answer }, [placed])).toEqual([]);
   });
 });
