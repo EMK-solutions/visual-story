@@ -40,14 +40,15 @@ export function popupPlace(part: Rect | null, size: Size, room: Rect): Place {
 /** Leaves room for the name tag above the part. */
 const BAR_GAP_PX = 26;
 
-/** For the bar of a text: above it, else below it, else at the edge of the room that is farther from it. Its left edge is the text's, pushed inside. */
+/** The part of the bar that stays over the frame. */
+const LEAST_IN_ROOM_PX = 48;
+
+/** For the bar of a text: above it, else below it, there also past the end of the room, over the caption: what is changed stays in sight. Its left edge is the text's, pushed inside. */
 export function barPlace(part: Rect | null, size: Size, room: Rect): Place {
   if (part === null) return { left: room.left, top: room.top };
   const left = pushedInside(part.left, size.width, room.left, room.width);
   const above = part.top - BAR_GAP_PX - size.height;
   if (above >= room.top) return { left, top: above };
-  const below = part.top + part.height + GAP_PX;
-  const end = room.top + room.height - size.height;
-  if (below <= end) return { left, top: below };
-  return { left, top: Math.max(room.top, part.top - room.top > room.height / 2 ? room.top : end) };
+  // A running text can fill the frame: then over its end.
+  return { left, top: Math.max(room.top, Math.min(part.top + part.height + GAP_PX, room.top + room.height - LEAST_IN_ROOM_PX)) };
 }

@@ -140,6 +140,8 @@ export interface ElementLook {
   fill?: { tone?: ToneRole; strength?: number };
   /** What the author changed by hand on the words of this text (TE). Never written by a model and never stored: it is laid on when a version is read. */
   text?: TextLook;
+  /** The same for the label of a stat, whose number has `text`. */
+  label?: LetterLook;
 }
 
 /** How a text's words look by the author's hand (TE, ADR-024); each field wins over what its style gives. */
@@ -151,6 +153,9 @@ export interface TextLook {
   size?: number;
   tone?: ToneRole;
 }
+
+/** What the author changes on letters whose size and side their element gives: those of a stat's number and of its label. */
+export type LetterLook = Pick<TextLook, 'weight' | 'italic' | 'tone'>;
 
 /** What a variant may change of an element's look (TT P5, ADR-011 decision 4): the edge, fill, corners and shadow of its paper. */
 export type VariantLook = Pick<ElementLook, 'border' | 'fill' | 'corners' | 'shadow'>;

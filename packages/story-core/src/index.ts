@@ -13,6 +13,7 @@ export type {
   Element,
   ElementFit,
   ElementLook,
+  LetterLook,
   TextLook,
   ElementFrameState,
   ElementState,
@@ -438,10 +439,10 @@ export { areaFaults } from './areas/checks';
 
 // Texts changed by the author's hand (TE, ADR-024): steps laid over a stored project (text-edits/)
 export { MAX_STEP_WORDS, TEXT_SIZE_RANGE, TEXT_TONES, WORD_FIELDS } from './text-edits/types';
-export type { TextBox, TextChange, TextChangeKind, TextStep, TextTone, WordField } from './text-edits/types';
-export { bodySize, carriedTextSteps, textFamily, withTextSteps, withTextStepsInAnswer } from './text-edits/apply';
+export type { LetterPart, TextBox, TextChange, TextChangeKind, TextStep, TextTone, WordField } from './text-edits/types';
+export { bodySize, carriedTextSteps, isSizedStat, textFamily, withTextSteps, withTextStepsInAnswer } from './text-edits/apply';
 export type { EditedStory } from './text-edits/apply';
-export { MAX_TEXT_STEPS, withTextStep } from './text-edits/steps';
+export { MAX_TEXT_STEPS, partOf as letterPartOf, withTextStep } from './text-edits/steps';
 export { withTemplateLinks, wordsOf } from './text-edits/words';
 export { textReach, wordsAreShared } from './text-edits/reach';
 export { localBox, textPlace } from './text-edits/place';

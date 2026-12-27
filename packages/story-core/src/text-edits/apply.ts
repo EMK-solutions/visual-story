@@ -1,7 +1,8 @@
 import { withTextEdits } from '../free/text-fields';
 import { TEXT_STYLES, twoLineBox } from '../text-styles';
 import type { Element, ElementState, Project, SlotContent, Snapshot, TextLook } from '../types';
-import type { TextBox, TextChange, TextChangeKind, TextStep } from './types';
+import { partOf } from './steps';
+import type { LetterPart, TextBox, TextChange, TextStep } from './types';
 import { answerFieldsOf, withTemplateLinks, wordsOf } from './words';
 
 /** The steps of an author laid over a stored project and its answer (TE, ADR-024). Pure: a project without steps is the same object. */
@@ -23,9 +24,12 @@ interface Laid {
 }
 
 /** Which copies have something of their own, by what it is. */
-type OwnChanges = ReadonlyMap<TextChangeKind, ReadonlySet<string>>;
+type OwnChanges = ReadonlyMap<string, ReadonlySet<string>>;
 
-const withOwn = (own: OwnChanges, { elementId, change: { kind } }: TextStep): OwnChanges => new Map([...own, [kind, new Set([...(own.get(kind) ?? []), elementId])]]);
+/** What a change is about: its kind, and of a stat also which letters. */
+const aspectOf = (change: TextChange): string => [change.kind, partOf(change)].filter(Boolean).join('/');
+
+const withOwn = (own: OwnChanges, { elementId, change }: TextStep): OwnChanges => new Map([...own, [aspectOf(change), new Set([...(own.get(aspectOf(change)) ?? []), elementId])]]);
 
 /** Shares of a box that count as none when two boxes are compared. */
 const SAME_SHARE = 0.005;
@@ -53,6 +57,12 @@ const withStates = (project: Project, ids: ReadonlySet<string>, change: (state: 
   },
 });
 
+/** A stat whose letters follow its box: both ways, so its box carries their size. */
+export const isSizedStat = ({ content }: Pick<Element, 'content'>): boolean => content.kind === 'stat' && content.sizedBy === 'box';
+
+/** A box `share` times as large about its middle. */
+const scaledBox = <Box extends TextBox>(box: Box, share: number): Box => ({ ...box, x: box.x + (box.width * (1 - share)) / 2, y: box.y + (box.height * (1 - share)) / 2, width: box.width * share, height: box.height * share });
+
 /** A box `share` times as high about its middle, or from its top. */
 function scaledHeight(state: ElementState, share: number, isFromTop: boolean): ElementState {
   return { ...state, y: isFromTop ? state.y : state.y + (state.height * (1 - share)) / 2, height: state.height * share };
@@ -76,6 +86,9 @@ function resizedAlike(state: ElementState, from: TextBox, to: TextBox): ElementS
 /** The box of a copy whose letters or lines are its own, so that its height is: it goes along with the others about its middle, a body from its top. */
 function movedAlong(state: ElementState, from: TextBox, to: TextBox): ElementState | null {
   const middle = (box: TextBox): number => box.y + box.height / 2;
+  const share = state.width / from.width;
+  // A stat of its own size has another width too.
+  if (!near(share, 1, 1) && isSameBox(state, scaledBox(from, share))) return { ...state, ...scaledBox(to, share) };
   const isTop = near(state.y, from.y, from.height);
   if (!near(state.x, from.x, from.width) || !near(state.width, from.width, from.width) || !(isTop || near(middle(state), middle(from), from.height))) return null;
   const height = (state.height * to.height) / from.height;
@@ -105,16 +118,20 @@ const isBody = ({ content }: Element): boolean => content.kind === 'text' && con
 /** The size of the letters of a body in its box. */
 export const bodySize = ({ look }: Pick<Element, 'look'>): number => look?.text?.size ?? TEXT_STYLES.body.size;
 
-const withLook = (element: Element, text: TextLook): Element => ({ ...element, look: { ...element.look, text: { ...element.look?.text, ...text } } });
+const withLook = (element: Element, text: TextLook, part?: LetterPart): Element => {
+  const field = part ?? 'text';
+  return { ...element, look: { ...element.look, [field]: { ...element.look?.[field], ...text } } };
+};
 
 function layLook(project: Project, ids: ReadonlySet<string>, change: Extract<TextChange, { kind: 'weight' | 'italic' | 'align' | 'tone' }>): Project {
-  if (change.kind === 'tone') return withElements(project, ids, (one) => withLook(one, { tone: change.to ?? undefined }));
-  return withElements(project, ids, (one) => withLook(one, { [change.kind]: change.to }));
+  if (change.kind === 'tone') return withElements(project, ids, (one) => withLook(one, { tone: change.to ?? undefined }, change.part));
+  return withElements(project, ids, (one) => withLook(one, { [change.kind]: change.to }, partOf(change)));
 }
 
 function laySize(project: Project, element: Element, ids: ReadonlySet<string>, { from, to }: Extract<TextChange, { kind: 'size' }>): Project {
   const share = to / from;
   const isFixed = isBody(element);
+  if (isSizedStat(element)) return withStates(project, ids, (state) => scaledBox(state, share));
   // The letters of every other text follow the height of its box.
   const sized = isFixed ? withElements(project, ids, (one) => withLook(one, { size: bodySize(one) * share })) : project;
   return withStates(sized, ids, (state) => scaledHeight(state, share, isFixed));
@@ -140,9 +157,12 @@ function layBox(project: Project, { elementId, frameId }: TextStep, ids: Readonl
   return withStates(project, ids, (each, id) => (isSameBox(each, from) ? { ...each, ...to } : ((hasOwnHeight(id) ? movedAlong(each, from, to) : null) ?? resizedAlike(each, from, to))));
 }
 
+/** Whether a change of the look or the place fits the element: a stat has two texts in the middle of its box, any other text one. */
+const canTake = (element: Element, change: TextChange): boolean => (isSizedStat(element) ? change.kind !== 'align' && change.kind !== 'lines' : element.content.kind === 'text' && partOf(change) === undefined);
+
 /** The copies that a change of the look or the place reaches. */
 const changedCopies = (elements: readonly Element[], element: Element, { isOwn, change }: TextStep, own: OwnChanges): Element[] =>
-  isOwn ? [element] : textFamily(elements, element).filter(({ id }) => id === element.id || own.get(change.kind)?.has(id) !== true);
+  isOwn ? [element] : textFamily(elements, element).filter(({ id }) => id === element.id || own.get(aspectOf(change))?.has(id) !== true);
 
 /** One step laid on; null when it no longer fits. */
 function layStep(at: Laid, step: TextStep, own: OwnChanges): Laid | null {
@@ -151,7 +171,7 @@ function layStep(at: Laid, step: TextStep, own: OwnChanges): Laid | null {
   if (element === undefined) return null;
   const { change } = step;
   if (change.kind === 'words') return layWords(at, element, change, step.isOwn === true);
-  if (element.content.kind !== 'text') return null;
+  if (!canTake(element, change)) return null;
   const ids = new Set(changedCopies(elements, element, step, own).map(({ id }) => id));
   const laid = (project: Project | null): Laid | null => project && { project, answer: at.answer, isInAnswer: false };
   switch (change.kind) {

@@ -19,7 +19,7 @@ A version is made of files that are never changed: the answer of the model, the 
 6. A version made from an edited one (update, scenes, new look, copy) gets the steps that still fit it (`carriedTextSteps`). Words that its answer has already stay behind.
 7. A step changes the text in every frame that shows it. Size, style, colour and place also change every copy made from the same template; words do so only when the template itself holds them. The page says so before the first change.
    A step can be for **one copy alone** (`isOwn`). The copy keeps its template link. A later change of all copies leaves out those that have a step of their own for the same property (size, weight, slant, alignment, colour, lines, place), as an override of an instance does in design tools. The answer of the model does not know of it: a template there allows a copy other words, slot values, and a look and a tone of the whole copy, but no size or place of one text inside it.
-8. The look is written to a field of its own, `ElementLook.text`, that a model may not write. The fields `look.weight` and `align` have no effect on some text kinds today, and giving them one would change stored stories.
+8. The look is written to a field of its own, `ElementLook.text`, that a model may not write. A number has two texts in one box: `text` is its number, `label` its label (`part: 'label'` in a change). Their size is that of the box, so a size step scales the box both ways. The fields `look.weight` and `align` have no effect on some text kinds today, and giving them one would change stored stories.
 9. A frame the author approved can be edited by hand and stays approved. An approval holds back the model, not the author.
 
 ## Alternatives

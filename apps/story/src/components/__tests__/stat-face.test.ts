@@ -1,4 +1,4 @@
-import { createElement } from 'react';
+import { createElement, type ComponentProps } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { wrapText } from '@visual-flow/story-core';
@@ -57,5 +57,24 @@ describe('StatFace', () => {
     const measured = renderToStaticMarkup(createElement(StageMeasuringProvider, { measuring, children: face }));
     expect(styleOf(measured, 'stat-number')).toContain('font-size:75px');
     expect(styleOf(draw(s1, { width: 281, height: 350 }), 'stat-number')).toContain(`font-size:${150 * (281 / 708)}px`);
+  });
+});
+
+describe('letters the author changed on a stat', () => {
+  const drawn = (byHand?: ComponentProps<typeof StatFace>['byHand']) => renderToStaticMarkup(createElement(StatFace, { content: s1, accent: '#2563eb', muted: '#475569', width: 708, height: 350, byHand }));
+
+  it('are the ones of the number or of the label alone', () => {
+    const html = drawn({ number: { weight: 'regular', color: '#d97706' }, label: { italic: true, color: '#059669' } });
+    expect(styleOf(html, 'stat-number')).toContain('font-weight:450');
+    expect(html).toContain('color:#d97706');
+    expect(html).not.toContain('#2563eb');
+    const label = styleOf(html, 'stat-label');
+    expect(label).toContain('font-style:italic');
+    expect(label).toContain('color:#059669');
+    expect(label).toContain('font-weight:600');
+  });
+
+  it('without a change are drawn as before', () => {
+    expect(drawn({ number: {}, label: {} })).toBe(drawn());
   });
 });

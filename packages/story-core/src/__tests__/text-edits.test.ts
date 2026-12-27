@@ -6,11 +6,13 @@ import { assembleKeyFrames } from '../key-frames/assemble';
 import { ESTIMATE_MEASURING } from '../measure';
 import { bodySize, carriedTextSteps, withTextSteps, withTextStepsInAnswer } from '../text-edits/apply';
 import { letterSize, textFits } from '../text-edits/fit';
+import { textPlace } from '../text-edits/place';
 import { textReach, wordsAreShared } from '../text-edits/reach';
 import { MAX_TEXT_STEPS, ONE_STEP_MS, withTextStep } from '../text-edits/steps';
 import type { TextChange, TextStep } from '../text-edits/types';
 import type { Element, ElementState, Project } from '../types';
 import { elementSchema } from '../validate';
+import { statLines } from '../verbs/stat-size';
 
 const { parcel } = KEY_FRAMES_FIXTURES;
 
@@ -140,13 +142,16 @@ describe('looks', () => {
     expect(stateOf(back, 'p1', 'title').height).toBeCloseTo(was.height);
   });
 
-  it('changes only the words of an element that is no text', () => {
+  it('changes only the words of a chip', () => {
+    const { story } = PARCEL.project;
+    const elements = story.elements.map((element): Element => (element.id === 'on-time' ? { ...element, content: { kind: 'chip', text: 'On time' } } : element));
     const bold = step('on-time', { kind: 'weight', to: 'bold' }, 'p4');
-    expect(lay(PARCEL, bold).stale).toEqual([bold.id]);
+    expect(lay({ ...PARCEL, project: { ...PARCEL.project, story: { ...story, elements } } }, bold).stale).toEqual([bold.id]);
   });
 
   it('is nothing a model may write', () => {
     expect(elementSchema.safeParse({ id: 'a', content: { kind: 'text', text: 'A' }, look: { text: { weight: 'bold' } } }).success).toBe(false);
+    expect(elementSchema.safeParse({ id: 'a', content: { kind: 'text', text: 'A' }, look: { label: { weight: 'bold' } } }).success).toBe(false);
   });
 });
 
@@ -301,5 +306,53 @@ describe('a story stored before its elements named their template', () => {
     const { project } = lay(old, step('brief--label', { kind: 'italic', to: true }, 'k2'));
     expect(['brief--label', 'call--label'].map((id) => elementOf(project, id).look?.text?.italic)).toEqual([true, true]);
     expect(project.story.elements.map(({ template }) => template)).toEqual(story.elements.map(({ template }) => template));
+  });
+});
+
+describe('a number with a label', () => {
+  const STAT_IDS = ['brief--label', 'call--label'];
+  const { story } = BLOCKS.project;
+  const elements = story.elements.map((element): Element => (STAT_IDS.includes(element.id) ? { ...element, content: { kind: 'stat', value: 62, label: 'Done', sizedBy: 'box' } } : element));
+  const STATS = { project: { ...BLOCKS.project, story: { ...story, elements } }, answer: BLOCKS.answer };
+  const fonts = (project: Project, id: string) => {
+    const { width, height } = textPlace(project, 'k2', id)?.world ?? { width: 0, height: 0 };
+    const { content } = elementOf(project, id);
+    if (content.kind !== 'stat') throw new Error('no stat');
+    const { number, label } = statLines(content, width, height);
+    return [number.font, label?.font ?? 0];
+  };
+
+  it('grows as a whole about its middle, in every copy', () => {
+    const { project } = lay(STATS, step('brief--label', { kind: 'size', from: 40, to: 60 }, 'k2'));
+    for (const id of STAT_IDS) {
+      const [number = 0, label = 0] = fonts(STATS.project, id);
+      const [newNumber, newLabel] = fonts(project, id);
+      expect(newNumber).toBeCloseTo(number * 1.5);
+      expect(newLabel).toBeCloseTo(label * 1.5);
+      expect(middle(stateOf(project, 'k2', id))).toBeCloseTo(middle(stateOf(STATS.project, 'k2', id)));
+    }
+  });
+
+  it('keeps the letters of the number and of the label apart, and of one copy too', () => {
+    const own: TextStep = { ...step('call--label', { kind: 'tone', to: 'warning', part: 'label' }, 'k2'), isOwn: true };
+    const all = (change: TextChange) => step('brief--label', change, 'k2');
+    const { project } = lay(STATS, own, all({ kind: 'tone', to: 'positive' }), all({ kind: 'tone', to: 'negative', part: 'label' }));
+    const tones = (id: string) => [elementOf(project, id).look?.text?.tone, elementOf(project, id).look?.label?.tone];
+    expect(tones('brief--label')).toEqual(['positive', 'negative']);
+    expect(tones('call--label')).toEqual(['positive', 'warning']);
+  });
+
+  it('of its own size moves with the others', () => {
+    const own: TextStep = { ...step('call--label', { kind: 'size', from: 40, to: 20 }, 'k2'), isOwn: true };
+    const from = box(stateOf(STATS.project, 'k2', 'brief--label'));
+    const { project } = lay(STATS, own, step('brief--label', { kind: 'box', from, to: { ...from, y: from.y + 0.1 } }, 'k2'));
+    expect(middle(stateOf(project, 'k2', 'call--label')) - middle(stateOf(STATS.project, 'k2', 'call--label'))).toBeCloseTo(0.1);
+    expect(fonts(project, 'call--label')[0]).toBeCloseTo((fonts(STATS.project, 'call--label')[0] ?? 0) / 2);
+  });
+
+  it('takes no side and no lines, and a text has no label', () => {
+    const wrong = [step('brief--label', { kind: 'align', to: 'left' }, 'k2'), step('brief--label', { kind: 'lines', to: 2 }, 'k2')];
+    expect(lay(STATS, ...wrong).stale).toEqual(wrong.map(({ id }) => id));
+    expect(lay(BLOCKS, step('brief--label', { kind: 'italic', to: true, part: 'label' }, 'k2')).stale).toHaveLength(1);
   });
 });

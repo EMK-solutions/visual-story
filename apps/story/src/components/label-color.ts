@@ -1,4 +1,4 @@
-import type { Element, ElementFrameState, Project, Snapshot } from '@visual-flow/story-core';
+import type { Element, ElementFrameState, LetterLook, Project, Snapshot, ToneRole } from '@visual-flow/story-core';
 import { inLook, mixCss } from './paper-look';
 import { toneColor, wordColor, wordColorOnPaper } from './theme';
 
@@ -41,12 +41,27 @@ export function labelColor(project: Project, drawn: Drawn, element: Element): st
 }
 
 /** The colour the author chose by hand for a text (TE), also on the light paper of a card, where it is made darker to be read. */
-export function handColor(project: Project, drawn: Drawn, element: Element): string | undefined {
-  const tone = element.look?.text?.tone;
+export function handColor(project: Project, drawn: Drawn, element: Element, tone: ToneRole | undefined = element.look?.text?.tone): string | undefined {
   if (tone === undefined) return undefined;
   const parent = parentOf(project, element);
-  const isOnCard = parent !== undefined && parent.content.kind !== 'group' && onPaper(project, drawn, element);
+  const hasOwnPaper = element.content.kind === 'stat' && !isSurfaceless(element);
+  const isOnCard = hasOwnPaper || (parent !== undefined && parent.content.kind !== 'group' && onPaper(project, drawn, element));
   return isOnCard ? wordColorOnPaper(toneColor(project, tone)) : wordColor(project, toneColor(project, tone));
+}
+
+/** How the letters of a stat's number or label were changed by hand, with their colour. */
+export interface HandLetters {
+  weight?: LetterLook['weight'];
+  italic?: boolean;
+  color?: string;
+}
+
+/** What the author changed on the number and on the label of a stat (TE); undefined: nothing. */
+export function handStat(project: Project, drawn: Drawn, element: Element): { number?: HandLetters; label?: HandLetters } | undefined {
+  const { text, label } = element.look ?? {};
+  if (element.content.kind !== 'stat' || (!text && !label)) return undefined;
+  const lettersOf = (look: LetterLook | undefined): HandLetters | undefined => look && { weight: look.weight, italic: look.italic, color: look.tone && handColor(project, drawn, element, look.tone) };
+  return { number: lettersOf(text), label: lettersOf(label) };
 }
 
 /**

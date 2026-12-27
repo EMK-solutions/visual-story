@@ -1,4 +1,4 @@
-import type { TextChange, TextStep, TextTone } from '@visual-flow/story-core';
+import { letterPartOf, statText, wordsOf, type Element, type TextChange, type TextStep, type TextTone } from '@visual-flow/story-core';
 import { quoted } from './text-editing';
 
 /** The author's text edits in words (TE). Pure. */
@@ -27,6 +27,15 @@ export function changeWords(change: TextChange): string {
     case 'box':
       return Math.abs(change.from.width - change.to.width) > Math.abs(change.from.width) * 0.001 ? 'Another width' : Math.abs(change.from.height - change.to.height) > Math.abs(change.from.height) * 0.001 ? 'Another height' : 'Moved';
   }
+}
+
+/** What a step is named after: the words it changed the look of. Null: the text is gone. */
+export function stepName(element: Element | undefined, change: TextChange): string | null {
+  if (element === undefined) return null;
+  const { content } = element;
+  if (content.kind === 'stat') return letterPartOf(change) === 'label' ? content.label : statText(content);
+  const [first] = wordsOf(element);
+  return first ? String(first.value) : null;
 }
 
 /** A step for the list; `name`: the words of its text now, null when it is gone. A step on words names them itself. */

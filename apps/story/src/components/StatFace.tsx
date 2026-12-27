@@ -1,11 +1,15 @@
 'use client';
 
-import { STAT_GAP, STAT_SIDE, TEXT_STYLES, formatStat, statFit, type StatContent } from '@visual-flow/story-core';
+import type { CSSProperties } from 'react';
+import { LOOK_WEIGHTS, STAT_GAP, STAT_SIDE, TEXT_STYLES, formatStat, statFit, type StatContent } from '@visual-flow/story-core';
+import type { HandLetters } from './label-color';
 import { useStageMeasuring } from './stage-measuring';
 
 /** The rows of the text-style table a stat that follows its box is drawn by, as the engine measures it. */
 const NUMBER = TEXT_STYLES['stat-number'];
 const LABEL = TEXT_STYLES['stat-label'];
+/** What the author changed on the letters. Bold is how both are drawn by themselves. */
+const byHandStyle = ({ weight, italic, color }: HandLetters = {}): CSSProperties => ({ ...(weight === 'regular' ? { fontWeight: LOOK_WEIGHTS.regular } : {}), ...(italic ? { fontStyle: 'italic' } : {}), ...(color ? { color } : {}) });
 /** Type sizes of one that does not. */
 const FIXED = { number: 112, caption: 34, side: 44, gap: 16 };
 
@@ -24,6 +28,7 @@ export function StatFace({
   countFrom = 0,
   width,
   height,
+  byHand,
 }: {
   content: StatContent;
   accent: string;
@@ -39,6 +44,8 @@ export function StatFace({
   width?: number;
   /** Height of the box in design pixels, before the box is scaled on its way to another one. */
   height?: number;
+  /** Changed by the author on the number and on the label, of a stat that follows its box. */
+  byHand?: { number?: HandLetters; label?: HandLetters };
 }) {
   const measuring = useStageMeasuring();
   const final = value ?? content.value;
@@ -56,22 +63,23 @@ export function StatFace({
   const { scale, lines } = statFit(content, width, height, measuring);
   const caption = LABEL.size * scale;
   const finalText = formatStat(content, final);
+  const { color: numberColor = accent, ...numberStyle } = byHandStyle(byHand?.number);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: STAT_GAP * scale, width: '100%', height: '100%', padding: `0 ${STAT_SIDE * scale}px`, boxSizing: 'border-box', textAlign: 'center' }}>
       {/* The number in its final width sets the box, so the digits that come do not move it. The marks are read by the drift check. */}
       <span
         data-text-kind="stat-number"
         data-text={finalText}
-        style={{ display: 'grid', fontSize: NUMBER.size * scale, fontWeight: NUMBER.weight, lineHeight: NUMBER.lineHeight, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}
+        style={{ display: 'grid', fontSize: NUMBER.size * scale, fontWeight: NUMBER.weight, lineHeight: NUMBER.lineHeight, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', ...numberStyle }}
       >
         <span aria-hidden style={{ gridArea: '1 / 1', visibility: 'hidden' }}>{finalText}</span>
-        <span style={{ gridArea: '1 / 1', color: accent, visibility: digits }}>{shown}</span>
+        <span style={{ gridArea: '1 / 1', color: numberColor, visibility: digits }}>{shown}</span>
       </span>
       {/* With room for two lines a caption of one keeps it too, so the numbers of a row stand on one line. */}
       {content.label || lines === 2 ? (
         <span
           {...(content.label ? { 'data-text-kind': 'stat-label' } : {})}
-          style={{ fontSize: caption, lineHeight: LABEL.lineHeight, fontWeight: LABEL.weight, color: muted, ...(lines === 2 ? { minHeight: caption * LABEL.lineHeight * 2, textWrap: 'balance' as const } : { whiteSpace: 'nowrap' as const }) }}
+          style={{ fontSize: caption, lineHeight: LABEL.lineHeight, fontWeight: LABEL.weight, color: muted, ...(lines === 2 ? { minHeight: caption * LABEL.lineHeight * 2, textWrap: 'balance' as const } : { whiteSpace: 'nowrap' as const }), ...byHandStyle(byHand?.label) }}
         >
           {content.label}
         </span>

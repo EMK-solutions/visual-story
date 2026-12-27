@@ -22,15 +22,18 @@ export interface TextBox {
 export const TEXT_TONES = ['primary', 'accent', 'positive', 'warning', 'negative'] as const satisfies readonly ToneRole[];
 export type TextTone = (typeof TEXT_TONES)[number];
 
+/** Which letters of a stat a change is for; omitted: its number. No other element has it. */
+export type LetterPart = 'label';
+
 export type TextChange =
   | { kind: 'words'; field: WordField; from: string | number; to: string | number }
   /** The size of the letters as seen in the frame; what counts is how they compare. */
   | { kind: 'size'; from: number; to: number }
-  | { kind: 'weight'; to: LookWeight }
-  | { kind: 'italic'; to: boolean }
+  | { kind: 'weight'; to: LookWeight; part?: LetterPart }
+  | { kind: 'italic'; to: boolean; part?: LetterPart }
   | { kind: 'align'; to: TextAlign }
   /** Null: the colour it has by itself. */
-  | { kind: 'tone'; to: TextTone | null }
+  | { kind: 'tone'; to: TextTone | null; part?: LetterPart }
   | { kind: 'lines'; to: 1 | 2 }
   | { kind: 'box'; from: TextBox; to: TextBox };
 export type TextChangeKind = TextChange['kind'];

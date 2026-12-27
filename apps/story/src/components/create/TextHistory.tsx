@@ -1,7 +1,7 @@
 'use client';
 
-import { wordsOf, type Project } from '@visual-flow/story-core';
-import { stepWords } from './text-step-words';
+import type { Project, TextStep } from '@visual-flow/story-core';
+import { stepName, stepWords } from './text-step-words';
 import type { TextEditing } from './use-text-editing';
 
 const BUTTON = 'rounded border border-slate-300 px-2 py-1 text-xs text-slate-800 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50';
@@ -11,11 +11,7 @@ const SHOWN = 30;
 /** *Undo*, *Redo* and what was changed by hand in this version, the newest first. */
 export function TextHistory({ project, editing: { history, toOriginal, isFull } }: { project: Project; editing: TextEditing }) {
   const { steps, stale, undo, redo } = history;
-  const nameOf = (elementId: string): string | null => {
-    const element = project.story.elements.find(({ id }) => id === elementId);
-    const [first] = element ? wordsOf(element) : [];
-    return first ? String(first.value) : null;
-  };
+  const nameOf = ({ elementId, change }: TextStep): string | null => stepName(project.story.elements.find(({ id }) => id === elementId), change);
   return (
     <section aria-label="Text edits" className="space-y-2">
       <div className="flex flex-wrap items-center gap-1.5">
@@ -45,7 +41,7 @@ export function TextHistory({ project, editing: { history, toOriginal, isFull } 
             .slice(0, SHOWN)
             .map((step) => (
               <li key={step.id}>
-                {stepWords(step, nameOf(step.elementId))}
+                {stepWords(step, nameOf(step))}
                 {stale.includes(step.id) && <span className="text-amber-800"> · no longer fits, not shown</span>}
               </li>
             ))}

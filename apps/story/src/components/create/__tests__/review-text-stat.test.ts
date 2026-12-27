@@ -90,3 +90,24 @@ it('is selected by one click while the Text tab is open, else after its card', (
   fireEvent.click(layer(), at('label'));
   expect(tools().getByRole<HTMLTextAreaElement>('textbox', { name: 'Label' }).value).toBe('Tasks complete');
 });
+
+it('has one size, and bold, italic and colour for the number and the label apart', () => {
+  fireEvent.click(screen.getByRole('tab', { name: 'Text' }));
+  fireEvent.click(layer(), at('label'));
+  const row = (name: string) => within(tools().getByRole('group', { name }));
+  const pressed = (name: string, button: string) => row(name).getByRole('button', { name: button }).getAttribute('aria-pressed');
+  fireEvent.click(row('Label').getByRole('button', { name: 'Italic' }));
+  fireEvent.click(row('Label').getByRole('button', { name: 'Warning' }));
+  fireEvent.click(row('Number').getByRole('button', { name: 'Bold' }));
+  expect([pressed('Label', 'Italic'), pressed('Label', 'Warning'), pressed('Label', 'Bold')]).toEqual(['true', 'true', 'true']);
+  expect([pressed('Number', 'Italic'), pressed('Number', 'Warning'), pressed('Number', 'Bold')]).toEqual(['false', 'false', 'false']);
+  const size = () => Number(tools().getByRole<HTMLInputElement>('textbox', { name: 'Text size' }).value);
+  fireEvent.change(tools().getByRole('textbox', { name: 'Text size' }), { target: { value: '20' } });
+  fireEvent.keyDown(tools().getByRole('textbox', { name: 'Text size' }), { key: 'Enter' });
+  expect(size()).toBe(20);
+  expect(tools().queryByRole('group', { name: 'Alignment' })).toBeNull();
+  const steps = within(screen.getByRole('list', { name: 'Steps, newest first' })).getAllByRole('listitem').map((one) => one.textContent);
+  expect(steps.slice(1)).toEqual(['Not bold, "62%"', 'Colour: Warning, "Tasks complete"', 'Italic, "Tasks complete"']);
+  fireEvent.click(tools().getByRole('button', { name: 'Reset text' }));
+  expect([pressed('Label', 'Italic'), pressed('Number', 'Bold')]).toEqual(['false', 'true']);
+});

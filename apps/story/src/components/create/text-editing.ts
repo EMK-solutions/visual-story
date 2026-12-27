@@ -1,5 +1,6 @@
 import {
   bodyNeed,
+  isSizedStat,
   letterSize,
   localBox,
   statLines,
@@ -17,8 +18,10 @@ import {
   wordsAreShared,
   wordsOf,
   type Element,
+  type LetterLook,
   type Measuring,
   type Project,
+  type StatContent,
   type TextAlign,
   type TextBox,
   type TextChange,
@@ -39,16 +42,22 @@ export interface EditableText {
   style: TextStyleNow | null;
 }
 
-export interface TextStyleNow {
+export interface LettersNow {
+  isBold: boolean;
+  isItalic: boolean;
+  /** Null: the colour it has by itself. */
+  tone: TextTone | null;
+}
+
+/** Of a stat the letters are those of its number. */
+export interface TextStyleNow extends LettersNow {
   place: TextPlace;
   /** The letters in pixels of the output, whole. */
   size: number;
-  isBold: boolean;
-  isItalic: boolean;
   align: TextAlign;
-  /** Null: the colour it has by itself. */
-  tone: TextTone | null;
   isBody: boolean;
+  /** A number, whose label has the same size step but letters of its own (null: it has no label); absent for any other text. */
+  stat?: { label: LettersNow | null };
 }
 
 const BOLD_FROM = 600;
@@ -61,9 +70,23 @@ const isOnMap = (project: Project, { parentId }: Element): boolean => parentId !
 
 const isTextTone = (tone: unknown): tone is TextTone => TEXT_TONES.some((one) => one === tone);
 
+/** The number and the label of a stat are bold by themselves. */
+const statLetters = (look: LetterLook | undefined): LettersNow => ({ isBold: look?.weight !== 'regular', isItalic: look?.italic === true, tone: isTextTone(look?.tone) ? look.tone : null });
+
+function statStyleOf(project: Project, frameId: string, element: Element, content: StatContent): TextStyleNow | null {
+  const place = isSizedStat(element) ? textPlace(project, frameId, element.id) : null;
+  if (!place) return null;
+  // Compared with itself later: any measurer gives the same shares.
+  const { font } = statLines(content, place.world.width, place.world.height).number;
+  const { look } = element;
+  return { place, size: Math.max(1, Math.round(font * place.zoom)), ...statLetters(look?.text), align: 'center', isBody: false, stat: { label: content.label === '' ? null : statLetters(look?.label) } };
+}
+
 function styleOf(project: Project, frameId: string, element: Element): TextStyleNow | null {
   const { content, look } = element;
-  if (content.kind !== 'text' || isOnMap(project, element)) return null;
+  if (isOnMap(project, element)) return null;
+  if (content.kind === 'stat') return statStyleOf(project, frameId, element, content);
+  if (content.kind !== 'text') return null;
   const place = textPlace(project, frameId, element.id);
   const letters = place && letterSize(element, place.world);
   if (!place || !letters) return null;

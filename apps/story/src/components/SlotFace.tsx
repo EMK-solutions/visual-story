@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { LOOK_WEIGHTS, TEXT_STYLES, bodyLines, lineHeightOf, textWeight, type IconShape, type SlotContent, type TextAlign, type TextLook } from '@visual-flow/story-core';
 import { ChipFace } from './ChipFace';
 import { IconGlyph } from './IconGlyph';
@@ -83,6 +83,7 @@ export function SlotFace({
   plate,
   weight,
   byHand,
+  statByHand,
 }: {
   content: SlotContent;
   accent: string;
@@ -122,6 +123,8 @@ export function SlotFace({
   weight?: 'regular' | 'bold';
   /** What the author changed by hand (`ElementLook.text`): a body takes its size and weight from here, a statement its side. */
   byHand?: TextLook;
+  /** The same for the number and the label of a stat. */
+  statByHand?: ComponentProps<typeof StatFace>['byHand'];
 }) {
   const { strong, muted } = INK[tone === 'light' ? 'dark' : 'light'];
   const ink = ownInk ?? strong;
@@ -157,7 +160,7 @@ export function SlotFace({
     );
   }
   if (content.kind === 'stat') {
-    return <StatFace content={content} accent={accent} muted={muted} value={value} counted={counted} {...(countFrom != null ? { countFrom } : {})} height={height} {...(width !== undefined ? { width } : {})} />;
+    return <StatFace content={content} accent={accent} muted={muted} value={value} counted={counted} {...(countFrom != null ? { countFrom } : {})} height={height} {...(width !== undefined ? { width } : {})} {...(statByHand ? { byHand: statByHand } : {})} />;
   }
   // A chip sits on its tone colour: `tone` says whether that colour is light.
   const chipInk = tone === 'light' ? '#0f172a' : '#f8fafc';

@@ -1,9 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { TEXT_TONES, type Project, type TextAlign } from '@visual-flow/story-core';
+import { TEXT_TONES, type LetterPart, type Project, type TextAlign } from '@visual-flow/story-core';
 import { toneColor } from '../theme';
-import { steppedSize, withinSizes, type TextStyleNow } from './text-editing';
+import { steppedSize, withinSizes, type LettersNow } from './text-editing';
 import { TONE_NAMES } from './text-step-words';
 import type { SelectedText } from './use-text-editing';
 
@@ -62,7 +62,16 @@ function AlignButtons({ align, isLocked, onAlign }: { align: TextAlign; isLocked
   );
 }
 
-function ToneButtons({ project, tone, isLocked, change }: { project: Project; tone: TextStyleNow['tone']; isLocked: boolean; change: SelectedText['change'] }) {
+interface LettersProps {
+  project: Project;
+  letters: LettersNow;
+  /** Of a stat: its label, not its number. */
+  part?: LetterPart;
+  isLocked: boolean;
+  change: SelectedText['change'];
+}
+
+function ToneButtons({ project, letters: { tone }, part, isLocked, change }: LettersProps) {
   return (
     <div role="group" aria-label="Text colour" className="flex items-center gap-1">
       {([null, ...TEXT_TONES] as const).map((one) => {
@@ -75,7 +84,7 @@ function ToneButtons({ project, tone, isLocked, change }: { project: Project; to
             title={name}
             aria-pressed={tone === one}
             disabled={isLocked}
-            onClick={() => tone !== one && change({ kind: 'tone', to: one })}
+            onClick={() => tone !== one && change({ kind: 'tone', to: one, ...(part ? { part } : {}) })}
             className={`flex size-5 items-center justify-center rounded-full border text-[0.625rem] font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-50 ${tone === one ? 'border-slate-900 ring-2 ring-slate-900 ring-offset-1' : 'border-slate-300'}`}
             style={one === null ? { background: 'white' } : { background: toneColor(project, one) }}
           >
@@ -87,10 +96,38 @@ function ToneButtons({ project, tone, isLocked, change }: { project: Project; to
   );
 }
 
+function WeightButtons({ letters: { isBold, isItalic }, part, isLocked, change }: LettersProps) {
+  const of = part ? { part } : {};
+  return (
+    <div className="flex gap-0.5">
+      <button type="button" aria-label="Bold" title="Bold" aria-pressed={isBold} disabled={isLocked} onClick={() => change({ kind: 'weight', to: isBold ? 'regular' : 'bold', ...of })} className={`${BUTTON} font-bold ${isBold ? ON : OFF}`}>
+        B
+      </button>
+      <button type="button" aria-label="Italic" title="Italic" aria-pressed={isItalic} disabled={isLocked} onClick={() => change({ kind: 'italic', to: !isItalic, ...of })} className={`${BUTTON} font-serif italic ${isItalic ? ON : OFF}`}>
+        I
+      </button>
+    </div>
+  );
+}
+
+/** The letters of a stat: a line for its number, one for its label. */
+function StatLetters({ name, ...letters }: LettersProps & { name: string }) {
+  return (
+    <div role="group" aria-label={name} className="flex basis-full items-center gap-2">
+      <span aria-hidden className="w-12 text-xs text-slate-600">
+        {name}
+      </span>
+      <WeightButtons {...letters} />
+      <ToneButtons {...letters} />
+    </div>
+  );
+}
+
 /** Size, bold, italic, alignment and colour of the selected text, on the bar beside it and in the *Text* tab. Nothing for a text of which only the words can be changed. */
 export function TextControls({ project, selected, isLocked }: TextControlsProps) {
   const { text, scope, change, reset } = selected;
   const { style } = text;
+  const common = { project, isLocked, change };
   const onSize = (from: number, to: number) => from !== to && change({ kind: 'size', from, to });
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
@@ -105,16 +142,18 @@ export function TextControls({ project, selected, isLocked }: TextControlsProps)
               +
             </button>
           </div>
-          <div className="flex gap-0.5">
-            <button type="button" aria-label="Bold" title="Bold" aria-pressed={style.isBold} disabled={isLocked} onClick={() => change({ kind: 'weight', to: style.isBold ? 'regular' : 'bold' })} className={`${BUTTON} font-bold ${style.isBold ? ON : OFF}`}>
-              B
-            </button>
-            <button type="button" aria-label="Italic" title="Italic" aria-pressed={style.isItalic} disabled={isLocked} onClick={() => change({ kind: 'italic', to: !style.isItalic })} className={`${BUTTON} font-serif italic ${style.isItalic ? ON : OFF}`}>
-              I
-            </button>
-          </div>
-          <AlignButtons align={style.align} isLocked={isLocked} onAlign={(to) => change({ kind: 'align', to })} />
-          <ToneButtons project={project} tone={style.tone} isLocked={isLocked} change={change} />
+          {style.stat ? (
+            <>
+              <StatLetters name="Number" {...common} letters={style} />
+              {style.stat.label && <StatLetters name="Label" {...common} letters={style.stat.label} part="label" />}
+            </>
+          ) : (
+            <>
+              <WeightButtons {...common} letters={style} />
+              <AlignButtons align={style.align} isLocked={isLocked} onAlign={(to) => change({ kind: 'align', to })} />
+              <ToneButtons {...common} letters={style} />
+            </>
+          )}
         </>
       )}
       {reset && (

@@ -39,13 +39,15 @@ const boxSchema = z.strictObject({ x: finite, y: finite, width: finite.positive(
 const oldWords = z.union([z.string().max(OLD_WORDS_LIMIT), finite]);
 const newWords = z.union([z.string().max(MAX_STEP_WORDS), finite]);
 
+const letterPart = z.literal('label').optional();
+
 const changeSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('words'), field: z.enum(WORD_FIELDS), from: oldWords, to: newWords }),
   z.strictObject({ kind: z.literal('size'), from: letters, to: letters }),
-  z.strictObject({ kind: z.literal('weight'), to: z.enum(['regular', 'bold']) }),
-  z.strictObject({ kind: z.literal('italic'), to: z.boolean() }),
+  z.strictObject({ kind: z.literal('weight'), to: z.enum(['regular', 'bold']), part: letterPart }),
+  z.strictObject({ kind: z.literal('italic'), to: z.boolean(), part: letterPart }),
   z.strictObject({ kind: z.literal('align'), to: z.enum(['left', 'center', 'right']) }),
-  z.strictObject({ kind: z.literal('tone'), to: z.enum(TEXT_TONES).nullable() }),
+  z.strictObject({ kind: z.literal('tone'), to: z.enum(TEXT_TONES).nullable(), part: letterPart }),
   z.strictObject({ kind: z.literal('lines'), to: z.union([z.literal(1), z.literal(2)]) }),
   z.strictObject({ kind: z.literal('box'), from: boxSchema, to: boxSchema }),
 ]);

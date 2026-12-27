@@ -47,7 +47,7 @@ import {
 } from '@visual-flow/story-core';
 import { DrawingFace } from './DrawingFace';
 import { CustomIconsProvider } from './IconGlyph';
-import { handColor, isSurfaceless, labelColorAt, onPaper } from './label-color';
+import { handColor, handStat, isSurfaceless, labelColorAt, onPaper } from './label-color';
 import { LabelGhost } from './LabelGhost';
 import { LegendFace } from './LegendFace';
 import { MapFace } from './MapFace';
@@ -271,6 +271,7 @@ function StageView({
           const plate = isRegionLabel && parent ? plateOf(parent) : undefined;
           const landInk = plate && onCountry ? mixColors(onCountry.color, DEFAULT_PALETTE.ink, plate.strength) : onCountry?.color;
           const byHand = element.look?.text;
+          const statByHand = handStat(project, drawn, element);
           const ink = element.content.kind === 'text' ? (handColor(project, drawn, element) ?? (textStyle !== 'body' ? (labelColorAt(project, drawn, element, box) ?? landInk) : undefined)) : undefined;
           return (
             <article
@@ -407,6 +408,7 @@ function StageView({
                 {...(kind === 'icon' ? { iconShape: iconShapeOf(project.story.elements, element) } : {})}
                 {...((byHand?.weight ?? element.look?.weight) ? { weight: byHand?.weight ?? element.look?.weight } : {})}
                 {...(byHand ? { byHand } : {})}
+                {...(statByHand ? { statByHand } : {})}
                 {...(listRow && parent ? { marker: listMarker(project, parent, element) } : {})}
               />
               {under && under.share < 1 ? <span style={{ flexGrow: 1 }} /> : null}
