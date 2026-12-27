@@ -1,0 +1,274 @@
+import {
+  bodyNeed,
+  letterSize,
+  localBox,
+  parseAnswer,
+  textAlignOf,
+  textFamily,
+  textFits,
+  textKindOf,
+  textPlace,
+  textReach,
+  textWeight,
+  TEXT_SIZE_RANGE,
+  TEXT_TONES,
+  withTextSteps,
+  wordsAreShared,
+  wordsOf,
+  type Element,
+  type Measuring,
+  type Project,
+  type TextAlign,
+  type TextBox,
+  type TextChange,
+  type TextPlace,
+  type TextStep,
+  type TextTone,
+  type WordField,
+} from '@visual-flow/story-core';
+
+/** What an author can change on a text of a key frame, and what a change does (TE). Pure. */
+
+/** A text of the frame shown as the controls need it. */
+export interface EditableText {
+  element: Element;
+  frameId: string;
+  words: { field: WordField; value: string | number }[];
+  /** Null: only its words can be changed. */
+  style: TextStyleNow | null;
+}
+
+export interface TextStyleNow {
+  place: TextPlace;
+  /** The letters in pixels of the output, whole. */
+  size: number;
+  isBold: boolean;
+  isItalic: boolean;
+  align: TextAlign;
+  /** Null: the colour it has by itself. */
+  tone: TextTone | null;
+  isBody: boolean;
+}
+
+const BOLD_FROM = 600;
+const MAP_KINDS: readonly string[] = ['map', 'map-region', 'marker'];
+
+const elementOf = (project: Project, id: string): Element | undefined => project.story.elements.find((element) => element.id === id);
+
+/** The size and place of a label on a map follow the map. */
+const isOnMap = (project: Project, { parentId }: Element): boolean => parentId !== undefined && MAP_KINDS.includes(elementOf(project, parentId)?.content.kind ?? '');
+
+const isTextTone = (tone: unknown): tone is TextTone => TEXT_TONES.some((one) => one === tone);
+
+function styleOf(project: Project, frameId: string, element: Element): TextStyleNow | null {
+  const { content, look } = element;
+  if (content.kind !== 'text' || isOnMap(project, element)) return null;
+  const place = textPlace(project, frameId, element.id);
+  const letters = place && letterSize(element, place.world);
+  if (!place || !letters) return null;
+  const isBody = content.style === 'body';
+  const byHand = look?.text;
+  const weight = byHand?.weight ?? look?.weight;
+  return {
+    place,
+    size: Math.max(1, Math.round(letters * place.zoom)),
+    isBold: isBody ? byHand?.weight === 'bold' : textWeight(textKindOf(content), weight) >= BOLD_FROM,
+    isItalic: byHand?.italic === true,
+    align: content.style === undefined ? (byHand?.align ?? 'center') : textAlignOf(project.story.elements, element),
+    tone: isTextTone(byHand?.tone) ? byHand.tone : null,
+    isBody,
+  };
+}
+
+/** Null for an element that holds no words of its own. */
+export function editableText(project: Project, frameId: string, elementId: string): EditableText | null {
+  const element = elementOf(project, elementId);
+  const words = element ? wordsOf(element) : [];
+  return element && words.length > 0 ? { element, frameId, words, style: styleOf(project, frameId, element) } : null;
+}
+
+/** A size inside what letters may have. */
+export const withinSizes = (size: number): number => Math.min(TEXT_SIZE_RANGE.max, Math.max(TEXT_SIZE_RANGE.min, Math.round(size)));
+
+/** What one press on + or − does to a size. */
+export const steppedSize = (size: number, by: 1 | -1): number => withinSizes(size + by * (size >= 60 ? 4 : size >= 24 ? 2 : 1));
+
+/** The change that puts a text into a box of the view; null when it is there already. */
+export function boxChange({ place }: Pick<TextStyleNow, 'place'>, to: TextBox): Extract<TextChange, { kind: 'box' }> | null {
+  const { view } = place;
+  const isSame = (['x', 'y', 'width', 'height'] as const).every((side) => Math.abs(view[side] - to[side]) < 1e-4);
+  return isSame ? null : { kind: 'box', from: place.local, to: localBox(place, to) };
+}
+
+const PROBE = { id: 'probe', at: '2000-01-01T00:00:00.000Z' };
+
+/** The project with one more change on a text. */
+const tried = (project: Project, { element, frameId }: EditableText, change: TextChange): Project => withTextSteps(project, null, [{ ...PROBE, elementId: element.id, frameId, change }]).project;
+
+/** What an edit of a text reaches, told before it is made. */
+export interface EditReach {
+  /** Other key frames that change with it, in story order. */
+  otherFrames: string[];
+  /** The copies of a template that change with it, itself included; 1: it is no copy. */
+  copies: number;
+  /** Its words are its own, only the look and the place are shared. */
+  hasOwnWords: boolean;
+}
+
+export function editReach(project: Project, answer: string | null, text: EditableText): EditReach {
+  const { element, frameId, words, style } = text;
+  const copies = textFamily(project.story.elements, element).length;
+  const [first] = words;
+  const probe: TextStep | null = first && copies > 1 ? { ...PROBE, elementId: element.id, frameId, change: { kind: 'words', field: first.field, from: first.value, to: typeof first.value === 'number' ? first.value + 1 : `${first.value}·` } } : null;
+  const hasOwnWords = probe !== null && !wordsAreShared(project, withTextSteps(project, answer === null ? null : parseAnswer(answer), [probe]).project, element.id);
+  // Without a style only the words change, and they change where they are written.
+  const reach = textReach(project, element.id, hasOwnWords && style === null);
+  return { otherFrames: reach.frameIds.filter((id) => id !== frameId), copies: reach.copies, hasOwnWords };
+}
+
+export interface FitFix {
+  label: string;
+  change: TextChange;
+}
+
+/** The room a text can be widened into: its panel or the view, with the margin it has on its near side. */
+const EDGE_MARGIN = 0.03;
+const WIDEN_STEPS = 24;
+const SHRINK_STEP = 0.95;
+const LEAST_SHRINK = 0.5;
+
+const fitsAfter = (measuring: Measuring, project: Project, text: EditableText, change: TextChange): boolean => {
+  const next = editableText(tried(project, text, change), text.frameId, text.element.id);
+  return next?.style ? textFits(measuring, next.element, next.style.place.world) : false;
+};
+
+/** A box as wide as `width` that grows away from the side the letters start at. */
+function widerBox(view: TextBox, width: number, align: TextAlign, room: TextBox): TextBox {
+  const grown = width - view.width;
+  const x = align === 'left' ? view.x : align === 'right' ? view.x - grown : view.x - grown / 2;
+  return { ...view, width, x: Math.max(room.x, Math.min(x, room.x + room.width - width)) };
+}
+
+function widenFix(measuring: Measuring, project: Project, text: EditableText, style: TextStyleNow, room: TextBox): FitFix | null {
+  const { view } = style.place;
+  if (view.width >= room.width) return null;
+  for (let step = 1; step <= WIDEN_STEPS; step += 1) {
+    const width = view.width + ((room.width - view.width) * step) / WIDEN_STEPS;
+    const change = boxChange(style, widerBox(view, width, style.align, room));
+    if (change && fitsAfter(measuring, project, text, change)) return { label: 'Widen box', change };
+  }
+  return null;
+}
+
+/** A body can grow down as far as its room goes. */
+function tallerFix(measuring: Measuring, text: EditableText, style: TextStyleNow, room: TextBox): FitFix | null {
+  if (!style.isBody) return null;
+  const { view, world } = style.place;
+  const height = (bodyNeed(measuring, text.element, world.width) * view.height) / world.height + 1e-4;
+  const change = view.y + height <= room.y + room.height ? boxChange(style, { ...view, height }) : null;
+  return change && { label: 'Make box taller', change };
+}
+
+function shrinkFix(measuring: Measuring, project: Project, text: EditableText, { size }: TextStyleNow): FitFix | null {
+  for (let share = SHRINK_STEP; share >= LEAST_SHRINK; share *= SHRINK_STEP) {
+    const to = Math.floor(size * share);
+    if (to < TEXT_SIZE_RANGE.min) return null;
+    const change: TextChange = { kind: 'size', from: size, to };
+    if (to < size && fitsAfter(measuring, project, text, change)) return { label: `Shrink text to ${to}`, change };
+  }
+  return null;
+}
+
+/** The room of a text in the view: its panel, else the whole view, inside a small margin. */
+export function roomOf(project: Project, { element, frameId, style }: EditableText): TextBox {
+  const panel = style?.place.isInPanel && element.parentId !== undefined ? textPlace(project, frameId, element.parentId)?.view : undefined;
+  const outer = panel ?? { x: 0, y: 0, width: 1, height: 1 };
+  const [x, y] = [outer.width * EDGE_MARGIN, outer.height * EDGE_MARGIN];
+  return { x: outer.x + x, y: outer.y + y, width: outer.width - 2 * x, height: outer.height - 2 * y };
+}
+
+export interface TextFit {
+  isCut: boolean;
+  /** Only those after which all words show. */
+  fixes: FitFix[];
+}
+
+/** Whether all words of a text show, and what would make them show. */
+export function textFit(measuring: Measuring, project: Project, text: EditableText): TextFit {
+  const { element, style } = text;
+  if (style === null || textFits(measuring, element, style.place.world)) return { isCut: false, fixes: [] };
+  const room = roomOf(project, text);
+  const isOneLine = element.content.kind === 'text' && !style.isBody && (element.content.lines ?? 1) === 1;
+  const wrap: TextChange = { kind: 'lines', to: 2 };
+  const fixes = [
+    widenFix(measuring, project, text, style, room),
+    tallerFix(measuring, text, style, room),
+    isOneLine && fitsAfter(measuring, project, text, wrap) ? { label: 'Wrap to two lines', change: wrap } : null,
+    shrinkFix(measuring, project, text, style),
+  ];
+  return { isCut: true, fixes: fixes.filter((fix) => fix !== null) };
+}
+
+const isKey = ({ kind }: { kind?: string }): boolean => kind !== 'interim';
+
+/** The other key frames where the text or a copy of it is cut off since the author's edits. */
+export function cutElsewhere(measuring: Measuring, original: Project, project: Project, { element, frameId }: EditableText): string[] {
+  if (original === project) return [];
+  const isCutIn = (story: Project, snapshotId: string): boolean =>
+    textFamily(story.story.elements, elementOf(story, element.id) ?? element).some((one) => {
+      const place = (snapshotId === frameId && one.id === element.id) || one.content.kind !== 'text' ? null : textPlace(story, snapshotId, one.id);
+      return place !== null && !textFits(measuring, one, place.world);
+    });
+  return project.story.snapshots.filter((snapshot) => isKey(snapshot) && isCutIn(project, snapshot.id) && !isCutIn(original, snapshot.id)).map(({ id }) => id);
+}
+
+const overlapOf = (a: TextBox, b: TextBox): number =>
+  Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
+/** Boxes that share more than this part of the smaller one lie over each other. */
+const OVER_FROM = 0.08;
+const isOver = (a: TextBox, b: TextBox): boolean => overlapOf(a, b) > OVER_FROM * Math.min(a.width * a.height, b.width * b.height);
+
+const SEEN_FROM = 0.05;
+
+/** The texts beside this one in its panel, or outside panels, with their boxes in the view. */
+export function textNeighbours(project: Project, { element, frameId }: Pick<EditableText, 'element' | 'frameId'>): { element: Element; view: TextBox }[] {
+  const states = project.story.snapshots.find(({ id }) => id === frameId)?.states ?? {};
+  return project.story.elements.flatMap((one) => {
+    if (one.id === element.id || one.parentId !== element.parentId || wordsOf(one).length === 0 || (states[one.id]?.opacity ?? 0) <= SEEN_FROM) return [];
+    const view = textPlace(project, frameId, one.id)?.view;
+    return view ? [{ element: one, view }] : [];
+  });
+}
+
+/** What the edits did to the picture around a text, in words; none for what the version had already. */
+export function placeWarnings(original: Project, project: Project, text: EditableText): string[] {
+  const now = text.style?.place.view;
+  const before = textPlace(original, text.frameId, text.element.id)?.view;
+  if (!now || !before || original === project) return [];
+  const was = new Map(textNeighbours(original, text).map(({ element, view }) => [element.id, isOver(before, view)]));
+  const over = textNeighbours(project, text).filter(({ element, view }) => isOver(now, view) && was.get(element.id) !== true);
+  const isOut = (box: TextBox): boolean => box.x < -0.002 || box.y < -0.002 || box.x + box.width > 1.002 || box.y + box.height > 1.002;
+  return [
+    ...over.slice(0, 2).map(({ element }) => `It lies over ${quoted(String(wordsOf(element)[0]?.value ?? ''))}.`),
+    ...(isOut(now) && !isOut(before) ? ['Part of its box is outside the frame.'] : []),
+  ];
+}
+
+const QUOTE_LIMIT = 28;
+/** Words in quotation marks, cut to a few. */
+export const quoted = (words: string): string => `"${words.length > QUOTE_LIMIT ? `${words.slice(0, QUOTE_LIMIT - 1).trimEnd()}…` : words}"`;
+
+/** The steps without those that changed this text, its copies' shared words included. */
+export function withoutTextSteps(original: { project: Project; answer: string | null }, steps: readonly TextStep[], elementId: string): TextStep[] {
+  const element = elementOf(original.project, elementId);
+  if (!element) return [...steps];
+  const family = new Set(textFamily(original.project.story.elements, element).map(({ id }) => id));
+  const rest = steps.filter((step) => step.elementId !== elementId && !(family.has(step.elementId) && step.change.kind !== 'words'));
+  const answer = original.answer === null ? null : parseAnswer(original.answer);
+  const wordsNow = (list: readonly TextStep[]): string => JSON.stringify(elementOf(withTextSteps(original.project, answer, list).project, elementId)?.content);
+  const words = JSON.stringify(element.content);
+  if (wordsNow(rest) === words) return rest;
+  // Words written on a copy that shares them.
+  const sharing = new Set([...family].filter((id) => wordsNow(rest.filter((step) => step.elementId === id)) !== words));
+  return rest.filter((step) => !sharing.has(step.elementId));
+}

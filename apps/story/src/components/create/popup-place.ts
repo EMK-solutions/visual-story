@@ -1,4 +1,4 @@
-/** Where the note pop-up of the enlarged frame stands. Pure. */
+/** Where a pop-up beside a part of the frame stands: the note while enlarged, and the bar of a text. Pure. */
 
 export interface Rect {
   left: number;
@@ -35,4 +35,19 @@ export function popupPlace(part: Rect | null, size: Size, room: Rect): Place {
     { left, top: part.top - GAP_PX - size.height },
   ];
   return sides.find((place) => isInside(place, size, room)) ?? corner;
+}
+
+/** Leaves room for the name tag above the part. */
+const BAR_GAP_PX = 26;
+
+/** For the bar of a text: above it, else below it, else at the edge of the room that is farther from it. Its left edge is the text's, pushed inside. */
+export function barPlace(part: Rect | null, size: Size, room: Rect): Place {
+  if (part === null) return { left: room.left, top: room.top };
+  const left = pushedInside(part.left, size.width, room.left, room.width);
+  const above = part.top - BAR_GAP_PX - size.height;
+  if (above >= room.top) return { left, top: above };
+  const below = part.top + part.height + GAP_PX;
+  const end = room.top + room.height - size.height;
+  if (below <= end) return { left, top: below };
+  return { left, top: Math.max(room.top, part.top - room.top > room.height / 2 ? room.top : end) };
 }

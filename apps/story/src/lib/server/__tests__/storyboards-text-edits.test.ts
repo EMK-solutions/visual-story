@@ -108,6 +108,18 @@ describe('reading a version with text edits', () => {
     expect(read?.answer).toContain('Shelf to door');
     expect(read?.project?.story.elements.find((one) => one.id === 'title')?.look?.text).toBeUndefined();
   });
+
+  it('keeps words that only fit with a look of the author out of a run, and lays them over its version', async () => {
+    const long = 'From the highest shelf in the oldest warehouse all the way to the blue front door of the customer';
+    const LONG = step({ kind: 'words', field: 'text', from: 'From shelf to door', to: long });
+    await add();
+    await save([on('v1', LONG)]);
+    const read = await store.readVersion(id, 'v1');
+    expect(titleOf(read?.project ?? null)).toBe('From shelf to door');
+    expect(read?.answer).not.toContain(long);
+    await add({ mode: 'look', basedOn: 'v1', answer: read?.answer ?? '', project: read?.project ?? null });
+    expect((await docOf()).textEdits?.at(-1)).toEqual(on('v2', LONG));
+  });
 });
 
 describe('text edits of a version made from an edited one', () => {

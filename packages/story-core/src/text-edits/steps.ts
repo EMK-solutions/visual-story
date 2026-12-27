@@ -35,10 +35,10 @@ function compacted(steps: readonly TextStep[]): readonly TextStep[] {
   return steps;
 }
 
-/** The steps with a new one; null when there is no room for it. */
-export function withTextStep(steps: readonly TextStep[], step: TextStep): TextStep[] | null {
+/** The steps with a new one; null when there is no room for it. `isApart`: never part of the one before, as a drag. */
+export function withTextStep(steps: readonly TextStep[], step: TextStep, isApart = false): TextStep[] | null {
   const last = steps.at(-1);
-  const isOn = last !== undefined && isSameControl(last, step) && last.frameId === step.frameId && step.change.kind !== 'words' && Date.parse(step.at) - Date.parse(last.at) <= ONE_STEP_MS;
+  const isOn = !isApart && last !== undefined && isSameControl(last, step) && last.frameId === step.frameId && step.change.kind !== 'words' && Date.parse(step.at) - Date.parse(last.at) <= ONE_STEP_MS;
   if (isOn) return [...steps.slice(0, -1), merged(last, step)];
   const room = steps.length < MAX_TEXT_STEPS ? steps : compacted(steps);
   return room.length < MAX_TEXT_STEPS ? [...room, step] : null;

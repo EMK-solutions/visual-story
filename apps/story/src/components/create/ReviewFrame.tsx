@@ -125,7 +125,7 @@ export function ReviewFrame({ frames, playback, isEnlarged, onEnlarge, children,
       role={isEnlarged ? 'dialog' : undefined}
       aria-modal={isEnlarged ? true : undefined}
       onKeyDown={isEnlarged ? onKeyDown : undefined}
-      className={isEnlarged ? `${FRAME} ${ENLARGED}` : FRAME}
+      className={`${FRAME} ${isEnlarged ? ENLARGED : 'relative'}`}
     >
       <FrameHead title={title} isEnlarged={isEnlarged} onEnlarge={onEnlarge} button={close} action={headAction} />
       {bar}

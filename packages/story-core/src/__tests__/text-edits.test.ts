@@ -68,6 +68,16 @@ describe('words', () => {
     expect(wordsIn(again.project, 'call--label')).toBe('Call');
   });
 
+  it('finds the words of a copy in a story stored before its elements named their template', () => {
+    const { story } = BLOCKS.project;
+    const elements = story.elements.map((element) => ({ ...element, template: undefined }));
+    const old = { project: { ...BLOCKS.project, story: { ...story, elements } }, answer: BLOCKS.answer };
+    const edited = lay(old, step('brief--label', { kind: 'words', field: 'text', from: 'Brief', to: 'Role' }));
+    expect(edited.inAnswer).toHaveLength(1);
+    const again = storyOf({ ...KEY_FRAMES_BLOCKS_FIXTURE, answer: edited.answer as KeyFramesFixture['answer'] });
+    expect(['brief--label', 'call--label'].map((id) => wordsIn(again.project, id))).toEqual(['Role', 'Call']);
+  });
+
   it('changes every copy when the template itself holds the words', () => {
     const answer = (JSON.parse(JSON.stringify(KEY_FRAMES_BLOCKS_FIXTURE.answer)) as typeof KEY_FRAMES_BLOCKS_FIXTURE.answer) as { templates: { step: { content: { children: { content: { text: string } }[] } } } };
     const [number] = answer.templates.step.content.children;

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { carriedTextSteps, parseAnswer, validateProject, withTextStepsInAnswer, type Project, type TextStep } from '@visual-flow/story-core';
+import { carriedTextSteps, parseAnswer, validateProject, type Project, type TextStep } from '@visual-flow/story-core';
 import { promptRecordSchema, type PromptRecord } from '@/lib/generation-input';
 import { layoutOfVersion } from '@/lib/story-format';
 import { approvalsOf, carriedApprovals, newNoteId, notesOf } from '@/lib/storyboard-notes';
@@ -42,6 +42,7 @@ import {
   type StoryEdition,
 } from '@/lib/story-editions';
 import { textStepsOf, withTextStepsOf } from '@/lib/version-text-edits';
+import { withAuthorWords } from './author-words';
 import { EditionError } from './edition-error';
 import { jsonText } from './files';
 import { createQueue } from './queue';
@@ -464,7 +465,7 @@ export async function readStoredVersion(id: string, versionId: string): Promise<
 
 /**
  * A version as runs work with it: the project and the answer have the words the author wrote by hand (TE), as far as the
- * answer can hold them. Looks and places stay steps, which `addVersion` copies to the new version.
+ * answer can hold them and they pass its checks (`withAuthorWords`). Looks and places stay steps, which `addVersion` copies to the new version.
  */
 export async function readVersion(id: string, versionId: string): Promise<VersionRead | null> {
   const read = await readStoredVersion(id, versionId);
@@ -472,6 +473,6 @@ export async function readVersion(id: string, versionId: string): Promise<Versio
   const { textSteps, ...version } = read;
   if (version.project === null || version.answer === null || textSteps.length === 0) return version;
   const original = parseAnswer(version.answer);
-  const { project, answer } = withTextStepsInAnswer(version.project, original, textSteps);
+  const { project, answer } = withAuthorWords(version.version, version.project, original, textSteps);
   return { ...version, project, answer: answer === original ? version.answer : JSON.stringify(answer, null, 2) };
 }

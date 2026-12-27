@@ -49,8 +49,20 @@ function isDrawnBy(key: string, owner: string, id: string, field: WordField): bo
   return (holder === id && at.field === field && name === field) || (field === 'text' && joined(holder, name) === id);
 }
 
+/** The template of an element. Stories stored before elements kept it: worked out from what the answer uses. */
+function templateOf(answer: Json, { id, template }: Element): { id: string; part?: string } | undefined {
+  if (template !== undefined) return template;
+  const written: readonly unknown[] = Array.isArray(answer.elements) ? answer.elements : [];
+  for (const one of written) {
+    if (!isRecord(one) || typeof one.id !== 'string' || typeof one.use !== 'string' || isRecord(one.content)) continue;
+    if (id === one.id) return { id: one.use };
+    if (id.startsWith(`${one.id}${PART_MARK}`)) return { id: one.use, part: id.slice(one.id.length + PART_MARK.length) };
+  }
+  return undefined;
+}
+
 /** The slot that a part of a template shows alone, such as `name` for `"{{name}}"`. */
-function slotOf(answer: Json, { template }: Element): string | undefined {
+function slotOf(answer: Json, template: ReturnType<typeof templateOf>): string | undefined {
   if (template === undefined || !isRecord(answer.templates)) return undefined;
   const of = answer.templates[template.id];
   const words = isRecord(of) ? templateWords(of, template.part ?? '') : undefined;
@@ -97,7 +109,7 @@ export function answerFieldsOf(answer: unknown, elements: readonly Element[], el
   const { template } = element;
   const inTemplate = alike.filter(({ key, scope, template: name }) => scope === 'template' && name === template?.id && isDrawnBy(key, '', template?.part ?? '', field));
   if (inTemplate.length > 0) return inTemplate.slice(0, 1);
-  const slot = slotOf(answer, element);
+  const slot = slotOf(answer, templateOf(answer, element));
   const inSlot = alike.filter(({ key, scope, elementIds }) => scope === 'element' && owners.includes(elementIds[0] ?? '') && slot !== undefined && key.endsWith(`/with/${encodeURIComponent(slot)}`));
   if (inSlot.length === 1) return inSlot;
   return alike.filter(({ scope, elementIds }) => scope === 'picture' && field === 'text' && isVersionOf(element.id, elementIds[0] ?? ''));
