@@ -83,8 +83,8 @@ export function cutTolerance(measurer: TextMeasurer): number {
   return measurer === estimateMeasurer ? 0 : CUT_TOLERANCE;
 }
 
-/** A caption is drawn in regular letters, narrower than the bold of the per-letter estimate: the caption's slack. */
-export const CAPTION_LETTERS = 0.94;
+/** A caption is drawn in regular letters, narrower than the bold of the per-letter estimate: the caption's slack. Not lower: a link in Inter measures 0.944 of the table, and was cut unseen by the checks at 0.94. */
+export const CAPTION_LETTERS = 0.96;
 
 /** The rule a label is measured with for a cut: the letter table at the box's font, with the caption's slack. */
 export function labelRule(kind: TextKind): EstimateRule {

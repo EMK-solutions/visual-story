@@ -8,7 +8,7 @@ answer:fa-now-next-later project=83fce79877f448d4 faults=4f53cda18c2baa0c
 answer:fa-old-new project=e1658b0a331ccb20 faults=4f53cda18c2baa0c
 answer:fa-org-chart project=739d599450304648 faults=4f53cda18c2baa0c
 answer:fa-place-route project=8482da121b6e7024 faults=4f53cda18c2baa0c
-answer:fa-planning-board project=c94abd46899f27ab faults=4f53cda18c2baa0c
+answer:fa-planning-board project=f110be6b23acf491 faults=4f53cda18c2baa0c
 answer:fa-quarterly-results project=3bf8d0ad1c2b1c95 faults=4f53cda18c2baa0c
 frame-areas/fa-agenda.project.json play=1db87e16da574ef6 pose=b73be178f1c47914 faults=ac8f4d18ae672eb1
 frame-areas/fa-food-bank-history.project.json play=74609c79bbd7541e pose=fdf854f0478b9427 faults=f63c386c4d87916b
@@ -20,7 +20,7 @@ frame-areas/fa-now-next-later.project.json play=80c8fc67cf57d742 pose=d5478952ca
 frame-areas/fa-old-new.project.json play=ae3a84842859fc6b pose=9bfc70d19f84dd7f faults=1dcfd74eda0a38f9
 frame-areas/fa-org-chart.project.json play=8d10a01b3960a53c pose=6d9c404186299efe faults=d224cd8104a843b3
 frame-areas/fa-place-route.project.json play=90ba9e5414c0b311 pose=9abcd760ea14a553 faults=f95029a9c90d0c01
-frame-areas/fa-planning-board.project.json play=65974134ff66eeb2 pose=336e466559aeb204 faults=c3ec54af06fd0c32
+frame-areas/fa-planning-board.project.json play=9ceb3c4b6684936b pose=4fe6bf5b7cd5de62 faults=0424b2cd02bae34f
 frame-areas/fa-quarterly-results.project.json play=07d51a180611463b pose=3a6f959d3d7dec96 faults=c44e2de898995d1c
 gallery/business/customer-quarterly-review/l0-by-content-helpers-gpt-6.2-sol.project.json play=e2828bde046133c5 pose=daa2f579f2bff59f faults=88612e92f2b7f2a2
 gallery/business/hiring-steps/l0-by-content-helpers-gpt-6.2-sol.project.json play=e86bd4eecccbfe65 pose=d9ee580b71df223f faults=0ed14fe9bb4e57c4
@@ -39,20 +39,20 @@ gallery/business/project-status-erp/l0-by-content-helpers-gpt-6.2-sol.project.js
 gallery/business/project-status-erp/l0-gpt-6.2-sol.project.json play=f93c5c9328d165c4 pose=6909c733f503ff45 faults=a9f7864799af4347
 gallery/business/release-stages/l0-by-content-helperwords-gpt-6.2-sol.project.json play=fba315c825f85e1f pose=eacbe944ed2cb595 faults=a98659eb8c39e03e
 gallery/business/roadmap-update/l0-gpt-6.2-sol.project.json play=d7e6b1c76ade4120 pose=c093bdcf1bffbfb1 faults=696eaf283b2d32a8
-gallery/business/sprint-review/l0-by-content-helpers-gpt-6.2-sol.project.json play=c755ec1e674b03a8 pose=dac6025773170f6a faults=67e7cdf45295184d
+gallery/business/sprint-review/l0-by-content-helpers-gpt-6.2-sol.project.json play=c755ec1e674b03a8 pose=dac6025773170f6a faults=0161ca2059f5e8ce
 gallery/business/support-board/l0-by-content-helperwords-gpt-6.2-sol.project.json play=41e3480ab40cff09 pose=1a5d7f8145998f1c faults=c3068d601a627bfb
 gallery/business/training-seats/l0-by-content-helperwords-gpt-6.2-sol.project.json play=855caececdf54afc pose=b927fea6b0c14ca4 faults=b768591f463712e3
 gallery/business/weekly-warehouse-status/l0-by-content-helpers-gpt-6.2-sol.project.json play=7f02e5edf3ee598e pose=feb5ba8cb83403e8 faults=b0ef0a38b20053b1
 gallery/business/weekly-warehouse-status/l0-gpt-6.2-sol.project.json play=172f6741bf0f06bb pose=0dbe57ce659a76a4 faults=0f387472557c1edf
 gallery/cinematic/place-with-route/v3-opus-claude-opus-5-5.project.json play=3a306d3fa6d45414 pose=cadd770cbbd9d261 faults=e6c15733ae526a61
-gallery/comparison/before-and-after/e-gpt-6.2-sol.project.json play=f4d44c2cf2425859 pose=f3ad050db57c2ff6 faults=7b9ec6cc5d7fd885
+gallery/comparison/before-and-after/e-gpt-6.2-sol.project.json play=f4d44c2cf2425859 pose=f3ad050db57c2ff6 faults=c933d7d8d8b0468d
 gallery/emphasis/one-among-many/c.project.json play=09803c7b8fc312be pose=6ffa5f81a2a4ed76 faults=611058ead937c75a
 gallery/emphasis/one-among-many/e-gpt-6.2-sol.project.json play=07691c5588fa1a79 pose=64963a19a8e3976f faults=83be10e4e0699649
 gallery/lists/three-points/e-gpt-6.2-sol.project.json play=97e1e91e3343bd01 pose=30d39b072c581d09 faults=90ac037d465bf7c0
 gallery/numbers-and-data/number-that-changes/c.project.json play=cbc7d734e8aa6f23 pose=3ef2876e5d1d7674 faults=dfaafc69671a2de6
 gallery/numbers-and-data/number-that-changes/d-gpt-6.2-sol.project.json play=a7d29d4562f8c307 pose=01210a5453477270 faults=235a7988eeb56d53
 gallery/numbers-and-data/number-that-changes/e-gpt-6.2-sol.project.json play=059b72c58d9c6960 pose=de6155805606640c faults=fb032ef93e739729
-gallery/numbers-and-data/one-big-number/e-gpt-6.2-sol.project.json play=974fc2a9de88729b pose=9e440be909c37450 faults=c0ffe31530b3d17d
+gallery/numbers-and-data/one-big-number/e-gpt-6.2-sol.project.json play=974fc2a9de88729b pose=9e440be909c37450 faults=8cd1e667142472c2
 gallery/overview-and-details/overview-detail-back/c.project.json play=49d952f3b0f6f96e pose=8e1f5872a021fadc faults=a6c182caa76783a7
 gallery/overview-and-details/overview-detail-back/d-gpt-6.2-sol.project.json play=cd5f71b6e364f368 pose=b62a32257cc74753 faults=d618bda279b8f497
 gallery/overview-and-details/overview-detail-back/e-gpt-6.2-sol.project.json play=2a9d579993dbc28d pose=d08c8b1e39843782 faults=29860cad043dac0b
@@ -70,8 +70,8 @@ gallery/use-cases-l0/kl5-04-tree-org-chart/l0-2-gpt-6.2-sol.project.json play=2f
 gallery/use-cases-l0/kl5-04-tree-org-chart/l0-gpt-6.2-sol.project.json play=22478b40577372b7 pose=3c9bf1f805c892c9 faults=c57d4fa13b847624
 gallery/use-cases-l0/kl5-10-sides-pricing-engine/l0-gpt-6.2-sol.project.json play=849d8b89df41f58d pose=5465e4cb5ff458c0 faults=2f39afef13f46145
 gallery/use-cases-l0/kl5-16-cycle-feedback/l0-2-gpt-6.2-sol.project.json play=f5b24af7f46959f9 pose=eb7f930f03604fe9 faults=34dd2a4ebfd641fd
-gallery/use-cases-l0/new-hiring-steps/l0-gpt-6.2-sol.project.json play=23a09427f0db40fb pose=7afb0ad9891aae7b faults=9e958e3c4b99c49e
-gallery/use-cases-l0/new-pricing-plans/l0-gpt-6.2-sol.project.json play=cf42b2f5f7c42753 pose=cc528e37babb2378 faults=91b7c866ba1e37a0
+gallery/use-cases-l0/new-hiring-steps/l0-gpt-6.2-sol.project.json play=23a09427f0db40fb pose=7afb0ad9891aae7b faults=bc241043e52a9313
+gallery/use-cases-l0/new-pricing-plans/l0-gpt-6.2-sol.project.json play=cf42b2f5f7c42753 pose=cc528e37babb2378 faults=886bbdc4d8fa864e
 gallery/use-cases-l0/new-support-week/l0-gpt-6.2-sol.project.json play=2b274f47a4104458 pose=0b33bbcecf2f4953 faults=0a1a293cdaf40fb5
 gallery/use-cases/c01-media-library/free-first-gpt-6.2-sol.project.json play=e7607187aadcea84 pose=95602cd45f24a10a faults=f12381dc6f065819
 gallery/use-cases/c01-media-library/layouts-first-gpt-6.2-sol.project.json play=f3069adc3a0be0ac pose=f51c95fce02e438b faults=4c71a79360d2d91b
@@ -110,7 +110,7 @@ gallery/use-cases/uc-voice-001/free-first-gpt-6.2-sol.project.json play=1656126c
 gallery/use-cases/uc-voice-002/free-first-gpt-6.2-sol.project.json play=f345118ba7cee7f7 pose=70bb7d747dfd3689 faults=ac069865dda1988b
 gallery/use-cases/uc-voice-003/free-first-gpt-6.2-sol.project.json play=04db8097f88aa36b pose=006a510b506185b6 faults=73abc62961c4278c
 gallery/use-cases/uc-voice-005/free-first-gpt-6.2-sol.project.json play=6116e1fa42a5b6c8 pose=6cc0aaa45fc07abe faults=ccbf0d337480bb10
-gallery/use-cases/uc-voice-006/free-first-gpt-6.2-sol.project.json play=fc5736fdfed322a9 pose=fc7dfe2e6b9b83a0 faults=7830c6a39ba09ad7
+gallery/use-cases/uc-voice-006/free-first-gpt-6.2-sol.project.json play=fc5736fdfed322a9 pose=fc7dfe2e6b9b83a0 faults=6b1b02bcfe648a4f
 gallery/use-cases/uc-voice-007/free-first-gpt-6.2-sol.project.json play=e429d47a2e0486f7 pose=d9a3a28219490116 faults=af3e443df2b859b4
 key-frames:blocks project=08fb7368224c1cfd sheet=a4ffb2a5cd3266f9 faults=4f53cda18c2baa0c
 key-frames:parcel project=bcc813fbb26a3aac sheet=64e662ab2ed973a6 faults=4f53cda18c2baa0c
@@ -205,5 +205,5 @@ use-cases/v2/uc-voice-001.project.json play=1656126cbb0308f3 pose=2b7e81c81f9017
 use-cases/v2/uc-voice-002.project.json play=f345118ba7cee7f7 pose=70bb7d747dfd3689 faults=ac069865dda1988b
 use-cases/v2/uc-voice-003.project.json play=04db8097f88aa36b pose=006a510b506185b6 faults=73abc62961c4278c
 use-cases/v2/uc-voice-005.project.json play=6116e1fa42a5b6c8 pose=6cc0aaa45fc07abe faults=ccbf0d337480bb10
-use-cases/v2/uc-voice-006.project.json play=fc5736fdfed322a9 pose=fc7dfe2e6b9b83a0 faults=7830c6a39ba09ad7
+use-cases/v2/uc-voice-006.project.json play=fc5736fdfed322a9 pose=fc7dfe2e6b9b83a0 faults=6b1b02bcfe648a4f
 use-cases/v2/uc-voice-007.project.json play=e429d47a2e0486f7 pose=d9a3a28219490116 faults=af3e443df2b859b4

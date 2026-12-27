@@ -5,6 +5,7 @@ import { labelFits } from '../text-lines';
 import { readableHeight } from '../text-styles';
 import { TEXT_FITS, type Element, type ElementState, type TextFit } from '../types';
 import { ROLE_FACTS } from './roles';
+import type { Box } from '../verbs/arrange';
 import type { AreaRole } from './types';
 
 /**
@@ -63,10 +64,27 @@ function labelLeast(element: Element, height: number, seenScale: number): number
  * A label: a text that is not a body.
  */
 export function labelShare(element: Element, box: { width: number; height: number }, measuring: Measuring, seenScale = 1): number {
+  return fittingShare(element, box, measuring, labelLeast(element, box.height, seenScale));
+}
+
+/** 1 when the words fit `box`, else the first step down at which they fit, at least `least`. */
+function fittingShare(element: Element, box: { width: number; height: number }, measuring: Measuring, least: number): number {
   if (labelFits(measuring, element, box)) return 1;
-  const least = labelLeast(element, box.height, seenScale);
   const steps = SHARES.filter((share) => share > least);
   return steps.find((share) => labelFits(measuring, element, { width: box.width, height: box.height * share })) ?? least;
+}
+
+/**
+ * The box of a one-line text the model placed itself (`free`): its own when the words fit, else lower about its middle, in the
+ * steps of a label, down to 70% and never below the least readable height of `role` (`minTextHeight` × `unit`). `fit: "none"`,
+ * two lines, a body and any other element keep their box.
+ */
+export function freeTextBox(element: Element, box: Box, role: AreaRole, unit: number, measuring: Measuring): Box {
+  const { content } = element;
+  if (content.kind !== 'text' || content.lines === 2 || !isLabel(element) || labelFit(element) === 'none' || box.width <= 0 || box.height <= 0) return box;
+  const least = Math.min(1, Math.max(SHRINK_FLOOR, (minTextHeight(role) * unit) / box.height));
+  const share = fittingShare(element, box, measuring, least);
+  return share === 1 ? box : { ...box, y: box.y + (box.height * (1 - share)) / 2, height: box.height * share };
 }
 
 const isLabel = (element: Element): boolean => element.content.kind === 'text' && element.content.style !== 'body';
@@ -115,6 +133,12 @@ function ownShares(world: Record<string, ElementState>, states: Record<string, E
   return out;
 }
 
+/** `states` with the boxes of `full` for every element but the panel children `ids`, whose places are fractions of their panel. */
+const atFullPlaces = (states: Record<string, ElementState>, full: Record<string, ElementState>, ids: ReadonlySet<string>): Record<string, ElementState> => ({
+  ...states,
+  ...Object.fromEntries(Object.entries(full).filter(([id]) => !ids.has(id))),
+});
+
 /**
  * The panel children `ids` of `states` (fractions of their panel) whose words do not fit at their world box, lowered about
  * their middle; the width is kept. A share of the world box applies to the fraction alike. `seenScale`: the scale the camera
@@ -123,9 +147,10 @@ function ownShares(world: Record<string, ElementState>, states: Record<string, E
  * smallest among them (box height × share in the world, so as seen in this picture): a copy drawn larger is lowered to it,
  * never below 56 as seen (`readableShare`); a `none` label is never lowered. Every label placed counts, seen or not.
  * `compact`: the ids of the children of panels drawn compact in this picture; they form groups of their own.
+ * `full`: states whose boxes the panels are measured at instead of their own (an element that waits small in a slot, at its full place).
  */
-export function shrunkLabels(states: Record<string, ElementState>, elements: readonly Element[], ids: ReadonlySet<string>, measuring: Measuring, seenScale = 1, compact: ReadonlySet<string> = new Set()): Record<string, ElementState> {
-  const shares = ownShares(resolveWorldStates(elements, states), states, elements, ids, { measuring, seenScale, compact });
+export function shrunkLabels(states: Record<string, ElementState>, elements: readonly Element[], ids: ReadonlySet<string>, measuring: Measuring, seenScale = 1, compact: ReadonlySet<string> = new Set(), full: Record<string, ElementState> = {}): Record<string, ElementState> {
+  const shares = ownShares(resolveWorldStates(elements, atFullPlaces(states, full, ids)), states, elements, ids, { measuring, seenScale, compact });
   const groups = new Map<string, number>();
   for (const { share, height, group } of shares.values()) if (group !== undefined) groups.set(group, Math.min(groups.get(group) ?? Infinity, share * height));
   const next = { ...states };

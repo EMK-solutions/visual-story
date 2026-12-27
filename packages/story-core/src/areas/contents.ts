@@ -2,10 +2,11 @@ import type { Element } from '../types';
 import type { Box } from '../verbs/arrange';
 import { arrangedWithCells, type ArrangeLayout, type ArrangedCell, type KnownSizes } from '../free/arrange';
 import { alignShare, type PanelPlans } from '../free/panel-size';
-import type { Measuring } from '../measure';
+import { ESTIMATE_MEASURING, type Measuring } from '../measure';
 import { COMPACT_HEIGHT } from './compact';
 import { insetBox, loneTextBox, packedBoxes, sharedPackedSizes, type LineAlign, type PackedEntry } from './leaf-fit';
 import { diagramBoxes, diagramIds, type DiagramLine } from './diagram';
+import { freeTextBox } from './overflow';
 import { matchedBoxes } from './panel-match';
 import { isDiagramContents, isFreeContents, type AreaContents, type ArrangedContents, type FreeContents, type ResolvedArea } from './types';
 
@@ -194,11 +195,15 @@ function slotsEntry({ leaf, entry, input }: LeafInput): Record<string, unknown> 
   return { ...rest, area: leaf.box, gap: (gap ?? SLOTS_GAP) * input.unit, inset: (inset ?? 0) * input.unit };
 }
 
-/** Free boxes: shares of the leaf's box to world boxes. */
-function freeBoxes(leaf: ResolvedArea, entry: FreeContents): Record<string, Box> {
+/** Free boxes: shares of the leaf's box to world boxes; a one-line text too long for its box gets a lower one (`freeTextBox`). */
+function freeBoxes(leaf: ResolvedArea, entry: FreeContents, input: PlaceInput): Record<string, Box> {
   const { box } = leaf;
+  const fitted = (id: string, own: Box): Box => {
+    const element = input.elements.find((each) => each.id === id);
+    return element === undefined ? own : freeTextBox(element, own, leaf.role, input.unit, input.measuring ?? ESTIMATE_MEASURING);
+  };
   return Object.fromEntries(
-    Object.entries(entry.free).map(([id, share]) => [id, { x: box.x + share.x * box.width, y: box.y + share.y * box.height, width: share.width * box.width, height: share.height * box.height }]),
+    Object.entries(entry.free).map(([id, share]) => [id, fitted(id, { x: box.x + share.x * box.width, y: box.y + share.y * box.height, width: share.width * box.width, height: share.height * box.height })]),
   );
 }
 
@@ -226,7 +231,7 @@ function keyFaults(contents: Readonly<Record<string, AreaContents>>, leaves: rea
 
 /** The boxes of one leaf's entry, or the fault that stops it. */
 function leafBoxes(leaf: ResolvedArea, entry: AreaContents, input: PlaceInput): { boxes: Record<string, Box>; cells?: Record<string, ArrangedCell>; slots?: Record<string, unknown>; lines?: DiagramLine[]; packed?: PackedEntry; capped?: string[]; fault?: string } {
-  if (isFreeContents(entry)) return { boxes: freeBoxes(leaf, entry) };
+  if (isFreeContents(entry)) return { boxes: freeBoxes(leaf, entry, input) };
   if (isDiagramContents(entry)) {
     const measuring = input.measuring ? { measuring: input.measuring } : {};
     return diagramBoxes(entry, leaf.box, { elements: input.elements, sizes: input.sizes, unit: input.unit, where: input.where, leafName: leaf.name, ...measuring });
