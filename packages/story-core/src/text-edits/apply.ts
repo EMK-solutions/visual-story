@@ -1,0 +1,168 @@
+import { withTextEdits } from '../free/text-fields';
+import { TEXT_STYLES, twoLineBox } from '../text-styles';
+import type { Element, ElementState, Project, SlotContent, Snapshot, TextLook } from '../types';
+import type { TextBox, TextChange, TextStep } from './types';
+import { answerFieldsOf, wordsOf } from './words';
+
+/** The steps of an author laid over a stored project and its answer (TE, ADR-024). Pure: a project without steps is the same object. */
+
+export interface EditedStory {
+  project: Project;
+  /** The answer with the author's words. */
+  answer: unknown;
+  /** The ids of the steps that no longer fit: their text is gone, or it is not what they were made on. */
+  stale: string[];
+  /** The ids of the word steps that the answer holds too. */
+  inAnswer: string[];
+}
+
+interface Laid {
+  project: Project;
+  answer: unknown;
+  isInAnswer: boolean;
+}
+
+/** Shares of a box that count as none when two boxes are compared. */
+const SAME_SHARE = 0.005;
+
+/** A text, and the same part of every other copy of its template. */
+export function textFamily(elements: readonly Element[], element: Element): Element[] {
+  const { template } = element;
+  if (template === undefined) return [element];
+  return elements.filter((one) => one.template?.id === template.id && one.template.part === template.part && one.content.kind === element.content.kind);
+}
+
+const withElements = (project: Project, ids: ReadonlySet<string>, change: (element: Element) => Element): Project => ({
+  ...project,
+  story: { ...project.story, elements: project.story.elements.map((element) => (ids.has(element.id) ? change(element) : element)) },
+});
+
+const withStates = (project: Project, ids: ReadonlySet<string>, change: (state: ElementState, id: string) => ElementState): Project => ({
+  ...project,
+  story: {
+    ...project.story,
+    snapshots: project.story.snapshots.map((snapshot): Snapshot => {
+      if (!Object.keys(snapshot.states).some((id) => ids.has(id))) return snapshot;
+      return { ...snapshot, states: Object.fromEntries(Object.entries(snapshot.states).map(([id, state]) => [id, ids.has(id) ? change(state, id) : state])) };
+    }),
+  },
+});
+
+/** A box `share` times as high about its middle, or from its top. */
+function scaledHeight(state: ElementState, share: number, isFromTop: boolean): ElementState {
+  return { ...state, y: isFromTop ? state.y : state.y + (state.height * (1 - share)) / 2, height: state.height * share };
+}
+
+const near = (a: number, b: number, size: number): boolean => Math.abs(a - b) <= Math.abs(size) * SAME_SHARE;
+const isSameBox = (a: TextBox, b: TextBox): boolean => near(a.x, b.x, b.width) && near(a.y, b.y, b.height) && near(a.width, b.width, b.width) && near(a.height, b.height, b.height);
+
+/** The box in a picture where the text stands elsewhere: a new size goes along, a new place does not. */
+function resizedAlike(state: ElementState, from: TextBox, to: TextBox): ElementState {
+  const [wide, high] = [to.width / from.width, to.height / from.height];
+  const isSameWidth = near(wide, 1, 1);
+  const isSameHeight = near(high, 1, 1);
+  return {
+    ...state,
+    ...(isSameWidth ? {} : { x: state.x + ((to.x - from.x) * state.width) / from.width, width: state.width * wide }),
+    ...(isSameHeight ? {} : { y: state.y + ((to.y - from.y) * state.height) / from.height, height: state.height * high }),
+  };
+}
+
+const withWords = (content: SlotContent, field: string, to: string | number): SlotContent => ({ ...content, [field]: to }) as SlotContent;
+
+function layWords({ project, answer }: Laid, element: Element, change: Extract<TextChange, { kind: 'words' }>): Laid | null {
+  const { field, from, to } = change;
+  if (typeof from !== typeof to || !wordsOf(element).some((one) => one.field === field && one.value === from)) return null;
+  const { elements } = project.story;
+  const fields = answerFieldsOf(answer, elements, element, field, from);
+  const isShared = fields[0]?.scope === 'template';
+  const ids = new Set((isShared ? textFamily(elements, element) : [element]).filter((one) => wordsOf(one).some((held) => held.field === field && held.value === from)).map(({ id }) => id));
+  const worded = withElements(project, ids, (one) => ({ ...one, content: withWords(one.content, field, to) }));
+  // A stat that counted to its number in a picture shows the new one there.
+  const counted = field === 'value' && typeof to === 'number' ? withStates(worded, ids, (state) => (state.value === from ? { ...state, value: to } : state)) : worded;
+  return { project: counted, answer: withTextEdits(answer, Object.fromEntries(fields.map(({ key }) => [key, to]))), isInAnswer: fields.length > 0 };
+}
+
+const isBody = ({ content }: Element): boolean => content.kind === 'text' && content.style === 'body';
+
+/** The size of the letters of a body in its box. */
+export const bodySize = ({ look }: Pick<Element, 'look'>): number => look?.text?.size ?? TEXT_STYLES.body.size;
+
+const withLook = (element: Element, text: TextLook): Element => ({ ...element, look: { ...element.look, text: { ...element.look?.text, ...text } } });
+
+function layLook(project: Project, ids: ReadonlySet<string>, change: Extract<TextChange, { kind: 'weight' | 'italic' | 'align' | 'tone' }>): Project {
+  if (change.kind === 'tone') return withElements(project, ids, (one) => withLook(one, { tone: change.to ?? undefined }));
+  return withElements(project, ids, (one) => withLook(one, { [change.kind]: change.to }));
+}
+
+function laySize(project: Project, element: Element, ids: ReadonlySet<string>, { from, to }: Extract<TextChange, { kind: 'size' }>): Project {
+  const share = to / from;
+  const isFixed = isBody(element);
+  // The letters of every other text follow the height of its box.
+  const sized = isFixed ? withElements(project, ids, (one) => withLook(one, { size: bodySize(one) * share })) : project;
+  return withStates(sized, ids, (state) => scaledHeight(state, share, isFixed));
+}
+
+function layLines(project: Project, element: Element, ids: ReadonlySet<string>, to: 1 | 2): Project | null {
+  const { content } = element;
+  if (content.kind !== 'text' || content.style === 'body') return null;
+  if ((content.lines ?? 1) === to) return project;
+  const share = to === 2 ? twoLineBox(content.lineHeight) : 1 / twoLineBox(content.lineHeight);
+  const lined = withElements(project, ids, (one) => {
+    if (one.content.kind !== 'text') return one;
+    const { lines: _lines, ...rest } = one.content;
+    return { ...one, content: to === 2 ? { ...rest, lines: 2 } : rest };
+  });
+  return withStates(lined, ids, (state) => scaledHeight(state, share, false));
+}
+
+function layBox(project: Project, { elementId, frameId }: TextStep, ids: ReadonlySet<string>, { from, to }: Extract<TextChange, { kind: 'box' }>): Project | null {
+  const state = project.story.snapshots.find(({ id }) => id === frameId)?.states[elementId];
+  if (state === undefined || !isSameBox(state, from)) return null;
+  return withStates(project, ids, (each) => (isSameBox(each, from) ? { ...each, ...to } : resizedAlike(each, from, to)));
+}
+
+/** One step laid on; null when it no longer fits. */
+function layStep(at: Laid, step: TextStep): Laid | null {
+  const { elements } = at.project.story;
+  const element = elements.find(({ id }) => id === step.elementId);
+  if (element === undefined) return null;
+  const { change } = step;
+  if (change.kind === 'words') return layWords(at, element, change);
+  if (element.content.kind !== 'text') return null;
+  const ids = new Set(textFamily(elements, element).map(({ id }) => id));
+  const laid = (project: Project | null): Laid | null => project && { project, answer: at.answer, isInAnswer: false };
+  switch (change.kind) {
+    case 'size':
+      return laid(laySize(at.project, element, ids, change));
+    case 'lines':
+      return laid(layLines(at.project, element, ids, change.to));
+    case 'box':
+      return laid(layBox(at.project, step, ids, change));
+    default:
+      return laid(layLook(at.project, ids, change));
+  }
+}
+
+/** The story with the steps in their order. `answer`: the parsed answer, or null when there is none. */
+export function withTextSteps(project: Project, answer: unknown, steps: readonly TextStep[]): EditedStory {
+  let now: Laid = { project, answer, isInAnswer: false };
+  const [stale, inAnswer]: [string[], string[]] = [[], []];
+  for (const step of steps) {
+    const next = layStep(now, step);
+    if (next === null) stale.push(step.id);
+    else {
+      if (next.isInAnswer) inAnswer.push(step.id);
+      now = next;
+    }
+  }
+  return { project: now.project, answer: now.answer, stale, inAnswer };
+}
+
+/** The steps a version made from an edited one takes along: not the words its answer had already, nor what no longer fits. */
+export function carriedTextSteps(base: { project: Project; answer: unknown }, next: { project: Project; answer: unknown }, steps: readonly TextStep[]): TextStep[] {
+  const { inAnswer, stale } = withTextSteps(base.project, base.answer, steps);
+  const left = steps.filter(({ id }) => !inAnswer.includes(id) && !stale.includes(id));
+  const gone = withTextSteps(next.project, next.answer, left).stale;
+  return left.filter(({ id }) => !gone.includes(id));
+}

@@ -434,3 +434,14 @@ export type { RoleFacts } from './areas/roles';
 export { AREA_TEMPLATES, AREA_TEMPLATE_NAMES } from './areas/templates';
 export type { AreaTemplate, AreaTemplateName } from './areas/templates';
 export { areaFaults } from './areas/checks';
+
+// Texts changed by the author's hand (TE, ADR-024): steps laid over a stored project (text-edits/)
+export { MAX_STEP_WORDS, TEXT_SIZE_RANGE, TEXT_TONES, WORD_FIELDS } from './text-edits/types';
+export type { TextBox, TextChange, TextChangeKind, TextStep, TextTone, WordField } from './text-edits/types';
+export { bodySize, carriedTextSteps, textFamily, withTextSteps } from './text-edits/apply';
+export type { EditedStory } from './text-edits/apply';
+export { MAX_TEXT_STEPS, withTextStep } from './text-edits/steps';
+export { wordsOf } from './text-edits/words';
+export { textReach, wordsAreShared } from './text-edits/reach';
+export type { TextReach } from './text-edits/reach';
+export { bodyNeed, letterSize, textFits } from './text-edits/fit';
