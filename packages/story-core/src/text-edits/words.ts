@@ -1,6 +1,6 @@
 import { isVersionOf } from '../areas/texts';
 import { answerTextFields, type AnswerTextField } from '../free/text-fields';
-import type { Element, SlotContent } from '../types';
+import type { Element, Project, SlotContent } from '../types';
 import { WORD_FIELDS, type WordField } from './types';
 
 /** Which words of an element an author can change, and where a model's answer holds them. Pure. */
@@ -50,7 +50,7 @@ function isDrawnBy(key: string, owner: string, id: string, field: WordField): bo
 }
 
 /** The template of an element. Stories stored before elements kept it: worked out from what the answer uses. */
-function templateOf(answer: Json, { id, template }: Element): { id: string; part?: string } | undefined {
+function templateOf(answer: Json, { id, template }: Element): Element['template'] {
   if (template !== undefined) return template;
   const written: readonly unknown[] = Array.isArray(answer.elements) ? answer.elements : [];
   for (const one of written) {
@@ -61,8 +61,22 @@ function templateOf(answer: Json, { id, template }: Element): { id: string; part
   return undefined;
 }
 
+/**
+ * The story with its elements' templates, for one stored before elements kept them. Any other story is the same object.
+ * `answer`: parsed.
+ */
+export function withTemplateLinks(project: Project, answer: unknown): Project {
+  const { elements } = project.story;
+  if (!isRecord(answer) || !isRecord(answer.templates) || elements.some(({ template }) => template !== undefined)) return project;
+  const linked = elements.map((element) => {
+    const template = templateOf(answer, element);
+    return template === undefined ? element : { ...element, template };
+  });
+  return linked.some((element, index) => element !== elements[index]) ? { ...project, story: { ...project.story, elements: linked } } : project;
+}
+
 /** The slot that a part of a template shows alone, such as `name` for `"{{name}}"`. */
-function slotOf(answer: Json, template: ReturnType<typeof templateOf>): string | undefined {
+function slotOf(answer: Json, template: Element['template']): string | undefined {
   if (template === undefined || !isRecord(answer.templates)) return undefined;
   const of = answer.templates[template.id];
   const words = isRecord(of) ? templateWords(of, template.part ?? '') : undefined;

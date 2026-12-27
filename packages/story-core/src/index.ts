@@ -442,7 +442,7 @@ export type { TextBox, TextChange, TextChangeKind, TextStep, TextTone, WordField
 export { bodySize, carriedTextSteps, textFamily, withTextSteps, withTextStepsInAnswer } from './text-edits/apply';
 export type { EditedStory } from './text-edits/apply';
 export { MAX_TEXT_STEPS, withTextStep } from './text-edits/steps';
-export { wordsOf } from './text-edits/words';
+export { withTemplateLinks, wordsOf } from './text-edits/words';
 export { textReach, wordsAreShared } from './text-edits/reach';
 export { localBox, textPlace } from './text-edits/place';
 export type { TextPlace } from './text-edits/place';

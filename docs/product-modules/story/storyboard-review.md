@@ -133,9 +133,10 @@ Keys, everywhere but in a field:
 Nothing here calls a model ([ADR-024](../../technical-architecture/adr-024-text-edits-by-hand.md)).
 
 1. A double click on a text, or Enter or F2 on a selected one, opens its words on the picture. Ctrl+Enter or a click outside keeps them, *Esc* drops them. In anything but running text, Enter keeps them too. A single click still selects.
-2. Beside the selected text: size, bold, italic, left, centre, right, colour from the theme, *Reset text*. In *Enlarge* these are on top of the note. The tab *Text* has the same tools.
+2. Beside the selected text: size, bold, italic, left, centre, right, colour from the theme, *Reset text*. In *Enlarge* these are on top of the note. The tab *Text* has the same tools; while it is open nothing lies on the picture.
 3. The handles at the sides change the width, the box itself can be dragged; a body also has a handle for its height. It rests on the middle of the frame, the edges of its area and other texts (Alt: exactly where it is let go). Alt with an arrow key moves it, with Shift in small steps. A text in a card stays in the card.
 4. ⚠ *Also changes frames 1.3 and 1.4*, or *Size, style and place change all 4 copies made from this template*, shows before the first change. A press lists the frames and names the approved ones, which stay approved.
+   A text of a template's copy has a choice, *Applies to*: *All 4 copies* (the default) or *Only this one*. A copy changed alone stays a copy: it keeps what it has of its own when the others change that too, and takes over every other change. A smaller title stays smaller, and still turns bold with the others. *Same as the others* takes its own changes back. A copy that differs opens with *Only this one* chosen.
 5. ⚠ *Words are cut off* offers only what helps: *Widen box*, *Make box taller*, *Wrap to two lines*, *Shrink text*. A box that now lies on another text or leaves the frame gives a warning, no more.
 6. *Undo* and *Redo* (Ctrl+Z, Ctrl+Shift+Z) work after a reload too. The tab lists the steps; *Back to the original* takes back all of them.
 7. Title, caption, statement and body get everything; chips, lane titles, labels of shapes and numbers get other words only. Words inside a drawing the model made stay with notes, and the tab says so.
@@ -233,6 +234,7 @@ As an author I want to change the words and the look of a text on the frame myse
 | AC-TE-5 | When words are cut off I am told, and every fix offered makes them show | auto | `text-editing.test.ts` |
 | AC-TE-6 | Edits are saved by themselves; undo works step by step, also after a reload, back to the identical original | auto, browser | `use-text-steps.test.ts`, `storyboards-text-edits.test.ts` |
 | AC-TE-7 | An update starts from my words and keeps my looks; words that fail the checks do not stop it | auto, browser with a prepared answer | `storyboards-text-edits.test.ts` |
+| AC-TE-9 | A change of a copy is for all copies unless I choose *Only this one*; that copy keeps its difference when all change later | auto, browser | `review-text-edits.test.ts`, `text-edits.test.ts` |
 | AC-TE-8 | Nothing can be edited during a run, while the story plays, or by people who may only read | auto | `review-text-edits.test.ts` |
 
 ## What the code did before

@@ -5,6 +5,7 @@ import { MAX_STEP_WORDS, type FramePart, type Project, type WordField } from '@v
 import { TextControls } from './TextControls';
 import { TextHistory } from './TextHistory';
 import { FitHelp, ReachWarning, type TextNoticesProps } from './TextNotices';
+import { TextScope } from './TextScope';
 import type { SelectedText, TextEditing } from './use-text-editing';
 
 export interface TextTabProps extends Omit<TextNoticesProps, 'selected' | 'isLocked'> {
@@ -55,7 +56,8 @@ function WordsField({ field, value, isLocked, onWrite }: { field: WordField; val
 function SelectedTextPart({ project, selected, isLocked, ...notices }: TextNoticesProps & { project: Project }) {
   const { text, write } = selected;
   return (
-    <div className="space-y-2.5">
+    <div role="group" aria-label="Text tools" className="space-y-2.5">
+      <TextScope scope={selected.scope} />
       <ReachWarning selected={selected} {...notices} />
       {text.words.map(({ field, value }) => (
         <WordsField key={`${text.element.id}/${field}`} field={field} value={value} isLocked={isLocked} onWrite={write} />

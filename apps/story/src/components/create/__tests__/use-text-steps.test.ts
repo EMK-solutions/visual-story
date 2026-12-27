@@ -46,7 +46,7 @@ describe('useTextSteps', () => {
   it('keeps a step that stands apart, as a drag, for itself', () => {
     const held = show();
     act(() => void held.current.add('title', 'p1', size(40, 42)));
-    act(() => void held.current.add('title', 'p1', size(42, 44), true));
+    act(() => void held.current.add('title', 'p1', size(42, 44), { isApart: true }));
     expect(held.current.steps).toHaveLength(2);
     act(() => held.current.undo?.());
     expect(held.current.steps.map(({ change }) => change)).toEqual([size(40, 42)]);

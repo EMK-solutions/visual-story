@@ -30,4 +30,5 @@ export function changeWords(change: TextChange): string {
 }
 
 /** A step for the list; `name`: the words of its text now, null when it is gone. A step on words names them itself. */
-export const stepWords = ({ change }: Pick<TextStep, 'change'>, name: string | null): string => (change.kind === 'words' || name === null ? changeWords(change) : `${changeWords(change)}, ${quoted(name)}`);
+export const stepWords = ({ change, isOwn }: Pick<TextStep, 'change' | 'isOwn'>, name: string | null): string =>
+  `${change.kind === 'words' || name === null ? changeWords(change) : `${changeWords(change)}, ${quoted(name)}`}${isOwn ? ' · only this one' : ''}`;

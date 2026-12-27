@@ -5,6 +5,7 @@ import type { FramePart, Project } from '@visual-flow/story-core';
 import { barPlace } from './popup-place';
 import { TextControls } from './TextControls';
 import { FitHelp, ReachWarning, type TextNoticesProps } from './TextNotices';
+import { TextScope } from './TextScope';
 import { usePopupPlace } from './use-popup-place';
 
 export interface TextToolsProps extends TextNoticesProps {
@@ -23,6 +24,7 @@ export function TextTools({ project, onEditWords, ...notices }: TextToolsProps) 
         </button>
         <TextControls project={project} selected={selected} isLocked={isLocked} />
       </div>
+      <TextScope scope={selected.scope} />
       <ReachWarning {...notices} />
       <FitHelp {...notices} />
     </div>

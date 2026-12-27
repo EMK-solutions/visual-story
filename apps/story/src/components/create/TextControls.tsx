@@ -89,7 +89,7 @@ function ToneButtons({ project, tone, isLocked, change }: { project: Project; to
 
 /** Size, bold, italic, alignment and colour of the selected text, on the bar beside it and in the *Text* tab. Nothing for a text of which only the words can be changed. */
 export function TextControls({ project, selected, isLocked }: TextControlsProps) {
-  const { text, change, reset } = selected;
+  const { text, scope, change, reset } = selected;
   const { style } = text;
   const onSize = (from: number, to: number) => from !== to && change({ kind: 'size', from, to });
   return (
@@ -119,7 +119,7 @@ export function TextControls({ project, selected, isLocked }: TextControlsProps)
       )}
       {reset && (
         <button type="button" disabled={isLocked} onClick={reset} className={`${BUTTON} ${OFF} text-xs`}>
-          Reset text
+          {scope?.isOwn ? 'Same as the others' : 'Reset text'}
         </button>
       )}
     </div>

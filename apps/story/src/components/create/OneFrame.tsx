@@ -110,7 +110,9 @@ function frameExtras(props: OneFrameProps, onLeave: () => void): Pick<ReviewFram
   const box = props.selection.path.at(-1)?.box;
   const enlarged = enlargedNote(props, tools, onLeave);
   // Enlarged, the tools are in the pop-up of the note.
-  const note = enlarged.popup || !tools || !box ? enlarged : { ...enlarged, popup: <TextToolbar key={tools.selected.text.element.id} box={box} {...tools} /> };
+  // With the *Text* tab open they are there, and the picture stays free.
+  const isInPanel = props.tab === 'text' && !props.isEnlarged;
+  const note = enlarged.popup || !tools || !box || isInPanel ? enlarged : { ...enlarged, popup: <TextToolbar key={tools.selected.text.element.id} box={box} {...tools} /> };
   if (!base) return note;
   const button = <HoldBeforeButton base={base} isStill={playback.status === 'still'} hold={hold} />;
   return {

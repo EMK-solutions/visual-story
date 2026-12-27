@@ -18,6 +18,7 @@ A version is made of files that are never changed: the answer of the model, the 
 5. The words of a step are also written into the **answer**, so that a run starts from the author's words. Words that would be a fault there stay a step only (`withAuthorWords`): words that fit only with the author's smaller letters would else be a fault in every answer made from that version, also in frames the model may not change.
 6. A version made from an edited one (update, scenes, new look, copy) gets the steps that still fit it (`carriedTextSteps`). Words that its answer has already stay behind.
 7. A step changes the text in every frame that shows it. Size, style, colour and place also change every copy made from the same template; words do so only when the template itself holds them. The page says so before the first change.
+   A step can be for **one copy alone** (`isOwn`). The copy keeps its template link. A later change of all copies leaves out those that have a step of their own for the same property (size, weight, slant, alignment, colour, lines, place), as an override of an instance does in design tools. The answer of the model does not know of it: a template there allows a copy other words, slot values, and a look and a tone of the whole copy, but no size or place of one text inside it.
 8. The look is written to a field of its own, `ElementLook.text`, that a model may not write. The fields `look.weight` and `align` have no effect on some text kinds today, and giving them one would change stored stories.
 9. A frame the author approved can be edited by hand and stays approved. An approval holds back the model, not the author.
 
@@ -34,6 +35,6 @@ A version is made of files that are never changed: the answer of the model, the 
 - Whoever reads a version on the server chooses: `readStoredVersion` gives the original and the steps, `readVersion` gives what a run works with.
 - *Update* checks fixed frames on the version with the author's words, so an edit is not taken for a change of the model.
 - A version has at most 500 steps. Older steps on the same text are joined when the limit is reached.
-- Stories stored before elements named their template (December 2026) treat each copy as a text of its own.
+- Stories stored before elements named their template (December 2026) get the names from their answer when they are read (`withTemplateLinks`).
 
 The plan: [text-edits](../product-modules/story/plans/text-edits/master-plan.md).

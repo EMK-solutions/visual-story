@@ -51,7 +51,7 @@ const changeSchema = z.discriminatedUnion('kind', [
 ]);
 
 const id = z.string().min(1).max(ID_LIMIT);
-export const textStepSchema: z.ZodType<TextStep> = z.strictObject({ id, at: z.iso.datetime(), elementId: id, frameId: id, change: changeSchema });
+export const textStepSchema: z.ZodType<TextStep> = z.strictObject({ id, at: z.iso.datetime(), elementId: id, frameId: id, change: changeSchema, isOwn: z.literal(true).optional() });
 
 /** `versionId`: the rule for the ids of versions, which stands with the document. */
 export const versionTextEditsSchema = (versionId: z.ZodType<string>): z.ZodType<VersionTextEdits[]> =>

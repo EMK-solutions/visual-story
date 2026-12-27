@@ -121,6 +121,15 @@ describe('the tools beside the text', () => {
     expect(tools().getByRole('button', { name: 'Italic' }).getAttribute('aria-pressed')).toBe('false');
   });
 
+  it('stand beside the text, or in the open tab, never twice', () => {
+    selectBrief();
+    expect(screen.getAllByRole('group', { name: 'Text tools' })).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'Edit words' })).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'Notes' }));
+    expect(screen.getAllByRole('group', { name: 'Text tools' })).toHaveLength(1);
+    expect(tools().getByRole('button', { name: 'Edit words' })).toBeTruthy();
+  });
+
   it('take a typed size', () => {
     selectBrief();
     const input = tools().getByRole('textbox', { name: 'Text size' });
@@ -146,6 +155,41 @@ describe('the tools beside the text', () => {
     const fixes = tools().queryAllByRole('button', { name: /^(Widen box|Wrap to two lines|Shrink text)/ });
     fixes[0]?.click();
     if (fixes.length === 0) expect(tools().getByText(/Use fewer words/)).toBeTruthy();
+  });
+});
+
+describe('a copy of a template', () => {
+  const scope = () => within(tools().getByRole('group', { name: 'Applies to' }));
+  const isItalic = (id: string) => editedVersion(STEPS_PROJECT, STEPS_ANSWER, saved.mock.lastCall?.[1] ?? []).project?.story.elements.find((one) => one.id === id)?.look?.text?.italic === true;
+
+  it('changes all copies unless I choose only this one', () => {
+    selectBrief();
+    expect(scope().getByRole('button', { name: 'All 3 copies' }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(tools().getByRole('button', { name: 'Italic' }));
+    expect([isItalic('brief--label'), isItalic('call--label')]).toEqual([true, true]);
+  });
+
+  it('changes one alone, says so, and makes it as the others again', () => {
+    selectBrief();
+    fireEvent.click(scope().getByRole('button', { name: 'Only this one' }));
+    expect(tools().queryByText(/copies made from this template/)).toBeNull();
+    fireEvent.click(tools().getByRole('button', { name: 'Italic' }));
+    expect([isItalic('brief--label'), isItalic('call--label')]).toEqual([true, false]);
+    expect(listed()).toEqual(['Italic, "Brief" · only this one']);
+    fireEvent.click(tools().getByRole('button', { name: 'Same as the others' }));
+    expect(listed()).toEqual([]);
+  });
+
+  it('goes on alone when I come back to one that differs, and tells the others so', () => {
+    selectBrief();
+    fireEvent.click(scope().getByRole('button', { name: 'Only this one' }));
+    fireEvent.click(tools().getByRole('button', { name: 'Italic' }));
+    fireEvent.keyDown(document.activeElement?.closest('[data-part]') ?? part('Brief'), { key: 'ArrowUp' });
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'ArrowDown' });
+    part('Brief').focus();
+    expect(scope().getByRole('button', { name: 'Only this one' }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(scope().getByRole('button', { name: /^All/ }));
+    expect(tools().getByRole('button', { name: 'Reset text' })).toBeTruthy();
   });
 });
 

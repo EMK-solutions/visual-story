@@ -7,14 +7,26 @@ import type { BoardReview } from './board-review';
 import type { LoadedBoard } from './loaded-board';
 import type { ReviewActions } from './review-actions';
 import { flatParts } from './selection';
-import { cutElsewhere, editableText, editReach, placeWarnings, textFit, withoutTextSteps, type EditableText, type EditReach, type TextFit } from './text-editing';
+import { cutElsewhere, differingCopies, editableText, editReach, ownReach, placeWarnings, textFit, withoutOwnSteps, withoutTextSteps, type EditableText, type EditReach, type TextFit } from './text-editing';
 import type { SelectionState } from './use-selection';
 import { useTextSteps, useUndoKeys, type TextSteps } from './use-text-steps';
+
+/** Whether a change of a template's copy is for all copies. */
+export interface CopyScope {
+  copies: number;
+  /** For this copy alone. */
+  isOwn: boolean;
+  /** The other copies with a change of their own, which they keep. */
+  differing: number;
+  setOwn(isOwn: boolean): void;
+}
 
 /** The text that is selected on the frame shown, and what can be done with it. */
 export interface SelectedText {
   text: EditableText;
   reach: EditReach;
+  /** Null: it is no copy, or only its words can be changed, which are its own. */
+  scope: CopyScope | null;
   fit: TextFit;
   /** Other key frames where it or a copy is cut off since the edits. */
   cutElsewhere: readonly string[];
@@ -23,7 +35,7 @@ export interface SelectedText {
   change(change: TextChange, isApart?: boolean): void;
   /** Writes new words; blank or the same ones change nothing. */
   write(field: WordField, words: string): void;
-  /** Null: nothing of it was changed. */
+  /** Takes back what was changed of it; for this copy alone: what it has of its own. Null: nothing. */
   reset: (() => void) | null;
 }
 
@@ -85,17 +97,24 @@ function useSelectedText(board: LoadedBoard, frameId: string, elementId: string 
   const { project, answer, hand } = board;
   const measuring = useMeasuring(project);
   const text = useMemo(() => (elementId === null ? null : editableText(project, frameId, elementId)), [project, frameId, elementId]);
-  const reach = useMemo(() => text && editReach(project, answer, text), [project, answer, text]);
+  const shared = useMemo(() => text && editReach(project, answer, text), [project, answer, text]);
   const { add, replace, steps } = history;
+  // Chosen for the text selected now. Unless chosen, a copy that differs already goes on by itself.
+  const [chosen, setChosen] = useState<{ elementId: string; isOwn: boolean } | null>(null);
+  if (chosen !== null && chosen.elementId !== elementId) setChosen(null);
+  const hasScope = text !== null && shared !== null && shared.copies > 1 && (text.style !== null || !shared.hasOwnWords);
+  const isOwn = hasScope && (chosen?.elementId === elementId ? chosen.isOwn : steps.some((step) => step.isOwn && step.elementId === elementId));
   return useMemo(() => {
-    if (!text || !reach || !hand) return null;
+    if (!text || !shared || !hand) return null;
     const { id } = text.element;
     const { original } = hand;
-    const change = (one: TextChange, isApart = false) => onFull(!add(id, frameId, one, isApart));
-    const rest = steps.length === 0 ? steps : withoutTextSteps(original, steps, id);
+    // Words that are its own already need no mark.
+    const change = (one: TextChange, isApart = false) => onFull(!add(id, frameId, one, { isApart, isOwn: isOwn && !(one.kind === 'words' && shared.hasOwnWords) }));
+    const rest = steps.length === 0 ? steps : isOwn ? withoutOwnSteps(steps, id) : withoutTextSteps(original, steps, id);
     return {
       text,
-      reach,
+      reach: isOwn ? ownReach(project, text) : shared,
+      scope: hasScope ? { copies: shared.copies, isOwn, differing: differingCopies(project, steps, text), setOwn: (next) => setChosen({ elementId: id, isOwn: next }) } : null,
       fit: textFit(measuring, project, text),
       cutElsewhere: cutElsewhere(measuring, original.project, project, text),
       warnings: placeWarnings(original.project, project, text),
@@ -107,7 +126,7 @@ function useSelectedText(board: LoadedBoard, frameId: string, elementId: string 
       },
       reset: rest.length === steps.length ? null : () => replace(rest),
     };
-  }, [text, reach, hand, project, measuring, frameId, add, replace, steps, onFull]);
+  }, [text, shared, hasScope, isOwn, hand, project, measuring, frameId, add, replace, steps, onFull]);
 }
 
 const NO_STEPS: TextSteps['steps'] = [];

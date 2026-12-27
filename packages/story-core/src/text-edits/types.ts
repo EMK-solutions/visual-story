@@ -43,6 +43,11 @@ export interface TextStep {
   /** The key frame it was made on. */
   frameId: string;
   change: TextChange;
+  /**
+   * On a copy of a template: this copy alone changes, and stays a copy. From then on it keeps what it has of its own when
+   * the others change that too. Omitted: every copy changes.
+   */
+  isOwn?: true;
 }
 
 /** Letters are never made smaller or larger than this, as seen. */

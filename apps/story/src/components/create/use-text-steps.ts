@@ -7,13 +7,20 @@ import { shortcutKey } from './shortcut-key';
 
 type Steps = readonly TextStep[];
 
+export interface StepOptions {
+  /** A step of its own, however soon it follows the one before. */
+  isApart?: boolean;
+  /** For this copy of a template alone. */
+  isOwn?: boolean;
+}
+
 /** The author's text edits of the version shown, with undo and redo (TE). */
 export interface TextSteps {
   steps: Steps;
   /** The ids of steps that no longer fit. */
   stale: readonly string[];
   /** False when there is no room for another step. Quick presses on one control are one step, unless it stands apart. */
-  add(elementId: string, frameId: string, change: TextChange, isApart?: boolean): boolean;
+  add(elementId: string, frameId: string, change: TextChange, options?: StepOptions): boolean;
   /** Another list as one step back: *Reset text*, *Back to the original*. */
   replace(steps: Steps): void;
   /** Null: nothing to undo or redo. */
@@ -43,9 +50,9 @@ export function useTextSteps(stored: Steps, stale: readonly string[], write: ((s
     setPast(next);
   }, []);
   const add = useCallback(
-    (elementId: string, frameId: string, change: TextChange, isApart = false): boolean => {
+    (elementId: string, frameId: string, change: TextChange, { isApart = false, isOwn = false }: StepOptions = {}): boolean => {
       const { stored: steps, past: { before } } = now.current;
-      const next = withTextStep(steps, { id: crypto.randomUUID(), at: new Date().toISOString(), elementId, frameId, change }, isApart);
+      const next = withTextStep(steps, { id: crypto.randomUUID(), at: new Date().toISOString(), elementId, frameId, change, ...(isOwn ? { isOwn } : {}) }, isApart);
       if (next === null) return false;
       put(next, { before: isMerged(steps, next) ? before : [...before, steps].slice(-MAX_PAST), after: [] });
       return true;

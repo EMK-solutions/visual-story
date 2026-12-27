@@ -1,4 +1,4 @@
-import { parseAnswer, withTextSteps, type Project, type TextStep } from '@visual-flow/story-core';
+import { parseAnswer, withTemplateLinks, withTextSteps, type Project, type TextStep } from '@visual-flow/story-core';
 
 /** A version with the author's text edits laid over it (TE), as the page shows it. Pure. */
 
@@ -17,12 +17,12 @@ export interface EditedVersion {
   hand: HandEdits | null;
 }
 
-/** Without steps the project and the answer are the same objects. */
+/** Without steps the project and the answer are the same objects, but for a story stored before elements named their template. */
 export function editedVersion(project: Project | null, answer: string | null, steps: readonly TextStep[]): EditedVersion {
   if (project === null) return { project, answer, hand: null };
-  const original = { project, answer };
-  if (steps.length === 0) return { ...original, hand: { original, steps, stale: [] } };
   const parsed = answer === null ? null : parseAnswer(answer);
-  const edited = withTextSteps(project, parsed, steps);
+  const original = { project: withTemplateLinks(project, parsed), answer };
+  if (steps.length === 0) return { ...original, hand: { original, steps, stale: [] } };
+  const edited = withTextSteps(original.project, parsed, steps);
   return { project: edited.project, answer: edited.answer === parsed ? answer : JSON.stringify(edited.answer), hand: { original, steps, stale: edited.stale } };
 }

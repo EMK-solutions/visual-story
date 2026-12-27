@@ -245,3 +245,61 @@ describe('a new version', () => {
     expect(carriedTextSteps({ project: moved, answer: PARCEL.answer }, [placed])).toEqual([]);
   });
 });
+
+describe('a change of one copy alone', () => {
+  const own = (elementId: string, change: TextChange): TextStep => ({ ...step(elementId, change, 'k2'), isOwn: true });
+  const heightOf = (project: Project, id: string) => stateOf(project, 'k2', id).height / stateOf(BLOCKS.project, 'k2', id).height;
+
+  it('leaves the others alone and keeps the copy a copy', () => {
+    const { project } = lay(BLOCKS, own('call--label', { kind: 'size', from: 40, to: 20 }), own('call--label', { kind: 'italic', to: true }));
+    expect(heightOf(project, 'call--label')).toBeCloseTo(0.5);
+    expect(heightOf(project, 'brief--label')).toBe(1);
+    expect(elementOf(project, 'brief--label').look?.text).toBeUndefined();
+    expect(elementOf(project, 'call--label').template).toEqual(elementOf(BLOCKS.project, 'call--label').template);
+  });
+
+  it('is kept when all copies change the same thing, and takes over any other change', () => {
+    const { project } = lay(BLOCKS, own('call--label', { kind: 'size', from: 40, to: 20 }), step('brief--label', { kind: 'size', from: 40, to: 60 }, 'k2'), step('brief--label', { kind: 'weight', to: 'bold' }, 'k2'));
+    expect(heightOf(project, 'brief--label')).toBeCloseTo(1.5);
+    expect(heightOf(project, 'call--label')).toBeCloseTo(0.5);
+    expect(elementOf(project, 'call--label').look?.text?.weight).toBe('bold');
+  });
+
+  it('moves with the others though its letters have a size of their own', () => {
+    const from = box(stateOf(BLOCKS.project, 'k2', 'brief--label'));
+    const to = { ...from, y: from.y + 0.1 };
+    const { project } = lay(BLOCKS, own('call--label', { kind: 'size', from: 40, to: 20 }), step('brief--label', { kind: 'box', from, to }, 'k2'));
+    expect(middle(stateOf(project, 'k2', 'call--label')) - middle(stateOf(BLOCKS.project, 'k2', 'call--label'))).toBeCloseTo(0.1);
+    expect(heightOf(project, 'call--label')).toBeCloseTo(0.5);
+  });
+
+  it('keeps words that a template holds out of the answer when one copy changes them', () => {
+    const answer = JSON.parse(JSON.stringify(KEY_FRAMES_BLOCKS_FIXTURE.answer)) as { templates: { step: { content: { children: { content: { text: string } }[] } } } };
+    const [number] = answer.templates.step.content.children;
+    if (number === undefined) throw new Error('no child');
+    number.content.text = 'Step';
+    const story = storyOf({ ...KEY_FRAMES_BLOCKS_FIXTURE, answer: answer as unknown as KeyFramesFixture['answer'] });
+    const copies = story.project.story.elements.filter(({ content }) => (content as { text?: string }).text === 'Step').map(({ id }) => id);
+    const [first = '', ...others] = copies;
+    const edited = lay(story, own(first, { kind: 'words', field: 'text', from: 'Step', to: 'Start' }));
+    expect(wordsIn(edited.project, first)).toBe('Start');
+    expect(others.map((id) => wordsIn(edited.project, id))).toEqual(others.map(() => 'Step'));
+    expect(edited.inAnswer).toEqual([]);
+    expect(edited.answer).toBe(story.answer);
+  });
+
+  it('is never one step with a change of all', () => {
+    const all = step('call--label', { kind: 'size', from: 40, to: 42 }, 'k2');
+    expect(withTextStep([all], own('call--label', { kind: 'size', from: 42, to: 44 }))).toHaveLength(2);
+  });
+});
+
+describe('a story stored before its elements named their template', () => {
+  it('gets the names from its answer, and changes all copies', () => {
+    const { story } = BLOCKS.project;
+    const old = { project: { ...BLOCKS.project, story: { ...story, elements: story.elements.map(({ template: _template, ...element }) => element) } }, answer: BLOCKS.answer };
+    const { project } = lay(old, step('brief--label', { kind: 'italic', to: true }, 'k2'));
+    expect(['brief--label', 'call--label'].map((id) => elementOf(project, id).look?.text?.italic)).toEqual([true, true]);
+    expect(project.story.elements.map(({ template }) => template)).toEqual(story.elements.map(({ template }) => template));
+  });
+});

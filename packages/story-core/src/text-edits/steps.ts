@@ -11,8 +11,8 @@ type Mergeable = Extract<TextStep['change'], { from: unknown }>;
 const hasFrom = (change: TextStep['change']): change is Mergeable => 'from' in change;
 
 /** Whether the later step only goes on with the earlier one. */
-function isSameControl({ elementId, change: a }: TextStep, { elementId: other, change: b }: TextStep): boolean {
-  return elementId === other && a.kind === b.kind && (a.kind !== 'words' || b.kind !== 'words' || a.field === b.field);
+function isSameControl({ elementId, isOwn, change: a }: TextStep, { elementId: other, isOwn: isOtherOwn, change: b }: TextStep): boolean {
+  return elementId === other && isOwn === isOtherOwn && a.kind === b.kind && (a.kind !== 'words' || b.kind !== 'words' || a.field === b.field);
 }
 
 /** Both as one step: it starts where the earlier one did. */
@@ -22,7 +22,7 @@ function merged(earlier: TextStep, later: TextStep): TextStep {
 }
 
 /** Kinds whose steps do not depend on the steps between them. */
-const isFree = ({ change: { kind } }: TextStep): boolean => kind !== 'box' && kind !== 'lines' && kind !== 'size';
+const isFree = ({ isOwn, change: { kind } }: TextStep): boolean => !(isOwn && kind === 'words') && kind !== 'box' && kind !== 'lines' && kind !== 'size';
 
 /** The list with the oldest step that a later one replaces taken into that one; the same list when there is none. */
 function compacted(steps: readonly TextStep[]): readonly TextStep[] {

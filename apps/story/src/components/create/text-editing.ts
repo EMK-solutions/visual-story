@@ -115,6 +115,22 @@ export interface EditReach {
   hasOwnWords: boolean;
 }
 
+/** What a change of this copy alone reaches: the other key frames that show it. */
+export const ownReach = (project: Project, { element, frameId }: EditableText): EditReach => ({
+  otherFrames: textReach(project, element.id, true).frameIds.filter((id) => id !== frameId),
+  copies: 1,
+  hasOwnWords: true,
+});
+
+/** The copies of the same template part, this one left out, that have a change of their own. */
+export function differingCopies(project: Project, steps: readonly TextStep[], { element }: EditableText): number {
+  const own = new Set(steps.filter(({ isOwn }) => isOwn).map(({ elementId }) => elementId));
+  return textFamily(project.story.elements, element).filter(({ id }) => id !== element.id && own.has(id)).length;
+}
+
+/** The steps without the changes made on this copy alone, so that it is as the others are. */
+export const withoutOwnSteps = (steps: readonly TextStep[], elementId: string): TextStep[] => steps.filter((step) => !(step.isOwn && step.elementId === elementId));
+
 export function editReach(project: Project, answer: string | null, text: EditableText): EditReach {
   const { element, frameId, words, style } = text;
   const copies = textFamily(project.story.elements, element).length;
@@ -258,12 +274,12 @@ const QUOTE_LIMIT = 28;
 /** Words in quotation marks, cut to a few. */
 export const quoted = (words: string): string => `"${words.length > QUOTE_LIMIT ? `${words.slice(0, QUOTE_LIMIT - 1).trimEnd()}…` : words}"`;
 
-/** The steps without those that changed this text, its copies' shared words included. */
+/** The steps without those that changed this text, its copies' shared words included. What another copy has of its own stays. */
 export function withoutTextSteps(original: { project: Project; answer: string | null }, steps: readonly TextStep[], elementId: string): TextStep[] {
   const element = elementOf(original.project, elementId);
   if (!element) return [...steps];
   const family = new Set(textFamily(original.project.story.elements, element).map(({ id }) => id));
-  const rest = steps.filter((step) => step.elementId !== elementId && !(family.has(step.elementId) && step.change.kind !== 'words'));
+  const rest = steps.filter((step) => step.elementId !== elementId && !(family.has(step.elementId) && step.change.kind !== 'words' && !step.isOwn));
   const answer = original.answer === null ? null : parseAnswer(original.answer);
   const wordsNow = (list: readonly TextStep[]): string => JSON.stringify(elementOf(withTextSteps(original.project, answer, list).project, elementId)?.content);
   const words = JSON.stringify(element.content);
