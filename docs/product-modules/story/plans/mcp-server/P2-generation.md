@@ -90,6 +90,7 @@ export function outcomeOfLine(line: Extract<RunLine, { type: 'result' | 'error' 
 | `Tick it too.` / `Tick them too.` | `Add it to sceneIds.` / `Add them to sceneIds.` |
 | `cannot be ticked without words` | `cannot be made without words` |
 | `untick the scene before it` / `untick the scenes before them` | `leave the scene before it out` / `leave the scenes before them out` |
+| `or tick one that has pictures.` | `or choose one that has pictures.` |
 
 A sentence that starts with `The storyboard is too long for one run` gets ` Choose scenes with sceneIds.` at its end.
 
@@ -268,7 +269,7 @@ lib/server/mcp/own-model-tools.ts     get_own_model_request, submit_own_model_an
 
 ## Steps
 
-### [ ] P2.1 Calling the route, and the base answer
+### [x] P2.1 Calling the route, and the base answer
 - Files:
   - `app/api/storyboard-agent/route.ts` (change): the field `messages` in the three `prompt` responses and `createMessages`, as in *Design 1*. One line in the comment of the route says it.
   - `components/create/read-run.ts` (change): export `runLines`; `readRun` uses it.

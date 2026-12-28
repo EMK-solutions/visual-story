@@ -40,19 +40,23 @@ function errorText({ error, costUsd }: Extract<RunLine, { type: 'error' }>): str
   return failedRunWords(error, costUsd);
 }
 
-/** The result of a run's lines, unchecked. Throws the text of an `error` line (`errorText`), RUN_LOST when the lines stop before the result. */
-export async function readRun(body: ReadableStream<Uint8Array>, onAnswer: (answer: RunAnswer) => void): Promise<unknown> {
+/** Every line of a run in order, an `error` line too. Throws RUN_LOST when reading fails, RUN_NOT_READ at a line that is none; stops reading when the caller does. */
+export async function* runLines(body: ReadableStream<Uint8Array>): AsyncGenerator<RunLine, void, undefined> {
   const reader = body.getReader();
   try {
-    for await (const text of textLines(reader)) {
-      const line = lineOf(text);
-      if (line.type === 'result') return line.result;
-      if (line.type === 'error') throw new Error(errorText(line));
-      if (line.type === 'answer') onAnswer({ number: line.number, most: line.most, faults: line.faults });
-    }
-    throw new Error(RUN_LOST);
+    for await (const text of textLines(reader)) yield lineOf(text);
   } finally {
     // Nothing more is read; a failing cancel changes nothing.
     void reader.cancel().catch(() => undefined);
   }
+}
+
+/** The result of a run's lines, unchecked. Throws the text of an `error` line (`errorText`), RUN_LOST when the lines stop before the result. */
+export async function readRun(body: ReadableStream<Uint8Array>, onAnswer: (answer: RunAnswer) => void): Promise<unknown> {
+  for await (const line of runLines(body)) {
+    if (line.type === 'result') return line.result;
+    if (line.type === 'error') throw new Error(errorText(line));
+    if (line.type === 'answer') onAnswer({ number: line.number, most: line.most, faults: line.faults });
+  }
+  throw new Error(RUN_LOST);
 }

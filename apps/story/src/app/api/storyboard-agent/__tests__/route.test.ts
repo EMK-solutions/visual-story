@@ -113,7 +113,18 @@ describe('POST /api/storyboard-agent, inline', () => {
     expect(data.mode).toBe(mode);
     expect(String(data.system).startsWith(system)).toBe(true);
     expect(String(data.user).startsWith(user)).toBe(true);
+    expect(data.messages).toEqual([
+      { role: 'system', content: data.system },
+      { role: 'user', content: data.user },
+    ]);
     expect(mocks.createChat).not.toHaveBeenCalled();
+  });
+
+  it('gives the turns that the model gets', async () => {
+    mocks.chat.mockResolvedValueOnce(PARCEL);
+    const { data } = await json({ ...INLINE, run: 'prompt' });
+    await json(INLINE);
+    expect(mocks.chat.mock.calls[0]?.[0]).toEqual(data.messages);
   });
 
   it('asks again after a faulty storyboard, in the same chat, and saves nothing', async () => {
