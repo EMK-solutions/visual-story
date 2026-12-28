@@ -173,7 +173,7 @@ Tools take the time as `new Date()` where they call the store. Scene ids come fr
 
 ## Steps
 
-### [ ] P1.1 Endpoint, form of a tool, `list_options`
+### [x] P1.1 Endpoint, form of a tool, `list_options`
 - Files:
   - `apps/story/package.json`, `pnpm-lock.yaml` (change): `pnpm --filter @visual-flow/story add mcp-handler@^2.6.0 @modelcontextprotocol/server@^2.6.0`, then `pnpm --filter @visual-flow/story add -D @modelcontextprotocol/client@^2.6.0`.
   - `lib/server/mcp/request-guard.ts`, `lib/server/mcp/tool.ts` (create): as in *Design*.
