@@ -284,7 +284,7 @@ lib/server/mcp/own-model-tools.ts     get_own_model_request, submit_own_model_an
 - Acceptance: `pnpm check` passes, `paid-calls.test.ts` unchanged. `git diff` of the route shows only the field, `createMessages` and the comment.
 - Parallel: yes (with P2.3)
 
-### [ ] P2.2 Runs that go on after the answer
+### [x] P2.2 Runs that go on after the answer
 - Files: `lib/server/mcp/generation-runs.ts` (create): as in *Design 4*.
 - Tests: `lib/server/mcp/__tests__/generation-runs.test.ts`, with a made-up `begin` whose lines the test lets go, and fake timers:
   - a run from start to end: two answers, then `kept`; the state after each line; `generationRunSchema` reads each state;
