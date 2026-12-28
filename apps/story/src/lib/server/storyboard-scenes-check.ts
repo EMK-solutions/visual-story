@@ -1,8 +1,9 @@
-import { capFaults, fixedFrameFaults, mergeSceneRun, newFaults, parseAnswer, settleJoints, silenceBefore, withThemePreset, writtenAlike, writtenMoveInto, type KeyFramesSide } from '@visual-flow/story-core';
+import { capFaults, fixedFrameFaults, mergeSceneRun, newFaults, settleJoints, silenceBefore, withThemePreset, writtenAlike, writtenMoveInto, type KeyFramesSide } from '@visual-flow/story-core';
 import type { Checked } from './agent-rounds';
 import { checkDraftValue, type DraftCheck } from './draft-side';
 import { isKnownIcon } from './icons';
 import { checkKeyFramesValue } from './key-frames-story';
+import { NO_JSON, readAnswer } from './storyboard-corrections';
 import type { StoryboardResult } from './storyboard-run';
 import { withoutUnusedVisuals, type ScenesPlan } from './storyboard-scenes-run';
 import { segmentsOf, STORY_ID } from './storyboard-update';
@@ -56,15 +57,15 @@ function faultsToSend({ sceneRun, baseFaults, draft }: ScenesPlan, faults: reado
 }
 
 /**
- * `parseAnswer` → `mergeSceneRun` into the kept scenes (never into an earlier answer of the run) → `checkKeyFramesValue`
+ * `readAnswer` → `mergeSceneRun` into the kept scenes (never into an earlier answer of the run) → `checkKeyFramesValue`
  * → `settleJoints` → `fixedFrameFaults` against the base as it was (any: nothing built). Nothing is built either when
  * its scenes are not those of the run (the faults of the merge say which). The value drawn in the theme. A draft has the
  * checks of a draft (`checkDraftValue`) and its moves compared; its joints have a move from the merge.
  */
 export function checkScenesAnswer(plan: ScenesPlan, answer: string): Checked<ScenesResult> {
   const { run, sceneRun, draft } = plan;
-  const parsed = parseAnswer(answer);
-  if (parsed === null) return { value: null, faults: ['The answer is not valid JSON.'] };
+  const parsed = readAnswer(answer);
+  if (parsed === null) return { value: null, faults: [NO_JSON] };
   const merged = mergeSceneRun(sceneRun, parsed);
   if (merged.answer === null) return { value: null, faults: merged.faults };
   const { answer: whole, check } = checkWhole(plan, withKeptPalette(sceneRun, withoutUnusedVisuals(sceneRun, merged.answer)));

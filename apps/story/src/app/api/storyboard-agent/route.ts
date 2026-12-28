@@ -3,7 +3,7 @@ import { DEFAULT_FONT_ID, sceneRunRetryNote, type ChatMessage } from '@visual-fl
 import { carriedMarks, noRoomForMarks } from '@/lib/carried-marks';
 import { adaptSourceOf, madeIn, withAdaptedStory, type MadeScene } from '@/lib/server/adapted-story';
 import { chooseModel, modelErrorResponse, modelReport } from '@/lib/server/agent-model';
-import { answerRounds, chatRoundsFrom, type Built, type Checked, type OnRound, type RetryNote, type RoundReport, type Rounds } from '@/lib/server/agent-rounds';
+import { answerRounds, chatRoundsFrom, type AnswerCheck, type Built, type OnRound, type RetryNote, type RoundReport, type Rounds } from '@/lib/server/agent-rounds';
 import { refusedStudio } from '@/lib/server/story-store';
 import { DEFAULT_GUIDE_SETTINGS } from '@/lib/server/mixed-guide';
 import { ModelError, createChat, type ModelChoice, type ModelUsage } from '@/lib/server/models';
@@ -32,7 +32,8 @@ import { keptOf, madeScenesOf, newScenesVersionOf, planScenes, scenesMessages, s
 import { checkUpdateAnswer, newUpdateVersionOf, notAppliedOf, planUpdate, spokenScenes, stoppedNotApplied, updateMessages, updateRetryNote, updateText, type UpdatePlan, type UpdateResult } from '@/lib/server/storyboard-update';
 import { usageMeter } from '@/lib/server/usage/request-meter';
 import { usageFailure } from '@/lib/server/usage/usage-meter';
-import { layoutFault } from '@/lib/server/agent-fields';
+import { layoutFault, retryNote } from '@/lib/server/agent-fields';
+import { correctionNote } from '@/lib/server/storyboard-corrections';
 import { layoutOfWords } from '@/lib/story-format';
 import { AGENT_MODES, type AgentMode, type NewVersion, type StoryboardDoc } from '@/lib/storyboard-doc';
 import { UPDATE_SHAPE, body, shapeError, type Body } from './body';
@@ -82,7 +83,7 @@ interface RunSpec<T extends StoryboardResult> {
   messages: ChatMessage[];
   /** Whose answer schema the provider gets. */
   schema: AnswerSchemaId;
-  check: (answer: string) => Checked<T>;
+  check: AnswerCheck<T>;
   /** The note after a faulty answer; omitted: `retryNote`. */
   retry?: RetryNote;
   /** Null: nothing is kept (no storyboard). */
@@ -287,9 +288,11 @@ async function runCreate(data: Body, planned: StoryboardRun, open: Open | null) 
       { role: 'user', content: prompt.user },
     ],
     schema: mode,
-    check: (answer) => checkStoryboardAnswer(run, answer),
+    check: (answer, before) => checkStoryboardAnswer(run, answer, before),
+    retry: (faults, standing) => (standing === null ? retryNote(faults) : correctionNote(mode, faults)),
     keep: open === null ? null : { ...keptIn(open), version: (built, attempts, call, at) => newVersionOf({ run, prompt, built, attempts, ...call, at }) },
-    extra: () => ({}),
+    // `projectAnswer`: the whole story with the corrections in it, as it is kept; `answer` stays the model's text.
+    extra: (built) => ({ projectAnswer: built?.value.answerText ?? '' }),
   };
   return runRounds(data, spec);
 }

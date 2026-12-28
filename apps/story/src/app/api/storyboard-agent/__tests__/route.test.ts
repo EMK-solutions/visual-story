@@ -4,6 +4,7 @@ import { KEY_FRAMES_FIXTURES, VERTICAL_FRAME, stagingOf, type ChatMessage, type 
 import { ModelError } from '@/lib/server/models/types';
 import { UsageError } from '@/lib/server/usage/usage-meter';
 import { retryNote } from '@/lib/server/agent-fields';
+import { correctionNote } from '@/lib/server/storyboard-corrections';
 import { UNCHECKED_ANSWER } from '@/lib/server/agent-rounds';
 import { KEY_FRAMES_REQUEST_LEAD } from '@/lib/server/key-frames-guide';
 import { NOTHING_TO_DRAW } from '@/lib/server/storyboard-run';
@@ -123,7 +124,7 @@ describe('POST /api/storyboard-agent, inline', () => {
     expect(data.ok).toBe(true);
     expect(data.attempts).toHaveLength(2);
     const turns = mocks.chat.mock.calls[1]?.[0] as ChatMessage[];
-    expect(turns.at(-1)?.content).toBe(retryNote((data.attempts as Array<{ faults: string[] }>)[0]?.faults ?? []));
+    expect(turns.at(-1)?.content).toBe(correctionNote('key-frames', (data.attempts as Array<{ faults: string[] }>)[0]?.faults ?? []));
     expect(turns.at(-1)?.content).toContain('Key frame "p2" has no "hint"');
     expect((data.sheet as { rows: unknown[] }).rows).toHaveLength(4);
     expect(data.saved).toBeNull();
@@ -246,7 +247,7 @@ describe('POST /api/storyboard-agent, with a storyboard', () => {
     expect(nothing.data.project).toBeNull();
     const paused = await json({ mode: 'key-frames', storyboardId: ID, run: 'answers', answers: [NO_HINT], source: 'claude-opus-5-5' });
     expect(paused.data.done).toBe(false);
-    expect(paused.data.next).toBe(retryNote((paused.data.attempts as Array<{ faults: string[] }>)[0]?.faults ?? []));
+    expect(paused.data.next).toBe(correctionNote('key-frames', (paused.data.attempts as Array<{ faults: string[] }>)[0]?.faults ?? []));
     expect(paused.data.saved).toBeNull();
     expect(store.addVersion).not.toHaveBeenCalled();
   });

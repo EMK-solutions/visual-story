@@ -375,7 +375,9 @@ export { ELEMENT_FIELDS, SNAPSHOT_FIELDS, TRANSITION_FIELDS } from './free/field
 export { answerTextFields, withTextEdits } from './free/text-fields';
 export type { AnswerTextField, TextEdits, TextFieldScope } from './free/text-fields';
 export type { FaultScope, FreeSegment } from './free/faults';
-export { DESIGN_LIMITS, designFaults } from './free/design-faults';
+export { DESIGN_LIMITS, designFaults, isSpaceAdvice } from './free/design-faults';
+export { mendAnswer } from './free/mend';
+export type { MendOptions } from './free/mend';
 export { KEEP_CLEAR_LIMITS, keepClearFaults } from './free/keep-clear';
 export { PANEL_TYPES, PANEL_TYPE_NAMES, readPanelType } from './free/panel-types';
 export type { PanelType } from './free/panel-types';

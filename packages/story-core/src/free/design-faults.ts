@@ -266,6 +266,12 @@ const areaWithin = (box: Seen['box'], keepClear: readonly ViewBox[]): number =>
 /** Under this share of the picture's width beside the speaker, nothing needs to stand there: the picture ends above them. */
 const ROOM_BESIDE = 0.6;
 
+/** A fault about an empty band at the top or the bottom of a picture (`spaceFaults`). */
+const EMPTY_BAND = /^Picture ".*": the (?:top|bottom) \d+% of .* is empty|^Picture ".*": \d+% of .* above the speaker is empty/;
+
+/** Whether a fault is a matter of taste: it goes to the model along with other faults, and never costs an answer of its own (ADR-026). */
+export const isSpaceAdvice = (fault: string): boolean => EMPTY_BAND.test(fault);
+
 /** How far down a picture has to be filled: to its end, or to the top of a speaker who leaves too little room beside them. */
 const floorOf = ({ width, height }: ViewBox, keepClear: readonly ViewBox[]): number =>
   Math.min(height, ...keepClear.filter((kept) => Math.max(kept.x, width - kept.x - kept.width) < width * ROOM_BESIDE).map((kept) => kept.y));

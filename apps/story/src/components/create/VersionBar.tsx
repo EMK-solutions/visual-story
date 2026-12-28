@@ -4,9 +4,10 @@ import { useState } from 'react';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import { versionNameIn, type VersionName } from '@/lib/version-names';
 import { versionModeText } from './studio-steps';
+import { AnswerFaults } from './AnswerFaults';
 import { ContrastWarnings } from './ContrastWarnings';
 import { textEditsWords, useLiveTextSteps } from './live-text-steps';
-import { contrastWarnings, versionMeta } from './storyboard-view';
+import { answerFaults, contrastWarnings, versionMeta } from './storyboard-view';
 
 export interface VersionBarProps {
   versions: readonly StoryboardVersion[];
@@ -78,6 +79,7 @@ export function VersionBar({ versions, currentVersionId, version, onView, onRest
         </div>
         <p className="text-xs text-slate-600">{versionMeta(version)}</p>
         <ContrastWarnings warnings={contrastWarnings(version)} />
+        <AnswerFaults answers={answerFaults(version)} />
       </div>
       {message !== null && (
         <p role="alert" className="text-sm text-amber-800">

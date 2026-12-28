@@ -43,6 +43,7 @@ import { versionKind } from '@/lib/version-kind';
 import { versionNameIn } from '@/lib/version-names';
 import { matchScenes, scenesOfVersion } from '@/lib/version-scenes';
 import type { Built, Checked } from './agent-rounds';
+import { NO_JSON, readAnswer } from './storyboard-corrections';
 import { checkDraftValue, draftSide } from './draft-side';
 import { isKnownIcon } from './icons';
 import { assembleStoryboard, checkKeyFramesValue } from './key-frames-story';
@@ -294,8 +295,8 @@ function faultsToSend(plan: UpdatePlan, base: unknown, faults: readonly string[]
 
 /** The model answers with its changes: they are merged into the base (never into an earlier answer of the run), and the checks see the whole storyboard. */
 function readUpdate(plan: UpdatePlan, answer: string): Reading {
-  const parsed = parseAnswer(answer);
-  if (parsed === null) return { kind: 'unread', faults: ['The answer is not valid JSON.'] };
+  const parsed = readAnswer(answer);
+  if (parsed === null) return { kind: 'unread', faults: [NO_JSON] };
   const isDraft = isDraftPlan(plan);
   const split = splitUpdateAnswer(parsed, plan.request);
   const base = parseAnswer(plan.base.answerText);
@@ -344,7 +345,7 @@ export function stoppedNotApplied(plan: UpdatePlan, answer: string): VersionNotA
 }
 
 /**
- * One update answer checked: `parseAnswer` → `splitUpdateAnswer` → `mergeUpdateAnswer` into the base (its faults are
+ * One update answer checked: `readAnswer` → `splitUpdateAnswer` → `mergeUpdateAnswer` into the base (its faults are
  * sent back, but do not stop the build) → the author's scenes (stops) and assembly of the merged storyboard
  * (`checkKeyFramesValue`) → `fixedFrameFaults` (any: nothing built; the palette counts when the theme is the model's)
  * → `ignoredNotes`. Nothing is built either when nothing changed; when it also lists every note, there are no faults,

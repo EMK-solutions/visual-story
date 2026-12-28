@@ -9,12 +9,13 @@ import { v3Input } from './generation-input';
 import { guideVersion } from './guide';
 import { isKnownIcon } from './icons';
 import { keyFramesRequest, loadKeyFramesGuide } from './key-frames-guide';
-import { checkKeyFramesAnswer } from './key-frames-story';
+import { checkKeyFramesValue } from './key-frames-story';
 import { drawnScenes, layoutRequest } from './layout-request';
 import { DEFAULT_GUIDE_SETTINGS, type GuideSettings } from './mixed-guide';
 import { isProviderId, type ProviderId } from './models';
 import { loadV3Guide, v3ScriptRequest } from './v3-guide';
-import { checkV3Answer } from './v3-story';
+import { checkCorrected } from './storyboard-corrections';
+import { checkV3Value } from './v3-story';
 import { v3ModelName } from './v3-run';
 
 /**
@@ -63,6 +64,8 @@ export interface StoryboardPrompt {
 export interface StoryboardResult {
   project: Project;
   sheet: KeyFramesSheet | null;
+  /** The whole answer as it is kept: its forms put right, the corrections of the run merged in. */
+  answerText: string;
 }
 
 /** Story ids of the projects, per mode. */
@@ -145,15 +148,19 @@ export async function storyboardPrompt(run: StoryboardRun): Promise<StoryboardPr
 
 const segmentsOf = (run: StoryboardRun): FreeSegment[] => run.segments.map((text, index) => ({ id: `s${index + 1}`, text }));
 
-/** One answer checked; the project drawn in the theme (`withThemePreset(project, run.theme)`) and, for key-frames, its sheet. */
-export function checkStoryboardAnswer(run: StoryboardRun, answer: string): Checked<StoryboardResult> {
+/** One answer checked, or a correction of the answer so far (`before`, `checkCorrected`); the project drawn in the theme (`withThemePreset(project, run.theme)`) and, for key-frames, its sheet. */
+export function checkStoryboardAnswer(run: StoryboardRun, answer: string, before: string | null = null): Checked<StoryboardResult> {
+  return checkCorrected(run.mode, answer, before, (whole) => checkWholeAnswer(run, whole));
+}
+
+function checkWholeAnswer(run: StoryboardRun, answer: Record<string, unknown>): Checked<StoryboardResult> {
   const options = { scenes: run.scenes, isKnownIcon, font: run.font, theme: run.theme, ...(run.layout === undefined ? {} : { layout: run.layout }) };
   const id = STORY_IDS[run.mode];
   const checked =
     run.mode === 'key-frames'
-      ? checkKeyFramesAnswer(answer, segmentsOf(run), id, options)
-      : { ...checkV3Answer(answer, segmentsOf(run), id, options), sheet: null };
-  const value = checked.project === null ? null : { project: withThemePreset(checked.project, run.theme), sheet: checked.sheet };
+      ? checkKeyFramesValue(answer, segmentsOf(run), id, options)
+      : { ...checkV3Value(answer, segmentsOf(run), id, options), sheet: null };
+  const value = checked.project === null ? null : { project: withThemePreset(checked.project, run.theme), sheet: checked.sheet, answerText: JSON.stringify(answer) };
   return { value, faults: checked.faults };
 }
 
@@ -289,8 +296,9 @@ export function newVersionOf(args: NewVersionArgs): NewVersion {
     model: { id: args.model, label: v3ModelName(args.model).label },
     isAgent: args.isAgent,
     attempts: attempts.length,
+    answers: attempts.map(({ faults }) => ({ faults })),
     faults: attempts[built.round - 1]?.faults.length ?? 0,
-    warnings: drawingContrast(built.value.project).warnings.map(({ line }) => line),
+    warnings: [...(attempts[built.round - 1]?.advice ?? []), ...drawingContrast(built.value.project).warnings.map(({ line }) => line)],
     costUsd: args.costUsd,
     seconds: args.seconds,
     at: args.at,
@@ -301,7 +309,7 @@ export function newVersionOf(args: NewVersionArgs): NewVersion {
   return {
     mode: run.mode === 'key-frames' ? 'storyboard' : 'animated',
     input,
-    answer: built.answer,
+    answer: built.value.answerText,
     project: built.value.project,
     prompt: { guideVersion: prompt.version, system: prompt.system, user: prompt.user },
     costUsd: args.costUsd,

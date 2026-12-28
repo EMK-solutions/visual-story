@@ -174,7 +174,7 @@ The header is written once, in `p1`, and keeps the title after that. The parcel 
 
 {{LAYOUTS}}{{AUTHOR}}## Checks
 
-Your answer is checked; if it fails, you get the faults back and answer again with the whole corrected JSON. The checks: it is valid; every segment is used once, in order; no two seen elements overlap in a key frame; nothing seen is cut off; text, icons and figures are large enough; the frame is not mostly empty; a panel keeps its shape between neighbouring frames; not too many words at once. Drawings, shapes and backdrops may lie behind other elements. For a storyboard:
+Your answer is checked; if it fails, you get the faults back, and the note with them says how to answer again. The checks: it is valid; every segment is used once, in order; no two seen elements overlap in a key frame; nothing seen is cut off; text, icons and figures are large enough; the frame is not mostly empty; a panel keeps its shape between neighbouring frames; not too many words at once. Drawings, shapes and backdrops may lie behind other elements. For a storyboard:
 
 - every key frame after the first has a `hint` whose `moves` are 1 to 3 known words that go together, and whose `keeps` are seen in both frames;
 - every key visual is a whole element, seen in at least two key frames;

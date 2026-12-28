@@ -46,6 +46,8 @@ export interface V3InputArgs {
   model: { id: string; label: string };
   isAgent: boolean;
   attempts: number;
+  /** What the checks found in each answer; kept when there was anything. */
+  answers?: readonly { faults: readonly string[] }[];
   faults: number;
   costUsd: number | null;
   seconds: number;
@@ -80,7 +82,7 @@ export function v3Input(args: V3InputArgs): GenerationInput {
       notes: authorNotes({ author: settings.author, goal: settings.goal, style: args.style, scenes: args.scenes }),
     },
     model: { provider: args.provider, id: args.model.id, label: args.model.label },
-    run: { at: args.at, attempts: args.attempts, faults: args.faults, costUsd: args.costUsd, seconds: args.seconds, ...(args.runFile ? { file: args.runFile } : {}), ...(args.warnings?.length ? { warnings: [...args.warnings] } : {}) },
+    run: { at: args.at, attempts: args.attempts, faults: args.faults, costUsd: args.costUsd, seconds: args.seconds, ...(args.runFile ? { file: args.runFile } : {}), ...(args.answers?.some(({ faults }) => faults.length > 0) ? { answers: args.answers.map(({ faults }) => ({ faults: [...faults] })) } : {}), ...(args.warnings?.length ? { warnings: [...args.warnings] } : {}) },
   };
 }
 

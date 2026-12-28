@@ -66,6 +66,8 @@ export const generationInputSchema = z.object({
       file: z.string().optional(),
       /** What the author should look at in review: words in a theme's meaning colour that show little (never sent to the model). Omitted: none. */
       warnings: z.array(z.string()).optional(),
+      /** What the checks found in each answer, in order: a list with faults cost another answer. Omitted: nothing found, or a version made before this was kept. */
+      answers: z.array(z.object({ faults: z.array(z.string()) })).optional(),
     })
     .optional(),
   /** Anything else worth knowing, in a sentence. */

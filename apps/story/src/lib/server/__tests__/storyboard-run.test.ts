@@ -169,7 +169,7 @@ describe('newVersionOf', () => {
     const project = checked.value?.project ?? null;
     expect(project).not.toBeNull();
     if (project === null) return;
-    const built = { value: { project, sheet: null }, round: 2, answer: '{"the":"answer"}' };
+    const built = { value: { project, sheet: null, answerText: '{"the":"answer"}' }, round: 2, answer: 'the last text' };
     const version = newVersionOf({ run, prompt, built, attempts, provider: 'openai', model: 'gpt-6.2-sol', isAgent: false, costUsd: 0.2, seconds: 30, at: NOW.toISOString() });
     expect(newVersionSchema.safeParse(version).success).toBe(true);
     expect(generationInputSchema.safeParse(version.input).success).toBe(true);
@@ -178,6 +178,7 @@ describe('newVersionOf', () => {
     expect(version.input.guide?.core).toBe(core);
     expect(version.input.guide?.version).toBe('abc123');
     expect(version.input.run).toMatchObject({ attempts: 3, faults: 1, costUsd: 0.2, seconds: 30, at: NOW.toISOString() });
+    expect(version.input.run?.answers?.map(({ faults }) => faults)).toEqual(attempts.map(({ faults }) => faults));
     expect(version.input.model).toEqual({ provider: 'openai', id: 'gpt-6.2-sol', label: 'GPT-6.2 Sol' });
     expect(version.answer).toBe('{"the":"answer"}');
     expect(version.project).not.toBeNull();
@@ -315,7 +316,7 @@ describe('contrast warnings of a drawing', () => {
     const checked = checkStoryboardAnswer(run, answer);
     const project = checked.value?.project;
     if (!project) throw new Error('no project');
-    const built = { value: { project, sheet: null }, round: 1, answer };
+    const built = { value: { project, sheet: null, answerText: '{}' }, round: 1, answer };
     const version = newVersionOf({ run, prompt: { system: 'S', user: 'U', version: 'abc123' }, built, attempts: [{ seconds: 1, answerChars: 1, faults: [] }], provider: 'openai', model: 'gpt-6.2-sol', isAgent: false, costUsd: 0.1, seconds: 3, at: NOW.toISOString() });
     return { checked, version };
   };
@@ -333,7 +334,7 @@ describe('contrast warnings of a drawing', () => {
     const checked = checkStoryboardAnswer(run, withWord('tone:warning'));
     const project = checked.value?.project;
     if (!project) throw new Error('no project');
-    const built = { value: { project, sheet: null }, round: 1, answer: '{}' };
+    const built = { value: { project, sheet: null, answerText: '{}' }, round: 1, answer: '{}' };
     const version = newVersionOf({ run, prompt: { system: 'S', user: 'U', version: 'abc123' }, built, attempts: [{ seconds: 1, answerChars: 1, faults: [] }], provider: 'openai', model: 'gpt-6.2-sol', isAgent: false, costUsd: 0.1, seconds: 3, at: NOW.toISOString() });
     expect(checked.faults.filter((fault) => fault.includes('91%'))).toEqual([]);
     expect(version.input.run?.warnings).toEqual([expect.stringMatching(/in tone:warning show at contrast 2\.\d\d on the stage$/)]);

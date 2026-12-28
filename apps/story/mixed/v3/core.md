@@ -40,7 +40,7 @@ One JSON object, nothing else:
 
 - {{FRAME}}
 - {{CAMERA}}
-- A box is `{ "x", "y", "width", "height", "opacity" }` in world units, `x` and `y` its top left corner.
+- A box is `{ "x", "y", "width", "height", "opacity" }` in world units, `x` and `y` its top left corner; without `opacity` it is seen in full.
 - **Cameras with areas.** Areas are laid out in each picture's camera window, the view. {{ROOM}} To zoom into an element, give the next picture a smaller camera aimed at where the element stood. What that picture places by areas is placed again in the new view; what it leaves out slides away with the world.
 
 ## Areas
@@ -522,7 +522,7 @@ A free picture, the camera close on a drawing:
 
 {{LAYOUTS}}{{AUTHOR}}## Checks
 
-Your answer is checked; if it fails, you get the faults back and answer again with the whole corrected JSON. The checks: it is valid; every segment is used once, in order; no two seen elements overlap in a key snapshot; nothing seen is cut off (a text cut with "…", a two-line text that needs a third line, a `body` longer than its box); moves don't make things cross badly; no long silence; text, icons and figures are large enough; the frame is not mostly empty; not too many words at once. Drawings, shapes and backdrops may lie behind other elements. And for areas:
+Your answer is checked; if it fails, you get the faults back, and the note with them says how to answer again. The checks: it is valid; every segment is used once, in order; no two seen elements overlap in a key snapshot; nothing seen is cut off (a text cut with "…", a two-line text that needs a third line, a `body` longer than its box); moves don't make things cross badly; no long silence; text, icons and figures are large enough; the frame is not mostly empty; not too many words at once. Drawings, shapes and backdrops may lie behind other elements. And for areas:
 
 - a leaf of a key picture with nothing seen in it;
 - an element more than 2% outside its leaf;
