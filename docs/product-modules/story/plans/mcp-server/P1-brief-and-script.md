@@ -252,7 +252,7 @@ Tools take the time as `new Date()` where they call the store. Scene ids come fr
 - Acceptance: `pnpm check` passes with `storyboards.test.ts` and `storyboards-editions.test.ts` unchanged.
 - Parallel: yes (with P1.1)
 
-### [ ] P1.4 Scenes: `add_scenes`, `update_scene`, `delete_scenes`
+### [x] P1.4 Scenes: `add_scenes`, `update_scene`, `delete_scenes`
 - Files:
   - `lib/server/mcp/script-change.ts` (create), pure:
     - `sceneLayoutSchema`: a discriminated union over `kind` of strict objects as in the spec's table, without `share`; its output fits `Staging`.
