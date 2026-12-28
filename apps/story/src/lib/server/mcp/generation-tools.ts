@@ -1,0 +1,117 @@
+import { z } from 'zod';
+import type { ModeEstimate } from '@/lib/storyboard-estimate';
+import { estimateScenes, estimateStoryboard } from '@/lib/server/storyboard-estimate';
+import { versionsFullError } from '@/lib/server/storyboard-run';
+import { readAllVersions, readEdition, readVersion } from '@/lib/server/storyboards';
+import type { StoryboardDoc } from '@/lib/storyboard-doc';
+import { linkEdition, studioLink } from './answers';
+import { creditNote } from './credits';
+import { RUN_FIELDS, runMode, storyboardId } from './fields';
+import { estimateLine, runAnswer } from './generation-answers';
+import { RUN_ID, startRun, waitForRun } from './generation-runs';
+import { openForTool } from './open-storyboard';
+import { basedOnOf, runTarget, type RunAsk } from './run-target';
+import { harnessWords } from './run-words';
+import { studioTool, ToolError, type StudioTool } from './tool';
+
+const OWN_MODEL = 'With your own model (get_own_model_request) it costs no credits.';
+const NO_RUN = 'No such run. Only the last run of a storyboard is known, and none after the server started again. get_storyboard lists the versions.';
+
+interface Estimated {
+  problem: string | null;
+  segments: number;
+  estimates: readonly ModeEstimate[];
+}
+
+/** Words of a file that is missing stay in the log. */
+function guideFailed(error: unknown): never {
+  console.error('mcp: no estimate could be made', error);
+  throw new ToolError('The guide could not be loaded.');
+}
+
+async function wholeEstimate(doc: StoryboardDoc): Promise<Estimated> {
+  const full = versionsFullError(doc);
+  if (full !== null) return { problem: full, segments: 0, estimates: [] };
+  const history = await readAllVersions(doc.id);
+  const { problem, segments, estimates } = await estimateStoryboard(doc, process.env, history).catch(guideFailed);
+  return { problem, segments, estimates: estimates === null ? [] : Object.values(estimates) };
+}
+
+async function scenesEstimate(doc: StoryboardDoc, sceneIds: readonly string[], basedOn: string | null): Promise<Estimated> {
+  const base = basedOn === null ? null : await readVersion(doc.id, basedOn);
+  // Deleted since the storyboard was read: without this it would be estimated as a first run.
+  if (basedOn !== null && base === null) throw new ToolError('No such version.');
+  const history = await readAllVersions(doc.id);
+  const { problem, segments, estimate } = await estimateScenes(doc, sceneIds, base, process.env, history).catch(guideFailed);
+  return { problem, segments, estimates: estimate === null ? [] : [estimate] };
+}
+
+async function estimateGeneration(ask: Omit<RunAsk, 'mode'>): Promise<object> {
+  const { doc } = await openForTool(ask.storyboardId, ask.editionId, ask.baseVersionId ?? undefined);
+  const basedOn = basedOnOf(doc, ask);
+  const { problem, segments, estimates } = await (ask.sceneIds === undefined ? wholeEstimate(doc) : scenesEstimate(doc, ask.sceneIds, basedOn ?? null));
+  return {
+    storyboardId: doc.id,
+    segments,
+    ...(problem === null ? {} : { problem: harnessWords(problem) }),
+    ...(estimates.length === 0 ? {} : { estimates: Object.fromEntries(estimates.map((estimate) => [estimate.mode, estimateLine(estimate)])) }),
+    note: creditNote(),
+    ownModel: OWN_MODEL,
+  };
+}
+
+async function startGeneration(ask: RunAsk): Promise<object> {
+  const { request } = await runTarget(ask);
+  const started = await startRun(request);
+  if (started.kind === 'taken') {
+    // Null: the other one was refused in the same moment.
+    if (started.run === null) throw new ToolError('Another run was just starting on this storyboard. Call start_generation again.');
+    throw new ToolError(`A run works on this storyboard already: ${started.run.id}. Ask get_generation how far it is.`);
+  }
+  // The process of the dev server lives on. On the hosted site (P4) this goes to `after()`, or the server stops with the answer.
+  void started.ended;
+  return { storyboardId: ask.storyboardId, runId: started.run.id, state: 'working', next: 'Call get_generation with this runId. A run takes about 3 minutes.' };
+}
+
+async function getGeneration(args: { storyboardId: string; runId: string }, origin: string): Promise<object> {
+  const run = await waitForRun(args.storyboardId, args.runId);
+  if (run === null) throw new ToolError(NO_RUN);
+  const view = run.outcome?.kind === 'kept' ? await readEdition(args.storyboardId, { editionId: run.editionId }) : null;
+  return {
+    ...args,
+    ...runAnswer(run, Date.now()),
+    ...(view === null ? {} : { link: studioLink(origin, args.storyboardId, 4, linkEdition(view)) }),
+  };
+}
+
+export const GENERATION_TOOLS: readonly StudioTool[] = [
+  studioTool({
+    name: 'estimate_generation',
+    title: 'Estimate a run',
+    description: "What a run of our server's model would about cost and take, or why none can be made. It calls no model. Show it to the person before start_generation.",
+    access: 'read',
+    input: z.strictObject(RUN_FIELDS),
+    run: (args) => estimateGeneration(args),
+  }),
+  studioTool({
+    name: 'start_generation',
+    title: "Start a run of our server's model",
+    description:
+      "Asks our server's model for the pictures. It costs credits. Use it only when the person asks for our server's model; by default you write the pictures yourself, see get_own_model_request. Before you call it, show the person the numbers of estimate_generation and get a yes. mode key-frames makes a storyboard of key frames, animated a draft with all moves. sceneIds makes only these scenes and keeps the others of the base version. It answers at once with a runId.",
+    access: 'change',
+    input: z.strictObject({ ...RUN_FIELDS, mode: runMode }),
+    run: (args) => startGeneration(args),
+  }),
+  studioTool({
+    name: 'get_generation',
+    title: 'Ask how far a run is',
+    description:
+      'How far a run is. It waits up to 40 seconds for the end, so call it again while state is "working". When it is done it gives the new version and the link to Review.',
+    access: 'read',
+    input: z.strictObject({
+      storyboardId,
+      runId: z.string().regex(RUN_ID, 'Not a run id. Take it from start_generation.').describe('The run, from start_generation'),
+    }),
+    run: (args, { origin }) => getGeneration(args, origin),
+  }),
+];

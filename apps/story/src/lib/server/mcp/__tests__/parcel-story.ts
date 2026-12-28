@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
-import { KEY_FRAMES_FIXTURES } from '@visual-flow/story-core';
+import { KEY_FRAMES_FIXTURES, KEY_FRAMES_SCENES_FIXTURE } from '@visual-flow/story-core';
 import { POST } from '@/app/api/storyboard-agent/route';
-import { createStoryboard } from '@/lib/server/storyboards';
+import { createStoryboard, editStoryboard } from '@/lib/server/storyboards';
 import type { StoryboardDoc } from '@/lib/storyboard-doc';
 
 /** The parcel fixture as a stored storyboard, and answers for it. */
@@ -32,3 +32,16 @@ export async function keepParcel(id: string): Promise<void> {
   const response = await POST(new NextRequest('http://localhost/api/storyboard-agent', { method: 'POST', body }));
   if (!response.ok) throw new Error(`The parcel answer was not kept: ${await response.text()}`);
 }
+
+const { segments: hall, changes } = KEY_FRAMES_SCENES_FIXTURE;
+/** The scene that the fixture of chosen scenes adds between the two. */
+export const HALL_SCENE = 'scene-h';
+
+/** Adds the scene without key frames. */
+export async function addHallScene(id: string): Promise<void> {
+  const scene = { id: HALL_SCENE, title: 'At the sorting hall', shows: '', speech: `${hall[2]?.text} ${hall[3]?.text}` };
+  await editStoryboard(id, ({ scenes }) => ({ scenes: [...scenes.slice(0, 1), scene, ...scenes.slice(1)] }));
+}
+
+/** The answer of a run of this scene alone on `PARCEL_ANSWER`. */
+export const HALL_ANSWER = JSON.stringify(changes);

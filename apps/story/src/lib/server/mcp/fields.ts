@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { EDITION_ID } from '@/lib/story-editions';
-import { STORYBOARD_ID } from '@/lib/storyboard-doc';
-import { SCENE_ID, VERSION_ID } from '@/lib/version-record';
+import { STORYBOARD_ID, STORYBOARD_MODES } from '@/lib/storyboard-doc';
+import { SCENE_ID, SCENE_LIMITS, VERSION_ID } from '@/lib/version-record';
 
 /** The fields that many tools take. */
 export const storyboardId = z
@@ -18,3 +18,22 @@ export const editionId = z
 export const sceneId = z.string().regex(SCENE_ID, 'Not a scene id. Take it from get_storyboard.').describe('A scene of the script, from get_storyboard');
 
 export const versionId = z.string().regex(VERSION_ID, 'Not a version id, like v1.').describe('A version, from get_storyboard');
+
+export const sceneIds = z
+  .array(sceneId)
+  .min(1)
+  .max(SCENE_LIMITS.scenes)
+  .refine((ids) => new Set(ids).size === ids.length, 'Each scene id once.');
+
+export const runMode = z.enum(STORYBOARD_MODES).describe('key-frames: still pictures of each scene; animated: a draft with all moves');
+
+/** What every run and its estimate take; `RunAsk` says what they mean. */
+export const RUN_FIELDS = {
+  storyboardId,
+  editionId,
+  sceneIds: sceneIds.optional().describe('Makes only these scenes, from get_storyboard. Left out: the whole script'),
+  baseVersionId: versionId
+    .nullable()
+    .optional()
+    .describe('Only with sceneIds: the version whose other scenes are kept. Left out: the current one; null: none is kept'),
+};

@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { SCENE_LIMITS, type StoryboardScene } from '@/lib/storyboard-doc';
+import type { StoryboardScene } from '@/lib/storyboard-doc';
 import { sceneLine, studioLink, type SceneLine } from './answers';
-import { editionId, sceneId, storyboardId } from './fields';
+import { editionId, sceneId, sceneIds, storyboardId } from './fields';
 import { editForTool } from './open-storyboard';
 import { changeScene, insertScenes, newScenesSchema, removeScenes, sceneFieldsSchema, sceneLayoutSchema, scenesOf, type SceneChange, type SceneFields } from './script-change';
 import { studioTool, ToolError, type StudioTool } from './tool';
@@ -83,12 +83,7 @@ export const SCENE_TOOLS: readonly StudioTool[] = [
     input: z.strictObject({
       storyboardId,
       editionId,
-      sceneIds: z
-        .array(sceneId)
-        .min(1)
-        .max(SCENE_LIMITS.scenes)
-        .refine((ids) => new Set(ids).size === ids.length, 'Each scene id once.')
-        .describe('The scenes to delete, from get_storyboard'),
+      sceneIds: sceneIds.describe('The scenes to delete, from get_storyboard'),
     }),
     run: (args, { origin }) => remove(args, origin),
   }),

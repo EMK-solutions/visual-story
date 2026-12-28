@@ -319,7 +319,7 @@ lib/server/mcp/own-model-tools.ts     get_own_model_request, submit_own_model_an
 - Acceptance: `pnpm check` passes; `scene-page.test.ts` reads the limit from the constant. The answer for the parcel storyboard is under 6,000 characters (assert it).
 - Parallel: yes (with P2.1 and P2.2)
 
-### [ ] P2.4 `estimate_generation`, `start_generation`, `get_generation`
+### [x] P2.4 `estimate_generation`, `start_generation`, `get_generation`
 - Built already by P2.3: `credits.ts` with `creditsOf` and the export of `MICROS_PER_CREDIT` (this step only adds `creditNote()`). From here on each step that adds a tool also adds its name to `BUILT_TOOLS` in `whole-way.test.ts`.
 - Files:
   - `lib/server/usage/billing-meter.ts` (change): export `MICROS_PER_CREDIT`. `lib/server/mcp/credits.ts` (create): as in *Design 7*.

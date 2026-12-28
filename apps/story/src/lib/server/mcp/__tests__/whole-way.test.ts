@@ -6,7 +6,20 @@ import { briefAnswer, type BriefAnswer } from '../answers';
 import { connectMcp, useTempStudio, type McpTestClient } from './mcp-client';
 
 /** The tools of the spec that are built so far. */
-const BUILT_TOOLS = ['list_options', 'list_storyboards', 'get_storyboard', 'get_version', 'create_storyboard', 'set_brief', 'add_scenes', 'update_scene', 'delete_scenes'];
+const BUILT_TOOLS = [
+  'list_options',
+  'list_storyboards',
+  'get_storyboard',
+  'get_version',
+  'create_storyboard',
+  'set_brief',
+  'add_scenes',
+  'update_scene',
+  'delete_scenes',
+  'estimate_generation',
+  'start_generation',
+  'get_generation',
+];
 
 useTempStudio();
 
