@@ -1,7 +1,7 @@
 # Feature: Animastory MCP server
 
 > **Module:** Story playback
-> **Status:** `ToDo`
+> **Status:** `InProgress`
 > **Priority:** `P1-high`
 > **MVP:** No
 
@@ -11,7 +11,7 @@ A person can make a storyboard from Claude Code, Codex or another harness, witho
 
 A storyboard made through MCP is the same one the studio shows. The documents, checks, runs, credits and row rules are those of the studio.
 
-None of this is built yet. Each tool below is marked with the phase that builds it. Plan: [master plan](./plans/mcp-server/master-plan.md). Decision record: [ADR-027](../../technical-architecture/adr-027-mcp-server.md).
+Built so far (P1), on the dev server: the endpoint and the tools for the brief and the script (`list_options`, `list_storyboards`, `get_storyboard`, `create_storyboard`, `set_brief`, `add_scenes`, `update_scene`, `delete_scenes`). Not built yet: making key frames and animated drafts (P2), notes, approvals and updates (P3), the log-in on the hosted site (P4). Each tool below is marked with the phase that builds it. Plan: [master plan](./plans/mcp-server/master-plan.md). Decision record: [ADR-027](../../technical-architecture/adr-027-mcp-server.md).
 
 ## Problem statement
 
@@ -33,12 +33,24 @@ Today a storyboard can only be made on the pages. People who work in a harness h
 | Look at the result | `get_version`, the link to *Review* | P2 |
 | Review | `add_notes`, `delete_notes`, `approve_frames`, `restore_version`, then an update | P3 |
 
-The server says this order in its `instructions`. The first 512 characters are complete in themselves.
+The server says this order in its `instructions`, as far as the tools are built. The first 512 characters are complete in themselves.
 
 ### Connecting
 
 - On the dev server: `http://localhost:3001/api/mcp`, no log-in. It refuses a foreign `Origin` or `Host`, so a web page cannot reach it.
 - On the hosted site: `https://app.animastory.app/api/mcp`, with a log-in through OAuth (P4). Until P4 it answers 401.
+
+### Connect on the dev server
+
+Start the story app (`pnpm dev:story`) and add the server to Claude Code:
+
+```
+claude mcp add --transport http animastory http://localhost:3001/api/mcp
+```
+
+When the app runs on another port, use that port.
+
+An open studio page saves its own copy of the storyboard, so it can write over a change made from the harness. Reload the page after such a change, until P3 solves this.
 
 ## Common rules of the tools
 
@@ -94,15 +106,24 @@ Errors: none of its own.
 
 ### list_storyboards (P1)
 
-No fields. Answers newest change first: id, name, date of the last change, number of scenes and of versions, names of the variants that are not archived. A storyboard that cannot be read is left out.
+No fields. Answers newest change first: id, name, date of the last change, number of scenes and of versions, and the names of the variants that are not archived when there is more than one. At most 100 storyboards; `total` says how many there are. A storyboard that cannot be read is left out.
 
 ### get_storyboard (P1)
 
-Fields: `storyboardId`, `editionId`.
+| Field | Type and limit |
+|---|---|
+| `storyboardId`, `editionId` | see above |
+| `fromScene` | integer from 1, optional: the position of the first scene to answer with. Default 1 |
 
-Answers: name, brief, scenes (id, position, title, what it shows, spoken words, own layout), state per scene, versions (id, how it was made, date), the current version, the variants, and the studio link.
+Answers: name, brief, scenes (id, position, title, what it shows, spoken words, own layout, warnings), state per scene, versions (id, how it was made, date), the current version, the variants when there are several, the date of the last change and the studio link.
 
-The state of a scene is one of: no words, no key frames, script changed, needs review, approved.
+A very long script comes in parts: one answer holds the scenes whose "shows" and spoken words together stay within 40,000 characters, at least one scene. When scenes are left, `nextScene` says where to go on: call again with `fromScene` set to it.
+
+Of the versions the answer lists the 10 newest, the last one first, and `total` says how many there are.
+
+The state of a scene is one of: no words, no key frames, script changed, needs review, approved, and `unknown` when the files of the current version cannot be read. With "script changed", `changed` says what changed.
+
+Errors: a `fromScene` past the last scene ("The script has 3 scenes.").
 
 ### create_storyboard (P1)
 
@@ -135,6 +156,8 @@ Changes only the fields it is given. All are optional, and at least one is neede
 
 The goal and the name belong to the storyboard. The format belongs to the variant. Style, pace, colours and font belong to all variants that have no look of their own.
 
+Another `presetId` for style or pace drops the own instructions, because they were written for the preset before. The same `presetId` keeps them. A `text` in the same call sets new ones.
+
 Answers: the brief as it is now and the studio link.
 
 Errors: "The name must be 1 to 120 characters."; an unknown style, pace, colour or font (the answer lists the known ones); a layout of the speaker alone as the usual one.
@@ -165,7 +188,7 @@ Errors: "The name must be 1 to 120 characters."; an unknown style, pace, colour 
 
 Every field of a scene may be empty. The server gives the ids.
 
-Answers: the scenes in order with their ids, and the studio link.
+Answers: the ids of the new scenes, all scenes in order with their ids but without their texts, and the studio link.
 
 Errors: more than 40 scenes; a `position` past the end.
 
@@ -184,17 +207,17 @@ Changes only the fields it is given.
 | `layout` | a layout without `share`; `null` resets to the story's |
 | `position` | integer from 1: moves the scene |
 
-Answers: the scene as it is now and the studio link.
+Answers: the scene as it is now, without its texts (id, position, title, number of words, seconds, own layout, warnings), and the studio link.
 
 Errors: no scene with this id; a `position` past the end.
 
-Key frames made before stay as they are. The scene then shows as "script changed".
+Key frames made before stay as they are. When the words, what it shows or the layout change, the scene then shows as "script changed". A new title or place does not count.
 
 ### delete_scenes (P1)
 
 Fields: `storyboardId`, `editionId`, `sceneIds` (array of 1 to 40 different scene ids).
 
-Answers: the scenes that are left and the studio link.
+Answers: the scenes that are left, without their texts, and the studio link.
 
 Errors: a scene id that the script does not have. Then nothing is deleted.
 
@@ -393,7 +416,7 @@ The OAuth 2.1 server of Supabase Auth. The harness opens the browser, the person
 
 ## User stories
 
-### US-MCP-001: Write a storyboard from my harness — `ToDo`
+### US-MCP-001: Write a storyboard from my harness — `InProgress`
 
 As a business user, I connect my harness and ask for a storyboard with a brief and scenes (P1).
 
@@ -440,14 +463,19 @@ As a new user, I follow a guide with the set-up, an example conversation and the
 
 ## Code
 
-Code follows in P1.
+Paths are under `apps/story/src/`.
 
-| Kind | Path (planned) |
+| Kind | Path |
 |------|------|
-| Endpoint | `apps/story/src/app/api/mcp/route.ts` |
-| Server and tools | `apps/story/src/lib/server/mcp/` |
-| Behind the tools | `apps/story/src/lib/server/storyboards.ts`, `app/api/storyboard-agent/` |
-| Tests | `apps/story/src/lib/server/mcp/__tests__/` |
+| Endpoint | `app/api/mcp/route.ts` |
+| Who may ask at all (`Host`, `Origin`, 401 while a log-in is required) | `lib/server/mcp/request-guard.ts` |
+| Name, instructions, list of tools | `lib/server/mcp/server.ts` |
+| Form of a tool, errors in words | `lib/server/mcp/tool.ts`, `fields.ts` |
+| Tools | `lib/server/mcp/option-tools.ts`, `storyboard-tools.ts`, `brief-tools.ts`, `scene-tools.ts` |
+| Behind the tools | `lib/server/mcp/open-storyboard.ts`, `answers.ts`, `scene-page.ts`, `brief-change.ts`, `script-change.ts`; `lib/server/storyboards.ts` (`editStoryboard`) |
+| Tests | `lib/server/mcp/__tests__/` (`whole-way.test.ts`: from a new storyboard to what the studio loads; `mcp-client.ts`: a real MCP client on the route), `lib/server/__tests__/storyboards-edit.test.ts` |
+
+Making pictures (P2) will use `app/api/storyboard-agent/`.
 
 ## Dependencies
 

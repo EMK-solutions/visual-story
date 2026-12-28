@@ -136,7 +136,7 @@ The same steps will also be open to Claude Code, Codex and other harnesses throu
 
 | Also through | Status |
 |---|---|
-| [MCP server](./mcp-server.md) | `ToDo` |
+| [MCP server](./mcp-server.md) | `InProgress` |
 
 ## User experience
 

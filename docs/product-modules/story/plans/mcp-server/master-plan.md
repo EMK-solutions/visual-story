@@ -60,7 +60,7 @@ Every tool that changes something answers with the new state in short and the st
 
 ### P0 — Decisions and docs
 
-- Status: in review
+- Status: done
 - Phase file: `P0-decisions.md`
 - Delivery: branch `feat/mcp-server`, plan worktree, PR "docs(story): plan and decisions for the MCP server"
 - Detail: ready · Review: verify-only · Implementer: sonnet
@@ -72,18 +72,19 @@ Steps:
 
 ### P1 — Server on the dev machine: brief and script
 
-- Status: todo
+- Status: in review
 - Phase file: `P1-brief-and-script.md`
 - Delivery: branch `feat/mcp-server-p1`, plan worktree, PR "feat(story): MCP server with brief and script tools"
 - Detail: needed · Review: opus · Implementer: sonnet
 - Blocking questions: none
 
 Steps:
-- P1.1 Endpoint `app/api/mcp/route.ts` and `lib/server/mcp/server.ts` (server name, `instructions` with the order of the steps, first 512 characters complete in themselves). While a log-in is required it answers 401 until P4. On the dev server it refuses a foreign `Origin` or `Host`, so a web page cannot reach it.
-- P1.2 Read tools: `list_options` (from `STYLE_PRESETS`, `PACE_PRESETS`, `THEME_PRESETS`, `FONT_CATALOGUE`, `story-format.ts`), `list_storyboards`, `get_storyboard` (`openEdition`, `sceneStates`, `studioUrl`). With several variants a tool takes `editionId` and otherwise names them.
-- P1.3 `editStoryboard(id, change, now, editionId)` in `storyboards.ts`: reads, changes and saves inside the queue of the storyboard, so an edit of one field never writes back old values of the others.
-- P1.4 `create_storyboard`, `set_brief`, `add_scenes`, `update_scene`, `delete_scenes`; inputs checked with the schemas of `storyboard-doc.ts`; faults in words a model can act on.
-- P1.5 Tests in `lib/server/mcp/__tests__/` (each tool, partial brief, wrong ids, limits) and one through the route with an MCP client. By hand: Claude Code on `http://localhost:3001/api/mcp` makes a storyboard with three scenes, and the studio shows it.
+- P1.1 Packages, endpoint `app/api/mcp/route.ts` with the guard against foreign `Origin` and `Host` and the 401 while a log-in is required, the common form of a tool, `instructions`, `list_options`, test helper with an MCP client.
+- P1.2 `list_storyboards` and `get_storyboard`: variants, state per scene, link, long scripts in parts.
+- P1.3 `editStoryboard(id, change, now, editionId)` in `storyboards.ts`, so an edit of one field never writes back old values of the others; `createStoryboard` with content.
+- P1.4 `add_scenes`, `update_scene`, `delete_scenes`.
+- P1.5 `create_storyboard`, `set_brief`.
+- P1.6 Test of the whole way through the route, docs and status; by hand with Claude Code: a storyboard with three scenes that the studio shows.
 
 ### P2 — Generation
 
@@ -171,3 +172,4 @@ None that block the whole plan.
 
 <!-- one line per phase event: date, phase, status, commits, PR, review result -->
 - 2026-12-28: plan approved; merges automatic; the questions of P2, P4 and P5 answered. P0 in progress.
+- 2026-12-28: P0 done, #126 merged. P1 in progress; its steps were cut again with the same scope (six instead of five).
