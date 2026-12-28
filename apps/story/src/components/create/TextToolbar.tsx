@@ -1,0 +1,38 @@
+'use client';
+
+import { useRef } from 'react';
+import type { FramePart, Project } from '@visual-flow/story-core';
+import { barPlace } from './popup-place';
+import { TextControls } from './TextControls';
+import { FitHelp, ReachWarning, type TextNoticesProps } from './TextNotices';
+import { TextScope } from './TextScope';
+import { usePopupPlace } from './use-popup-place';
+
+export interface TextToolsProps extends TextNoticesProps {
+  project: Project;
+}
+
+/** The size, style and colour of the selected text, and what an edit reaches. */
+export function TextTools({ project, ...notices }: TextToolsProps) {
+  const { selected, isLocked } = notices;
+  return (
+    <div role="group" aria-label="Text tools" className="space-y-1.5">
+      <TextControls project={project} selected={selected} isLocked={isLocked} />
+      {selected.text.style === null && <p className="text-xs text-slate-600">Of this text only the words can be changed. Double-click it to type.</p>}
+      <TextScope scope={selected.scope} />
+      <ReachWarning {...notices} />
+      <FitHelp {...notices} />
+    </div>
+  );
+}
+
+/** The bar beside the selected text of the frame; `box`: the text, in shares of what the animation shows in. */
+export function TextToolbar({ box, ...tools }: TextToolsProps & { box: FramePart['box'] }) {
+  const root = useRef<HTMLDivElement>(null);
+  const placed = usePopupPlace(root, box, barPlace);
+  return (
+    <div ref={root} style={placed} className="absolute z-20 w-max max-w-[min(40rem,100%)] overflow-y-auto rounded-md border border-slate-300 bg-white p-2 shadow-lg">
+      <TextTools {...tools} />
+    </div>
+  );
+}

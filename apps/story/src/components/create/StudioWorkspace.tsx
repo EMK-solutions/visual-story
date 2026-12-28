@@ -6,6 +6,7 @@ import { versionNameIn } from '@/lib/version-names';
 import type { ScriptNow } from '@/lib/version-scenes';
 import { EditionMenu } from './EditionMenu';
 import { hasSeveral } from './edition-words';
+import { LiveTextStepsContext, useDocTextSteps } from './live-text-steps';
 import { ReviewStep } from './ReviewStep';
 import type { ReviewScript } from './review-scenes';
 import { openIndex } from './scene-list';
@@ -151,6 +152,7 @@ export function StudioWorkspace(props: StudioWorkspaceProps) {
   const { updateTabs, place, places, ways, versions, sounds, mayLeave, variants, estimates, script } = useWorkspace(props);
   const { shownVersionId, run, newLook } = versions;
   const nameOf = useMemo(() => versionNameIn(doc.versions), [doc.versions]);
+  const liveTextSteps = useDocTextSteps(doc);
 
   const menu = <EditionMenu {...variants} editionId={editionId} takesFocus={isSwitched} />;
   const close = () => {
@@ -161,31 +163,33 @@ export function StudioWorkspace(props: StudioWorkspaceProps) {
   return (
     <VersionNameContext value={nameOf}>
       <SeveralVariants value={hasSeveral(variants.editions)}>
-        <div className="review-page mx-auto flex w-full max-w-[120rem] flex-col gap-3 px-4 py-3 review-wide:min-h-0 review-wide:flex-1">
-          {step === 4 && shownVersionId !== null ? (
-            <ReviewStep
-              storyboardId={doc.id}
-              versions={doc.versions}
-              currentVersionId={doc.currentVersionId}
-              variants={{ editionId, editions: variants.editions }}
-              versionId={shownVersionId}
-              onView={versions.view}
-              outcome={run.state.kind === 'done' ? run.state.outcome : null}
-              onHideOutcome={run.clear}
-              actions={reviewActions(doc, change, run, versions)}
-              updateTabs={updateTabs}
-              script={script}
-              places={places}
-              voice={sounds.voice}
-              look={{ settings: doc.settings, newLook }}
-              head={head}
-            />
-          ) : (
-            <StudioStepPage step={step} head={head} onStep={ways.go} takesFocus={ways.takesFocus}>
-              {(goTo) => <StudioStepBody step={step} doc={doc} editionId={editionId} change={change} flush={flush} variants={variants} place={place} versions={versions} estimates={estimates} {...sounds} onStep={goTo} />}
-            </StudioStepPage>
-          )}
-        </div>
+        <LiveTextStepsContext value={liveTextSteps}>
+          <div className="review-page mx-auto flex w-full max-w-[120rem] flex-col gap-3 px-4 py-3 review-wide:min-h-0 review-wide:flex-1">
+            {step === 4 && shownVersionId !== null ? (
+              <ReviewStep
+                storyboardId={doc.id}
+                versions={doc.versions}
+                currentVersionId={doc.currentVersionId}
+                variants={{ editionId, editions: variants.editions }}
+                versionId={shownVersionId}
+                onView={versions.view}
+                outcome={run.state.kind === 'done' ? run.state.outcome : null}
+                onHideOutcome={run.clear}
+                actions={reviewActions(doc, change, run, versions)}
+                updateTabs={updateTabs}
+                script={script}
+                places={places}
+                voice={sounds.voice}
+                look={{ settings: doc.settings, newLook }}
+                head={head}
+              />
+            ) : (
+              <StudioStepPage step={step} head={head} onStep={ways.go} takesFocus={ways.takesFocus}>
+                {(goTo) => <StudioStepBody step={step} doc={doc} editionId={editionId} change={change} flush={flush} variants={variants} place={place} versions={versions} estimates={estimates} {...sounds} onStep={goTo} />}
+              </StudioStepPage>
+            )}
+          </div>
+        </LiveTextStepsContext>
       </SeveralVariants>
     </VersionNameContext>
   );

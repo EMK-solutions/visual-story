@@ -14,6 +14,7 @@ import {
   storyboardDocSchema,
   storyboardNoteSchema,
   storyboardVersionSchema,
+  textEditsSchema,
   uniqueIds,
   type StoryboardApproval,
   type StoryboardDoc,
@@ -25,6 +26,7 @@ import {
 } from '@/lib/storyboard-doc';
 import { withLaterMarks } from '@/lib/storyboard-notes';
 import { MAX_VERSION_NUMBER, SCENE_ID } from '@/lib/version-record';
+import type { VersionTextEdits } from '@/lib/version-text-edits';
 import { isSameLook, lookOf, type StoryLook } from '@/lib/story-look';
 import { versionNameIn } from '@/lib/version-names';
 
@@ -86,6 +88,8 @@ export interface StoredStoryboard {
   /** Of all versions; one that names no version of the storyboard belongs to the first variant. */
   notes: StoryboardNote[];
   approvals: StoryboardApproval[];
+  /** Of all versions; omitted: none. */
+  textEdits?: VersionTextEdits[];
 }
 
 /** What the studio lists of a variant. */
@@ -151,6 +155,9 @@ function belongsTo({ editions, versions }: Pick<StoredStoryboard, 'editions' | '
   return ({ versionId = '' }) => (editionOf.get(versionId) ?? first) === editionId;
 }
 
+/** The field with these text edits; none for an empty list, so a storyboard without edits is stored as before there were any. */
+const someTextEdits = (textEdits: VersionTextEdits[]): Pick<StoryboardDoc, 'textEdits'> => (textEdits.length === 0 ? {} : { textEdits });
+
 export const plainVersion = ({ editionId: _editionId, ...version }: StoredVersion): StoryboardVersion => version;
 
 /** One variant as the document the studio and the runs work with: the shared script and goal, the shared look or its own, its own settings, layouts, versions and marks. Throws for an unknown variant. */
@@ -173,6 +180,7 @@ export function editionDoc(stored: StoredStoryboard, editionId: string): Storybo
     currentVersionId: edition.currentVersionId,
     notes: stored.notes.filter(isOwn),
     approvals: stored.approvals.filter(isOwn),
+    ...someTextEdits((stored.textEdits ?? []).filter(isOwn)),
   };
 }
 
@@ -180,10 +188,16 @@ const ownSettings = ({ format, model }: StoryboardSettings): EditionSettings => 
 const withoutStaging = ({ staging: _staging, ...scene }: StoryboardScene): ScriptScene => scene;
 const stagingsOf = (scenes: readonly StoryboardScene[]): Record<string, Staging> => Object.fromEntries(scenes.flatMap(({ id, staging }) => (staging === undefined ? [] : [[id, staging]])));
 
-/** The storyboard with the marks of one variant replaced; those of the others stay as they are. */
-export function withEditionMarks(stored: StoredStoryboard, editionId: string, { notes, approvals }: Pick<StoryboardDoc, 'notes' | 'approvals'>): StoredStoryboard {
+/** The storyboard with the marks of one variant replaced; those of the others stay as they are, and so do its text edits when none are given. */
+export function withEditionMarks(stored: StoredStoryboard, editionId: string, { notes, approvals, textEdits }: Pick<StoryboardDoc, 'notes' | 'approvals' | 'textEdits'>): StoredStoryboard {
   const isOwn = belongsTo(stored, editionId);
-  return { ...stored, notes: [...stored.notes.filter((note) => !isOwn(note)), ...notes], approvals: [...stored.approvals.filter((approval) => !isOwn(approval)), ...approvals] };
+  const { textEdits: kept = [], ...rest } = stored;
+  return {
+    ...rest,
+    notes: [...stored.notes.filter((note) => !isOwn(note)), ...notes],
+    approvals: [...stored.approvals.filter((approval) => !isOwn(approval)), ...approvals],
+    ...someTextEdits(textEdits === undefined ? kept : [...kept.filter((edits) => !isOwn(edits)), ...textEdits]),
+  };
 }
 
 /** The storyboard with one variant changed. */
@@ -196,12 +210,14 @@ export const withEdition = (stored: StoredStoryboard, editionId: string, change:
 export function withoutVersions(stored: StoredStoryboard, editionId: string): StoredStoryboard {
   const isOwn = belongsTo(stored, editionId);
   const stays = (mark: { versionId?: string }): boolean => mark.versionId === undefined || !isOwn(mark);
+  const { textEdits = [], ...rest } = stored;
   return {
-    ...withEdition(stored, editionId, { currentVersionId: null }),
+    ...withEdition(rest, editionId, { currentVersionId: null }),
     versions: stored.versions.filter((version) => version.editionId !== editionId),
     lastVersion: lastVersionOf(stored),
     notes: stored.notes.filter(stays),
     approvals: stored.approvals.filter(stays),
+    ...someTextEdits(textEdits.filter(stays)),
   };
 }
 
@@ -216,7 +232,7 @@ export function withEditionEdit(stored: StoredStoryboard, editionId: string, edi
   const doc = editionDoc(stored, editionId);
   const belongs = belongsTo(stored, editionId);
   const isOwn = (mark: { versionId?: string }): boolean => belongs(mark) && (mark.versionId === undefined || !isDeleted(stored, mark.versionId));
-  const sent = { notes: edit.notes.filter(isOwn), approvals: edit.approvals.filter(isOwn) };
+  const sent = { notes: edit.notes.filter(isOwn), approvals: edit.approvals.filter(isOwn), ...(edit.textEdits === undefined ? {} : { textEdits: edit.textEdits.filter(isOwn) }) };
   const marks = knownVersionId === undefined ? sent : withLaterMarks(sent, doc, knownVersionId);
   const own = stored.editions.find(({ id }) => id === editionId)?.look !== undefined;
   const look = edit.hasOwnLook === undefined || edit.hasOwnLook === own ? lookOf(settings) : null;
@@ -241,7 +257,7 @@ export function storedFromDoc(doc: StoryboardDoc): StoredStoryboard {
     stagings: stagingsOf(doc.scenes),
     currentVersionId: doc.currentVersionId,
   };
-  const { id, name, createdAt, updatedAt, notes, approvals } = doc;
+  const { id, name, createdAt, updatedAt, notes, approvals, textEdits = [] } = doc;
   return {
     schema: STORED_SCHEMA,
     id,
@@ -255,6 +271,7 @@ export function storedFromDoc(doc: StoryboardDoc): StoredStoryboard {
     versions: doc.versions.map((version) => ({ ...version, editionId: FIRST_EDITION })),
     notes,
     approvals,
+    ...someTextEdits(textEdits),
   };
 }
 
@@ -325,6 +342,7 @@ export const storedStoryboardSchema: z.ZodType<StoredStoryboard> = z
     lastVersion: z.number().int().min(1).max(MAX_VERSION_NUMBER).optional(),
     notes: z.array(storyboardNoteSchema),
     approvals: z.array(storyboardApprovalSchema),
+    textEdits: textEditsSchema.optional(),
   })
   .superRefine(checkEditions);
 

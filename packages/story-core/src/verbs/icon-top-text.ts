@@ -34,7 +34,7 @@ const linesIn = (element: Element | undefined): 1 | 2 => (element?.content.kind 
 
 /** How far the label or caption of a card stands under its icon: 1 under it, 0 beside it, between the two while the card changes. Undefined for every other text, and where the card says how its words line up. */
 export function shareUnderIcon(elements: readonly Element[], text: Element, boxes: Boxes): number | undefined {
-  if (text.content.kind !== 'text' || text.content.align || !text.parentId) return undefined;
+  if (text.content.kind !== 'text' || text.content.align || text.look?.text?.align || !text.parentId) return undefined;
   const card = elements.find(({ id }) => id === text.parentId)?.content;
   if (card?.kind !== 'card' || card.align || card.bodyId || !card.iconId || !card.titleId || (text.id !== card.titleId && text.id !== card.captionId)) return undefined;
   const [icon, label] = [boxes[card.iconId], boxes[card.titleId]];

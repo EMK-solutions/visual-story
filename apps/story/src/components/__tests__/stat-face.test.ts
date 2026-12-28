@@ -1,4 +1,4 @@
-import { createElement } from 'react';
+import { createElement, type ComponentProps } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { wrapText } from '@visual-flow/story-core';
@@ -57,5 +57,32 @@ describe('StatFace', () => {
     const measured = renderToStaticMarkup(createElement(StageMeasuringProvider, { measuring, children: face }));
     expect(styleOf(measured, 'stat-number')).toContain('font-size:75px');
     expect(styleOf(draw(s1, { width: 281, height: 350 }), 'stat-number')).toContain(`font-size:${150 * (281 / 708)}px`);
+  });
+});
+
+describe('letters the author changed on a stat', () => {
+  const drawn = (byHand?: ComponentProps<typeof StatFace>['byHand']) => renderToStaticMarkup(createElement(StatFace, { content: s1, accent: '#2563eb', muted: '#475569', width: 708, height: 350, byHand }));
+
+  it('are the ones of the number or of the label alone', () => {
+    const html = drawn({ number: { weight: 'regular', color: '#d97706' }, label: { italic: true, color: '#059669' } });
+    expect(styleOf(html, 'stat-number')).toContain('font-weight:450');
+    expect(html).toContain('color:#d97706');
+    expect(html).not.toContain('#2563eb');
+    const label = styleOf(html, 'stat-label');
+    expect(label).toContain('font-style:italic');
+    expect(label).toContain('color:#059669');
+    expect(label).toContain('font-weight:600');
+  });
+
+  it('have a size of their own, and a label too wide for the box breaks', () => {
+    const fontOf = (html: string, kind: string) => Number(/font-size:([\d.]+)px/.exec(styleOf(html, kind))?.[1]);
+    const html = drawn({ number: { scale: 1.5 }, label: { scale: 0.5 } });
+    expect(fontOf(html, 'stat-number')).toBeCloseTo(fontOf(drawn(), 'stat-number') * 1.5);
+    expect(fontOf(html, 'stat-label')).toBeCloseTo(fontOf(drawn(), 'stat-label') * 0.5);
+    expect(drawn({ label: { scale: 6 } })).toContain('white-space:pre');
+  });
+
+  it('without a change are drawn as before', () => {
+    expect(drawn({ number: {}, label: {} })).toBe(drawn());
   });
 });

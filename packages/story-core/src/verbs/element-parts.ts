@@ -52,6 +52,7 @@ function cardOf(elements: readonly Element[], element: Element): Element | undef
  * `center` under an `icon-top` card's icon and `left` everywhere else.
  */
 export function textAlignOf(elements: readonly Element[], element: Element): TextAlign {
+  if (element.look?.text?.align) return element.look.text.align;
   if (element.content.kind === 'text' && element.content.align) return element.content.align;
   const card = cardOf(elements, element);
   if (card?.content.kind !== 'card') return 'left';

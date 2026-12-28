@@ -10,12 +10,14 @@ import { NotesTab } from './NotesTab';
 import { REVIEW_TABS, type ReviewTab } from './review-view';
 import { ScriptTab } from './ScriptTab';
 import type { SceneChange } from './scene-change';
+import { TextTab } from './TextTab';
 import type { UpdateTabInfo } from './update-report';
 import { UpdateTab } from './UpdateTab';
 import type { FrameView, SceneView, StoryboardView } from './storyboard-view';
 import type { OpenNote } from './use-open-note';
 import type { ReviewPlayStatus } from './use-review-playback';
 import type { SelectionState } from './use-selection';
+import type { TextEditing } from './use-text-editing';
 
 export interface ReviewPanelProps {
   project: Project;
@@ -27,6 +29,8 @@ export interface ReviewPanelProps {
   selection: SelectionState;
   /** The note in the field; null without a review. */
   note: OpenNote | null;
+  /** Absent or null: texts cannot be changed here, and there is no *Text* tab. */
+  texts?: TextEditing | null;
   /** The notes that reach the frame shown. */
   groups: readonly NoteGroup[];
   /** *Esc* in the note field. */
@@ -86,11 +90,13 @@ function TabList({ tabs, tab, onTab, idOf, panelId }: { tabs: readonly (typeof R
   );
 }
 
-function TabBody({ project, view, scene, frame, review, selection, note, groups, onLeave, hasEditor, change, status, tab, onOpen, onPlayMove, isAnimated, update, onGotIt }: Omit<ReviewPanelProps, 'onTab'> & { onGotIt: () => void }) {
+function TabBody({ project, view, scene, frame, review, selection, note, groups, onLeave, hasEditor, change, status, tab, onOpen, onPlayMove, isAnimated, update, texts, onGotIt }: Omit<ReviewPanelProps, 'onTab'> & { onGotIt: () => void }) {
   const isStill = status === 'still';
   switch (tab) {
     case 'notes':
       return <NotesTab view={view} scene={scene} frame={frame} review={review} selection={selection} note={note} groups={groups} onLeave={onLeave} hasEditor={hasEditor} isStill={isStill} />;
+    case 'text':
+      return texts ? <TextTab project={project} editing={texts} part={selection.path.at(-1)} view={view} isApproved={(frameId) => review?.isApproved(frameId) === true} onOpen={onOpen} /> : null;
     case 'script':
       return <ScriptTab frames={view.scenes.flatMap((one) => one.frames)} frame={frame} change={change} />;
     case 'motion':
@@ -108,7 +114,9 @@ export const ReviewPanel = memo(function ReviewPanel({ onTab, ...props }: Review
   const id = useId();
   const idOf = (tab: ReviewTab) => `${id}-tab-${tab}`;
   const panelId = `${id}-panel`;
-  const tabs = props.update ? REVIEW_TABS : REVIEW_TABS.filter((one) => one.id !== 'update');
+  const tabs = REVIEW_TABS.filter(({ id: one }) => (one !== 'update' || props.update !== null) && (one !== 'text' || props.texts != null));
+  // A version can be left on a tab that it no longer has.
+  const tab = tabs.some((one) => one.id === props.tab) ? props.tab : 'notes';
   const onGotIt = () => {
     // Its button goes with the tab.
     document.getElementById(idOf('notes'))?.focus();
@@ -116,9 +124,9 @@ export const ReviewPanel = memo(function ReviewPanel({ onTab, ...props }: Review
   };
   return (
     <section aria-label="Details" className="flex min-h-0 flex-col rounded-md border border-slate-200 bg-white">
-      <TabList tabs={tabs} tab={props.tab} onTab={onTab} idOf={idOf} panelId={panelId} />
-      <div role="tabpanel" id={panelId} aria-labelledby={idOf(props.tab)} tabIndex={0} className="min-h-0 flex-1 overflow-y-auto p-3">
-        <TabBody {...props} onGotIt={onGotIt} />
+      <TabList tabs={tabs} tab={tab} onTab={onTab} idOf={idOf} panelId={panelId} />
+      <div role="tabpanel" id={panelId} aria-labelledby={idOf(tab)} tabIndex={0} className="min-h-0 flex-1 overflow-y-auto p-3">
+        <TabBody {...props} tab={tab} onGotIt={onGotIt} />
       </div>
     </section>
   );

@@ -31,6 +31,7 @@ import { useScenePlace, type ScenePlaceState } from './use-scene-place';
 import { useScriptChange } from './use-script-change';
 import { useSelection, type SelectionState } from './use-selection';
 import { useSoundFaults } from './use-sound-faults';
+import { useTextEditing } from './use-text-editing';
 import type { UpdateTabs } from './use-update-tabs';
 import { VoiceNotice } from './VoiceNotice';
 import { useVersionName } from './version-name-context';
@@ -231,9 +232,11 @@ function useBoard(props: ReviewBoardProps, voice: PlaybackVoice | null) {
   const frames = useMemo(() => view.scenes.flatMap((scene) => scene.frames), [view]);
   const shown = shownFrame(view, playback.frameId);
   const showNotes = useCallback(() => setTab('notes'), [setTab]);
-  const { partsOf, parts, selection } = useBoardSelection(board, shown, playback, layout, showNotes);
+  // Whoever works on texts goes on with the next one.
+  const { partsOf, parts, selection } = useBoardSelection(board, shown, playback, layout, () => tab !== 'text' && showNotes());
   const note = useOpenNote(selection, review, view, partsOf);
   const update = useUpdateInfo(board, asks > 0, props, partsOf);
+  const texts = useTextEditing({ board, actions, review, selection, parts, frameId: shown?.frame.snapshotId ?? '', isStill: playback.status === 'still' && layout.layout === 'one' && place.place === null });
   const groups = useNoteGroups(review, view, shown, partsOf);
   const picks = useBandPicks(view, shown, layout.openFrame, selection);
   const scriptChange = useScriptChange(board, entries, script, shown?.scene.sceneId);
@@ -244,7 +247,7 @@ function useBoard(props: ReviewBoardProps, voice: PlaybackVoice | null) {
   useEffect(() => {
     if (shownId !== null) onPlace?.(version.id, { frameId: shownId, tab, asks });
   }, [onPlace, version.id, shownId, tab, asks]);
-  return { playback, layout, entries, place, review, states, frames, shown, parts, selection, note, groups, picks, approveScene, update, hold, scriptChange };
+  return { playback, layout, entries, place, review, states, frames, shown, parts, selection, note, texts, groups, picks, approveScene, update, hold, scriptChange };
 }
 
 /**

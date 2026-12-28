@@ -1,4 +1,4 @@
-import { validateProject, type Project } from '@visual-flow/story-core';
+import { validateProject, type Project, type TextStep } from '@visual-flow/story-core';
 import { z } from 'zod';
 import { json } from '@/components/lab/lab-api';
 import { STORY_SHAPES } from '@/lib/story-format';
@@ -19,6 +19,7 @@ import {
   type VersionNotApplied,
 } from '@/lib/storyboard-doc';
 import { lookSchema, type EditionChange, type EditionState, type EditionSummary, type NewEdition } from '@/lib/story-editions';
+import { textStepSchema } from '@/lib/version-text-edits';
 import { RUN_LOST, RUN_NOT_READ, readRun } from './read-run';
 
 /** Browser calls of the Storyboard studio to `/api/storyboards`. */
@@ -250,10 +251,12 @@ export interface CreateResponse {
   saved: { doc: StoryboardDoc; version: StoryboardVersion } | null;
 }
 
+/** A version as a run made it, and the author's text edits, which are not laid over it here. */
 export interface VersionAnswer {
   version: StoryboardVersion;
   answer: string | null;
   project: Project | null;
+  textSteps: readonly TextStep[];
 }
 
 const attemptSchema = z.object({ seconds: z.number(), answerChars: z.number(), faults: z.array(z.string()) });
@@ -274,7 +277,7 @@ export const createResponseSchema: z.ZodType<CreateResponse> = z.object({
   saved: z.object({ doc: storyboardDocSchema, version: storyboardVersionSchema }).nullable(),
 });
 
-const versionAnswerSchema = z.object({ version: storyboardVersionSchema, answer: z.string().nullable(), project: z.unknown() });
+const versionAnswerSchema = z.object({ version: storyboardVersionSchema, answer: z.string().nullable(), project: z.unknown(), textSteps: z.array(textStepSchema).default([]) });
 
 export async function getOrThrow(url: string): Promise<Response> {
   try {
@@ -354,9 +357,9 @@ export async function readVersion(id: string, versionId: string): Promise<Versio
   const url = `/api/storyboards/${encodeURIComponent(id)}/versions/${encodeURIComponent(versionId)}`;
   const parsed = versionAnswerSchema.safeParse(await json<unknown>(await getOrThrow(url)));
   if (!parsed.success) throw new Error('The version could not be read.');
-  const { version, answer, project } = parsed.data;
-  if (project === null || project === undefined) return { version, answer, project: null };
+  const { version, answer, project, textSteps } = parsed.data;
+  if (project === null || project === undefined) return { version, answer, project: null, textSteps };
   const checked = validateProject(project);
   if (!checked.ok) throw new Error('The version could not be read.');
-  return { version, answer, project: checked.project };
+  return { version, answer, project: checked.project, textSteps };
 }

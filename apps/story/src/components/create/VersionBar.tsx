@@ -5,6 +5,7 @@ import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import { versionNameIn, type VersionName } from '@/lib/version-names';
 import { versionModeText } from './studio-steps';
 import { ContrastWarnings } from './ContrastWarnings';
+import { textEditsWords, useLiveTextSteps } from './live-text-steps';
 import { contrastWarnings, versionMeta } from './storyboard-view';
 
 export interface VersionBarProps {
@@ -22,8 +23,9 @@ const DATE = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 
 const NOT_RESTORED = 'The version could not be restored.';
 
 /** `v2 · Update of v1 · 2 Dec 2026, 11:00 (current)`; the other modes by their label. */
-export function versionOptionText(version: StoryboardVersion, currentVersionId: string | null, nameOf: VersionName): string {
-  return `${nameOf(version.id)} · ${versionModeText(version, nameOf)} · ${DATE.format(new Date(version.createdAt))}${version.id === currentVersionId ? ' (current)' : ''}`;
+/** `textEdits`: how many text edits the author made on it. */
+export function versionOptionText(version: StoryboardVersion, currentVersionId: string | null, nameOf: VersionName, textEdits = 0): string {
+  return `${nameOf(version.id)} · ${versionModeText(version, nameOf)} · ${DATE.format(new Date(version.createdAt))}${textEditsWords(textEdits)}${version.id === currentVersionId ? ' (current)' : ''}`;
 }
 
 /** *Restore* as it goes: under way, and why it failed (for the version it was pressed on). */
@@ -51,6 +53,7 @@ function useRestore(versionId: string) {
 export function VersionBar({ versions, currentVersionId, version, onView, onRestore }: VersionBarProps) {
   const nameOf = versionNameIn(versions);
   const { isRestoring, message, restore } = useRestore(version.id);
+  const stepsOf = useLiveTextSteps();
   return (
     <div className="space-y-2">
       <div className="space-y-1">
@@ -58,7 +61,7 @@ export function VersionBar({ versions, currentVersionId, version, onView, onRest
           <select aria-label="Version" value={version.id} onChange={(event) => onView(event.target.value)} className="max-w-full rounded-md border border-slate-300 px-2 py-1 text-sm">
             {[...versions].reverse().map((one) => (
               <option key={one.id} value={one.id}>
-                {versionOptionText(one, currentVersionId, nameOf)}
+                {versionOptionText(one, currentVersionId, nameOf, stepsOf(one.id)?.length)}
               </option>
             ))}
           </select>

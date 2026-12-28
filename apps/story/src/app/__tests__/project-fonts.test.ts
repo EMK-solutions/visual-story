@@ -27,3 +27,14 @@ describe('the project fonts of the player', () => {
     for (const script of scripts) expect([script, css.includes(`/* ${id}-${script}-wght-normal */`)]).toEqual([script, true]);
   });
 });
+
+describe('slanted letters', () => {
+  const source = read(new URL('../project-fonts.ts', import.meta.url));
+
+  it.each(fonts.filter(({ id }) => id !== 'manrope'))('$id brings its own', ({ family, package: name }) => {
+    expect(source).toContain(`import '${name}/wght-italic.css';`);
+    const css = read(require.resolve(`${name}/wght-italic.css`));
+    expect(css).toContain(`font-family: '${family}'`);
+    expect(css).toContain('font-style: italic');
+  });
+});
