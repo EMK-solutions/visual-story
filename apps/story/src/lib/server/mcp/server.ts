@@ -1,8 +1,9 @@
 import { createMcpHandler } from 'mcp-handler';
 import { OPTION_TOOLS } from './option-tools';
+import { STORYBOARD_TOOLS } from './storyboard-tools';
 import { registerStudioTool, type StudioTool } from './tool';
 
-export const STUDIO_TOOLS: readonly StudioTool[] = [...OPTION_TOOLS];
+export const STUDIO_TOOLS: readonly StudioTool[] = [...OPTION_TOOLS, ...STORYBOARD_TOOLS];
 
 /** What a client gives its model. The first paragraph is complete in itself: some clients cut the rest. */
 export const INSTRUCTIONS = [

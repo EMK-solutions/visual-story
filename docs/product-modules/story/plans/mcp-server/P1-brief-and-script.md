@@ -210,7 +210,7 @@ Tools take the time as `new Date()` where they call the store. Scene ids come fr
 - Acceptance: `pnpm check` passes; `pnpm --filter @visual-flow/story build` passes, because the new packages go through the bundler for the first time; `paid-calls.test.ts` and `lib/auth/__tests__/access.test.ts` pass unchanged. By hand, with the dev server: `curl -i -X POST http://localhost:3001/api/mcp -H "Origin: https://evil.example"` answers 403.
 - Parallel: yes (with P1.3)
 
-### [ ] P1.2 `list_storyboards` and `get_storyboard`
+### [x] P1.2 `list_storyboards` and `get_storyboard`
 - Files:
   - `lib/server/mcp/fields.ts` (create): as in *Design*.
   - `lib/server/mcp/open-storyboard.ts` (create): `openForTool` only.
