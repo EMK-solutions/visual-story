@@ -151,11 +151,13 @@ export interface TextLook {
   align?: TextAlign;
   /** Of a `body` only: the size of its letters in design pixels. The letters of other texts follow their box. */
   size?: number;
+  /** Of a number with a label only: the size of its letters as a share of what its box gives. Omitted: 1. */
+  scale?: number;
   tone?: ToneRole;
 }
 
-/** What the author changes on letters whose size and side their element gives: those of a stat's number and of its label. */
-export type LetterLook = Pick<TextLook, 'weight' | 'italic' | 'tone'>;
+/** What the author changes on the letters of a stat's number or of its label, which both stand in the middle of one box. */
+export type LetterLook = Pick<TextLook, 'weight' | 'italic' | 'tone' | 'scale'>;
 
 /** What a variant may change of an element's look (TT P5, ADR-011 decision 4): the edge, fill, corners and shadow of its paper. */
 export type VariantLook = Pick<ElementLook, 'border' | 'fill' | 'corners' | 'shadow'>;

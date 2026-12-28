@@ -18,11 +18,14 @@ export function putBox({ text, change }: SelectedText, to: TextBox, isApart = fa
 }
 
 /** `isFirst`: whoever clicks is there for the texts. */
-export function layerTexts({ selected, lock, startTyping, textAt }: TextEditing, project: Project, isFirst: boolean): LayerTexts {
+export function layerTexts({ selected, lock, startTyping, textAt, rowsOf, row, pickRow }: TextEditing, project: Project, isFirst: boolean): LayerTexts {
   return {
     edit: startTyping,
     at: textAt,
     isFirst,
+    rowsOf,
+    row,
+    pickRow,
     nudge: (part: FramePart, by) => {
       if (lock !== null || !selected?.text.style || part.kind !== 'element' || part.id !== selected.text.element.id) return false;
       const kind: DragKind = 'move';

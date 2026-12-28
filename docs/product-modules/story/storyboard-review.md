@@ -139,7 +139,7 @@ Nothing here calls a model ([ADR-024](../../technical-architecture/adr-024-text-
    A text of a template's copy has a choice, *Applies to*: *All 4 copies* (the default) or *Only this one*. A copy changed alone stays a copy: it keeps what it has of its own when the others change that too, and takes over every other change. A smaller title stays smaller, and still turns bold with the others. *Same as the others* takes its own changes back. A copy that differs opens with *Only this one* chosen.
 5. ⚠ *Words are cut off* offers only what helps: *Widen box*, *Make box taller*, *Wrap to two lines*, *Shrink text*. A box that now lies on another text or leaves the frame gives a warning, no more.
 6. *Undo* and *Redo* (Ctrl+Z, Ctrl+Shift+Z) work after a reload too. The tab lists the steps; *Back to the original* takes back all of them.
-7. Title, caption, statement and body get everything. A number and its label have one size together, since both follow one box, and bold, italic and colour each; they always stand in the middle of their box, which can be moved and made wider. Chips, lane titles, labels of shapes and numbers of a fixed size get other words only. Words inside a drawing the model made stay with notes, and the tab says so.
+7. Title, caption, statement and body get everything. A number and its label are two texts: each is selected, typed, sized and styled alone, and the other one keeps its size and makes room. They share their place: they always stand in the middle of one box, which is moved and made wider for both. Where the width of that box limited the letters, a wider one makes them larger. Chips, lane titles, labels of shapes and numbers of a fixed size get other words only. Words inside a drawing the model made stay with notes, and the tab says so.
 8. Edits belong to the version. The version menu counts them, *Compare* shows them, and a version made from an edited one takes them along. The script does not change: these are the words on the picture.
 9. Nothing can be changed during a run, while the story plays, or by people who may only read.
 
@@ -236,7 +236,7 @@ As an author I want to change the words and the look of a text on the frame myse
 | AC-TE-7 | An update starts from my words and keeps my looks; words that fail the checks do not stop it | auto, browser with a prepared answer | `storyboards-text-edits.test.ts` |
 | AC-TE-9 | A change of a copy is for all copies unless I choose *Only this one*; that copy keeps its difference when all change later | auto, browser | `review-text-edits.test.ts`, `text-edits.test.ts` |
 | AC-TE-10 | A double click on the label of a number opens the label, on the number the number; with the tab *Text* open one click selects a text in a card | auto, browser | `review-text-stat.test.ts` |
-| AC-TE-11 | A number and its label change size together, and bold, italic and colour apart | auto, browser | `review-text-stat.test.ts`, `text-edits.test.ts`, `stat-face.test.ts` |
+| AC-TE-11 | A number and its label are selected and changed apart: words, size, bold, italic and colour; the arrow keys go from one to the other | auto, browser | `review-text-stat.test.ts`, `text-edits.test.ts`, `stat-face.test.ts` |
 | AC-TE-8 | Nothing can be edited during a run, while the story plays, or by people who may only read | auto | `review-text-edits.test.ts` |
 
 ## What the code did before

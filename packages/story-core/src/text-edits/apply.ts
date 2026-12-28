@@ -87,7 +87,7 @@ function resizedAlike(state: ElementState, from: TextBox, to: TextBox): ElementS
 function movedAlong(state: ElementState, from: TextBox, to: TextBox): ElementState | null {
   const middle = (box: TextBox): number => box.y + box.height / 2;
   const share = state.width / from.width;
-  // A stat of its own size has another width too.
+  // A stat whose box was made larger for this copy has another width too.
   if (!near(share, 1, 1) && isSameBox(state, scaledBox(from, share))) return { ...state, ...scaledBox(to, share) };
   const isTop = near(state.y, from.y, from.height);
   if (!near(state.x, from.x, from.width) || !near(state.width, from.width, from.width) || !(isTop || near(middle(state), middle(from), from.height))) return null;
@@ -125,11 +125,15 @@ const withLook = (element: Element, text: TextLook, part?: LetterPart): Element 
 
 function layLook(project: Project, ids: ReadonlySet<string>, change: Extract<TextChange, { kind: 'weight' | 'italic' | 'align' | 'tone' }>): Project {
   if (change.kind === 'tone') return withElements(project, ids, (one) => withLook(one, { tone: change.to ?? undefined }, change.part));
-  return withElements(project, ids, (one) => withLook(one, { [change.kind]: change.to }, partOf(change)));
+  return withElements(project, ids, (one) => withLook(one, { [change.kind]: change.to }, change.kind === 'align' ? undefined : change.part));
 }
 
-function laySize(project: Project, element: Element, ids: ReadonlySet<string>, { from, to }: Extract<TextChange, { kind: 'size' }>): Project {
+function laySize(project: Project, element: Element, ids: ReadonlySet<string>, { from, to, part }: Extract<TextChange, { kind: 'size' }>): Project {
   const share = to / from;
+  if (part !== undefined) {
+    const look = part === 'label' ? part : undefined;
+    return withElements(project, ids, (one) => withLook(one, { scale: (one.look?.[look ?? 'text']?.scale ?? 1) * share }, look));
+  }
   const isFixed = isBody(element);
   if (isSizedStat(element)) return withStates(project, ids, (state) => scaledBox(state, share));
   // The letters of every other text follow the height of its box.

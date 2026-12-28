@@ -1,4 +1,4 @@
-import type { LetterPart, TextStep } from './types';
+import type { StatPart, TextStep } from './types';
 
 /** The list of an author's steps: a new one put in, and the list kept short. Pure. */
 
@@ -10,8 +10,8 @@ export const MAX_TEXT_STEPS = 500;
 type Mergeable = Extract<TextStep['change'], { from: unknown }>;
 const hasFrom = (change: TextStep['change']): change is Mergeable => 'from' in change;
 
-/** The letters a change is for, of a stat. */
-export const partOf = (change: TextStep['change']): LetterPart | undefined => ('part' in change ? change.part : undefined);
+/** The text of a stat that a change names. */
+export const partOf = (change: TextStep['change']): StatPart | undefined => ('part' in change ? change.part : undefined);
 
 /** Whether the later step only goes on with the earlier one. */
 function isSameControl({ elementId, isOwn, change: a }: TextStep, { elementId: other, isOwn: isOtherOwn, change: b }: TextStep): boolean {

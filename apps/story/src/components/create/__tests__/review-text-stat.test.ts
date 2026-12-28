@@ -7,12 +7,12 @@ import { editedVersion } from '../edited-version';
 import type { ReviewActions } from '../review-actions';
 import { ReviewBoard } from '../ReviewBoard';
 import { sheetOfVersion, storyboardView } from '../storyboard-view';
-import { editableText, wordPlaces } from '../text-editing';
+import { textRows } from '../text-editing';
 import { stubPage } from './board-host';
 import { updateVersion } from './parcel-versions';
 import { STEPS_ANSWER, STEPS_PROJECT } from './steps-parts';
 
-/** A number and its label are one element with two texts (TE): a press on one of them opens that one. */
+/** A number and its label are one element, but two texts to the author (TE): each is selected, typed and styled alone. */
 
 const STAT = 'call--label';
 const asStat = (element: Element): Element => (element.id === STAT ? { ...element, template: undefined, content: { kind: 'stat', value: 62, label: 'Tasks complete', suffix: '%', sizedBy: 'box' } } : element);
@@ -20,14 +20,13 @@ const PROJECT: Project = { ...STEPS_PROJECT, story: { ...STEPS_PROJECT.story, el
 const VERSION = updateVersion();
 const SIZE = { width: 1000, height: 562.5 };
 
-const placeOf = (field: string) => {
-  const text = editableText(PROJECT, 'k2', STAT);
-  const place = text && wordPlaces(ESTIMATE_MEASURING, PROJECT, text).find((one) => one.field === field);
-  if (!place) throw new Error(`No ${field}.`);
-  return place;
+const placeOf = (part: 'number' | 'label') => {
+  const row = textRows(ESTIMATE_MEASURING, PROJECT, 'k2', STAT).find((one) => one.part === part);
+  if (!row) throw new Error(`No ${part}.`);
+  return row;
 };
-const at = (field: string) => {
-  const { box } = placeOf(field);
+const at = (part: 'number' | 'label') => {
+  const { box } = placeOf(part);
   return { clientX: (box.x + box.width / 2) * SIZE.width, clientY: (box.y + box.height / 2) * SIZE.height };
 };
 
@@ -58,10 +57,25 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it('has the label below the number, both inside its box', () => {
-  const [number, label] = [placeOf('value'), placeOf('label')];
+const stat = () => {
+  const found = document.querySelector<HTMLElement>(`[data-part="element:${STAT}"]`);
+  if (!found) throw new Error('No number.');
+  return found;
+};
+const openText = () => fireEvent.click(screen.getByRole('tab', { name: 'Text' }));
+const sizeField = () => tools().getByRole<HTMLInputElement>('textbox', { name: 'Text size' });
+const size = () => Number(sizeField().value);
+const setSize = (to: number) => {
+  fireEvent.change(sizeField(), { target: { value: String(to) } });
+  fireEvent.keyDown(sizeField(), { key: 'Enter' });
+};
+const pressed = (name: string) => tools().getByRole('button', { name }).getAttribute('aria-pressed');
+const steps = () => within(screen.getByRole('list', { name: 'Steps, newest first' })).getAllByRole('listitem').map((one) => one.textContent);
+
+it('has the label below the number', () => {
+  const [number, label] = [placeOf('number'), placeOf('label')];
   expect(label.box.y).toBeGreaterThan(number.box.y + number.box.height);
-  expect(number.size ?? 0).toBeGreaterThan(label.size ?? 0);
+  expect([number.name, label.name]).toEqual(['62%', 'Tasks complete']);
 });
 
 it('opens the label on a double click on the label, and the number on the number', () => {
@@ -69,45 +83,85 @@ it('opens the label on a double click on the label, and the number on the number
   expect(field().value).toBe('Tasks complete');
   fireEvent.change(field(), { target: { value: 'Tasks done' } });
   fireEvent.keyDown(field(), { key: 'Enter' });
-  expect(screen.getAllByRole('button', { name: 'Tasks done' }).length).toBeGreaterThan(0);
-  fireEvent.doubleClick(layer(), at('value'));
+  expect(stat().getAttribute('aria-label')).toBe('Tasks done');
+  fireEvent.doubleClick(layer(), at('number'));
   expect(field().value).toBe('62');
 });
 
-it('has a button for each of the two', () => {
-  fireEvent.click(screen.getByRole('tab', { name: 'Notes' }));
-  fireEvent.doubleClick(layer(), at('value'));
+it('marks and shows only the one that is clicked, with the tools of any other text', () => {
+  openText();
+  fireEvent.click(layer(), at('label'));
+  expect(stat().getAttribute('aria-label')).toBe('Tasks complete');
+  expect(stat().style.top).toBe(`${placeOf('label').box.y * 100}%`);
+  expect(tools().getByRole<HTMLTextAreaElement>('textbox', { name: 'Label' }).value).toBe('Tasks complete');
+  expect(tools().queryByRole('textbox', { name: 'Number' })).toBeNull();
+  expect(tools().getAllByRole('button', { name: 'Bold' })).toHaveLength(1);
+  expect(tools().queryByRole('group', { name: 'Alignment' })).toBeNull();
+  fireEvent.click(layer(), at('number'));
+  expect(stat().getAttribute('aria-label')).toBe('62%');
+  expect(tools().getByRole<HTMLTextAreaElement>('textbox', { name: 'Number' }).value).toBe('62');
+  expect(tools().queryByRole('textbox', { name: 'Label' })).toBeNull();
+});
+
+it('marks the other one under the pointer', () => {
+  openText();
+  fireEvent.click(layer(), at('number'));
+  fireEvent.mouseMove(layer(), at('number'));
+  expect(screen.queryByTestId('other-row')).toBeNull();
+  fireEvent.mouseMove(layer(), at('label'));
+  expect(screen.getByTestId('other-row').style.top).toBe(`${placeOf('label').box.y * 100}%`);
+});
+
+it('goes from one to the other with the arrow keys, and Enter opens the one it is on', () => {
+  openText();
+  fireEvent.click(layer(), at('number'));
+  fireEvent.keyDown(stat(), { key: 'ArrowDown' });
+  expect(stat().getAttribute('aria-label')).toBe('Tasks complete');
+  fireEvent.keyDown(stat(), { key: 'F2' });
+  expect(field().value).toBe('Tasks complete');
   fireEvent.keyDown(field(), { key: 'Escape' });
-  fireEvent.click(tools().getByRole('button', { name: 'Edit label' }));
+  fireEvent.keyDown(stat(), { key: 'ArrowUp' });
+  expect(stat().getAttribute('aria-label')).toBe('62%');
+});
+
+it('has one button for its words on the bar', () => {
+  fireEvent.click(screen.getByRole('tab', { name: 'Notes' }));
+  fireEvent.doubleClick(layer(), at('label'));
+  fireEvent.keyDown(field(), { key: 'Escape' });
+  fireEvent.click(tools().getByRole('button', { name: 'Edit words' }));
   expect(field().value).toBe('Tasks complete');
 });
 
-it('is selected by one click while the Text tab is open, else after its card', () => {
+it('is selected after its card while the Text tab is closed', () => {
   fireEvent.click(screen.getByRole('tab', { name: 'Notes' }));
   fireEvent.click(layer(), at('label'));
   expect(screen.queryByRole('group', { name: 'Text tools' })).toBeNull();
-  fireEvent.click(screen.getByRole('tab', { name: 'Text' }));
-  fireEvent.click(layer(), at('label'));
-  expect(tools().getByRole<HTMLTextAreaElement>('textbox', { name: 'Label' }).value).toBe('Tasks complete');
 });
 
-it('has one size, and bold, italic and colour for the number and the label apart', () => {
-  fireEvent.click(screen.getByRole('tab', { name: 'Text' }));
+it('gives each its own size, letters and reset', () => {
+  openText();
+  fireEvent.click(layer(), at('number'));
+  const number = size();
+  setSize(number + 6);
+  expect(size()).toBe(number + 6);
   fireEvent.click(layer(), at('label'));
-  const row = (name: string) => within(tools().getByRole('group', { name }));
-  const pressed = (name: string, button: string) => row(name).getByRole('button', { name: button }).getAttribute('aria-pressed');
-  fireEvent.click(row('Label').getByRole('button', { name: 'Italic' }));
-  fireEvent.click(row('Label').getByRole('button', { name: 'Warning' }));
-  fireEvent.click(row('Number').getByRole('button', { name: 'Bold' }));
-  expect([pressed('Label', 'Italic'), pressed('Label', 'Warning'), pressed('Label', 'Bold')]).toEqual(['true', 'true', 'true']);
-  expect([pressed('Number', 'Italic'), pressed('Number', 'Warning'), pressed('Number', 'Bold')]).toEqual(['false', 'false', 'false']);
-  const size = () => Number(tools().getByRole<HTMLInputElement>('textbox', { name: 'Text size' }).value);
-  fireEvent.change(tools().getByRole('textbox', { name: 'Text size' }), { target: { value: '20' } });
-  fireEvent.keyDown(tools().getByRole('textbox', { name: 'Text size' }), { key: 'Enter' });
-  expect(size()).toBe(20);
-  expect(tools().queryByRole('group', { name: 'Alignment' })).toBeNull();
-  const steps = within(screen.getByRole('list', { name: 'Steps, newest first' })).getAllByRole('listitem').map((one) => one.textContent);
-  expect(steps.slice(1)).toEqual(['Not bold, "62%"', 'Colour: Warning, "Tasks complete"', 'Italic, "Tasks complete"']);
+  const label = size();
+  expect(label).toBeLessThan(number);
+  setSize(label - 2);
+  fireEvent.click(tools().getByRole('button', { name: 'Italic' }));
+  fireEvent.click(tools().getByRole('button', { name: 'Warning' }));
+  expect([size(), pressed('Italic'), pressed('Warning'), pressed('Bold')]).toEqual([label - 2, 'true', 'true', 'true']);
+  expect(steps()).toEqual(['Colour: Warning, "Tasks complete"', 'Italic, "Tasks complete"', `Size ${label} → ${label - 2}, "Tasks complete"`, `Size ${number} → ${number + 6}, "62%"`]);
   fireEvent.click(tools().getByRole('button', { name: 'Reset text' }));
-  expect([pressed('Label', 'Italic'), pressed('Number', 'Bold')]).toEqual(['false', 'true']);
+  expect([size(), pressed('Italic')]).toEqual([label, 'false']);
+  fireEvent.click(layer(), at('number'));
+  expect([size(), pressed('Italic')]).toEqual([number + 6, 'false']);
+});
+
+it('says when the words became wider than the box', () => {
+  openText();
+  fireEvent.click(layer(), at('number'));
+  setSize(300);
+  expect(tools().getByText(/Its words are wider than its box/)).toBeTruthy();
+  expect(tools().getByRole('button', { name: /^Shrink text to / })).toBeTruthy();
 });

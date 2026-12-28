@@ -22,13 +22,15 @@ export interface TextBox {
 export const TEXT_TONES = ['primary', 'accent', 'positive', 'warning', 'negative'] as const satisfies readonly ToneRole[];
 export type TextTone = (typeof TEXT_TONES)[number];
 
-/** Which letters of a stat a change is for; omitted: its number. No other element has it. */
-export type LetterPart = 'label';
+/** The two texts of a stat. No other element has them. */
+export type StatPart = 'number' | 'label';
+/** Which of them a change of the letters is for; omitted: the number. */
+export type LetterPart = Extract<StatPart, 'label'>;
 
 export type TextChange =
   | { kind: 'words'; field: WordField; from: string | number; to: string | number }
-  /** The size of the letters as seen in the frame; what counts is how they compare. */
-  | { kind: 'size'; from: number; to: number }
+  /** The size of the letters as seen in the frame; what counts is how they compare. A stat without a `part`: both texts, by its box (steps made before each had a size). */
+  | { kind: 'size'; from: number; to: number; part?: StatPart }
   | { kind: 'weight'; to: LookWeight; part?: LetterPart }
   | { kind: 'italic'; to: boolean; part?: LetterPart }
   | { kind: 'align'; to: TextAlign }

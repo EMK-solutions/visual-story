@@ -1,4 +1,4 @@
-import { letterPartOf, statText, wordsOf, type Element, type TextChange, type TextStep, type TextTone } from '@visual-flow/story-core';
+import { statPartOf, statText, wordsOf, type Element, type TextChange, type TextStep, type TextTone } from '@visual-flow/story-core';
 import { quoted } from './text-editing';
 
 /** The author's text edits in words (TE). Pure. */
@@ -33,7 +33,7 @@ export function changeWords(change: TextChange): string {
 export function stepName(element: Element | undefined, change: TextChange): string | null {
   if (element === undefined) return null;
   const { content } = element;
-  if (content.kind === 'stat') return letterPartOf(change) === 'label' ? content.label : statText(content);
+  if (content.kind === 'stat') return statPartOf(change) === 'label' ? content.label : statText(content);
   const [first] = wordsOf(element);
   return first ? String(first.value) : null;
 }

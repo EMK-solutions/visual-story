@@ -89,18 +89,37 @@ export interface StatLine {
   y: number;
   height: number;
   font: number;
+  /** Of its widest line, without the room beside it: may be wider than the box after an edit by hand. */
+  width: number;
+  /** The words as they break. */
+  lines: string[];
 }
 
-/** The number and the label of a stat that follows its box, as `StatFace` stacks them about the middle. */
-export function statLines(content: StatContent, width: number, height: number, measuring: Measuring = ESTIMATE_MEASURING): { number: StatLine; label: StatLine | null } {
-  const { scale, lines } = statFit(content, width, height, measuring);
-  const row = (kind: 'stat-number' | 'stat-label', count: number): Omit<StatLine, 'y'> => {
+/** The sizes an author gave the two texts by hand, as shares of what the box gives (TE). Omitted: 1. */
+export interface StatShares {
+  number?: number | undefined;
+  label?: number | undefined;
+}
+
+/**
+ * The number and the label of a stat that follows its box, as `StatFace` stacks them about the middle. A share changes one
+ * text only; the other keeps its size and makes room. A label made too wide for the box goes on two lines.
+ */
+export function statLines(content: StatContent, width: number, height: number, measuring: Measuring = ESTIMATE_MEASURING, shares: StatShares = {}): { number: StatLine; label: StatLine | null } {
+  const { scale, lines: rows } = statFit(content, width, height, measuring);
+  const row = (kind: 'stat-number' | 'stat-label', words: string, slack: number, share = 1): Omit<StatLine, 'y'> => {
     const { size, lineHeight } = TEXT_STYLES[kind];
-    return { height: size * scale * lineHeight * count, font: size * scale };
+    const font = size * scale * share;
+    const style = measureStyle(kind, measuring.font, {}, { slack });
+    const widthOf = (line: string): number => (measuring.measurer.lineWidth(line, style) * font) / size;
+    const isLabel = kind === 'stat-label';
+    const lines = isLabel && (rows === 2 || (share > 1 && widthOf(words) > width)) ? splitLines(words, widthOf) : [words];
+    return { height: font * lineHeight * (isLabel ? Math.max(rows, lines.length) : 1), font, width: Math.max(...lines.map(widthOf)), lines };
   };
-  const [number, label] = [row('stat-number', 1), row('stat-label', lines)];
+  const number = row('stat-number', statText(content), NUMBER_SLACK, shares.number);
+  const label = row('stat-label', content.label, CAPTION_SLACK, shares.label);
   const hasLabel = content.label !== '';
   const gap = STAT_GAP * scale;
-  const top = (height - number.height - (hasLabel || lines === 2 ? gap + label.height : 0)) / 2;
+  const top = (height - number.height - (hasLabel || rows === 2 ? gap + label.height : 0)) / 2;
   return { number: { ...number, y: top }, label: hasLabel ? { ...label, y: top + number.height + gap } : null };
 }

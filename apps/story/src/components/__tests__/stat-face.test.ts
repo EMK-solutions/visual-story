@@ -74,6 +74,14 @@ describe('letters the author changed on a stat', () => {
     expect(label).toContain('font-weight:600');
   });
 
+  it('have a size of their own, and a label too wide for the box breaks', () => {
+    const fontOf = (html: string, kind: string) => Number(/font-size:([\d.]+)px/.exec(styleOf(html, kind))?.[1]);
+    const html = drawn({ number: { scale: 1.5 }, label: { scale: 0.5 } });
+    expect(fontOf(html, 'stat-number')).toBeCloseTo(fontOf(drawn(), 'stat-number') * 1.5);
+    expect(fontOf(html, 'stat-label')).toBeCloseTo(fontOf(drawn(), 'stat-label') * 0.5);
+    expect(drawn({ label: { scale: 6 } })).toContain('white-space:pre');
+  });
+
   it('without a change are drawn as before', () => {
     expect(drawn({ number: {}, label: {} })).toBe(drawn());
   });

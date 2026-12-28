@@ -43,7 +43,7 @@ const letterPart = z.literal('label').optional();
 
 const changeSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('words'), field: z.enum(WORD_FIELDS), from: oldWords, to: newWords }),
-  z.strictObject({ kind: z.literal('size'), from: letters, to: letters }),
+  z.strictObject({ kind: z.literal('size'), from: letters, to: letters, part: z.enum(['number', 'label']).optional() }),
   z.strictObject({ kind: z.literal('weight'), to: z.enum(['regular', 'bold']), part: letterPart }),
   z.strictObject({ kind: z.literal('italic'), to: z.boolean(), part: letterPart }),
   z.strictObject({ kind: z.literal('align'), to: z.enum(['left', 'center', 'right']) }),

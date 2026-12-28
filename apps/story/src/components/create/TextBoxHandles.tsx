@@ -10,6 +10,8 @@ export interface TextBoxHandlesProps {
   box: TextBox;
   /** Its height is its own: a running text. */
   hasBottom: boolean;
+  /** A number with its label, which move together: the box of both is marked. */
+  isPair?: boolean;
   /** What it rests on when it comes near. */
   lines: SnapLines;
   /** It stays in here; null: anywhere. */
@@ -85,13 +87,13 @@ function useBoxDrag({ box, lines, room, onBox }: TextBoxHandlesProps) {
 
 /** The selected text on the picture: dragged it moves, by its sides it gets wider. By keyboard: Alt and the arrow keys. */
 export function TextBoxHandles(props: TextBoxHandlesProps) {
-  const { box, hasBottom } = props;
+  const { box, hasBottom, isPair = false } = props;
   const { shown, partProps, onClickCapture } = useBoxDrag(props);
   return (
     <>
       {shown && shown.lines.x !== null && <div aria-hidden className="pointer-events-none absolute inset-y-0 z-20 w-px bg-fuchsia-500" style={{ left: `${shown.lines.x * 100}%` }} />}
       {shown && shown.lines.y !== null && <div aria-hidden className="pointer-events-none absolute inset-x-0 z-20 h-px bg-fuchsia-500" style={{ top: `${shown.lines.y * 100}%` }} />}
-      <div data-testid="text-box" onClickCapture={onClickCapture} style={placeStyle(shown?.box ?? box)} className={`absolute z-10 ${shown ? 'border-2 border-dashed border-fuchsia-500' : ''}`}>
+      <div data-testid="text-box" onClickCapture={onClickCapture} style={placeStyle(shown?.box ?? box)} className={`absolute z-10 ${shown ? 'border-2 border-dashed border-fuchsia-500' : isPair ? 'outline-1 outline-dotted outline-teal-400/70' : ''}`}>
         <div {...partProps('move')} title="Drag to move" className="absolute inset-0 cursor-move touch-none" />
         {HANDLES.filter(({ kind }) => kind !== 'bottom' || hasBottom).map(({ kind, name, place }) => (
           <div key={kind} {...partProps(kind)} data-handle={kind} title={name} className={`absolute touch-none rounded-full border border-slate-900 bg-teal-300 ${place}`} />

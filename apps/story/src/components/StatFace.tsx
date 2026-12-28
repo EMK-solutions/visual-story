@@ -1,7 +1,7 @@
 'use client';
 
 import type { CSSProperties } from 'react';
-import { LOOK_WEIGHTS, STAT_GAP, STAT_SIDE, TEXT_STYLES, formatStat, statFit, type StatContent } from '@visual-flow/story-core';
+import { LOOK_WEIGHTS, STAT_GAP, STAT_SIDE, TEXT_STYLES, formatStat, statFit, statLines, type StatContent } from '@visual-flow/story-core';
 import type { HandLetters } from './label-color';
 import { useStageMeasuring } from './stage-measuring';
 
@@ -61,7 +61,9 @@ export function StatFace({
     );
   }
   const { scale, lines } = statFit(content, width, height, measuring);
-  const caption = LABEL.size * scale;
+  const caption = LABEL.size * scale * (byHand?.label?.scale ?? 1);
+  // A label of another size than its box gives breaks where the engine says, as the review page marks it.
+  const broken = byHand?.label?.scale === undefined || width === undefined ? null : (statLines(content, width, height, measuring, { label: byHand.label.scale }).label?.lines ?? null);
   const finalText = formatStat(content, final);
   const { color: numberColor = accent, ...numberStyle } = byHandStyle(byHand?.number);
   return (
@@ -70,7 +72,7 @@ export function StatFace({
       <span
         data-text-kind="stat-number"
         data-text={finalText}
-        style={{ display: 'grid', fontSize: NUMBER.size * scale, fontWeight: NUMBER.weight, lineHeight: NUMBER.lineHeight, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', ...numberStyle }}
+        style={{ display: 'grid', fontSize: NUMBER.size * scale * (byHand?.number?.scale ?? 1), fontWeight: NUMBER.weight, lineHeight: NUMBER.lineHeight, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', ...numberStyle }}
       >
         <span aria-hidden style={{ gridArea: '1 / 1', visibility: 'hidden' }}>{finalText}</span>
         <span style={{ gridArea: '1 / 1', color: numberColor, visibility: digits }}>{shown}</span>
@@ -79,9 +81,9 @@ export function StatFace({
       {content.label || lines === 2 ? (
         <span
           {...(content.label ? { 'data-text-kind': 'stat-label' } : {})}
-          style={{ fontSize: caption, lineHeight: LABEL.lineHeight, fontWeight: LABEL.weight, color: muted, ...(lines === 2 ? { minHeight: caption * LABEL.lineHeight * 2, textWrap: 'balance' as const } : { whiteSpace: 'nowrap' as const }), ...byHandStyle(byHand?.label) }}
+          style={{ fontSize: caption, lineHeight: LABEL.lineHeight, fontWeight: LABEL.weight, color: muted, ...(lines === 2 ? { minHeight: caption * LABEL.lineHeight * 2, textWrap: 'balance' as const } : { whiteSpace: 'nowrap' as const }), ...(broken ? { whiteSpace: 'pre' as const } : {}), ...byHandStyle(byHand?.label) }}
         >
-          {content.label}
+          {broken ? broken.join('\n') : content.label}
         </span>
       ) : null}
     </div>

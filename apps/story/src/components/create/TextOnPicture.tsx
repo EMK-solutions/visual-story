@@ -34,8 +34,8 @@ export function TextOnPicture({ project, editing, box, parentBox, viewWidth, onL
       stopTyping();
       if (byKey) onLeave();
     };
-    return <TextEditField key={`${text.element.id}/${typing.field}`} project={project} style={style && { ...style, ...(typing.field === 'label' ? style.stat?.label : null) }} word={typing} viewWidth={viewWidth} onKeep={(typed) => selected.write(typing.field, typed)} onDone={onDone} />;
+    return <TextEditField key={`${text.element.id}/${typing.field}`} project={project} style={style} word={typing} viewWidth={viewWidth} onKeep={(typed) => selected.write(typing.field, typed)} onDone={onDone} />;
   }
   if (lock !== null || !style) return null;
-  return <TextBoxHandles box={style.place.view} hasBottom={style.isBody} lines={lines} room={dragRoom(project, selected)} onBox={(to) => putBox(selected, to, true)} />;
+  return <TextBoxHandles box={style.place.view} isPair={text.part !== undefined} hasBottom={style.isBody} lines={lines} room={dragRoom(project, selected)} onBox={(to) => putBox(selected, to, true)} />;
 }

@@ -69,10 +69,10 @@ function FrameLine({ frame, isApproved, onOpen }: { frame: FrameView; isApproved
 export function FitHelp({ view, selected: { fit, cutElsewhere, warnings, change }, isLocked }: Pick<TextNoticesProps, 'view' | 'selected' | 'isLocked'>) {
   return (
     <div role="status" className="space-y-1 text-xs text-amber-800 empty:hidden">
-      {fit.isCut && (
+      {(fit.isCut || fit.isWide) && (
         <div className="flex flex-wrap items-center gap-1.5">
           <span>
-            <span aria-hidden>⚠ </span>Words are cut off.{fit.fixes.length === 0 && ' Use fewer words, or a smaller size.'}
+            <span aria-hidden>⚠ </span>{fit.isWide ? 'Its words are wider than its box.' : 'Words are cut off.'}{fit.fixes.length === 0 && ' Use fewer words, or a smaller size.'}
           </span>
           {fit.fixes.map((fix) => (
             <button key={fix.label} type="button" disabled={isLocked} onClick={() => change(fix.change)} className="rounded border border-amber-700 px-1.5 py-0.5 text-amber-900 hover:bg-amber-50 disabled:opacity-50">
@@ -81,7 +81,7 @@ export function FitHelp({ view, selected: { fit, cutElsewhere, warnings, change 
           ))}
         </div>
       )}
-      {!fit.isCut && cutElsewhere.length > 0 && (
+      {!fit.isCut && !fit.isWide && cutElsewhere.length > 0 && (
         <p>
           <span aria-hidden>⚠ </span>Words of it or of a copy are now cut off in {framesWord(cutElsewhere)} {frameRanges(view, cutElsewhere)}.
         </p>

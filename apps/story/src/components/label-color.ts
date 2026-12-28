@@ -53,6 +53,8 @@ export function handColor(project: Project, drawn: Drawn, element: Element, tone
 export interface HandLetters {
   weight?: LetterLook['weight'];
   italic?: boolean;
+  /** Their size as a share of what the box gives. */
+  scale?: number;
   color?: string;
 }
 
@@ -60,7 +62,7 @@ export interface HandLetters {
 export function handStat(project: Project, drawn: Drawn, element: Element): { number?: HandLetters; label?: HandLetters } | undefined {
   const { text, label } = element.look ?? {};
   if (element.content.kind !== 'stat' || (!text && !label)) return undefined;
-  const lettersOf = (look: LetterLook | undefined): HandLetters | undefined => look && { weight: look.weight, italic: look.italic, color: look.tone && handColor(project, drawn, element, look.tone) };
+  const lettersOf = (look: LetterLook | undefined): HandLetters | undefined => look && { weight: look.weight, italic: look.italic, scale: look.scale, color: look.tone && handColor(project, drawn, element, look.tone) };
   return { number: lettersOf(text), label: lettersOf(label) };
 }
 

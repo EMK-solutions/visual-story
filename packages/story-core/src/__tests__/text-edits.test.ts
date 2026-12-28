@@ -316,13 +316,35 @@ describe('a number with a label', () => {
   const STATS = { project: { ...BLOCKS.project, story: { ...story, elements } }, answer: BLOCKS.answer };
   const fonts = (project: Project, id: string) => {
     const { width, height } = textPlace(project, 'k2', id)?.world ?? { width: 0, height: 0 };
-    const { content } = elementOf(project, id);
+    const { content, look } = elementOf(project, id);
     if (content.kind !== 'stat') throw new Error('no stat');
-    const { number, label } = statLines(content, width, height);
+    const { number, label } = statLines(content, width, height, undefined, { number: look?.text?.scale, label: look?.label?.scale });
     return [number.font, label?.font ?? 0];
   };
 
-  it('grows as a whole about its middle, in every copy', () => {
+  it('has a size of each text alone, in every copy, and the box stays', () => {
+    const { project } = lay(STATS, step('brief--label', { kind: 'size', from: 40, to: 60, part: 'number' }, 'k2'), step('brief--label', { kind: 'size', from: 20, to: 16, part: 'label' }, 'k2'));
+    for (const id of STAT_IDS) {
+      const [number = 0, label = 0] = fonts(STATS.project, id);
+      const [newNumber, newLabel] = fonts(project, id);
+      expect(newNumber).toBeCloseTo(number * 1.5);
+      expect(newLabel).toBeCloseTo(label * 0.8);
+      expect(stateOf(project, 'k2', id)).toEqual(stateOf(STATS.project, 'k2', id));
+    }
+  });
+
+  it('puts a label made too wide for the box on two lines, below the number', () => {
+    const content = { kind: 'stat', value: 62, label: 'Tasks complete', sizedBy: 'box' } as const;
+    const plain = statLines(content, 700, 350);
+    const large = statLines(content, 700, 350, undefined, { label: 2.2 });
+    expect(plain.label?.lines).toEqual(['Tasks complete']);
+    expect(large.label?.lines).toEqual(['Tasks', 'complete']);
+    expect(large.number.font).toBe(plain.number.font);
+    expect(large.number.y).toBeLessThan(plain.number.y);
+    expect(large.label?.y ?? 0).toBeGreaterThan(large.number.y + large.number.height);
+  });
+
+  it('as a whole in steps made before each text had a size: about its middle, in every copy', () => {
     const { project } = lay(STATS, step('brief--label', { kind: 'size', from: 40, to: 60 }, 'k2'));
     for (const id of STAT_IDS) {
       const [number = 0, label = 0] = fonts(STATS.project, id);

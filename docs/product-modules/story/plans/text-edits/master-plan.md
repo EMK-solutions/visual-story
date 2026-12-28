@@ -27,7 +27,7 @@ The author selects a text on a still frame and changes its words, size, style, a
 | 5 | Trial in the browser on copies of stored stories: header, template card, body, 9:16, *Enlarge*, keyboard only, animated draft, update after edits with a prepared answer | `Done` |
 | 6 | First feedback of the product owner: a change for all copies or for one (*Applies to*); copies found in older stories; no tools on the picture while the *Text* tab is open | `Done` |
 | 7 | Second feedback: the label of a number could not be opened on the picture, and a click in the *Text* tab selected the card | `Done` |
-| 8 | Size, bold, italic, colour, width and place of a number and its label | `Done` |
+| 8 | A number and its label as two texts: selected, sized and styled apart, moved and widened together | `Done` |
 
 What the trial found and what was changed: words that are cut off made every later update fail (now they stay a step, ADR-024 point 5); in stories stored before elements named their template the words of a copy did not reach the answer; in *Enlarge* the tools lay under the note (now one pop-up holds both).
 

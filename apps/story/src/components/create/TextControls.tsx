@@ -1,9 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { TEXT_TONES, type LetterPart, type Project, type TextAlign } from '@visual-flow/story-core';
+import { TEXT_TONES, type Project, type TextAlign } from '@visual-flow/story-core';
 import { toneColor } from '../theme';
-import { steppedSize, withinSizes, type LettersNow } from './text-editing';
+import { steppedSize, withinSizes, type TextStyleNow } from './text-editing';
 import { TONE_NAMES } from './text-step-words';
 import type { SelectedText } from './use-text-editing';
 
@@ -64,14 +64,12 @@ function AlignButtons({ align, isLocked, onAlign }: { align: TextAlign; isLocked
 
 interface LettersProps {
   project: Project;
-  letters: LettersNow;
-  /** Of a stat: its label, not its number. */
-  part?: LetterPart;
+  letters: Pick<TextStyleNow, 'isBold' | 'isItalic' | 'tone'>;
   isLocked: boolean;
   change: SelectedText['change'];
 }
 
-function ToneButtons({ project, letters: { tone }, part, isLocked, change }: LettersProps) {
+function ToneButtons({ project, letters: { tone }, isLocked, change }: LettersProps) {
   return (
     <div role="group" aria-label="Text colour" className="flex items-center gap-1">
       {([null, ...TEXT_TONES] as const).map((one) => {
@@ -84,7 +82,7 @@ function ToneButtons({ project, letters: { tone }, part, isLocked, change }: Let
             title={name}
             aria-pressed={tone === one}
             disabled={isLocked}
-            onClick={() => tone !== one && change({ kind: 'tone', to: one, ...(part ? { part } : {}) })}
+            onClick={() => tone !== one && change({ kind: 'tone', to: one })}
             className={`flex size-5 items-center justify-center rounded-full border text-[0.625rem] font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-50 ${tone === one ? 'border-slate-900 ring-2 ring-slate-900 ring-offset-1' : 'border-slate-300'}`}
             style={one === null ? { background: 'white' } : { background: toneColor(project, one) }}
           >
@@ -96,29 +94,15 @@ function ToneButtons({ project, letters: { tone }, part, isLocked, change }: Let
   );
 }
 
-function WeightButtons({ letters: { isBold, isItalic }, part, isLocked, change }: LettersProps) {
-  const of = part ? { part } : {};
+function WeightButtons({ letters: { isBold, isItalic }, isLocked, change }: LettersProps) {
   return (
     <div className="flex gap-0.5">
-      <button type="button" aria-label="Bold" title="Bold" aria-pressed={isBold} disabled={isLocked} onClick={() => change({ kind: 'weight', to: isBold ? 'regular' : 'bold', ...of })} className={`${BUTTON} font-bold ${isBold ? ON : OFF}`}>
+      <button type="button" aria-label="Bold" title="Bold" aria-pressed={isBold} disabled={isLocked} onClick={() => change({ kind: 'weight', to: isBold ? 'regular' : 'bold' })} className={`${BUTTON} font-bold ${isBold ? ON : OFF}`}>
         B
       </button>
-      <button type="button" aria-label="Italic" title="Italic" aria-pressed={isItalic} disabled={isLocked} onClick={() => change({ kind: 'italic', to: !isItalic, ...of })} className={`${BUTTON} font-serif italic ${isItalic ? ON : OFF}`}>
+      <button type="button" aria-label="Italic" title="Italic" aria-pressed={isItalic} disabled={isLocked} onClick={() => change({ kind: 'italic', to: !isItalic })} className={`${BUTTON} font-serif italic ${isItalic ? ON : OFF}`}>
         I
       </button>
-    </div>
-  );
-}
-
-/** The letters of a stat: a line for its number, one for its label. */
-function StatLetters({ name, ...letters }: LettersProps & { name: string }) {
-  return (
-    <div role="group" aria-label={name} className="flex basis-full items-center gap-2">
-      <span aria-hidden className="w-12 text-xs text-slate-600">
-        {name}
-      </span>
-      <WeightButtons {...letters} />
-      <ToneButtons {...letters} />
     </div>
   );
 }
@@ -142,18 +126,9 @@ export function TextControls({ project, selected, isLocked }: TextControlsProps)
               +
             </button>
           </div>
-          {style.stat ? (
-            <>
-              <StatLetters name="Number" {...common} letters={style} />
-              {style.stat.label && <StatLetters name="Label" {...common} letters={style.stat.label} part="label" />}
-            </>
-          ) : (
-            <>
-              <WeightButtons {...common} letters={style} />
-              <AlignButtons align={style.align} isLocked={isLocked} onAlign={(to) => change({ kind: 'align', to })} />
-              <ToneButtons {...common} letters={style} />
-            </>
-          )}
+          <WeightButtons {...common} letters={style} />
+          {style.align && <AlignButtons align={style.align} isLocked={isLocked} onAlign={(to) => change({ kind: 'align', to })} />}
+          <ToneButtons {...common} letters={style} />
         </>
       )}
       {reset && (

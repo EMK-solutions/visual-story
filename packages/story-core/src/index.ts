@@ -209,7 +209,7 @@ export type { Area, Enter, EnterStyle, Entrance, Exit, ExitStyle, MotionContext,
 export { countsUp } from './verbs/counting';
 export { STATUS_WORDS } from './verbs/features/status';
 export { STAT_CAPTION_FONT, STAT_GAP, STAT_HEIGHT, STAT_MOST, STAT_NUMBER_FONT, STAT_SIDE, measureStat, statFit, statHeight, statLines, statText } from './verbs/stat-size';
-export type { StatContent, StatFit, StatLine, StatMeasure } from './verbs/stat-size';
+export type { StatContent, StatFit, StatLine, StatMeasure, StatShares } from './verbs/stat-size';
 export { formatStat, parseStat } from './verbs/stat-value';
 export type { ParsedStat, StatFormat } from './verbs/stat-value';
 export { start } from './verbs/start';
@@ -439,10 +439,10 @@ export { areaFaults } from './areas/checks';
 
 // Texts changed by the author's hand (TE, ADR-024): steps laid over a stored project (text-edits/)
 export { MAX_STEP_WORDS, TEXT_SIZE_RANGE, TEXT_TONES, WORD_FIELDS } from './text-edits/types';
-export type { LetterPart, TextBox, TextChange, TextChangeKind, TextStep, TextTone, WordField } from './text-edits/types';
+export type { LetterPart, StatPart, TextBox, TextChange, TextChangeKind, TextStep, TextTone, WordField } from './text-edits/types';
 export { bodySize, carriedTextSteps, isSizedStat, textFamily, withTextSteps, withTextStepsInAnswer } from './text-edits/apply';
 export type { EditedStory } from './text-edits/apply';
-export { MAX_TEXT_STEPS, partOf as letterPartOf, withTextStep } from './text-edits/steps';
+export { MAX_TEXT_STEPS, partOf as statPartOf, withTextStep } from './text-edits/steps';
 export { withTemplateLinks, wordsOf } from './text-edits/words';
 export { textReach, wordsAreShared } from './text-edits/reach';
 export { localBox, textPlace } from './text-edits/place';

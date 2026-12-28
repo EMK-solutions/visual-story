@@ -4,6 +4,8 @@ import {
   letterSize,
   localBox,
   statLines,
+  statPartOf,
+  statText,
   parseAnswer,
   textAlignOf,
   textFamily,
@@ -22,6 +24,8 @@ import {
   type Measuring,
   type Project,
   type StatContent,
+  type StatLine,
+  type StatPart,
   type TextAlign,
   type TextBox,
   type TextChange,
@@ -37,27 +41,25 @@ import {
 export interface EditableText {
   element: Element;
   frameId: string;
+  /** Which text of a number with a label; absent for any other text. */
+  part?: StatPart;
   words: { field: WordField; value: string | number }[];
   /** Null: only its words can be changed. */
   style: TextStyleNow | null;
 }
 
-export interface LettersNow {
+export interface TextStyleNow {
   isBold: boolean;
   isItalic: boolean;
   /** Null: the colour it has by itself. */
   tone: TextTone | null;
-}
-
-/** Of a stat the letters are those of its number. */
-export interface TextStyleNow extends LettersNow {
+  /** Of a number or its label: the place of both. */
   place: TextPlace;
   /** The letters in pixels of the output, whole. */
   size: number;
-  align: TextAlign;
+  /** Null: always in the middle, as a number and its label. */
+  align: TextAlign | null;
   isBody: boolean;
-  /** A number, whose label has the same size step but letters of its own (null: it has no label); absent for any other text. */
-  stat?: { label: LettersNow | null };
 }
 
 const BOLD_FROM = 600;
@@ -70,22 +72,24 @@ const isOnMap = (project: Project, { parentId }: Element): boolean => parentId !
 
 const isTextTone = (tone: unknown): tone is TextTone => TEXT_TONES.some((one) => one === tone);
 
-/** The number and the label of a stat are bold by themselves. */
-const statLetters = (look: LetterLook | undefined): LettersNow => ({ isBold: look?.weight !== 'regular', isItalic: look?.italic === true, tone: isTextTone(look?.tone) ? look.tone : null });
+/** The two texts of a stat in a box, with the sizes the author gave them. */
+const statRows = (content: StatContent, { look }: Element, { width, height }: TextBox, measuring?: Measuring): { number: StatLine; label: StatLine | null } =>
+  statLines(content, width, height, measuring, { number: look?.text?.scale, label: look?.label?.scale });
 
-function statStyleOf(project: Project, frameId: string, element: Element, content: StatContent): TextStyleNow | null {
+/** Both texts of a stat are bold by themselves. */
+function statStyleOf(project: Project, frameId: string, element: Element, content: StatContent, part: StatPart): TextStyleNow | null {
   const place = isSizedStat(element) ? textPlace(project, frameId, element.id) : null;
-  if (!place) return null;
   // Compared with itself later: any measurer gives the same shares.
-  const { font } = statLines(content, place.world.width, place.world.height).number;
-  const { look } = element;
-  return { place, size: Math.max(1, Math.round(font * place.zoom)), ...statLetters(look?.text), align: 'center', isBody: false, stat: { label: content.label === '' ? null : statLetters(look?.label) } };
+  const line = place && statRows(content, element, place.world)[part];
+  if (!place || !line) return null;
+  const look: LetterLook | undefined = part === 'label' ? element.look?.label : element.look?.text;
+  return { place, size: Math.max(1, Math.round(line.font * place.zoom)), isBold: look?.weight !== 'regular', isItalic: look?.italic === true, tone: isTextTone(look?.tone) ? look.tone : null, align: null, isBody: false };
 }
 
-function styleOf(project: Project, frameId: string, element: Element): TextStyleNow | null {
+function styleOf(project: Project, frameId: string, element: Element, part: StatPart): TextStyleNow | null {
   const { content, look } = element;
   if (isOnMap(project, element)) return null;
-  if (content.kind === 'stat') return statStyleOf(project, frameId, element, content);
+  if (content.kind === 'stat') return statStyleOf(project, frameId, element, content, part);
   if (content.kind !== 'text') return null;
   const place = textPlace(project, frameId, element.id);
   const letters = place && letterSize(element, place.world);
@@ -104,12 +108,35 @@ function styleOf(project: Project, frameId: string, element: Element): TextStyle
   };
 }
 
-/** Null for an element that holds no words of its own. */
-export function editableText(project: Project, frameId: string, elementId: string): EditableText | null {
+const partOfField = (field: WordField): StatPart => (field === 'label' ? 'label' : 'number');
+
+/** Whether an element is a number and a label that are edited as two texts. */
+const isPair = (element: Element): boolean => isSizedStat(element) && element.content.kind === 'stat' && element.content.label !== '';
+
+/** Null for an element that holds no words of its own. `part`: which text of a number with a label, the number when omitted. */
+export function editableText(project: Project, frameId: string, elementId: string, part: StatPart = 'number'): EditableText | null {
   const element = elementOf(project, elementId);
   const words = element ? wordsOf(element) : [];
-  return element && words.length > 0 ? { element, frameId, words, style: styleOf(project, frameId, element) } : null;
+  if (!element || words.length === 0) return null;
+  if (!isPair(element)) return { element, frameId, words, style: styleOf(project, frameId, element, 'number') };
+  return { element, frameId, part, words: words.filter(({ field }) => partOfField(field) === part), style: styleOf(project, frameId, element, part) };
 }
+
+/** A change of the letters as one of the text it is made on. */
+export function changeOf({ element, part }: Pick<EditableText, 'element' | 'part'>, change: TextChange): TextChange {
+  if (change.kind === 'size') return isSizedStat(element) ? { ...change, part: part ?? 'number' } : change;
+  return part === 'label' && (change.kind === 'weight' || change.kind === 'italic' || change.kind === 'tone') ? { ...change, part } : change;
+}
+
+/** Whether a step changed this text of its element: the place, and the size of steps made on both, belong to the number and to the label. */
+function isStepOn(part: StatPart | undefined, { change }: TextStep): boolean {
+  if (part === undefined || change.kind === 'box') return true;
+  if (change.kind === 'words') return partOfField(change.field) === part;
+  return (statPartOf(change) ?? (change.kind === 'size' ? part : 'number')) === part;
+}
+
+/** Whether a step was made for this copy alone, on this text of it. */
+export const isOwnStep = (step: TextStep, { element, part }: Pick<EditableText, 'element' | 'part'>): boolean => step.isOwn === true && step.elementId === element.id && isStepOn(part, step);
 
 /** One of the words of a text where it stands on the picture. */
 export interface WordPlace {
@@ -121,24 +148,53 @@ export interface WordPlace {
   size: number | null;
 }
 
-/** Where the words of a text stand: the number and the label of a stat each in a place of their own. */
+/** Where the words of a text stand: the number and the label of a stat each in a place of their own, as wide as their words when the box is not. */
 export function wordPlaces(measuring: Measuring, project: Project, { element, frameId, words, style }: EditableText): WordPlace[] {
   const place = textPlace(project, frameId, element.id);
   if (!place) return [];
   const { view, world, zoom } = place;
   const { content } = element;
   if (content.kind !== 'stat') return words.slice(0, 1).map((word) => ({ ...word, box: view, size: style?.size ?? null }));
-  const { number, label } = statLines(content, world.width, world.height, measuring);
+  const { number, label } = statRows(content, element, world, measuring);
   return words.flatMap((word) => {
     const line = word.field === 'value' ? number : word.field === 'label' ? label : null;
-    return line ? [{ ...word, box: { ...view, y: view.y + (line.y / world.height) * view.height, height: (line.height / world.height) * view.height }, size: line.font * zoom }] : [];
+    if (!line) return [];
+    const width = view.width * Math.max(1, line.width / world.width);
+    return [{ ...word, box: { x: view.x + (view.width - width) / 2, width, y: view.y + (line.y / world.height) * view.height, height: (line.height / world.height) * view.height }, size: line.font * zoom }];
   });
 }
 
-/** The words nearest to a height in the view. */
-export function wordAt(places: readonly WordPlace[], y: number): WordField | undefined {
-  const away = ({ box }: WordPlace): number => Math.max(box.y - y, y - box.y - box.height, 0);
-  return [...places].sort((a, b) => away(a) - away(b))[0]?.field;
+/** One text of a number with a label, as the picture marks it. */
+export interface TextRow {
+  part: StatPart;
+  name: string;
+  /** In shares of the view. */
+  box: TextBox;
+}
+
+/** The two texts of a number with a label, from the top; none for any other element. */
+export function textRows(measuring: Measuring, project: Project, frameId: string, elementId: string): TextRow[] {
+  const element = elementOf(project, elementId);
+  if (!element || !isPair(element) || element.content.kind !== 'stat') return [];
+  const { content } = element;
+  return wordPlaces(measuring, project, { element, frameId, words: wordsOf(element), style: null }).map(({ field, box }) => {
+    const part = partOfField(field);
+    return { part, name: part === 'label' ? content.label : statText(content), box };
+  });
+}
+
+/** All that both texts take up; null for any other element. */
+function pairBox(measuring: Measuring, project: Project, frameId: string, elementId: string): TextBox | null {
+  const boxes = textRows(measuring, project, frameId, elementId).map(({ box }) => box);
+  if (boxes.length === 0) return null;
+  const [x, y] = [Math.min(...boxes.map((box) => box.x)), Math.min(...boxes.map((box) => box.y))];
+  return { x, y, width: Math.max(...boxes.map((box) => box.x + box.width)) - x, height: Math.max(...boxes.map((box) => box.y + box.height)) - y };
+}
+
+/** The one nearest to a height in the view. */
+export function nearestTo<Place extends { box: TextBox }>(places: readonly Place[], y: number): Place | undefined {
+  const away = ({ box }: Place): number => Math.max(box.y - y, y - box.y - box.height, 0);
+  return [...places].sort((a, b) => away(a) - away(b))[0];
 }
 
 /** A size inside what letters may have. */
@@ -157,7 +213,8 @@ export function boxChange({ place }: Pick<TextStyleNow, 'place'>, to: TextBox): 
 const PROBE = { id: 'probe', at: '2000-01-01T00:00:00.000Z' };
 
 /** The project with one more change on a text. */
-const tried = (project: Project, { element, frameId }: EditableText, change: TextChange): Project => withTextSteps(project, null, [{ ...PROBE, elementId: element.id, frameId, change }]).project;
+const tried = (project: Project, text: EditableText, change: TextChange): Project =>
+  withTextSteps(project, null, [{ ...PROBE, elementId: text.element.id, frameId: text.frameId, change: changeOf(text, change) }]).project;
 
 /** What an edit of a text reaches, told before it is made. */
 export interface EditReach {
@@ -177,13 +234,13 @@ export const ownReach = (project: Project, { element, frameId }: EditableText): 
 });
 
 /** The copies of the same template part, this one left out, that have a change of their own. */
-export function differingCopies(project: Project, steps: readonly TextStep[], { element }: EditableText): number {
-  const own = new Set(steps.filter(({ isOwn }) => isOwn).map(({ elementId }) => elementId));
+export function differingCopies(project: Project, steps: readonly TextStep[], { element, part }: EditableText): number {
+  const own = new Set(steps.filter((step) => step.isOwn && isStepOn(part, step)).map(({ elementId }) => elementId));
   return textFamily(project.story.elements, element).filter(({ id }) => id !== element.id && own.has(id)).length;
 }
 
 /** The steps without the changes made on this copy alone, so that it is as the others are. */
-export const withoutOwnSteps = (steps: readonly TextStep[], elementId: string): TextStep[] => steps.filter((step) => !(step.isOwn && step.elementId === elementId));
+export const withoutOwnSteps = (steps: readonly TextStep[], text: Pick<EditableText, 'element' | 'part'>): TextStep[] => steps.filter((step) => !isOwnStep(step, text));
 
 export function editReach(project: Project, answer: string | null, text: EditableText): EditReach {
   const { element, frameId, words, style } = text;
@@ -206,14 +263,25 @@ const EDGE_MARGIN = 0.03;
 const WIDEN_STEPS = 24;
 const SHRINK_STEP = 0.95;
 const LEAST_SHRINK = 0.5;
+/** Words wider than this share of their box are too wide. */
+const WIDE_FROM = 1.02;
+
+/** Whether all words show in the box; of a number with a label, those of the text itself. */
+function showsAll(measuring: Measuring, project: Project, text: EditableText): boolean {
+  const { style, element, part } = text;
+  if (style === null) return true;
+  if (part === undefined) return textFits(measuring, element, style.place.world);
+  return wordPlaces(measuring, project, text).every(({ box }) => box.width <= style.place.view.width * WIDE_FROM);
+}
 
 const fitsAfter = (measuring: Measuring, project: Project, text: EditableText, change: TextChange): boolean => {
-  const next = editableText(tried(project, text, change), text.frameId, text.element.id);
-  return next?.style ? textFits(measuring, next.element, next.style.place.world) : false;
+  const after = tried(project, text, change);
+  const next = editableText(after, text.frameId, text.element.id, text.part);
+  return next?.style ? showsAll(measuring, after, next) : false;
 };
 
 /** A box as wide as `width` that grows away from the side the letters start at. */
-function widerBox(view: TextBox, width: number, align: TextAlign, room: TextBox): TextBox {
+function widerBox(view: TextBox, width: number, align: TextAlign | null, room: TextBox): TextBox {
   const grown = width - view.width;
   const x = align === 'left' ? view.x : align === 'right' ? view.x - grown : view.x - grown / 2;
   return { ...view, width, x: Math.max(room.x, Math.min(x, room.x + room.width - width)) };
@@ -259,6 +327,8 @@ export function roomOf(project: Project, { element, frameId, style }: EditableTe
 
 export interface TextFit {
   isCut: boolean;
+  /** Too wide for its box, but not cut: a number or its label. */
+  isWide?: true;
   /** Only those after which all words show. */
   fixes: FitFix[];
 }
@@ -266,7 +336,7 @@ export interface TextFit {
 /** Whether all words of a text show, and what would make them show. */
 export function textFit(measuring: Measuring, project: Project, text: EditableText): TextFit {
   const { element, style } = text;
-  if (style === null || textFits(measuring, element, style.place.world)) return { isCut: false, fixes: [] };
+  if (style === null || showsAll(measuring, project, text)) return { isCut: false, fixes: [] };
   const room = roomOf(project, text);
   const isOneLine = element.content.kind === 'text' && !style.isBody && (element.content.lines ?? 1) === 1;
   const wrap: TextChange = { kind: 'lines', to: 2 };
@@ -276,7 +346,8 @@ export function textFit(measuring: Measuring, project: Project, text: EditableTe
     isOneLine && fitsAfter(measuring, project, text, wrap) ? { label: 'Wrap to two lines', change: wrap } : null,
     shrinkFix(measuring, project, text, style),
   ];
-  return { isCut: true, fixes: fixes.filter((fix) => fix !== null) };
+  const found = fixes.filter((fix) => fix !== null);
+  return text.part === undefined ? { isCut: true, fixes: found } : { isCut: false, isWide: true, fixes: found };
 }
 
 const isKey = ({ kind }: { kind?: string }): boolean => kind !== 'interim';
@@ -311,9 +382,10 @@ export function textNeighbours(project: Project, { element, frameId }: Pick<Edit
 }
 
 /** What the edits did to the picture around a text, in words; none for what the version had already. */
-export function placeWarnings(original: Project, project: Project, text: EditableText): string[] {
-  const now = text.style?.place.view;
-  const before = textPlace(original, text.frameId, text.element.id)?.view;
+export function placeWarnings(measuring: Measuring, original: Project, project: Project, text: EditableText): string[] {
+  const { frameId, element: { id } } = text;
+  const now = pairBox(measuring, project, frameId, id) ?? text.style?.place.view;
+  const before = pairBox(measuring, original, frameId, id) ?? textPlace(original, frameId, id)?.view;
   if (!now || !before || original === project) return [];
   const was = new Map(textNeighbours(original, text).map(({ element, view }) => [element.id, isOver(before, view)]));
   const over = textNeighbours(project, text).filter(({ element, view }) => isOver(now, view) && was.get(element.id) !== true);
@@ -328,17 +400,19 @@ const QUOTE_LIMIT = 28;
 /** Words in quotation marks, cut to a few. */
 export const quoted = (words: string): string => `"${words.length > QUOTE_LIMIT ? `${words.slice(0, QUOTE_LIMIT - 1).trimEnd()}…` : words}"`;
 
-/** The steps without those that changed this text, its copies' shared words included. What another copy has of its own stays. */
-export function withoutTextSteps(original: { project: Project; answer: string | null }, steps: readonly TextStep[], elementId: string): TextStep[] {
-  const element = elementOf(original.project, elementId);
+/** The steps without those that changed this text, its copies' shared words included. What another copy has of its own stays, as does the other text of a number with a label. */
+export function withoutTextSteps(original: { project: Project; answer: string | null }, steps: readonly TextStep[], { element: { id }, part }: Pick<EditableText, 'element' | 'part'>): TextStep[] {
+  const element = elementOf(original.project, id);
   if (!element) return [...steps];
-  const family = new Set(textFamily(original.project.story.elements, element).map(({ id }) => id));
-  const rest = steps.filter((step) => step.elementId !== elementId && !(family.has(step.elementId) && step.change.kind !== 'words' && !step.isOwn));
+  const family = new Set(textFamily(original.project.story.elements, element).map((one) => one.id));
+  const isOn = (step: TextStep): boolean => isStepOn(part, step);
+  const rest = steps.filter((step) => !(isOn(step) && (step.elementId === id || (family.has(step.elementId) && step.change.kind !== 'words' && !step.isOwn))));
   const answer = original.answer === null ? null : parseAnswer(original.answer);
-  const wordsNow = (list: readonly TextStep[]): string => JSON.stringify(elementOf(withTextSteps(original.project, answer, list).project, elementId)?.content);
-  const words = JSON.stringify(element.content);
+  const contentWords = (one: Element | undefined): string => JSON.stringify(part === undefined || !one ? one?.content : wordsOf(one).filter(({ field }) => partOfField(field) === part));
+  const wordsNow = (list: readonly TextStep[]): string => contentWords(elementOf(withTextSteps(original.project, answer, list).project, id));
+  const words = contentWords(element);
   if (wordsNow(rest) === words) return rest;
   // Words written on a copy that shares them.
-  const sharing = new Set([...family].filter((id) => wordsNow(rest.filter((step) => step.elementId === id)) !== words));
-  return rest.filter((step) => !sharing.has(step.elementId));
+  const sharing = new Set([...family].filter((one) => wordsNow(rest.filter((step) => step.elementId === one)) !== words));
+  return rest.filter((step) => !(sharing.has(step.elementId) && isOn(step)));
 }

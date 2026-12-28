@@ -104,19 +104,20 @@ describe('what an edit reaches', () => {
     const style = styleOf(PARCEL, 'p1', 'title');
     const change = boxChange(style, { ...style.place.view, x: 0.9 });
     const moved = edit(PARCEL, PARCEL_ANSWER, ...(change ? [step('title', change, 'p1')] : []));
-    expect(placeWarnings(PARCEL, moved, textOf(moved, 'p1', 'title'))).toContain('Part of its box is outside the frame.');
-    expect(placeWarnings(PARCEL, PARCEL, textOf(PARCEL, 'p1', 'title'))).toEqual([]);
+    expect(placeWarnings(ESTIMATE_MEASURING, PARCEL, moved, textOf(moved, 'p1', 'title'))).toContain('Part of its box is outside the frame.');
+    expect(placeWarnings(ESTIMATE_MEASURING, PARCEL, PARCEL, textOf(PARCEL, 'p1', 'title'))).toEqual([]);
   });
 });
 
 describe('withoutTextSteps', () => {
   const original = { project: STEPS_PROJECT, answer: STEPS_ANSWER };
+  const brief = textOf(STEPS_PROJECT, 'k2', 'brief--label');
   it('takes back the look of all copies and the words of this one only', () => {
     const own = step('brief--label', { kind: 'words', field: 'text', from: 'Brief', to: 'Role' }, 'k2');
     const other = step('call--label', { kind: 'words', field: 'text', from: 'Call', to: 'Talk' }, 'k2');
     const look = step('call--label', { kind: 'italic', to: true }, 'k2');
-    expect(withoutTextSteps(original, [own, other, look], 'brief--label')).toEqual([other]);
-    expect(withoutTextSteps(original, [other], 'brief--label')).toEqual([other]);
+    expect(withoutTextSteps(original, [own, other, look], brief)).toEqual([other]);
+    expect(withoutTextSteps(original, [other], brief)).toEqual([other]);
   });
 });
 
