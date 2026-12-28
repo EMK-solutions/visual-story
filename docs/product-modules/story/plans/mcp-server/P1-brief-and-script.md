@@ -274,7 +274,7 @@ Tools take the time as `new Date()` where they call the store. Scene ids come fr
 - Acceptance: `pnpm check` passes.
 - Parallel: no
 
-### [ ] P1.5 Brief: `create_storyboard`, `set_brief`
+### [x] P1.5 Brief: `create_storyboard`, `set_brief`
 - Files:
   - `lib/server/mcp/brief-change.ts` (create), pure:
     - `briefFields`: zod fields, all optional: `goal` (strict object of optional `audience`, `takeaway`, `purpose`, at most `GOAL_FIELD_LIMIT` each, `""` clears), `style` and `pace` (strict object of optional `presetId` from `STYLE_IDS` / `PACE_IDS` and optional `text`: 1 to `PART_TEXT_LIMIT` characters, not blank, or `null`), `colours` (`THEME_PRESET_IDS` and `THEME_CHOICE_MODEL`), `font` (`FONT_IDS`), `format` (strict object of optional `shape` and `layout`: `stagingSchema`, refused for `speaker` with "The usual layout of a story cannot be the speaker alone").
