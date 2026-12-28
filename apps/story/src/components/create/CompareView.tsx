@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 import type { Project } from '@visual-flow/story-core';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
+import { versionNameIn, type VersionName } from '@/lib/version-names';
 import type { ComparedEdition } from './compare-variants';
 import { CompareRow } from './CompareRow';
 import { compareCandidates, compareVersions, type CompareGroup, type CompareSide } from './storyboard-compare';
@@ -45,18 +46,18 @@ function SceneRows({ group, left, right }: { group: CompareGroup; left: CompareS
 }
 
 /** The comparison itself, once both sides have pictures. */
-function Comparison({ left, right }: { left: CompareSide; right: CompareSide }) {
+function Comparison({ left, right, nameOf }: { left: CompareSide; right: CompareSide; nameOf: VersionName }) {
   const { version: leftVersion, project: leftProject, answer: leftAnswer } = left;
   const { version: rightVersion, project: rightProject, answer: rightAnswer } = right;
   const comparison = useMemo(
-    () => compareVersions({ version: leftVersion, project: leftProject, answer: leftAnswer }, { version: rightVersion, project: rightProject, answer: rightAnswer }),
-    [leftVersion, leftProject, leftAnswer, rightVersion, rightProject, rightAnswer],
+    () => compareVersions({ version: leftVersion, project: leftProject, answer: leftAnswer }, { version: rightVersion, project: rightProject, answer: rightAnswer }, nameOf),
+    [nameOf, leftVersion, leftProject, leftAnswer, rightVersion, rightProject, rightAnswer],
   );
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-[2fr_2fr_1fr] gap-4 text-sm font-semibold text-slate-900">
-        <p>{`${left.version.id} · ${versionModeText(left.version)}`}</p>
-        <p>{`${right.version.id} · ${versionModeText(right.version)} (shown)`}</p>
+        <p>{`${nameOf(left.version.id)} · ${versionModeText(left.version, nameOf)}`}</p>
+        <p>{`${nameOf(right.version.id)} · ${versionModeText(right.version, nameOf)} (shown)`}</p>
       </div>
       <p className="text-sm text-slate-700">{comparison.summary}</p>
       {comparison.lookLine !== null && <p className="text-sm text-slate-700">{comparison.lookLine}</p>}
@@ -81,6 +82,7 @@ function Comparison({ left, right }: { left: CompareSide; right: CompareSide }) 
 /** The other version as it loads: loading, its failure with *Try again*, no pictures, or the comparison. */
 function OtherSide({ storyboardId, compareWith, versions, shown, others, ownName }: Omit<CompareViewProps, 'currentVersionId' | 'onCompareWith'>) {
   const other = useStoryboardVersion(storyboardId, compareWith);
+  const nameOf = useMemo(() => versionNameIn(versions), [versions]);
   if (other.status === 'loading') return <p className="text-sm text-slate-600">Loading the version…</p>;
   if (other.status === 'failed') {
     return (
@@ -96,14 +98,15 @@ function OtherSide({ storyboardId, compareWith, versions, shown, others, ownName
   }
   if (other.project === null) return <p className="text-sm text-slate-600">This version has no pictures.</p>;
   const left = { version: other.version, project: other.project, answer: other.answer };
-  if (versions.some(({ id }) => id === compareWith)) return <Comparison left={left} right={shown} />;
+  if (versions.some(({ id }) => id === compareWith)) return <Comparison left={left} right={shown} nameOf={nameOf} />;
   // Another tab may have made newer key frames there meanwhile: this version is still one of another variant.
-  const name = others.find(({ keyFramesId }) => keyFramesId === compareWith)?.name ?? 'Another variant';
-  return <VariantComparison left={{ ...left, name }} right={{ ...shown, name: ownName }} />;
+  const source = others.find(({ keyFramesId }) => keyFramesId === compareWith);
+  return <VariantComparison left={{ ...left, name: source?.name ?? 'Another variant', versionName: source?.keyFramesName ?? compareWith }} right={{ ...shown, name: ownName, versionName: nameOf(shown.version.id) }} />;
 }
 
 /** *Compare*: the shown version beside another version, frame by frame, or beside another variant, scene by scene. Read-only: it only reads versions. */
 export function CompareView({ storyboardId, versions, currentVersionId, shown, compareWith, others, ownName, onCompareWith }: CompareViewProps) {
+  const nameOf = versionNameIn(versions);
   const candidates = compareCandidates(versions, shown.version.id);
   return (
     <section aria-label="Compare" className="space-y-3">
@@ -112,14 +115,14 @@ export function CompareView({ storyboardId, versions, currentVersionId, shown, c
         <select aria-label="Compare with" value={compareWith} onChange={(event) => onCompareWith(event.target.value)} className="rounded-md border border-slate-300 px-2 py-1 text-sm">
           {candidates.map((one) => (
             <option key={one.id} value={one.id}>
-              {versionOptionText(one, currentVersionId)}
+              {versionOptionText(one, currentVersionId, nameOf)}
             </option>
           ))}
-          {[...candidates.map(({ id }) => id), ...others.map(({ keyFramesId }) => keyFramesId)].includes(compareWith) ? null : <option value={compareWith}>{compareWith}</option>}
+          {[...candidates.map(({ id }) => id), ...others.map(({ keyFramesId }) => keyFramesId)].includes(compareWith) ? null : <option value={compareWith}>Another variant</option>}
           {others.length === 0 ? null : (
             <optgroup label="Other variants">
-              {others.map(({ id, name, keyFramesId }) => (
-                <option key={id} value={keyFramesId}>{`${name} · ${keyFramesId}`}</option>
+              {others.map(({ id, name, keyFramesId, keyFramesName = keyFramesId }) => (
+                <option key={id} value={keyFramesId}>{`${name} · ${keyFramesName}`}</option>
               ))}
             </optgroup>
           )}

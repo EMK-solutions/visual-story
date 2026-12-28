@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { StoryboardDoc } from '@/lib/storyboard-doc';
+import { versionNameIn } from '@/lib/version-names';
 import type { ScriptNow } from '@/lib/version-scenes';
 import { EditionMenu } from './EditionMenu';
 import { hasSeveral } from './edition-words';
@@ -22,6 +23,7 @@ import { useStudioVersions, type StudioVersions } from './use-studio-versions';
 import { useUpdateTabs } from './use-update-tabs';
 import { useWorkspaceEditions } from './use-workspace-editions';
 import { useWorkspaceSounds } from './use-workspace-sounds';
+import { VersionNameContext } from './version-name-context';
 import { reviewActions } from './workspace-actions';
 
 /** Opens a variant; `step`: where, else at the step of now; `sceneId`: the scene the author is at. */
@@ -148,6 +150,7 @@ export function StudioWorkspace(props: StudioWorkspaceProps) {
   const { save, change, retry, flush } = state;
   const { updateTabs, place, places, ways, versions, sounds, mayLeave, variants, estimates, script } = useWorkspace(props);
   const { shownVersionId, run, newLook } = versions;
+  const nameOf = useMemo(() => versionNameIn(doc.versions), [doc.versions]);
 
   const menu = <EditionMenu {...variants} editionId={editionId} takesFocus={isSwitched} />;
   const close = () => {
@@ -156,32 +159,34 @@ export function StudioWorkspace(props: StudioWorkspaceProps) {
   const head = <StudioHead doc={doc} shownVersionId={shownVersionId} step={step} editions={menu} save={save} onRetry={retry} onRename={(name) => change((edit) => ({ ...edit, name }))} onClose={close} onStep={ways.go} />;
 
   return (
-    <SeveralVariants value={hasSeveral(variants.editions)}>
-      <div className="review-page mx-auto flex w-full max-w-[120rem] flex-col gap-3 px-4 py-3 review-wide:min-h-0 review-wide:flex-1">
-        {step === 4 && shownVersionId !== null ? (
-          <ReviewStep
-            storyboardId={doc.id}
-            versions={doc.versions}
-            currentVersionId={doc.currentVersionId}
-            variants={{ editionId, editions: variants.editions }}
-            versionId={shownVersionId}
-            onView={versions.view}
-            outcome={run.state.kind === 'done' ? run.state.outcome : null}
-            onHideOutcome={run.clear}
-            actions={reviewActions(doc, change, run, versions)}
-            updateTabs={updateTabs}
-            script={script}
-            places={places}
-            voice={sounds.voice}
-            look={{ settings: doc.settings, newLook }}
-            head={head}
-          />
-        ) : (
-          <StudioStepPage step={step} head={head} onStep={ways.go} takesFocus={ways.takesFocus}>
-            {(goTo) => <StudioStepBody step={step} doc={doc} editionId={editionId} change={change} flush={flush} variants={variants} place={place} versions={versions} estimates={estimates} {...sounds} onStep={goTo} />}
-          </StudioStepPage>
-        )}
-      </div>
-    </SeveralVariants>
+    <VersionNameContext value={nameOf}>
+      <SeveralVariants value={hasSeveral(variants.editions)}>
+        <div className="review-page mx-auto flex w-full max-w-[120rem] flex-col gap-3 px-4 py-3 review-wide:min-h-0 review-wide:flex-1">
+          {step === 4 && shownVersionId !== null ? (
+            <ReviewStep
+              storyboardId={doc.id}
+              versions={doc.versions}
+              currentVersionId={doc.currentVersionId}
+              variants={{ editionId, editions: variants.editions }}
+              versionId={shownVersionId}
+              onView={versions.view}
+              outcome={run.state.kind === 'done' ? run.state.outcome : null}
+              onHideOutcome={run.clear}
+              actions={reviewActions(doc, change, run, versions)}
+              updateTabs={updateTabs}
+              script={script}
+              places={places}
+              voice={sounds.voice}
+              look={{ settings: doc.settings, newLook }}
+              head={head}
+            />
+          ) : (
+            <StudioStepPage step={step} head={head} onStep={ways.go} takesFocus={ways.takesFocus}>
+              {(goTo) => <StudioStepBody step={step} doc={doc} editionId={editionId} change={change} flush={flush} variants={variants} place={place} versions={versions} estimates={estimates} {...sounds} onStep={goTo} />}
+            </StudioStepPage>
+          )}
+        </div>
+      </SeveralVariants>
+    </VersionNameContext>
   );
 }

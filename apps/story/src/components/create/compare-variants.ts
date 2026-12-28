@@ -17,11 +17,11 @@ export interface VariantScene {
 }
 
 /** A variant with key frames to compare with. */
-export type ComparedEdition = Pick<EditionSummary, 'id' | 'name'> & { keyFramesId: string };
+export type ComparedEdition = Pick<EditionSummary, 'id' | 'name' | 'keyFramesName'> & { keyFramesId: string };
 
 /** The other variants that have key frames. */
 export function comparableEditions(editions: readonly EditionSummary[], editionId: string): ComparedEdition[] {
-  return activeEditions(editions).flatMap(({ id, name, keyFramesId }) => (id === editionId || keyFramesId === null ? [] : [{ id, name, keyFramesId }]));
+  return activeEditions(editions).flatMap(({ id, name, keyFramesId, keyFramesName }) => (id === editionId || keyFramesId === null ? [] : [{ id, name, keyFramesId, ...(keyFramesName === undefined ? {} : { keyFramesName }) }]));
 }
 
 /** A scene with the document's scene it was made from (null: the version does not say it) and its words. */

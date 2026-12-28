@@ -5,6 +5,7 @@ import { CHANGE_MARKS } from './change-marks';
 import { FrameStill } from './FrameStill';
 import type { CompareRow as CompareRowData } from './storyboard-compare';
 import type { FrameView } from './storyboard-view';
+import { useVersionName } from './version-name-context';
 
 export interface CompareRowProps {
   row: CompareRowData;
@@ -13,7 +14,8 @@ export interface CompareRowProps {
 }
 
 function Side({ frame, project, versionId, prefix }: { frame: FrameView | null; project: Project; versionId: string; prefix: string }) {
-  if (frame === null) return <p className="flex items-center justify-center rounded-md border border-dashed border-slate-300 p-4 text-xs text-slate-500">Not in {versionId}</p>;
+  const nameOf = useVersionName();
+  if (frame === null) return <p className="flex items-center justify-center rounded-md border border-dashed border-slate-300 p-4 text-xs text-slate-500">Not in {nameOf(versionId)}</p>;
   // As high as its picture, not as the row: beside a tall one a wide picture keeps its round corners.
   return (
     <div>

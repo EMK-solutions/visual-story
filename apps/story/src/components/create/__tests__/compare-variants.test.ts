@@ -29,7 +29,7 @@ describe('compareVariants', () => {
 
 describe('comparableEditions', () => {
   it('leaves out the open one, archived ones and those without key frames', () => {
-    const editions: EditionSummary[] = [ORIGINAL, { ...ORIGINAL, id: 'e2', keyFramesId: null }, { ...ORIGINAL, id: 'e3', isArchived: true }, { ...ORIGINAL, id: 'e4', name: 'Bold', keyFramesId: 'v4' }];
-    expect(comparableEditions(editions, 'e1')).toEqual([{ id: 'e4', name: 'Bold', keyFramesId: 'v4' }]);
+    const editions: EditionSummary[] = [ORIGINAL, { ...ORIGINAL, id: 'e2', keyFramesId: null }, { ...ORIGINAL, id: 'e3', isArchived: true }, { ...ORIGINAL, id: 'e4', name: 'Bold', keyFramesId: 'v4', keyFramesName: 'v1' }];
+    expect(comparableEditions(editions, 'e1')).toEqual([{ id: 'e4', name: 'Bold', keyFramesId: 'v4', keyFramesName: 'v1' }]);
   });
 });

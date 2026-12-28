@@ -9,6 +9,7 @@ import {
   type UpdateRequest,
 } from '@visual-flow/story-core';
 import { MAX_UPDATE_ITEMS, type StoryboardNote, type StoryboardVersion } from '@/lib/storyboard-doc';
+import { versionNameIn } from '@/lib/version-names';
 import { earlierNotes, leavesNoFrameFree, updateRequestOf } from '@/lib/storyboard-notes';
 import type { LoadedBoard } from './loaded-board';
 import { lostPlace } from './note-list';
@@ -92,12 +93,12 @@ function faultWords({ board, request, notes, partsOf }: Sent, fault: string): st
 }
 
 /** The first reason that holds, in the server's order. */
-function reasonOf(sent: Sent): string | null {
+function reasonOf(sent: Sent, versions: readonly StoryboardVersion[]): string | null {
   const { board, request, fixed } = sent;
   const { version, sheet, project } = board;
   if (request.notes.length === 0) return NO_NOTES;
   if (request.notes.length > MAX_UPDATE_ITEMS) {
-    return `Version ${version.id} has ${request.notes.length} notes; one update takes at most ${MAX_UPDATE_ITEMS}. Delete some first.`;
+    return `Version ${versionNameIn(versions)(version.id)} has ${request.notes.length} notes; one update takes at most ${MAX_UPDATE_ITEMS}. Delete some first.`;
   }
   const fault = updateRequestFaults(sheet, request)[0] ?? noteOriginFaults({ project, sheet }, request)[0];
   if (fault !== undefined) return faultWords(sent, fault);
@@ -141,6 +142,6 @@ export function updateSummary(
     }),
     earlier: earlierLine(sent, versions),
     ...lines(sent),
-    reason: reasonOf(sent),
+    reason: reasonOf(sent, versions),
   };
 }

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { DEFAULT_FONT_ID, sceneRunRetryNote, type ChatMessage } from '@visual-flow/story-core';
 import { carriedMarks, noRoomForMarks } from '@/lib/carried-marks';
+import { adaptSourceOf, madeIn, withAdaptedStory, type MadeScene } from '@/lib/server/adapted-story';
 import { chooseModel, modelErrorResponse, modelReport } from '@/lib/server/agent-model';
 import { answerRounds, chatRoundsFrom, type Built, type Checked, type OnRound, type RetryNote, type RoundReport, type Rounds } from '@/lib/server/agent-rounds';
 import { refusedStudio } from '@/lib/server/story-store';
@@ -27,7 +28,7 @@ import {
   type StoryboardRun,
 } from '@/lib/server/storyboard-run';
 import { checkScenesAnswer, type ScenesResult } from '@/lib/server/storyboard-scenes-check';
-import { keptOf, newScenesVersionOf, planScenes, scenesMessages, scenesText, type ScenesPlan, type ScenesPlanResult } from '@/lib/server/storyboard-scenes-run';
+import { keptOf, madeScenesOf, newScenesVersionOf, planScenes, scenesMessages, scenesText, type ScenesPlan, type ScenesPlanResult } from '@/lib/server/storyboard-scenes-run';
 import { checkUpdateAnswer, newUpdateVersionOf, notAppliedOf, planUpdate, spokenScenes, stoppedNotApplied, updateMessages, updateRetryNote, updateText, type UpdatePlan, type UpdateResult } from '@/lib/server/storyboard-update';
 import { usageMeter } from '@/lib/server/usage/request-meter';
 import { usageFailure } from '@/lib/server/usage/usage-meter';
@@ -106,7 +107,7 @@ export async function GET() {
 }
 
 /** The variant a run works on. */
-type Open = Pick<EditionView, 'doc' | 'editionId'>;
+type Open = EditionView;
 
 /** The variant of the storyboard that the request names, or that of its base version; or the error response. */
 async function openOf(storyboardId: string, { editionId, basedOn }: Pick<Body, 'editionId' | 'basedOn'>): Promise<Open | NextResponse> {
@@ -133,6 +134,16 @@ function settingsOf(doc: StoryboardDoc, data: Body): RunSettings | NextResponse 
 /** The prompt of a run, with the times of the storyboard's voice; null when the guide cannot be loaded. `scenes`: omitted, those of the run. */
 const promptOf = async (run: StoryboardRun, open: Open | null, scenes?: readonly SpokenScene[]): Promise<StoryboardPrompt | null> =>
   storyboardPrompt(open === null ? run : await withVoiceSeconds(run, open.doc.id, scenes)).catch(() => null);
+
+/** The run with the key frames that its variant adapts, if it does (ADR-025); or the error response, before the model is asked. */
+async function adaptedRun(run: StoryboardRun, open: Open, made: readonly MadeScene[]): Promise<StoryboardRun | NextResponse> {
+  try {
+    const adapted = withAdaptedStory(open.doc, run, made, await adaptSourceOf(open));
+    return adapted.ok ? adapted.run : fail(adapted.error, 400);
+  } catch {
+    return fail(READ_ERROR, 500);
+  }
+}
 
 type StoredVersion = Awaited<ReturnType<typeof readVersion>>;
 
@@ -251,7 +262,7 @@ async function askModel<T extends StoryboardResult>(spec: RunSpec<T>, isStreamed
 }
 
 /** Where the version of a run is kept. */
-const keptIn = ({ doc, editionId }: Open): Pick<Keeper<never>, 'storyboardId' | 'editionId'> => ({ storyboardId: doc.id, editionId });
+const keptIn = ({ doc, editionId }: Pick<Open, 'doc' | 'editionId'>): Pick<Keeper<never>, 'storyboardId' | 'editionId'> => ({ storyboardId: doc.id, editionId });
 
 /** Run `answers` or `model` of a spec. */
 function runRounds<T extends StoryboardResult>(data: Body, spec: RunSpec<T>) {
@@ -260,7 +271,9 @@ function runRounds<T extends StoryboardResult>(data: Body, spec: RunSpec<T>) {
 }
 
 /** A create (`key-frames`, `animated`); `open`: where it is kept, null: nowhere. */
-async function runCreate(data: Body, run: StoryboardRun, open: Open | null) {
+async function runCreate(data: Body, planned: StoryboardRun, open: Open | null) {
+  const run = open === null ? planned : await adaptedRun(planned, open, madeIn(planned));
+  if (run instanceof NextResponse) return run;
   const { mode } = run;
   const prompt = await promptOf(run, open);
   if (prompt === null) return fail(GUIDE_ERROR, 500);
@@ -349,7 +362,10 @@ async function runScenes(data: Body, open: Open, sceneIds: readonly string[], ba
   if (planned instanceof NextResponse) return planned;
   if (planned.kind === 'create') return runCreate(data, planned.run, open);
   const { plan } = planned;
-  const prompt = await promptOf(plan.run, open, plan.scenes);
+  // The key frames to adapt are for the request only: what is kept and checked follows the plan.
+  const asked = await adaptedRun(plan.run, open, madeScenesOf(plan));
+  if (asked instanceof NextResponse) return asked;
+  const prompt = await promptOf(asked, open, plan.scenes);
   if (prompt === null) return fail(GUIDE_ERROR, 500);
   if (data.run === 'prompt') return NextResponse.json({ ok: true, mode: plan.run.mode, system: prompt.system, user: prompt.user, request: scenesText(plan), guideVersion: prompt.version });
   const isDraft = plan.draft !== null;

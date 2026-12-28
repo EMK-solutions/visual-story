@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
+import { versionNameIn, type VersionName } from '@/lib/version-names';
 import { versionModeText } from './studio-steps';
 import { ContrastWarnings } from './ContrastWarnings';
 import { contrastWarnings, versionMeta } from './storyboard-view';
@@ -21,8 +22,8 @@ const DATE = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 
 const NOT_RESTORED = 'The version could not be restored.';
 
 /** `v2 · Update of v1 · 2 Dec 2026, 11:00 (current)`; the other modes by their label. */
-export function versionOptionText(version: StoryboardVersion, currentVersionId: string | null): string {
-  return `${version.id} · ${versionModeText(version)} · ${DATE.format(new Date(version.createdAt))}${version.id === currentVersionId ? ' (current)' : ''}`;
+export function versionOptionText(version: StoryboardVersion, currentVersionId: string | null, nameOf: VersionName): string {
+  return `${nameOf(version.id)} · ${versionModeText(version, nameOf)} · ${DATE.format(new Date(version.createdAt))}${version.id === currentVersionId ? ' (current)' : ''}`;
 }
 
 /** *Restore* as it goes: under way, and why it failed (for the version it was pressed on). */
@@ -48,6 +49,7 @@ function useRestore(versionId: string) {
  * current one. No confirm: nothing is lost (the other version stays and can be restored back).
  */
 export function VersionBar({ versions, currentVersionId, version, onView, onRestore }: VersionBarProps) {
+  const nameOf = versionNameIn(versions);
   const { isRestoring, message, restore } = useRestore(version.id);
   return (
     <div className="space-y-2">
@@ -56,7 +58,7 @@ export function VersionBar({ versions, currentVersionId, version, onView, onRest
           <select aria-label="Version" value={version.id} onChange={(event) => onView(event.target.value)} className="max-w-full rounded-md border border-slate-300 px-2 py-1 text-sm">
             {[...versions].reverse().map((one) => (
               <option key={one.id} value={one.id}>
-                {versionOptionText(one, currentVersionId)}
+                {versionOptionText(one, currentVersionId, nameOf)}
               </option>
             ))}
           </select>

@@ -106,27 +106,51 @@ describe('a story with one variant', () => {
     expect(screen.queryByText('All variants')).toBeNull();
   });
 
-  it('makes a tall one without key frames and opens it at the brief', async () => {
+  it('makes the same content for the other screen, without key frames, and opens it at the brief', async () => {
     const { sent } = server(null);
     const user = show(2);
     await user.click(await menu('New variant'));
-    await user.click(screen.getByRole('radio', { name: 'Tall 9:16' }));
-    expect(screen.getByRole<HTMLInputElement>('radio', { name: /^The key frames of today/ }).disabled).toBe(true);
+    expect(screen.getByRole<HTMLInputElement>('radio', { name: /^The same content in Tall 9:16/ }).checked).toBe(true);
+    // The other shape goes without saying.
+    expect(screen.queryByRole('group', { name: 'Shape' })).toBeNull();
     expect(screen.getByLabelText<HTMLInputElement>('Name').value).toBe('Tall');
     await user.click(screen.getByRole('button', { name: 'Make the variant' }));
     await menu(/^Variant: *Tall/);
-    expect(sent('POST').map(({ body }) => body)).toEqual([{ name: 'Tall', from: 'e1', shape: '9:16', start: 'empty', look: 'shared' }]);
+    expect(sent('POST').map(({ body }) => body)).toEqual([{ name: 'Tall', from: 'e1', shape: '9:16', start: 'adapt', look: 'shared' }]);
     expect(window.location.search).toBe(`?id=${DOC_ID}&edition=e2&step=1`);
     expect(screen.getAllByText('This variant').length).toBeGreaterThan(0);
     expect(screen.getAllByText('All variants').length).toBeGreaterThan(0);
   });
 
-  it('takes the key frames along when the shape stays', async () => {
+  it('makes new visuals from the script alone, with a look of their own and in either shape', async () => {
     const { sent } = server(null);
     const user = show();
     await user.click(await menu('New variant'));
+    await user.click(screen.getByRole('radio', { name: /^New visuals/ }));
+    expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Wide 16:9' }).checked).toBe(true);
+    expect(screen.getByText(/nothing of the pictures of "Original" is used/)).toBeTruthy();
+    await user.click(screen.getByRole('radio', { name: 'Tall 9:16' }));
     await user.click(screen.getByRole('button', { name: 'Make the variant' }));
-    await waitFor(() => expect(sent('POST').map(({ body }) => body)).toEqual([{ name: 'New look', from: 'e1', shape: '16:9', start: 'copy', look: 'own' }]));
+    await waitFor(() => expect(sent('POST').map(({ body }) => body)).toEqual([{ name: 'New visuals', from: 'e1', shape: '9:16', start: 'empty', look: 'own' }]));
+  });
+});
+
+describe('a variant that adapts another one', () => {
+  const SOURCE = '"Original" (v1), laid out for 9:16';
+
+  it('says so on its card and under Create', async () => {
+    server({ ...TALL, adaptedFrom: 'e1' });
+    const user = show(1, 'e2');
+    expect(await screen.findByText('Same content as Original')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: /^3 Create/ }));
+    expect(await screen.findByText(`Key frames of ${SOURCE}`)).toBeTruthy();
+  });
+
+  it('is said of no other', async () => {
+    server(TALL);
+    show(3, 'e2');
+    await waitForCreate();
+    expect(screen.queryByText(/laid out for/)).toBeNull();
   });
 });
 
@@ -143,7 +167,7 @@ describe('with a recording that is not saved', () => {
     expect(sent('POST')).toEqual([]);
     await waitFor(() => expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Make the variant' }).disabled).toBe(false));
     await make();
-    await menu(/^Variant: *New look/);
+    await menu(/^Variant: *Tall/);
     expect([confirm.mock.calls.length, sent('POST').length]).toEqual([2, 1]);
   });
 

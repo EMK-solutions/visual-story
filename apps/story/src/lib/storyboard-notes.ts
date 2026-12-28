@@ -140,9 +140,9 @@ export function notesReaching(
 }
 
 /** Why no more notes can be added on this version, in words for the author; null when one can. */
-export function noteLimit(notes: readonly StoryboardNote[], versionId: string): string | null {
+export function noteLimit(notes: readonly StoryboardNote[], versionId: string, name: string = versionId): string | null {
   if (notesOf(notes, versionId).length >= MAX_UPDATE_ITEMS) {
-    return `Version ${versionId} has ${MAX_UPDATE_ITEMS} notes, the most one update can take. Update the storyboard or delete a note first.`;
+    return `Version ${name} has ${MAX_UPDATE_ITEMS} notes, the most one update can take. Update the storyboard or delete a note first.`;
   }
   if (notes.length >= MAX_NOTES) return `This storyboard has ${MAX_NOTES} notes in all its versions, the most it can keep. Delete some first.`;
   return null;

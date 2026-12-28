@@ -5,13 +5,14 @@ import type { RunOutlook } from '../scene-ticks';
 import { rowOf } from './scene-rows';
 
 const outlook = (over: Partial<RunOutlook> = {}): RunOutlook => ({ sceneIds: ['scene-1'], segments: 2, shape: null, notMade: [], kept: 0, keptOld: [], keptLayout: [], approved: [], noted: [], removed: 0, ...over });
-const base = (over: Partial<OutlookBase> = {}): OutlookBase => ({ id: 'v3', isDraft: false, newestId: 'v3', isStyleOrPaceNew: false, newLook: { colours: false, font: false }, ...over });
+const base = (over: Partial<OutlookBase> = {}): OutlookBase => ({ id: 'v3', isDraft: false, newestId: 'v3', keptStyles: [], newLook: { colours: false, font: false }, ...over });
+const OLD_STYLE: OutlookBase['keptStyles'] = [{ number: 2, words: 'the style Business' }];
 const NOTHING = { warnings: [], lines: [], details: [] };
 
 describe('outlookLines', () => {
   it('says nothing for a first run, and nothing while nothing is ticked', () => {
     expect(outlookLines(outlook(), null)).toEqual(NOTHING);
-    expect(outlookLines(outlook({ sceneIds: [], kept: 2, keptOld: [2], removed: 1 }), base({ isStyleOrPaceNew: true }))).toEqual(NOTHING);
+    expect(outlookLines(outlook({ sceneIds: [], kept: 2, keptOld: [2], removed: 1 }), base({ keptStyles: OLD_STYLE }))).toEqual(NOTHING);
   });
 
   it('warns of approved scenes that are made again', () => {
@@ -42,11 +43,10 @@ describe('outlookLines', () => {
   });
 
   it('has the details in singular', () => {
-    expect(outlookLines(outlook({ kept: 1, keptOld: [2], noted: [1], removed: 1 }), base({ isStyleOrPaceNew: true })).details).toEqual([
+    expect(outlookLines(outlook({ kept: 1, keptOld: [2], noted: [1], removed: 1 }), base()).details).toEqual([
       'Scene 2 keeps the words it was made with.',
       'The notes on scene 1 stay in version v3 and are not sent.',
       '1 scene is no longer in the script. Its key frames stay in version v3.',
-      'Style or pace changed. Only the ticked scenes get it.',
     ]);
   });
 
@@ -93,8 +93,14 @@ describe('outlookLines', () => {
     expect(details([1], [2, 3])).toEqual(['Scene 1 keeps the words it was made with.', 'Scenes 2 and 3 keep the layouts they were made with.']);
   });
 
-  it('says nothing of a new style when nothing is kept', () => {
-    expect(outlookLines(outlook(), base({ isStyleOrPaceNew: true })).details).toEqual([]);
+  it('warns of kept scenes in another style or pace, but not when nothing is kept', () => {
+    const warnings = (kept: number, keptStyles: OutlookBase['keptStyles']) => outlookLines(outlook({ kept }), base({ keptStyles })).warnings;
+    expect(warnings(0, OLD_STYLE)).toEqual([]);
+    expect(warnings(1, OLD_STYLE)).toEqual(['Scene 2 stays in the style Business. Tick it too for one style and pace in the whole story.']);
+    expect(warnings(3, [...OLD_STYLE, { number: 3, words: 'the style Business' }, { number: 4, words: 'another pace' }])).toEqual([
+      'Scenes 2 and 3 stay in the style Business. Tick them too for one style and pace in the whole story.',
+      'Scene 4 stays in another pace. Tick it too for one style and pace in the whole story.',
+    ]);
   });
 });
 

@@ -46,6 +46,8 @@ export interface StoryboardRun {
   theme: ThemePresetId | null;
   /** The shape and the layout of each scene; omitted: 16:9 without a speaker. */
   layout?: StoryLayout;
+  /** The key frames of another variant to adapt, as the request says it (`adapted-story.ts`); omitted: the pictures are made from the script alone. */
+  adapted?: string;
   model?: { provider: ProviderId; model?: string };
 }
 
@@ -131,13 +133,13 @@ export const ANSWER_SCHEMAS: Readonly<Record<AnswerSchemaId, Record<string, unkn
   },
 };
 
-/** key-frames: `loadKeyFramesGuide` + `keyFramesRequest`; animated: `loadV3Guide` + `v3ScriptRequest`; a run with layouts gets the guide for them and `layoutRequest` at the end; version = `guideVersion(system)`. */
+/** key-frames: `loadKeyFramesGuide` + `keyFramesRequest`; animated: `loadV3Guide` + `v3ScriptRequest`; a run with layouts gets the guide for them and `layoutRequest` after the script; the key frames to adapt come last; version = `guideVersion(system)`. */
 export async function storyboardPrompt(run: StoryboardRun): Promise<StoryboardPrompt> {
   const isKeyFrames = run.mode === 'key-frames';
   const system = isKeyFrames ? await loadKeyFramesGuide(run.guide, run.layout) : await loadV3Guide(run.guide, run.layout);
   const scenes = drawnScenes(run.scenes, run.layout);
   const script = isKeyFrames ? keyFramesRequest(run.segments, run.style, scenes, run.leftOut, run.seconds) : v3ScriptRequest(run.segments, run.style, scenes, undefined, run.seconds);
-  const user = run.layout === undefined ? script : `${script}\n\n${layoutRequest(run.layout, run.scenes, run.mode)}`;
+  const user = [script, ...(run.layout === undefined ? [] : [layoutRequest(run.layout, run.scenes, run.mode)]), ...(run.adapted === undefined ? [] : [run.adapted])].join('\n\n');
   return { system, user, version: guideVersion(system) };
 }
 

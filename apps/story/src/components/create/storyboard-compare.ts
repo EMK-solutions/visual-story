@@ -3,6 +3,7 @@ import type { FrameDifference, KeyFrameChangeKind, KeyFramesComparison, KeyFrame
 import { shapeOfFrame } from '@/lib/story-format';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import { lookOfVersion } from '@/lib/version-look';
+import type { VersionName } from '@/lib/version-names';
 import { compareScenes, type SceneCounts } from './compare-scenes';
 import { versionKind } from '@/lib/version-kind';
 import { sheetOfVersion, storyboardView, type FrameView, type StoryboardView } from './storyboard-view';
@@ -175,7 +176,7 @@ function shapeLineOf(left: CompareSide, right: CompareSide): string | null {
 const picturesOnly = ({ project, sheet }: SideView['side']): SideView['side'] => ({ project, sheet: { ...sheet, keyVisuals: [], rows: sheet.rows.map((row) => ({ ...row, hint: null })) } });
 
 /** `left` is "before", `right` "after" (the shown version); rows as `compareKeyFrames` orders them, named by the right side (the left one for a gone frame). */
-export function compareVersions(left: CompareSide, right: CompareSide): VersionComparison {
+export function compareVersions(left: CompareSide, right: CompareSide, nameOf: VersionName = (versionId) => versionId): VersionComparison {
   const before = sideView(left);
   const after = sideView(right);
   const [leftKind, rightKind] = [versionKind(left.version), versionKind(right.version)];
@@ -192,6 +193,6 @@ export function compareVersions(left: CompareSide, right: CompareSide): VersionC
     const lines = [...moved, ...differences.map((difference) => differenceText(difference, names))];
     return { frameId, label: named?.label ?? '?', title: named?.title ?? '', change, left: leftFrame, right: rightFrame, lines, kinds: differences.map(({ kind }) => kind) };
   });
-  const { groups, counts } = compareScenes({ ...left, scenes: before.view.scenes }, { ...right, scenes: after.view.scenes }, rows);
+  const { groups, counts } = compareScenes({ ...left, scenes: before.view.scenes }, { ...right, scenes: after.view.scenes }, rows, nameOf);
   return { rows, groups, summary: compareSummary(comparison, counts), lookLine: lookLineOf(left, right), shapeLine: shapeLineOf(left, right), keyVisualLines: keyVisualLines(comparison, before.view, after.view) };
 }

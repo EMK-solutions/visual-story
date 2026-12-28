@@ -120,6 +120,17 @@ describe('createEdition', () => {
     expect(existsSync(file('v2.answer.json'))).toBe(false);
   });
 
+  it('remembers the variant it adapts, without a picture of it, and refuses one without key frames', async () => {
+    await expect(variant({ start: 'adapt' })).rejects.toMatchObject({ status: 400 });
+    expect((await store.readEdition(id))?.editions).toHaveLength(1);
+    await add(newVersion());
+    const { doc, editions } = await variant({ start: 'adapt' });
+    expect(doc.versions).toEqual([]);
+    expect(editions.map(({ adaptedFrom }) => adaptedFrom)).toEqual([undefined, 'e1']);
+    // Kept in the file.
+    expect((await store.readEdition(id, { editionId: 'e2' }))?.editions[1]).toMatchObject({ adaptedFrom: 'e1', keyFramesId: null });
+  });
+
   it('refuses the 13th variant', async () => {
     for (let count = 2; count <= 12; count += 1) await variant({ name: `Number ${count}` });
     await expect(variant()).rejects.toMatchObject({ status: 409 });

@@ -8,6 +8,8 @@ Module doc: [Variants of a story](../product-modules/story/story-variants.md). P
 
 > Changed by [ADR-017](./adr-017-one-look-for-all-variants.md): the look (style, pace, colours, font) is shared too, unless a variant has its own. This changes point 1 of the decision; the stored form is schema 3.
 
+> Changed by [ADR-025](./adr-025-two-kinds-of-variants.md): a variant is the same content in another format, whose runs get the key frames of its source, or new visuals from the script alone. Versions are shown by their number in the variant.
+
 ## Context
 
 Authors want several visualisations of one script: horizontal and vertical, or several looks in the same shape. Translations come later.

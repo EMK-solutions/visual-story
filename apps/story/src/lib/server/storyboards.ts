@@ -364,7 +364,7 @@ function copySource(stored: StoredStoryboard, from: StoryEdition, shape: NewEdit
   return source;
 }
 
-/** The storyboard with a new variant: the settings and layouts of another in a shape, the shared look or a copy of the other's as its own, and with `copy` its key frames with their notes and approvals. */
+/** The storyboard with a new variant: the settings and layouts of another in a shape, the shared look or a copy of the other's as its own, with `copy` its key frames with their notes and approvals, and with `adapt` the other as the one its runs adapt. */
 export function createEdition(id: string, { name, from, shape, start, look }: NewEdition, now: Date = new Date()): Promise<EditionView | null> {
   if (!STORYBOARD_ID.test(id)) return Promise.resolve(null);
   return inQueue(id, async (store) => {
@@ -376,7 +376,8 @@ export function createEdition(id: string, { name, from, shape, start, look }: Ne
     const editionId = nextEditionId(stored.editions);
     const format = { ...base.settings.format, shape };
     const at = now.toISOString();
-    const edition: StoryEdition = { id: editionId, name, createdAt: at, settings: { ...base.settings, format }, ...(look === 'own' ? { look: base.look ?? stored.look } : {}), stagings: base.stagings, currentVersionId: null };
+    const edition: StoryEdition = { id: editionId, name, createdAt: at, settings: { ...base.settings, format }, ...(look === 'own' ? { look: base.look ?? stored.look } : {}), stagings: base.stagings, currentVersionId: null, ...(start === 'adapt' ? { adaptedFrom: base.id } : {}) };
+    if (start === 'adapt' && !stored.versions.some((version) => version.editionId === base.id)) throw new EditionError(`"${base.name}" has no key frames to adapt.`, 400);
     const empty: StoredStoryboard = { ...stored, editions: [...stored.editions, edition], updatedAt: at };
     let next = empty;
     const added: NewVersionContent[] = [];

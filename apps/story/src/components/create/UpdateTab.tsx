@@ -5,6 +5,7 @@ import type { StoryboardView } from './storyboard-view';
 import type { NoteOutcome } from '@/lib/storyboard-notes';
 import { changeLines, type ReportNote, type UpdateReport } from './update-report';
 import type { BaseVersion } from './use-base-version';
+import { useVersionName } from './version-name-context';
 
 export interface UpdateTabProps {
   basedOn: string;
@@ -47,6 +48,7 @@ function NoteRow({ note, onOpen }: { note: ReportNote; onOpen: (frameId: string)
 
 /** Which frames changed, against the version before. */
 function Changes({ base, view }: { base: BaseVersion; view: StoryboardView }) {
+  const nameOf = useVersionName();
   if (base.status === 'loading') return <p className="text-slate-600">Looking for the changed frames…</p>;
   if (base.status === 'failed') {
     return (
@@ -60,7 +62,7 @@ function Changes({ base, view }: { base: BaseVersion; view: StoryboardView }) {
   }
   return (
     <div className="text-slate-800">
-      {changeLines(base.marked, view, base.versionId).map((line) => (
+      {changeLines(base.marked, view, nameOf(base.versionId)).map((line) => (
         <p key={line}>{line}</p>
       ))}
     </div>
@@ -87,11 +89,12 @@ function Report({ report, changes, onOpen }: { report: UpdateReport; changes: Re
 
 /** What the update did: each note's outcome, and what stayed fixed. */
 export function UpdateTab({ basedOn, report, base, view, isStill, onOpen, onClose }: UpdateTabProps) {
+  const nameOf = useVersionName();
   if (!isStill) return <p className="text-sm text-slate-600">Pause to read what the update did.</p>;
   const changes = base && <Changes base={base} view={view} />;
   return (
     <div className="space-y-3 text-sm">
-      <h3 className="font-semibold text-slate-900">Update of {basedOn}</h3>
+      <h3 className="font-semibold text-slate-900">Update of {nameOf(basedOn)}</h3>
       {report === null ? (
         <>
           <p className="text-slate-600">No record of the notes of this update.</p>

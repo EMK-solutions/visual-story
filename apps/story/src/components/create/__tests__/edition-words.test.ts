@@ -1,26 +1,32 @@
 import { describe, expect, it } from 'vitest';
-import { copyProblem, editionLook, editionStanding, lookSharing, sharingWords, suggestedName, withOpenEdition } from '../edition-words';
+import { adaptedWords, adaptProblem, editionLook, editionStanding, lookSharing, sharingWords, suggestedName, withOpenEdition } from '../edition-words';
 import { ORIGINAL, storedDoc } from './fake-api';
 
 const TALL = { ...ORIGINAL, id: 'e2', name: 'Tall', shape: '9:16' as const };
 const OWN = { ...ORIGINAL, id: 'e3', name: 'Bold', hasOwnLook: true, look: { ...ORIGINAL.look, font: 'lora' as const } };
 
 describe('suggestedName', () => {
-  it('goes by the shape when it is a new one, with a number when the name is taken', () => {
-    expect(suggestedName([ORIGINAL], ORIGINAL, '9:16')).toBe('Tall');
-    expect(suggestedName([ORIGINAL], ORIGINAL, '16:9')).toBe('New look');
-    expect(suggestedName([ORIGINAL, { ...ORIGINAL, name: 'Tall' }, { ...ORIGINAL, name: 'Tall 2' }], ORIGINAL, '9:16')).toBe('Tall 3');
+  it('goes by the shape for the same content, with a number when the name is taken', () => {
+    expect(suggestedName([ORIGINAL], 'same-content', '9:16')).toBe('Tall');
+    expect(suggestedName([ORIGINAL], 'new-visuals', '16:9')).toBe('New visuals');
+    expect(suggestedName([ORIGINAL], 'new-visuals', '9:16')).toBe('New visuals');
+    expect(suggestedName([ORIGINAL, { ...ORIGINAL, name: 'Tall' }, { ...ORIGINAL, name: 'Tall 2' }], 'same-content', '9:16')).toBe('Tall 3');
   });
 });
 
-describe('copyProblem', () => {
-  it('lets key frames come along in the same shape only', () => {
-    expect(copyProblem(ORIGINAL, '16:9')).toBeNull();
-    expect(copyProblem(ORIGINAL, '9:16')).toContain('one shape');
-    // The format was changed since the key frames were made.
-    expect(copyProblem({ ...ORIGINAL, shape: '9:16' }, '16:9')).toBeNull();
-    expect(copyProblem({ ...ORIGINAL, shape: '9:16' }, '9:16')).toContain('one shape');
-    expect(copyProblem({ ...ORIGINAL, keyFramesId: null }, '16:9')).toBe('"Original" has no key frames yet.');
+describe('the variant that is adapted', () => {
+  const ADAPTED = { ...TALL, adaptedFrom: 'e1' };
+
+  it('needs key frames', () => {
+    expect(adaptProblem(ORIGINAL)).toBeNull();
+    expect(adaptProblem({ ...ORIGINAL, keyFramesId: null })).toContain('"Original" has no key frames yet');
+  });
+
+  it('is named with its version, or the script alone when it has none any more', () => {
+    expect(adaptedWords([ORIGINAL, TALL], 'e2')).toBeNull();
+    // Called by its place in its own variant.
+    expect(adaptedWords([{ ...ORIGINAL, keyFramesId: 'v7', keyFramesName: 'v2' }, ADAPTED], 'e2')).toBe('Key frames of "Original" (v2), laid out for 9:16');
+    expect(adaptedWords([{ ...ORIGINAL, keyFramesId: null }, ADAPTED], 'e2')).toContain('from the script alone');
   });
 });
 

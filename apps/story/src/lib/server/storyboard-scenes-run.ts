@@ -25,6 +25,7 @@ import { layoutOfVersion, stagingAt, stagingOfScene, storyLayout, type StoryLayo
 import type { NewVersion, StoryboardDoc, StoryboardVersion } from '@/lib/storyboard-doc';
 import { approvalsOf, storyNotesOf } from '@/lib/storyboard-notes';
 import { versionKind } from '@/lib/version-kind';
+import { versionNameIn } from '@/lib/version-names';
 import { lookOfVersion } from '@/lib/version-look';
 import { sceneStats } from '@/lib/storyboard-scenes';
 import { fitsSegments, versionKeptSchema, type VersionKept, type VersionScene } from '@/lib/version-record';
@@ -82,7 +83,7 @@ interface ReadBase {
 }
 
 const refuse = (status: 400 | 404, error: string): ScenesPlanResult => ({ ok: false, status, error });
-const unreadable = (basedOn: string, isDraft: boolean): ScenesPlanResult => refuse(400, `Version ${basedOn} can no longer be read as ${isDraft ? 'an animated draft' : 'a storyboard'}, so it cannot be updated.`);
+const unreadable = (name: string, isDraft: boolean): ScenesPlanResult => refuse(400, `Version ${name} can no longer be read as ${isDraft ? 'an animated draft' : 'a storyboard'}, so it cannot be updated.`);
 
 /** A scene of the new story with its words. */
 interface StoryScene {
@@ -145,6 +146,12 @@ function runOfStory(doc: StoryboardDoc, settings: RunSettings, { version, side, 
 
 /** What a run took over, by the ids of the answer. */
 export const keptOf = ({ scenes, fixed }: SceneRun): VersionKept => ({ scenes: scenes.flatMap((scene) => (scene.kind === 'keep' ? [scene.sceneId] : [])), frames: [...fixed.frames] });
+
+/** The scenes a run makes, without those it keeps. */
+export function madeScenesOf({ scenes, sceneRun }: Pick<ScenesPlan, 'scenes' | 'sceneRun'>): VersionScene[] {
+  const kept = keptOf(sceneRun).scenes;
+  return scenes.filter(({ answerSceneId }) => !kept.includes(answerSceneId));
+}
 
 /** The segments of the kept scenes, with their ids in the new story. */
 const keptSegments = (run: StoryboardRun, story: readonly StoryScene[]): FreeSegment[] =>
@@ -330,7 +337,7 @@ export function planScenes(doc: StoryboardDoc, settings: RunSettings, sceneIds: 
   if (doc.scenes.every(({ id }) => sceneIds.includes(id))) return create();
   // Only scenes without words are left: they stay when they can be read, and never keep the others from being made.
   const isAllWords = doc.scenes.every((scene) => sceneIds.includes(scene.id) || sceneStats(scene).segments.length === 0);
-  const cannotRead = (): ScenesPlanResult => (isAllWords ? create() : unreadable(basedOn, isDraft));
+  const cannotRead = (): ScenesPlanResult => (isAllWords ? create() : unreadable(versionNameIn(doc.versions)(basedOn), isDraft));
   const input = baseInput(version, settings.font);
   const draft = isDraft ? readDraft(input, base.answer, base.project) : null;
   const side = isDraft ? draft : baseSide(input, base.answer);

@@ -57,6 +57,24 @@ function twoEditions(): StoredStoryboard {
 }
 const editOf = ({ name, settings, scenes, notes, approvals }: StoryboardDoc) => ({ name, settings, scenes, notes, approvals });
 
+describe('the variant that another one adapts', () => {
+  const adapting = (adaptedFrom: string) => {
+    const stored = twoEditions();
+    return readStored({ ...stored, editions: stored.editions.map((edition) => (edition.id === 'e2' ? { ...edition, adaptedFrom } : edition)) });
+  };
+
+  it('is another one of the storyboard', () => {
+    expect(editionSummaries(adapting('e1').stored)[1]?.adaptedFrom).toBe('e1');
+    expect(() => adapting('e2')).toThrow();
+    expect(() => adapting('e9')).toThrow();
+  });
+
+  it('gives the name of its key frames, counted in its own versions', () => {
+    // The id v3 is the first version of the second variant.
+    expect(editionSummaries(twoEditions()).map(({ keyFramesId, keyFramesName }) => [keyFramesId, keyFramesName])).toEqual([['v1', 'v1'], ['v3', 'v1']]);
+  });
+});
+
 describe('a document from before variants', () => {
   it('reads as one variant that gives the same document back', () => {
     const { stored, oldSchema } = readStored(JSON.parse(JSON.stringify(oldDoc())));

@@ -37,9 +37,9 @@ describe('parseStudioParams', () => {
 describe('versionPlace', () => {
   const ids = (...names: string[]) => names.map((id) => ({ id }));
 
-  it('counts, and names the version when its number is not its place', () => {
+  it('counts in the variant, whatever the ids are', () => {
     expect(versionPlace(ids('v1', 'v2'), 'v2')).toBe('Version 2 of 2');
-    expect(versionPlace(ids('v3', 'v5'), 'v5')).toBe('v5 · 2 of 2');
+    expect(versionPlace(ids('v3', 'v5'), 'v5')).toBe('Version 2 of 2');
   });
 });
 

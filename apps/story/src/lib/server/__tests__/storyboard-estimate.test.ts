@@ -119,7 +119,8 @@ describe('estimateMode, key frames', () => {
 
   it('takes the latest matching version', () => {
     const estimate = estimateMode(keyFrames([version('v1'), version('v3', { costUsd: 0.04, seconds: 10 })]));
-    expect(estimate.basisNote).toContain('version v3');
+    // Called by its place in the variant, not by its id.
+    expect(estimate.basisNote).toContain('your version v2');
     expect(estimate.costUsd?.one).toBe(0.04);
   });
 
@@ -226,7 +227,8 @@ describe('estimateScenes', () => {
     const rough = await estimateStoryboard(docOf({ versions: [] }), ENV);
     const known = await estimateStoryboard(docOf({ versions: [] }), ENV, [SCENES_RUN]);
     expect(known.estimates?.['key-frames'].basis).not.toEqual(rough.estimates?.['key-frames'].basis);
-    expect(known).toEqual({ ...(await estimateStoryboard(docOf({ versions: [SCENES_RUN] }), ENV)) });
+    const own = await estimateStoryboard(docOf({ versions: [SCENES_RUN] }), ENV);
+    expect(known.estimates?.['key-frames']).toEqual({ ...own.estimates?.['key-frames'], basisNote: expect.stringContaining('the last version of another variant') });
   });
 
   describe('with layouts', () => {

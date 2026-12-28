@@ -1,10 +1,11 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
+import { adaptSourceOf, type AdaptSource } from '@/lib/server/adapted-story';
 import { sceneIdsField } from '@/lib/server/agent-fields';
 import { refusedStudio } from '@/lib/server/story-store';
 import { estimateScenes, estimateStoryboard } from '@/lib/server/storyboard-estimate';
 import { badEdition, editionFailure, editionParam } from '@/lib/server/edition-request';
-import { readAllVersions, readStoryboard, readVersion } from '@/lib/server/storyboards';
+import { readAllVersions, readEdition, readVersion } from '@/lib/server/storyboards';
 import { STORYBOARD_ID, VERSION_ID, type StoryboardDoc, type StoryboardVersion } from '@/lib/storyboard-doc';
 
 type Context = { params: Promise<{ id: string }> };
@@ -37,9 +38,12 @@ export async function GET(request: NextRequest, { params }: Context) {
   if (asked === undefined) return fail('Not a list of scenes and a version.', 400);
   let doc: StoryboardDoc | null;
   let history: StoryboardVersion[];
+  let source: AdaptSource | null = null;
   let base: Awaited<ReturnType<typeof readVersion>> = null;
   try {
-    doc = await readStoryboard(id, { editionId, versionId: asked?.base });
+    const view = await readEdition(id, { editionId, versionId: asked?.base });
+    doc = view?.doc ?? null;
+    source = view === null ? null : await adaptSourceOf(view);
     history = await readAllVersions(id);
     // Only a version of this variant: a run refuses another one too.
     if (asked?.base !== undefined && doc?.versions.some((version) => version.id === asked.base)) base = await readVersion(id, asked.base);
@@ -49,7 +53,7 @@ export async function GET(request: NextRequest, { params }: Context) {
   if (doc === null) return fail('No such storyboard.', 404);
   if (asked?.base !== undefined && base === null) return fail('No such version.', 404);
   try {
-    return NextResponse.json(await (asked === null ? estimateStoryboard(doc, process.env, history) : estimateScenes(doc, asked.scenes, base, process.env, history)));
+    return NextResponse.json(await (asked === null ? estimateStoryboard(doc, process.env, history, source) : estimateScenes(doc, asked.scenes, base, process.env, history, source)));
   } catch {
     return fail('The guide could not be loaded.', 500);
   }

@@ -10,7 +10,9 @@ import { CreateScenes } from './CreateScenes';
 import { keptLookChange, newLookOffer } from './new-look';
 import { nothingTickedLine, outlookLines } from './outlook-words';
 import { runOutlook } from './scene-ticks';
-import { isStyleOrPaceNew } from '@/lib/version-look';
+import type { StoryboardVersion } from '@/lib/storyboard-doc';
+import { keptStyles } from './kept-style';
+import { useVersionName } from './version-name-context';
 import type { ScenesAsk } from './studio-api';
 import { STEP_SCROLL } from './studio-steps';
 import { isRunning, type CreateRun } from './use-create-run';
@@ -22,6 +24,10 @@ import { useScenesEstimate } from './use-scenes-estimate';
 export interface CreateStepProps extends Omit<CreateScenesInput, 'format'> {
   editionId: string;
   settings: StoryboardSettings;
+  /** All of the variant, oldest first. */
+  versions: readonly StoryboardVersion[];
+  /** What its key frames are made from when it adapts another variant; null: from the script alone. */
+  adapts: string | null;
   /** The newest version; null: there is none. */
   newestId: string | null;
   onScript: () => void;
@@ -34,7 +40,7 @@ export interface CreateStepProps extends Omit<CreateScenesInput, 'format'> {
 }
 
 /** Step 3: the scenes with what there is of each, and beside them the create action for the ticked ones and the run as it goes. */
-export function CreateStep({ editionId, settings, newestId, onScript, flush, estimates, run, newLook, ...input }: CreateStepProps) {
+export function CreateStep({ editionId, settings, versions, adapts, newestId, onScript, flush, estimates, run, newLook, ...input }: CreateStepProps) {
   const { storyboardId, version } = input;
   const list = useCreateScenes({ ...input, format: settings.format });
   const { rows, ticked, removed, isKnown } = list;
@@ -48,9 +54,10 @@ export function CreateStep({ editionId, settings, newestId, onScript, flush, est
   const ask: ScenesAsk | null = ticked.length === 0 ? null : { mode: isDraft ? 'animated' : 'key-frames', sceneIds: outlook.sceneIds, basedOn: baseId };
   const estimate = useScenesEstimate(storyboardId, editionId, ask, flush);
   const { board } = list;
+  const nameOf = useVersionName();
   const base = useMemo(
-    () => (version === null || board === null || !isKnown ? null : { id: version.id, isDraft, newestId: newestId ?? version.id, isStyleOrPaceNew: isStyleOrPaceNew(settings, version), newLook: keptLookChange(settings, board) }),
-    [version, isDraft, board, isKnown, newestId, settings],
+    () => (version === null || board === null || !isKnown ? null : { id: nameOf(version.id), isDraft, newestId: nameOf(newestId ?? version.id), keptStyles: keptStyles(settings, versions, version, rows.filter((row) => !ticked.includes(row))), newLook: keptLookChange(settings, board) }),
+    [version, versions, nameOf, isDraft, board, isKnown, newestId, settings, rows, ticked],
   );
   const offer = useMemo(() => (board === null ? null : newLookOffer(settings, board)), [settings, board]);
   const create = () => {
@@ -65,6 +72,7 @@ export function CreateStep({ editionId, settings, newestId, onScript, flush, est
       </div>
       <CreatePanel
         settings={settings}
+        adapts={adapts}
         isDraft={isDraft}
         newLook={<ApplyNewLook offer={offer} newLook={newLook} shownId={baseId} isOff={isRunning(run)} />}
         isApplyingLook={newLook.state.kind === 'applying'}

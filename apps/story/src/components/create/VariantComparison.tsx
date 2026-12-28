@@ -10,8 +10,8 @@ import type { SceneView } from './storyboard-view';
 
 export interface VariantComparisonProps {
   /** With the name of its variant. */
-  left: CompareSide & { name: string };
-  right: CompareSide & { name: string };
+  left: CompareSide & { name: string; versionName: string };
+  right: CompareSide & { name: string; versionName: string };
 }
 
 /** The key frames of a scene in one variant. */
@@ -35,8 +35,8 @@ export function VariantComparison({ left, right }: VariantComparisonProps) {
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-2 gap-6 text-sm font-semibold text-slate-900">
-        <p className="wrap-anywhere">{`${left.name} · ${left.version.id}`}</p>
-        <p className="wrap-anywhere">{`${right.name} · ${right.version.id} (shown)`}</p>
+        <p className="wrap-anywhere">{`${left.name} · ${left.versionName}`}</p>
+        <p className="wrap-anywhere">{`${right.name} · ${right.versionName} (shown)`}</p>
       </div>
       <ol aria-label="Compared scenes" className="divide-y divide-slate-200">
         {scenes.map(({ key, label, left: before, right: after }) => (

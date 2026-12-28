@@ -1,6 +1,7 @@
 import type { Project } from '@visual-flow/story-core';
 import { shapeOfFrame } from '@/lib/story-format';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
+import type { VersionName } from '@/lib/version-names';
 import { scenesOfVersion } from '@/lib/version-scenes';
 import { sceneLabel } from './create-outcome';
 import type { CompareGroup, CompareRow } from './storyboard-compare';
@@ -69,14 +70,14 @@ interface Placed {
  * side. In a group: the frames of the right side in order, then those that are gone. A frame that moved to another scene
  * stands in its scene on the right.
  */
-export function compareScenes(left: ScenesSide, right: ScenesSide, rows: readonly CompareRow[]): { groups: CompareGroup[]; counts: SceneCounts } {
+export function compareScenes(left: ScenesSide, right: ScenesSide, rows: readonly CompareRow[], nameOf: VersionName = (versionId) => versionId): { groups: CompareGroup[]; counts: SceneCounts } {
   const pairs = pairScenes(namedScenes(left), namedScenes(right));
   const rowOf = new Map(rows.map((row) => [row.frameId, row]));
   const rowsOf = (scene: SceneView): CompareRow[] => scene.frames.flatMap(({ snapshotId }) => rowOf.get(snapshotId) ?? []);
   const goneOf = (scene: SceneView | undefined): CompareRow[] => (scene === undefined ? [] : rowsOf(scene).filter(({ change }) => change === 'gone'));
   // Key frames cannot change their shape: in another one every scene was made again, whatever its ids are.
   const isReshaped = shapeOfFrame(left.project.frame) !== shapeOfFrame(right.project.frame);
-  const words: Record<Placed['kind'], string | null> = { both: null, added: 'New scene', madeAgain: 'Made again', gone: `Not in ${right.version.id}` };
+  const words: Record<Placed['kind'], string | null> = { both: null, added: 'New scene', madeAgain: 'Made again', gone: `Not in ${nameOf(right.version.id)}` };
 
   const shown = right.scenes.map((scene): Placed => {
     const before = pairs.get(scene);

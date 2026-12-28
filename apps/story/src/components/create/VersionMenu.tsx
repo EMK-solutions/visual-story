@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import type { LoadedBoard } from './loaded-board';
 import { versionKind } from '@/lib/version-kind';
+import { versionNameIn } from '@/lib/version-names';
 import { TopBarMenu } from './TopBarMenu';
 import { versionLabel, versionPlace } from './studio-steps';
 import { countWords } from './update-report';
@@ -44,7 +45,7 @@ export function VersionMenu({ versions, currentVersionId, version, board, onView
           {newLook}
           {board !== null && board.version.mode === 'update' && (
             <div className="space-y-1 rounded-md border border-slate-200 bg-slate-50 p-3 text-sm text-slate-800">
-              <p className="font-semibold text-slate-900">Update of {board.version.basedOn ?? '?'}</p>
+              <p className="font-semibold text-slate-900">Update of {board.version.basedOn === undefined ? '?' : versionNameIn(versions)(board.version.basedOn)}</p>
               <p className="text-slate-600">{board.version.update ? countWords(board.version.update) : 'No record of the notes of this update.'}</p>
               {onShowUpdate && (
                 <button

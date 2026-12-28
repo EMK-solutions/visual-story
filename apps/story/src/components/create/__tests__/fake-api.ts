@@ -40,7 +40,7 @@ export function openRun(): { response: Response; send: (line: RunLine) => void; 
 }
 
 /** The one variant of a storyboard whose test names none. */
-export const ORIGINAL: EditionSummary = { id: 'e1', name: 'Original', isArchived: false, shape: '16:9', look: lookOf(DEFAULT_STORYBOARD_SETTINGS), hasOwnLook: false, versions: 1, keyFramesId: 'v1', keyFramesShape: '16:9' };
+export const ORIGINAL: EditionSummary = { id: 'e1', name: 'Original', isArchived: false, shape: '16:9', look: lookOf(DEFAULT_STORYBOARD_SETTINGS), hasOwnLook: false, versions: 1, keyFramesId: 'v1', keyFramesShape: '16:9', keyFramesName: 'v1' };
 
 /** The answer of the read route, with one variant when the test gives a document only. */
 async function withEditions(response: Response): Promise<Response> {

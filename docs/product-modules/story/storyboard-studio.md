@@ -274,7 +274,7 @@ Notes and approvals (the page's controls: [sections 4 and 5 of the review page](
 *Delete all versions…* is last in the version menu, to start over, for example with another style, pace or colours, without keeping the old versions. It deletes every version of the open variant, storyboards and animated drafts, **after a confirm that says it cannot be undone**, and then opens Create.
 
 - **What goes**: the versions, their files, and the notes and approvals on them, which mean nothing without their key frames.
-- **What stays**: the brief, the script, the voice and all other variants. A copy that another variant started with keeps its own files and still says *Copy of v1*.
+- **What stays**: the brief, the script, the voice and all other variants. A copy that another variant started with keeps its own files and still says *Copy of another variant*.
 - **Numbers are not used again**: after v1 to v3 are deleted, the next version is v4 (`lastVersion` in the document). So an old page, file or `copiedFrom` never points at another version than it meant. Marks that a page from before still sends for a deleted version are dropped.
 - It is off during a run and while a new look is applied. The estimates in Create no longer know what the deleted runs cost.
 

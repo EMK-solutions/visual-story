@@ -2,12 +2,14 @@ import { noRoomForMarks } from '@/lib/carried-marks';
 import type { ModeEstimate, EstimateAnswer, ScenesEstimate, Span } from '@/lib/storyboard-estimate';
 import { STORYBOARD_MODES, type StoryboardDoc, type StoryboardMode, type StoryboardVersion } from '@/lib/storyboard-doc';
 import { versionKind } from '@/lib/version-kind';
+import { versionNameIn } from '@/lib/version-names';
 import type { VersionKept, VersionScene } from '@/lib/version-record';
+import { madeIn, withAdaptedStory, type AdaptSource } from './adapted-story';
 import { MAX_ROUNDS } from './agent-rounds';
 import { resolveChoice, type ModelChoice } from './models';
 import { CATALOG, defaultModel, priceOf } from './models/catalog';
 import { runFromDoc, runSettings, storyboardPrompt, versionsFullError, type StoryboardRun } from './storyboard-run';
-import { keptOf, planScenes, scenesMessages } from './storyboard-scenes-run';
+import { keptOf, madeScenesOf, planScenes, scenesMessages } from './storyboard-scenes-run';
 
 /**
  * The numbers under the studio's create buttons (SB P4.1), by three sources in this order: this storyboard's own
@@ -107,12 +109,14 @@ function fromVersion(input: EstimateInput, version: StoryboardVersion, base: Pic
   const cost = isLocal ? 0 : version.costUsd === null ? null : version.costUsd * scale;
   const seconds = version.seconds * scale;
   const label = version.input.model?.label ?? input.choice.model;
+  const isOwn = input.doc.versions.some(({ id }) => id === version.id);
+  const whose = isOwn ? `your version ${versionNameIn(input.doc.versions)(version.id)}` : 'the last version of another variant';
   return {
     ...base,
     basis: 'last-version',
     costUsd: span(cost, cost === null ? null : cost * MAX_ROUNDS, roundCost),
     seconds: span(seconds, seconds * MAX_ROUNDS, Math.round),
-    basisNote: `From your version ${version.id} (${label}), for ${plural(input.segments)}.`,
+    basisNote: `From ${whose} (${label}), for ${plural(input.segments)}.`,
   };
 }
 
@@ -163,10 +167,13 @@ export function modelOf({ model }: Pick<StoryboardRun, 'model'>, env: Env): { ch
 }
 
 /** Both modes for a stored document: `runFromDoc`, the model, the prompts. Throws when a guide cannot be loaded. */
-export async function estimateStoryboard(doc: StoryboardDoc, env: Env = process.env, history: readonly StoryboardVersion[] = doc.versions): Promise<EstimateAnswer> {
+export async function estimateStoryboard(doc: StoryboardDoc, env: Env = process.env, history: readonly StoryboardVersion[] = doc.versions, source: AdaptSource | null = null): Promise<EstimateAnswer> {
+  const refused = (problem: string): EstimateAnswer => ({ problem, segments: 0, estimates: null });
   const made = runFromDoc(doc, 'key-frames');
-  if (!made.ok) return { problem: made.error, segments: 0, estimates: null };
-  const { run } = made;
+  if (!made.ok) return refused(made.error);
+  const adapted = withAdaptedStory(doc, made.run, madeIn(made.run), source);
+  if (!adapted.ok) return refused(adapted.error);
+  const { run } = adapted;
   const { choice, problem } = modelOf(run, env);
   const segments = run.segments.length;
   const entries = await Promise.all(
@@ -184,7 +191,7 @@ type StoredBase = Parameters<typeof planScenes>[4];
  * Key frames for the ticked scenes on `base`, or animated scenes on a draft (null: a first run), as the run itself plans them: what it refuses is the
  * problem. Counts the kept storyboard, which is sent along. Throws when the guide cannot be loaded.
  */
-export async function estimateScenes(doc: StoryboardDoc, sceneIds: readonly string[], base: StoredBase, env: Env = process.env, history: readonly StoryboardVersion[] = doc.versions): Promise<ScenesEstimate> {
+export async function estimateScenes(doc: StoryboardDoc, sceneIds: readonly string[], base: StoredBase, env: Env = process.env, history: readonly StoryboardVersion[] = doc.versions, source: AdaptSource | null = null): Promise<ScenesEstimate> {
   const refused = (problem: string): ScenesEstimate => ({ problem, segments: 0, estimate: null });
   const full = versionsFullError(doc);
   if (full !== null) return refused(full);
@@ -199,13 +206,17 @@ export async function estimateScenes(doc: StoryboardDoc, sceneIds: readonly stri
     return { problem, segments, estimate: estimateMode({ mode, doc, history, segments, promptChars, choice }) };
   };
   if (planned.kind === 'create') {
-    const { system, user } = await storyboardPrompt(planned.run);
+    const adapted = withAdaptedStory(doc, planned.run, madeIn(planned.run), source);
+    if (!adapted.ok) return refused(adapted.error);
+    const { system, user } = await storyboardPrompt(adapted.run);
     return answer(planned.run.segments.length, [system, user]);
   }
   const { plan } = planned;
   const kept = keptOf(plan.sceneRun);
   const noRoom = noRoomForMarks(doc, plan.basedOn, kept);
   if (noRoom !== null) return refused(noRoom);
-  const messages = scenesMessages(plan, await storyboardPrompt(plan.run));
+  const adapted = withAdaptedStory(doc, plan.run, madeScenesOf(plan), source);
+  if (!adapted.ok) return refused(adapted.error);
+  const messages = scenesMessages(plan, await storyboardPrompt(adapted.run));
   return answer(segmentsToMake(plan.scenes, kept), messages.map(({ content }) => content));
 }

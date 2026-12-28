@@ -3,7 +3,7 @@
 import type { StoryboardDoc, StoryboardScene, StoryboardSettings } from '@/lib/storyboard-doc';
 import { BriefStep } from './BriefStep';
 import { CreateStep } from './CreateStep';
-import { hasSeveral } from './edition-words';
+import { adaptedWords, hasSeveral } from './edition-words';
 import { ScenesStep } from './ScenesStep';
 import type { StudioStep } from './studio-steps';
 import type { EstimatesState } from './use-estimates';
@@ -53,6 +53,8 @@ export function StudioStepBody({ step, doc, editionId, change, flush, variants, 
       storyboardId={doc.id}
       editionId={editionId}
       settings={doc.settings}
+      versions={doc.versions}
+      adapts={adaptedWords(variants.editions, editionId)}
       scenes={doc.scenes}
       notes={doc.notes}
       approvals={doc.approvals}

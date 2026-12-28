@@ -39,14 +39,16 @@ export function newLookOf(settings: StoryboardSettings, current: VersionLook, ha
   return look.theme === current.theme && look.font === current.font ? null : look;
 }
 
-/** Whether style or pace (preset or own text) differ from those the version was made with; false without a guide record. */
-export function isStyleOrPaceNew({ style, pace }: Pick<StoryboardSettings, 'style' | 'pace'>, { input }: StoryboardVersion): boolean {
-  const isNew = (name: string, { presetId, text }: { presetId: string; text?: string }): boolean => {
-    const made = input.guide?.params.find((param) => param.name === name);
-    return made !== undefined && (made.preset !== presetId || (made.text ?? '').trim() !== (text ?? '').trim());
-  };
-  return isNew('style', style) || isNew('pace', pace);
+/** Whether a preset or its own text differs from what the version was made with; false without a guide record. */
+function isPresetNew(name: 'style' | 'pace', { presetId, text }: { presetId: string; text?: string }, { input }: StoryboardVersion): boolean {
+  const made = input.guide?.params.find((param) => param.name === name);
+  return made !== undefined && (made.preset !== presetId || (made.text ?? '').trim() !== (text ?? '').trim());
 }
+export const isStyleNew = ({ style }: Pick<StoryboardSettings, 'style'>, version: StoryboardVersion): boolean => isPresetNew('style', style, version);
+export const isPaceNew = ({ pace }: Pick<StoryboardSettings, 'pace'>, version: StoryboardVersion): boolean => isPresetNew('pace', pace, version);
+
+/** Whether style or pace (preset or own text) differ from those the version was made with. */
+export const isStyleOrPaceNew = (settings: Pick<StoryboardSettings, 'style' | 'pace'>, version: StoryboardVersion): boolean => isStyleNew(settings, version) || isPaceNew(settings, version);
 
 /** Whether the look of now is not the one a storyboard was made or drawn in. Null when it cannot be told: without its answer. */
 export function isLookNew(settings: StoryboardSettings, { version, project, answer }: { version: StoryboardVersion; project: Project; answer: string | null }): boolean | null {

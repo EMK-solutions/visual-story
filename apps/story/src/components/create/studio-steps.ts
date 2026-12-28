@@ -5,6 +5,7 @@ import { STORYBOARD_ID, THEME_CHOICE_MODEL, type StoryboardDoc, type StoryboardS
 import { firstSpokenLine } from '@/lib/storyboard-scenes';
 import { versionKind } from '@/lib/version-kind';
 import type { VersionLook } from '@/lib/version-look';
+import type { VersionName } from '@/lib/version-names';
 import { presetHeading, titleOfPreset } from './preset-words';
 
 /** The steps of the Storyboard studio, the page's address and the grey line under each step. No React: tests read it. */
@@ -40,11 +41,13 @@ function withKind({ mode, input }: Pick<StoryboardVersion, 'mode' | 'input'>, wo
 /** `Storyboard`, `Animated draft`, `Update`, `Animated draft · update`: without the version it was made from. */
 export const versionLabel = (version: Pick<StoryboardVersion, 'mode' | 'input'>): string => withKind(version, VERSION_MODE_LABELS[version.mode]);
 
-/** `Storyboard`, `Animated draft`, `Update of v1`, `New scenes on v1`, `New look of v1`, `Copy of v1` (of another variant); of a draft `Animated draft · update of v1`. */
-export function versionModeText({ mode, basedOn, copiedFrom, input }: Pick<StoryboardVersion, 'mode' | 'basedOn' | 'copiedFrom' | 'input'>): string {
-  if (copiedFrom !== undefined) return withKind({ mode, input }, `Copy of ${copiedFrom}`);
+const asItIs: VersionName = (versionId) => versionId;
+
+/** `Storyboard`, `Animated draft`, `Update of v1`, `New scenes on v1`, `New look of v1`, `Copy of another variant`; of a draft `Animated draft · update of v1`. */
+export function versionModeText({ mode, basedOn, copiedFrom, input }: Pick<StoryboardVersion, 'mode' | 'basedOn' | 'copiedFrom' | 'input'>, nameOf: VersionName = asItIs): string {
+  if (copiedFrom !== undefined) return withKind({ mode, input }, 'Copy of another variant');
   const words = BASED_WORDS[mode];
-  return withKind({ mode, input }, words !== undefined && basedOn !== undefined ? `${words} ${basedOn}` : VERSION_MODE_LABELS[mode]);
+  return withKind({ mode, input }, words !== undefined && basedOn !== undefined ? `${words} ${nameOf(basedOn)}` : VERSION_MODE_LABELS[mode]);
 }
 
 /** Steps 1 to 3 are always open; step 4 once a version exists. */
@@ -103,12 +106,8 @@ function scenesMeta(scenes: StoryboardDoc['scenes']): string {
   return `${scenes.length} ${scenes.length === 1 ? 'scene' : 'scenes'} · ${words} ${words === 1 ? 'word' : 'words'}`;
 }
 
-/** `Version 2 of 3`; `v5 · 1 of 1` when the versions of other variants stand between, so that the numbers do not match the ids. */
-export function versionPlace(versions: readonly Pick<StoryboardVersion, 'id'>[], id: string): string {
-  const position = versions.findIndex((version) => version.id === id) + 1;
-  const isCounted = versions.every((version, index) => version.id === `v${index + 1}`);
-  return `${isCounted ? 'Version ' : `${id} · `}${position} of ${versions.length}`;
-}
+/** `Version 2 of 3`, counted in the variant, as `versionNameIn` names it. */
+export const versionPlace = (versions: readonly Pick<StoryboardVersion, 'id'>[], id: string): string => `Version ${versions.findIndex((version) => version.id === id) + 1} of ${versions.length}`;
 
 function reviewMeta(versions: readonly StoryboardVersion[], shownVersionId: string | null): string {
   const total = versions.length;

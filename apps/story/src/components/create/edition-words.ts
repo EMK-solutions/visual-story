@@ -1,6 +1,6 @@
 import { FONT_CATALOGUE, THEME_PRESETS } from '@visual-flow/story-core';
 import { PACE_PRESETS, STYLE_PRESETS } from '@/lib/guide-presets';
-import { editionFacts, type EditionState, type EditionSummary, type NewEdition } from '@/lib/story-editions';
+import { editionFacts, type EditionState, type EditionSummary } from '@/lib/story-editions';
 import { THEME_CHOICE_MODEL, type StoryboardDoc } from '@/lib/storyboard-doc';
 import type { StoryShape } from '@/lib/story-format';
 import { lookDifferences, lookOf, type StoryLook } from '@/lib/story-look';
@@ -86,9 +86,14 @@ export const hasSeveral = (editions: readonly EditionSummary[]): boolean => acti
 
 const SHAPE_NAMES: Readonly<Record<StoryShape, string>> = { '16:9': 'Wide', '9:16': 'Tall' };
 
-/** A name nobody has yet: by the shape when it is a new one, else "New look"; with a number when it is taken. */
-export function suggestedName(editions: readonly EditionSummary[], from: EditionSummary, shape: StoryShape): string {
-  const name = shape === from.shape ? 'New look' : SHAPE_NAMES[shape];
+/** What a new variant is for (ADR-025): the same content on another screen, or other pictures for the same script. */
+export type EditionKind = 'same-content' | 'new-visuals';
+
+export const otherShape = (shape: StoryShape): StoryShape => (shape === '16:9' ? '9:16' : '16:9');
+
+/** A name nobody has yet: by the shape for the same content, else "New visuals"; with a number when it is taken. */
+export function suggestedName(editions: readonly EditionSummary[], kind: EditionKind, shape: StoryShape): string {
+  const name = kind === 'new-visuals' ? 'New visuals' : SHAPE_NAMES[shape];
   const taken = new Set(editions.map((edition) => edition.name));
   if (!taken.has(name)) return name;
   let number = 2;
@@ -96,8 +101,14 @@ export function suggestedName(editions: readonly EditionSummary[], from: Edition
   return `${name} ${number}`;
 }
 
-/** Why the key frames of `from` cannot come along; null: they can. */
-export function copyProblem(from: EditionSummary, shape: NewEdition['shape']): string | null {
-  if (from.keyFramesId === null) return `"${from.name}" has no key frames yet.`;
-  return shape === from.keyFramesShape ? null : 'Pictures are made for one shape, so another shape starts without them.';
+/** Why the content of `from` cannot be adapted; null: it can. */
+export const adaptProblem = (from: EditionSummary): string | null => (from.keyFramesId === null ? `"${from.name}" has no key frames yet, so there is nothing to lay out again.` : null);
+
+/** What the pictures of a variant are made from, when it adapts another one: `Key frames of "Original" (v2), laid out for 9:16`; null: from the script alone. */
+export function adaptedWords(editions: readonly EditionSummary[], editionId: string): string | null {
+  const edition = editions.find(({ id }) => id === editionId);
+  const source = editions.find(({ id }) => id === edition?.adaptedFrom);
+  if (edition === undefined || source === undefined) return null;
+  if (source.keyFramesId === null) return `"${source.name}" has no key frames now, so new ones are made from the script alone.`;
+  return `Key frames of "${source.name}" (${source.keyFramesName ?? source.keyFramesId}), laid out for ${edition.shape}`;
 }

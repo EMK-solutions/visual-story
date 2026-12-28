@@ -44,13 +44,13 @@ function changedBy(review: Pick<BoardReview, 'noteCount' | 'isApproved'>, frameI
   return frameIds.filter((id) => review.isApproved(id) !== approved && (!approved || review.noteCount({ scope: 'frame', target: id }) === 0));
 }
 
-/** The review of `versionId`: only its own notes and approvals are read or written. */
-export function boardReview(actions: ReviewActions, versionId: string): BoardReview {
+/** The review of `versionId`, called `name` on the page: only its own notes and approvals are read or written. */
+export function boardReview(actions: ReviewActions, versionId: string, name: string = versionId): BoardReview {
   const kind = actions.run.state.kind;
   const isLocked = kind === 'saving' || kind === 'asking';
   const own = {
     notes: notesOf(actions.notes, versionId),
-    limit: noteLimit(actions.notes, versionId),
+    limit: noteLimit(actions.notes, versionId, name),
     isApproved: (frameId: string) => isApproved(actions.approvals, versionId, frameId),
   };
   const noteCount = (place: NotePlace) => own.notes.filter((note) => note.scope === place.scope && note.target === targetOf(place) && note.text.trim() !== '').length;

@@ -26,6 +26,7 @@ import {
 import { withLaterMarks } from '@/lib/storyboard-notes';
 import { MAX_VERSION_NUMBER, SCENE_ID } from '@/lib/version-record';
 import { isSameLook, lookOf, type StoryLook } from '@/lib/story-look';
+import { versionNameIn } from '@/lib/version-names';
 
 /**
  * A storyboard as it is stored: one script, one look, and its variants (SV, ADR-016, ADR-017). The studio says *Variant*, the code `edition`,
@@ -59,6 +60,8 @@ export interface StoryEdition {
   /** The layouts of scenes that have one of their own, by scene id. */
   stagings: Record<string, Staging>;
   currentVersionId: string | null;
+  /** The variant whose key frames are the content to adapt: the same story for another screen (ADR-025). Omitted: its pictures are made from the script alone. */
+  adaptedFrom?: string;
 }
 
 /** A scene as all variants share it. */
@@ -99,6 +102,10 @@ export interface EditionSummary {
   keyFramesId: string | null;
   /** Their shape, which may be another than `shape` when the format was changed since. */
   keyFramesShape: StoryShape | null;
+  /** How the key frames are called on the page, such as `v2`; omitted: it has none. */
+  keyFramesName?: string;
+  /** The variant whose key frames its runs adapt; omitted: none. */
+  adaptedFrom?: string;
 }
 
 /** A variant and how it stands against the script. */
@@ -117,15 +124,15 @@ export function keyFramesVersion<V extends Pick<StoryboardVersion, 'id'>>(versio
 export const isActive = ({ archivedAt }: StoryEdition): boolean => archivedAt === undefined;
 
 /** The parts of a summary that follow from the settings and versions of a variant. */
-export function editionFacts({ format }: Pick<StoryboardSettings, 'format'>, versions: readonly StoryboardVersion[], currentVersionId: string | null): Omit<EditionSummary, 'id' | 'name' | 'isArchived' | 'look' | 'hasOwnLook'> {
+export function editionFacts({ format }: Pick<StoryboardSettings, 'format'>, versions: readonly StoryboardVersion[], currentVersionId: string | null): Omit<EditionSummary, 'id' | 'name' | 'isArchived' | 'look' | 'hasOwnLook' | 'adaptedFrom'> {
   const source = keyFramesVersion(versions, currentVersionId);
-  return { shape: format.shape, versions: versions.length, keyFramesId: source?.id ?? null, keyFramesShape: source && layoutOfVersion(source).shape };
+  return { shape: format.shape, versions: versions.length, keyFramesId: source?.id ?? null, keyFramesShape: source && layoutOfVersion(source).shape, ...(source === null ? {} : { keyFramesName: versionNameIn(versions)(source.id) }) };
 }
 
 export function editionSummaries({ look, editions, versions }: Pick<StoredStoryboard, 'look' | 'editions' | 'versions'>): EditionSummary[] {
   return editions.map((edition) => {
     const own = versions.filter(({ editionId }) => editionId === edition.id);
-    return { id: edition.id, name: edition.name, isArchived: !isActive(edition), look: edition.look ?? look, hasOwnLook: edition.look !== undefined, ...editionFacts(edition.settings, own, edition.currentVersionId) };
+    return { id: edition.id, name: edition.name, isArchived: !isActive(edition), look: edition.look ?? look, hasOwnLook: edition.look !== undefined, ...(edition.adaptedFrom === undefined ? {} : { adaptedFrom: edition.adaptedFrom }), ...editionFacts(edition.settings, own, edition.currentVersionId) };
   });
 }
 
@@ -266,6 +273,7 @@ const editionSchema: z.ZodType<StoryEdition> = z.strictObject({
   look: lookSchema.optional(),
   stagings: z.record(z.string().regex(SCENE_ID), stagingSchema),
   currentVersionId: currentVersionSchema,
+  adaptedFrom: editionIdSchema.optional(),
 });
 
 const editionOfVersion = z.looseObject({ editionId: editionIdSchema });
@@ -291,6 +299,9 @@ function checkEditions(stored: StoredStoryboard, ctx: z.RefinementCtx): void {
   const ids = new Set(stored.editions.map(({ id }) => id));
   if (!stored.editions.some(isActive)) issue(['editions'], 'One variant must not be archived');
   if (stored.versions.some(({ editionId }) => !ids.has(editionId))) return issue(['versions'], 'A version belongs to one of the variants');
+  stored.editions.forEach(({ id, adaptedFrom }, index) => {
+    if (adaptedFrom !== undefined && (adaptedFrom === id || !ids.has(adaptedFrom))) issue(['editions', index, 'adaptedFrom'], 'A variant adapts another one of the storyboard');
+  });
   const known = new Set(stored.versions.map(({ id }) => id));
   if (stored.versions.some(({ copiedFrom }) => copiedFrom !== undefined && !known.has(copiedFrom) && !isDeleted(stored, copiedFrom))) issue(['versions'], 'A copy is made from a version of the storyboard');
   stored.editions.forEach(({ id }, index) => {
@@ -371,8 +382,12 @@ export const newEditionSchema = z.strictObject({
   /** The variant whose settings and layouts it starts with. */
   from: editionIdSchema,
   shape: z.enum(['16:9', '9:16']),
-  /** `copy`: with the key frames of `from` too, only in the same shape. */
-  start: z.enum(['empty', 'copy']),
+  /**
+   * What its pictures are made from. `empty`: the script alone, nothing of `from` ever reaches the model. `adapt`: the
+   * key frames of `from` are the content, laid out anew for this shape by its runs. `copy`: it has the key frames of
+   * `from` at once, only in the same shape; the studio does not offer it.
+   */
+  start: z.enum(['empty', 'adapt', 'copy']),
   /** `own`: a look of its own, at first that of `from`; `shared`: the one the variants share. */
   look: z.enum(['shared', 'own']),
 });

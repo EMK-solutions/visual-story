@@ -1,6 +1,7 @@
 'use client';
 
 import { useId } from 'react';
+import { useVersionName } from './version-name-context';
 import type { SummaryNote, UpdateSummary as UpdateSummaryData } from './update-summary';
 
 export interface UpdateSummaryProps {
@@ -29,11 +30,12 @@ function Notes({ notes }: { notes: readonly SummaryNote[] }) {
 
 /** What an update would send and may change; *Start update* is the one confirm of the paid run. */
 export function UpdateSummary({ summary, versionId, isLocked, onStart }: UpdateSummaryProps) {
+  const nameOf = useVersionName();
   const reasonId = useId();
   const { notes, earlier, mayChange, approved, stays, reason } = summary;
   return (
     <section aria-label="Update" className="space-y-2 text-sm">
-      <h3 className="font-semibold text-slate-900">Notes on {versionId}</h3>
+      <h3 className="font-semibold text-slate-900">Notes on {nameOf(versionId)}</h3>
       {notes.length > 0 && <Notes notes={notes} />}
       {[earlier, mayChange, approved, stays].map((line) => line !== null && <p key={line} className="text-slate-700">{line}</p>)}
       {reason !== null && (

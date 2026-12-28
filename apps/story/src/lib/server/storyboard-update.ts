@@ -40,6 +40,7 @@ import { earlierNotes, leavesNoFrameFree, updateRequestOf } from '@/lib/storyboa
 import { lookOfVersion, themeFor, type VersionLook } from '@/lib/version-look';
 import type { VersionScene } from '@/lib/version-record';
 import { versionKind } from '@/lib/version-kind';
+import { versionNameIn } from '@/lib/version-names';
 import { matchScenes, scenesOfVersion } from '@/lib/version-scenes';
 import type { Built, Checked } from './agent-rounds';
 import { checkDraftValue, draftSide } from './draft-side';
@@ -166,19 +167,20 @@ export function planUpdate(
   base: StoredBase | null,
 ): PlanResult {
   if (base === null) return refuse(404, 'No such version.');
+  const name = versionNameIn(doc.versions)(basedOn);
   const isDraft = versionKind(base.version) === 'animated';
   const input = baseInput(base.version, settings.font);
   const { segments, layout } = input;
   const side = updateBase(base, input);
-  if (side === null) return refuse(400, `Version ${basedOn} can no longer be read as ${isDraft ? 'an animated draft' : 'a storyboard'}, so it cannot be updated.`);
+  if (side === null) return refuse(400, `Version ${name} can no longer be read as ${isDraft ? 'an animated draft' : 'a storyboard'}, so it cannot be updated.`);
   const scenes = baseScenes(doc, base.version, side.project);
   const tooLarge = storySizeError(segments.length, scenes.length);
   if (tooLarge !== null) return refuse(400, tooLarge);
   const { request, noteIds } = updateRequestOf(doc.notes, doc.approvals, basedOn, side.sheet);
-  if (request.notes.length === 0) return refuse(400, `Version ${basedOn} has no notes: write a note first.`);
+  if (request.notes.length === 0) return refuse(400, `Version ${name} has no notes: write a note first.`);
   // The record of an update keeps at most this many: refused here, before the paid run, not when its version is kept.
   if (request.notes.length > MAX_UPDATE_ITEMS) {
-    return refuse(400, `Version ${basedOn} has ${request.notes.length} notes; one update takes at most ${MAX_UPDATE_ITEMS}. Delete some first.`);
+    return refuse(400, `Version ${name} has ${request.notes.length} notes; one update takes at most ${MAX_UPDATE_ITEMS}. Delete some first.`);
   }
   const fault = updateRequestFaults(side.sheet, request)[0] ?? noteOriginFaults(side, request)[0];
   if (fault !== undefined) return refuse(400, fault);

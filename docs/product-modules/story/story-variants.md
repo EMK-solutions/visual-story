@@ -7,9 +7,14 @@
 
 ## Overview
 
-One script, several visualisations: a wide and a tall story, or several looks in the same shape. A **variant** is one of them.
+One script, several visualisations. A **variant** is one of them, of one of two kinds:
 
-Decisions: [ADR-016](../../technical-architecture/adr-016-story-variants.md), [ADR-017](../../technical-architecture/adr-017-one-look-for-all-variants.md) (one look). Plan: [story variants](./plans/story-variants/master-plan.md). It is part of the [storyboard studio](./storyboard-studio.md).
+| Kind | What it is for | What the model gets |
+|---|---|---|
+| **Same content, another format** | The same story on another screen: 9:16 for a phone from 16:9, or back | The script, and the key frames of the variant it adapts, to lay out anew |
+| **New visuals** | Completely different pictures for the same script | The script only. Nothing of another variant |
+
+Decisions: [ADR-016](../../technical-architecture/adr-016-story-variants.md), [ADR-017](../../technical-architecture/adr-017-one-look-for-all-variants.md) (one look), [ADR-025](../../technical-architecture/adr-025-two-kinds-of-variants.md) (the two kinds). Plan: [story variants](./plans/story-variants/master-plan.md). It is part of the [storyboard studio](./storyboard-studio.md).
 
 ## What is shared
 
@@ -29,10 +34,29 @@ An edit of the script reaches every variant. Each shows which of its scenes are 
 
 As an author I add a variant to my storyboard, so that I get a tall story or another look without copying the script.
 
-- [x] AC-1: *New variant* asks for the shape, the look, how to start and a name: empty, or with the current key frames (same shape only). No model is asked.
+- [x] AC-1: *New variant* asks for the kind and a name, and for new visuals also the shape. No model is asked, and the variant starts without key frames.
 - [x] AC-2: A new variant has the settings of the one it was made from. A change of its shape, own look, layouts, versions, notes or approvals never changes another variant.
-- [x] AC-3: A copy brings the notes and approvals of the key frames along. It can be updated, partly made again and given a new look.
+- [x] AC-3: A variant that was made as a copy, before there were two kinds, still works: it can be updated, partly made again and given a new look.
 - [x] AC-4: A storyboard with one variant looks and works as before, plus the way to add one.
+
+#### US-SV-107: The same content in another format — `Done`
+
+As an author I make a tall story from my wide one, so that people on a phone see the same content.
+
+- [x] AC-1: The requests for key frames and for an animated draft hold the current key frames of the source, only of the scenes that are made (`adapted-story.test.ts`, `editions.test.ts` of the storyboard agent).
+- [x] AC-2: They ask for the same key frames, things and texts, and for a new layout, not a scaled one (`adapted-story.test.ts`).
+- [x] AC-3: A scene whose words have changed since is told by the new words (`adapted-story.test.ts`).
+- [x] AC-4: *Create* names the source and its version. Without key frames there, it says that new ones are made from the script alone (`edition-words.test.ts`, `edition-menu.test.ts`).
+- [x] AC-5: It cannot be chosen while the open variant has no key frames.
+
+Not tried yet with a real model.
+
+#### US-SV-108: New visuals for the same script — `Done`
+
+- [x] AC-1: The first request is the same, letter by letter, as in a storyboard without other variants (`editions.test.ts` of the storyboard agent).
+- [x] AC-2: Only the scenes that were ticked have key frames.
+- [x] AC-3: The versions of a variant count from v1 (`version-names.test.ts`).
+- [x] AC-4: When a run keeps scenes that were made in another style or pace, *Create* names them and warns (`kept-style.test.ts`, `outlook-words.test.ts`).
 
 #### US-SV-102: One script for all variants — `Done`
 
@@ -71,11 +95,11 @@ As an author I change the colours once and all variants follow, because most of 
 
 - **Menu** in the top row, after the name of the storyboard (`EditionMenu`). With one variant it is *New variant*. With more it bears the name of the open one and lists the others with shape, own look and standing: *up to date*, *2 scenes out of date*, *no key frames yet*. *Rename*, *Archive* and *Bring back* are there too. Opening another variant saves first and keeps the step; a new one opens at step 1. During a run and while a new look is applied no other variant can be opened or added. The page stays editable while a variant is made: what was typed is saved before the new one opens, and a run started meanwhile keeps the open one.
 - **Cards** on *Brief*, under the goal, for two or more (`EditionCards`): outline of the shape, name, standing, and `Own look: Lora` with only what differs from the shared look. *New variant* opens the form under them. How the variants stand is asked for again a moment after a change.
-- **The heading *Look*** (`LookShare`) says *Same in all variants*, *Used by 2 of 3 variants* or *Only this variant*, with *Use an own look* or *Use the shared look*. In *New variant*, another shape starts with the shared look and the same shape with an own one; both can be changed.
+- **The heading *Look*** (`LookShare`) says *Same in all variants*, *Used by 2 of 3 variants* or *Only this variant*, with *Use an own look* or *Use the shared look*. The same content in another format has the look of its source; new visuals start with an own look. Both can be changed here.
 - **New look not applied**: *Apply new look* gives key frames new colours and a new font at no cost; a new style or pace needs a run.
 - With colours chosen by the model, variants share that choice but not the colours; the page says so.
 - **Marks** *All variants* and *This variant* (`ScopeMark`) on *Brief* and *Script*, only when there are two or more.
-- **Versions** have one row of numbers in a storyboard, so a variant can have v1 and v5. The menu then says `v5 · 2 of 2` instead of *Version 2 of 2*.
+- **Versions** are numbered in their variant, from v1 (`versionNameIn`, `useVersionName`). Their ids count over the whole storyboard and are not shown. After *Delete all versions* the numbers start at v1 again.
 - **Compare** lists the current key frames of the other variants under *Other variants*. Scenes are paired by the scene of the script they were made from, else by the same words.
 - The address holds the variant (`&edition=e2`) once one was chosen.
 
@@ -89,7 +113,7 @@ The stored form is `StoredStoryboard` (`apps/story/src/lib/story-editions.ts`); 
 | `PUT …?edition=` with `hasOwnLook` | Whether the page took the look for the variant's own. When it is the other kind by now, the look is left out of the save |
 | `PUT …?edition=`, `GET …/estimate?edition=`, `POST …/versions?edition=`, `editionId` in `POST /api/storyboard-agent` | Work on this variant. Without it: the variant of the base version, else the only one there is; with several, archived ones included, 400 |
 | `GET …/editions` | All variants with `outdated`: how many scenes are new, changed or gone since their key frames were made; null: not known, or no key frames; and `isLookNew`: they were made in another look. Reads their projects |
-| `POST …/editions` | `{ name, from, shape, start: 'empty' \| 'copy', look: 'shared' \| 'own' }`: a new variant. `copy` takes the current key frames of `from` with their notes and approvals, or the current animated draft, which stays one; 400 in another shape |
+| `POST …/editions` | `{ name, from, shape, start: 'empty' \| 'adapt' \| 'copy', look: 'shared' \| 'own' }`: a new variant. `adapt` stores `from` as `adaptedFrom`; 400 without key frames there. `copy`, which the studio does not offer, takes the current key frames of `from` with their notes and approvals, or the current animated draft, which stays one; 400 in another shape |
 | `PATCH …/editions/<e>` | `{ name }`, `{ isArchived }` or `{ hasOwnLook }`; 409 for archiving the last one |
 
 *Restore* and *Apply new look* find the variant from the version.
@@ -98,4 +122,4 @@ The stored form is `StoredStoryboard` (`apps/story/src/lib/story-editions.ts`); 
 
 - Translations ([ADR-016](../../technical-architecture/adr-016-story-variants.md#languages-later)).
 - Own words or descriptions per variant.
-- [Alternatives of one key frame](./plans/story-variants/master-plan.md#alternatives-of-one-key-frame).
+- **Alternatives of one scene** (wanted by the product owner, 2026-12-27): the model makes several alternatives of the same scene and the author chooses one, above all for the first one or two scenes. They belong to a version, not to a variant ([sketch](./plans/story-variants/master-plan.md#alternatives-of-one-scene)).

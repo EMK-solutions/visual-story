@@ -2,6 +2,8 @@
 
 Status: `Done` (P0 to P5), accepted by the product owner on 2026-12-23, without a paid trial ([decisions](#decisions))
 
+> Since 2026-12-27 there are two kinds of variants, and versions are numbered per variant: [ADR-025](../../../../technical-architecture/adr-025-two-kinds-of-variants.md). What this plan says of copies and version names is history.
+
 ## Goal
 
 One script, several visualisations of it:
@@ -130,6 +132,13 @@ For this to hold, **only `editionDoc` decides which words a variant has**. No ot
 - **During a run** the switcher is disabled and says why. One run at a time, as today.
 - **Address**: `/create?id=…&edition=e2&step=4`. Without `edition` the first active variant opens.
 - **Compare across variants**: scene by scene, the key frames of both side by side in their own shapes. It gives no "changed" verdict per frame, because the pictures are made independently.
+
+## Alternatives of one scene
+
+Wanted by the product owner on 2026-12-27, not planned in detail: the author ticks one scene, asks for two or three alternatives, sees them side by side and chooses one. It is most useful for the first one or two scenes, because the scenes after them follow their look.
+
+- An alternative belongs to a version and replaces one scene in it. The assessment of single key frames below holds for it too.
+- To settle: how many at once and what they cost, how the request makes them differ, and whether the ones not chosen are kept.
 
 ## Alternatives of one key frame
 

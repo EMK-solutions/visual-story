@@ -7,7 +7,13 @@ import { GET } from '../[id]/estimate/route';
 
 const mocks = vi.hoisted(() => ({ guideFails: false, createChat: vi.fn() }));
 const store = vi.hoisted(() => ({ readStoryboard: vi.fn(), readAllVersions: vi.fn(), readVersion: vi.fn() }));
-vi.mock('@/lib/server/storyboards', () => store);
+vi.mock('@/lib/server/storyboards', () => ({
+  ...store,
+  readEdition: async (...asked: unknown[]) => {
+    const doc: unknown = await store.readStoryboard(...asked);
+    return doc ? { doc, editionId: 'e1', editions: [] } : null;
+  },
+}));
 vi.mock('@/lib/server/key-frames-guide', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/server/key-frames-guide')>();
   return {

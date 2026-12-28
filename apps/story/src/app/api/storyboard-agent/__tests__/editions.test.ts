@@ -105,6 +105,49 @@ describe('a run is kept in the variant it was planned from', () => {
   });
 });
 
+describe('what a request holds of another variant', () => {
+  /** The words of the request that made a version. */
+  const requestOf = async (versionId: string): Promise<string> => {
+    const read = await store.readVersion(id, versionId);
+    return `${read?.prompt?.system}\n${read?.prompt?.user}`;
+  };
+  /** The whole request without a variant around it. */
+  const plain = async (): Promise<string> => {
+    expect((await run({ mode: 'key-frames', editionId: 'e1', answers: [PARCEL] })).status).toBe(200);
+    return requestOf((await docOf('e1')).currentVersionId ?? '');
+  };
+
+  it('nothing for new visuals: it is the request of a storyboard that has no other variant', async () => {
+    await store.addVersion(id, BASE);
+    await store.createEdition(id, { ...TALL, name: 'New visuals', shape: '16:9', look: 'own' });
+    expect(await run({ mode: 'key-frames', editionId: 'e2', answers: [PARCEL] })).toMatchObject({ status: 200, data: { ok: true } });
+    const made = await requestOf('v2');
+    expect(made).toBe(await plain());
+    expect(made).not.toContain('The key frames to adapt');
+  });
+
+  it('the key frames of its source for the same content, with the segments of the run', async () => {
+    await store.addVersion(id, BASE);
+    await store.createEdition(id, { ...TALL, shape: '16:9', start: 'adapt' });
+    expect(await run({ mode: 'key-frames', editionId: 'e2', answers: [PARCEL] })).toMatchObject({ status: 200, data: { ok: true } });
+    const made = await requestOf('v2');
+    const before = await plain();
+    expect(made.startsWith(before)).toBe(true);
+    const reference = made.slice(before.length);
+    expect(reference).toContain('## The key frames to adapt');
+    expect(reference).toContain('"In the warehouse" (segments s1 to s2) is the scene "warehouse" there');
+    expect(reference).toContain('"id":"delivery"');
+  });
+
+  it('the script alone when its source has no key frames any more', async () => {
+    await store.addVersion(id, BASE);
+    await store.createEdition(id, { ...TALL, shape: '16:9', start: 'adapt' });
+    await store.deleteVersions(id, 'v1', new Date(), 'e1');
+    expect((await run({ mode: 'key-frames', editionId: 'e2', answers: [PARCEL] })).status).toBe(200);
+    expect(await requestOf('v2')).not.toContain('The key frames to adapt');
+  });
+});
+
 describe('a copy', () => {
   it('is updated, partly made again and given a new look, and the first variant stays as it was', async () => {
     await store.addVersion(id, BASE);

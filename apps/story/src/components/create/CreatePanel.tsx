@@ -18,6 +18,8 @@ import type { ScenesEstimateState } from './use-scenes-estimate';
 
 export interface CreatePanelProps {
   settings: StoryboardSettings;
+  /** What the key frames are made from when the variant adapts another one; null: from the script alone. */
+  adapts: string | null;
   /** The version shown is an animated draft: the action animates scenes, and key frames alone are the other option. */
   isDraft: boolean;
   /** *Apply new look*, under the names of the look. */
@@ -103,7 +105,7 @@ function FormatNames({ format }: Pick<StoryboardSettings, 'format'>) {
 }
 
 /** The right side of *Create*: one action with its time and cost, the look, and the other kind of version for the whole story under *Other options*; during a run its steps. */
-export function CreatePanel({ settings, newLook, hasScenes, estimates, run, ...main }: CreatePanelProps) {
+export function CreatePanel({ settings, adapts, newLook, hasScenes, estimates, run, ...main }: CreatePanelProps) {
   const { state } = run;
   const running = state.kind === 'saving' || state.kind === 'asking' ? state : null;
   const panel = useRef<HTMLElement>(null);
@@ -132,6 +134,12 @@ export function CreatePanel({ settings, newLook, hasScenes, estimates, run, ...m
         </div>
         {newLook}
         <FormatNames format={settings.format} />
+        {adapts === null ? null : (
+          <div>
+            <p className="text-[13px] text-slate-600">Content</p>
+            <p className="wrap-anywhere">{adapts}</p>
+          </div>
+        )}
       </div>
       {running === null ? <OtherOptions mode={other} startsOpen={state.kind === 'failed' && state.mode === other} estimates={estimates} isDisabled={!hasScenes || main.isApplyingLook} onStart={startOther} /> : null}
     </section>

@@ -3,6 +3,7 @@ import type { CarryFrom } from '@/lib/carried-marks';
 import type { GenerationInput } from '@/lib/generation-input';
 import type { NewVersion, StoryboardDoc, StoryboardVersion } from '@/lib/storyboard-doc';
 import { versionKind } from '@/lib/version-kind';
+import { versionNameIn } from '@/lib/version-names';
 import { hasOwnPalette, lookOfVersion, newLookOf, type VersionLook } from '@/lib/version-look';
 import { fitsSegments, type VersionScene } from '@/lib/version-record';
 import { isKnownIcon } from './icons';
@@ -94,14 +95,15 @@ function inputOf({ id, input }: StoryboardVersion, look: VersionLook, project: P
 export function newLookVersion(doc: StoryboardDoc, base: StoredVersion, at: string): NewLookResult {
   const { version, answer, project: stored } = base;
   const isDraft = versionKind(version) === 'animated';
+  const name = versionNameIn(doc.versions)(version.id);
   const { segments } = version.input.script;
   const current = stored === null ? null : lookOfVersion(version, stored);
   const read = stored === null ? null : sideOfVersion(version, answer, stored);
-  if (answer === null || stored === null || current === null || read === null) return refuse(`Version ${version.id} can no longer be read as ${isDraft ? 'an animated draft' : 'a storyboard'}, so it cannot have a new look.`);
+  if (answer === null || stored === null || current === null || read === null) return refuse(`Version ${name} can no longer be read as ${isDraft ? 'an animated draft' : 'a storyboard'}, so it cannot have a new look.`);
   const look = newLookOf(doc.settings, current, hasOwnPalette(answer));
   if (look === null) return refuse(`This ${isDraft ? 'draft' : 'storyboard'} has these colours and this font already.`);
   // The theme of a version stands in the record of its guide only; one is not made up, as it says what a model read.
-  if (look.theme !== current.theme && version.input.guide === undefined) return refuse(`Version ${version.id} does not say which guide it was made with, so new colours cannot be recorded for it. Only its font can change.`);
+  if (look.theme !== current.theme && version.input.guide === undefined) return refuse(`Version ${name} does not say which guide it was made with, so new colours cannot be recorded for it. Only its font can change.`);
   const project = inLook(stored, current, look, read);
   const scenes = baseScenes(doc, version, project);
   return {

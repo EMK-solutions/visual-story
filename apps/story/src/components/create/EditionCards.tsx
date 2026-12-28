@@ -35,6 +35,7 @@ function useStandingNow(look: EditionActions['look'], changes: string): void {
 
 function Card({ edition, isOpen, isOff, editions, actions }: { edition: EditionSummary; isOpen: boolean; isOff: boolean; editions: readonly EditionSummary[]; actions: EditionActions }) {
   const own = ownLookWords(edition, editions);
+  const source = editions.find(({ id }) => id === edition.adaptedFrom);
   const standing = editionStanding(edition, actions.standings?.get(edition.id));
   return (
     <button
@@ -48,6 +49,7 @@ function Card({ edition, isOpen, isOff, editions, actions }: { edition: EditionS
       <span className="min-w-0 flex-1">
         <span className="block text-[15px] font-semibold wrap-anywhere text-slate-900">{edition.name}</span>
         <span className="block text-[13px] text-slate-600">{[SHAPE_WORDS[edition.shape].title, standing].filter(Boolean).join(' · ')}</span>
+        {source === undefined ? null : <span className="block text-[13px] wrap-anywhere text-slate-600">{`Same content as ${source.name}`}</span>}
         {own === null ? null : <span className="block text-[13px] wrap-anywhere text-slate-600">{own}</span>}
       </span>
     </button>

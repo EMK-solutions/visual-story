@@ -33,6 +33,7 @@ import { useSelection, type SelectionState } from './use-selection';
 import { useSoundFaults } from './use-sound-faults';
 import type { UpdateTabs } from './use-update-tabs';
 import { VoiceNotice } from './VoiceNotice';
+import { useVersionName } from './version-name-context';
 
 export interface ReviewBoardProps {
   board: LoadedBoard;
@@ -224,7 +225,8 @@ function useBoard(props: ReviewBoardProps, voice: PlaybackVoice | null) {
   useSceneShown(entries, place, playback, script);
   const { layout } = place;
   const { tab, setTab } = layout;
-  const review = useMemo(() => (actions ? boardReview(actions, version.id) : undefined), [actions, version.id]);
+  const versionName = useVersionName()(version.id);
+  const review = useMemo(() => (actions ? boardReview(actions, version.id, versionName) : undefined), [actions, version.id, versionName]);
   const states = useBoardStates(view, review, base, asks > 0);
   const frames = useMemo(() => view.scenes.flatMap((scene) => scene.frames), [view]);
   const shown = shownFrame(view, playback.frameId);

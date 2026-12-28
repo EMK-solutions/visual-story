@@ -161,10 +161,7 @@ describe('the variants on the Brief', () => {
     server(ORIGINAL, TALL);
     const user = show();
     await user.click(await screen.findByRole('button', { name: 'New variant' }));
-    const own = () => screen.getByRole<HTMLInputElement>('radio', { name: /^An own look/ }).checked;
-    expect(own()).toBe(true);
-    await user.click(screen.getByRole('radio', { name: 'Tall 9:16' }));
-    expect(own()).toBe(false);
+    expect(screen.getByRole<HTMLInputElement>('radio', { name: /^The same content in Tall 9:16/ }).checked).toBe(true);
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('form', { name: 'New variant' })).toBeNull();
   });
