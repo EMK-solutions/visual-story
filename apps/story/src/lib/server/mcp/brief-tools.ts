@@ -44,7 +44,7 @@ export const BRIEF_TOOLS: readonly StudioTool[] = [
     name: 'create_storyboard',
     title: 'Create a storyboard',
     description:
-      'Makes a new storyboard, best with its brief and all scenes in this one call. What you leave out has the defaults of list_options. Give the person the link.',
+      'Makes a new storyboard, best with its brief and all scenes in this one call. It has no pictures yet. What you leave out has the defaults of list_options. Give the person the link.',
     access: 'change',
     input: z.strictObject({
       name: nameField.optional(),

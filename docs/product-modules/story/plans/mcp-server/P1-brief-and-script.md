@@ -190,7 +190,7 @@ Tools take the time as `new Date()` where they call the store. Scene ids come fr
 
     > Make storyboards for Animastory, the same ones its studio shows. Order: 1. list_options once: styles, paces, colours, fonts, layouts. 2. create_storyboard with a name, the brief and the scenes, or list_storyboards and get_storyboard for one that exists. 3. set_brief changes the brief; add_scenes, update_scene and delete_scenes change the script. Then give the person the link of the answer. A scene has a title, "shows" (what is seen, never spoken) and "speech" (the exact spoken words).
     >
-    > A field that you leave out keeps its value. Keep the words the person gave you, and ask before you rewrite them. Start no line of "speech" with # or >.
+    > A field that you leave out keeps its value. Keep the words the person gave you, and ask before you rewrite them. When they gave only a topic, write the script yourself and tell them so. Start no line of "speech" with # or >.
     >
     > A storyboard can have several variants of the same script. A tool that needs to know which one says so and names them; give editionId then.
     >
@@ -281,7 +281,7 @@ Tools take the time as `new Date()` where they call the store. Scene ids come fr
     - `briefSchema = z.strictObject(briefFields)`, `type BriefChange = z.output<typeof briefSchema>`, `nameField` (trimmed, 1 to `STORYBOARD_NAME_LIMIT`, both faults "The name must be 1 to 120 characters.").
     - `withBrief(settings: StoryboardSettings, change: BriefChange): StoryboardSettings`. Only the given fields change; `model` always stays. Style and pace: `text` given sets own instructions, `null` removes them. Without `text`, another `presetId` drops the own instructions, as in the studio, because they were written for the preset before; the same `presetId` keeps them. A new `shape` keeps the stored layout: it is fitted where it is used. A `layout` is stored as given, without `share` the default counts.
   - `lib/server/mcp/brief-tools.ts` (create): exports `BRIEF_TOOLS`, access `change`; `server.ts` (change) adds the list, so that the order in `STUDIO_TOOLS` is options, storyboards, brief, scenes.
-    - `create_storyboard`: `name` (optional, default `DEFAULT_STORYBOARD_NAME`), `brief` (`briefSchema`, optional), `scenes` (`newScenesSchema`, optional). One call of `createStoryboard` with settings `withBrief(DEFAULT_STORYBOARD_SETTINGS, brief)` and `scenesOf(scenes, new Set())`: there is never a storyboard with half of it. Answers `{ storyboardId, brief: BriefAnswer, scenes: SceneLine[], link }`; the link goes to step 2 with scenes, else 1. Description: `Makes a new storyboard, best with its brief and all scenes in this one call. What you leave out has the defaults of list_options. Give the person the link.`
+    - `create_storyboard`: `name` (optional, default `DEFAULT_STORYBOARD_NAME`), `brief` (`briefSchema`, optional), `scenes` (`newScenesSchema`, optional). One call of `createStoryboard` with settings `withBrief(DEFAULT_STORYBOARD_SETTINGS, brief)` and `scenesOf(scenes, new Set())`: there is never a storyboard with half of it. Answers `{ storyboardId, brief: BriefAnswer, scenes: SceneLine[], link }`; the link goes to step 2 with scenes, else 1. Description: `Makes a new storyboard, best with its brief and all scenes in this one call. It has no pictures yet. What you leave out has the defaults of list_options. Give the person the link.`
     - `set_brief`: `storyboardId`, `editionId`, `name`, and `briefFields`. Through `editForTool`, with `withBrief(doc.settings, …)` inside the change. Answers `{ storyboardId, brief: BriefAnswer, link }`, link to step 1. Without any field to change: `ToolError('Give at least one field to change: name, goal, style, pace, colours, font or format.')`. Description: `Changes the brief: name, goal, style, pace, colours, font, format. A field you leave out keeps its value. Another style or pace drops own instructions (text) written for the one before. Look and goal count for all variants of a storyboard, the format for one.`
 - Tests:
   - `lib/server/mcp/__tests__/brief-change.test.ts`: each field alone leaves all others as they were (compare the whole settings); one goal field; `""` clears one; own instructions set, kept with the same preset, dropped with another, removed with `null`, set together with a preset; shape alone keeps a stored `beside`; layout alone keeps the shape; `model` stays; the input is not changed.
@@ -290,7 +290,7 @@ Tools take the time as `new Date()` where they call the store. Scene ids come fr
 - Acceptance: `pnpm check` passes.
 - Parallel: no
 
-### [ ] P1.6 The whole way, and the docs
+### [x] P1.6 The whole way, and the docs
 - Files:
   - `lib/server/mcp/__tests__/whole-way.test.ts` (create): one test through `connectMcp`: `list_options`, `create_storyboard` with a brief and three scenes, `update_scene`, `add_scenes` in the middle, `delete_scenes`, `set_brief` with one goal field, `get_storyboard`. Then `GET` of `app/api/storyboards/[id]/route.ts` gives the same name, settings and scenes as `get_storyboard`. A second test: the tool names of the server are exactly the eight of P1 in the spec.
 - Tests: the file above.

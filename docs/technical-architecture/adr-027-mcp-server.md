@@ -9,7 +9,7 @@ A storyboard can only be made on the pages of the Storyboard studio (`/create`).
 
 The studio already has what this needs: documents, checks, runs, credits ([ADR-021](./adr-021-usage-limits.md)) and workspaces with row rules ([ADR-020](./adr-020-shared-accounts.md), [ADR-023](./adr-023-hosted-stories.md)). The server is a thin layer over them. A storyboard made through MCP is the same one the studio shows.
 
-The tools are in the [spec](../product-modules/story/mcp-server.md). The work is planned in the [master plan](../product-modules/story/plans/mcp-server/master-plan.md). Nothing of it is built yet.
+The tools are in the [spec](../product-modules/story/mcp-server.md). The work is planned in the [master plan](../product-modules/story/plans/mcp-server/master-plan.md).
 
 ## Decision
 
