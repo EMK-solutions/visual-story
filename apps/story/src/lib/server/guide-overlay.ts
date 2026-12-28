@@ -40,10 +40,14 @@ function chunksOf(text: string): Chunk[] {
 const textOf = (chunk: Chunk): string => chunk.lines.join('\n');
 const isBlank = (chunk: Chunk | undefined): boolean => chunk === undefined || textOf(chunk).trim() === '';
 
-/** The overlay's text in the core's place: its own words, followed by the blank lines that followed the core's. */
+/** A line of an overlay section that stands for the core's own text of the section. */
+const KEEP = '{{KEEP}}';
+
+/** The overlay's text in the core's place: its own words (the core's where it says `{{KEEP}}`), followed by the blank lines that followed the core's. */
 function replaced(core: Chunk, overlay: Chunk): Chunk {
   const trailing = /\s*$/.exec(textOf(core))?.[0] ?? '';
-  const text = `${textOf(overlay).replace(/\s+$/, '')}${trailing}`;
+  const kept = core.lines.slice(core.title === null ? 0 : 1).join('\n').trim();
+  const text = `${textOf(overlay).replace(/\s+$/, '').replace(KEEP, () => kept)}${trailing}`;
   return { title: core.title, lines: text.split('\n') };
 }
 
@@ -51,7 +55,7 @@ function replaced(core: Chunk, overlay: Chunk): Chunk {
  * A guide made of a core and an overlay. Both are cut into a preamble (before the first heading) and sections, each from a heading
  * line to the next; a heading line is `## <title>`, slot tokens may stand before it (`{{AUTHOR}}## Checks`); lines inside ``` fences
  * are never headings. The overlay's preamble, when not blank, replaces the core's; each overlay section replaces the core section of
- * the same title, in the core's place. Line ends become '\n'. Throws `Error('The overlay has a section the core has not: "<title>"')`
+ * the same title, in the core's place; a line `{{KEEP}}` in it stands for the core's text of that section. Line ends become '\n'. Throws `Error('The overlay has a section the core has not: "<title>"')`
  * and `Error('A heading appears twice: "<title>"')`.
  */
 export function overlayGuide(core: string, overlay: string): string {

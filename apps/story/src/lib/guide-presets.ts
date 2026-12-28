@@ -6,7 +6,7 @@ import type { ThemePresetId } from '@visual-flow/story-core';
  * files that carry each preset's instructions are read by `lib/server/mixed-guide.ts`.
  */
 
-export const STYLE_IDS = ['business', 'explainer', 'editorial', 'data-story'] as const;
+export const STYLE_IDS = ['business', 'explainer', 'editorial', 'data-story', 'freestyle'] as const;
 export type StylePresetId = (typeof STYLE_IDS)[number];
 /** The order of today's `GUIDE_PARTS.pace`. */
 export const PACE_IDS = ['calm', 'lively', 'by-content'] as const;
@@ -24,6 +24,7 @@ export const STYLE_PRESETS: readonly GuidePreset<StylePresetId>[] = [
   { id: 'explainer', title: 'Explainer', description: 'Friendly and clear, with drawn objects that show how a thing works.' },
   { id: 'editorial', title: 'Editorial', description: 'Calm and led by type: large words, few shapes, lots of space.' },
   { id: 'data-story', title: 'Data story', description: 'Numbers and charts lead every picture. Words explain what the figures mean.' },
+  { id: 'freestyle', title: 'Freestyle', description: 'The model decides how everything looks and moves. More camera and motion, fewer layouts, no cartoon-like drawings.' },
 ];
 
 /** Shown in this order: calm, balanced, lively. */

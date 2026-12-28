@@ -254,7 +254,7 @@ describe('the v3 guide with the studio settings', () => {
   });
 
   it('loads each style with its own heading', async () => {
-    const headings = { business: '## Style: a business presentation', explainer: '## Style: an explainer', editorial: '## Style: editorial', 'data-story': '## Style: a data story' } as const;
+    const headings = { business: '## Style: a business presentation', explainer: '## Style: an explainer', editorial: '## Style: editorial', 'data-story': '## Style: a data story', freestyle: '## Style: freestyle' } as const;
     for (const style of GUIDE_PARTS.style) expect(await loadV3Guide({ ...DEFAULT_GUIDE_SETTINGS, style })).toContain(headings[style]);
   });
 

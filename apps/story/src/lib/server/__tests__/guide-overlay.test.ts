@@ -26,6 +26,10 @@ describe('overlayGuide', () => {
     expect(() => overlayGuide(core, '## Not a heading\n\nx\n')).toThrow('The overlay has a section the core has not: "Not a heading"');
   });
 
+  it('puts the core text of a section where the overlay says KEEP', () => {
+    expect(overlayGuide('## One\n\nold $& text\n\n## Two\n\nb\n', '## One\n\nFirst.\n\n{{KEEP}}\n')).toBe('## One\n\nFirst.\n\nold $& text\n\n## Two\n\nb\n');
+  });
+
   it('gives LF line ends for CRLF input', () => {
     const result = overlayGuide(CORE.replace(/\n/g, '\r\n'), '## One\r\n\r\nFirst, new.\r\n');
     expect(result).not.toContain('\r');

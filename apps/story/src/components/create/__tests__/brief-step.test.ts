@@ -162,7 +162,7 @@ describe('step 1, goal', () => {
 });
 
 describe('step 1, style and pace', () => {
-  it('shows the four styles and picks one', async () => {
+  it('shows the five styles and picks one', async () => {
     const user = userEvent.setup();
     show();
     await press(user, 'Change style');
@@ -293,7 +293,7 @@ describe('step 1, colours and font', () => {
     show({ ...DEFAULT_STORYBOARD_SETTINGS, themeId: 'ocean', font: 'lora' });
     await press(user, 'Change style');
     const styles = within(screen.getByRole('region', { name: 'Style: Business presentation' })).getAllByTestId('sample');
-    expect(styles.map(({ dataset }) => `${dataset.sample} ${dataset.theme} ${dataset.font}`)).toEqual(['style-business ocean lora', 'style-explainer ocean lora', 'style-editorial ocean lora', 'style-data ocean lora']);
+    expect(styles.map(({ dataset }) => `${dataset.sample} ${dataset.theme} ${dataset.font}`)).toEqual(['style-business ocean lora', 'style-explainer ocean lora', 'style-editorial ocean lora', 'style-data ocean lora', 'style-freestyle ocean lora']);
     expect(text()).not.toContain('Shown in Midnight.');
     await press(user, 'Done with style');
     expect(samples()).toHaveLength(2);
@@ -303,7 +303,7 @@ describe('step 1, colours and font', () => {
     const user = userEvent.setup();
     show({ ...DEFAULT_STORYBOARD_SETTINGS, themeId: 'model' });
     await press(user, 'Change style');
-    expect(samples()).toHaveLength(4);
+    expect(samples()).toHaveLength(5);
     expect(text()).toContain('Shown in Midnight. The model picks the colours.');
   });
 

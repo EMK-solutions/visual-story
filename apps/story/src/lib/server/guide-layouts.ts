@@ -98,11 +98,16 @@ async function partText(part: LayoutPart, layout: StoryLayout, mode: StoryboardM
   return layoutKinds(layout).has('content') ? `${rules}\n\n${await layoutFile(`changes-${shape}`)}` : rules;
 }
 
+/** The parts that say how to lay out a picture under a title; *Freestyle* has free pictures and gets `freestyle.md` in their place. */
+const LAID_OUT: readonly LayoutPart[] = ['beside', 'stacked', 'vertical'];
+
 /** The section *The layouts of this story*, an empty line at its end; '' when no part applies. */
-async function layoutsSection(layout: StoryLayout, mode: StoryboardMode): Promise<string> {
-  const parts = layoutParts(layout);
-  if (parts.length === 0) return '';
-  const texts = await Promise.all([layoutFile('intro'), ...parts.map((part) => partText(part, layout, mode))]);
+async function layoutsSection(layout: StoryLayout, mode: StoryboardMode, isFreestyle: boolean): Promise<string> {
+  const applying = layoutParts(layout);
+  const parts = isFreestyle ? applying.filter((part) => !LAID_OUT.includes(part)) : applying;
+  const free = parts.length < applying.length ? [await layoutFile('freestyle')] : [];
+  if (applying.length === 0) return '';
+  const texts = await Promise.all([layoutFile('intro'), ...free, ...parts.map((part) => partText(part, layout, mode))]);
   return `${['## The layouts of this story', ...texts].join('\n\n')}\n\n`;
 }
 
@@ -117,8 +122,8 @@ function roomWords({ width, height }: Size): string {
 
 const ROOM = `A rule of thumb at full size: the view less a margin of ${MARGIN} on every side is split by the grid, ${GAP} between tracks; a title row is ${TITLE_ROW} high, so under it \`main\` starts at y ${MARGIN + TITLE_ROW + GAP}.`;
 
-/** The slots of a story. Without a layout: `PLAIN_LAYOUT_TEXTS`, and no file is read. */
-export async function readLayoutTexts(layout: StoryLayout | undefined, mode: StoryboardMode): Promise<LayoutTexts> {
+/** The slots of a story. Without a layout: `PLAIN_LAYOUT_TEXTS`, and no file is read. `isFreestyle`: the advice for free pictures. */
+export async function readLayoutTexts(layout: StoryLayout | undefined, mode: StoryboardMode, isFreestyle = false): Promise<LayoutTexts> {
   if (layout === undefined) return PLAIN_LAYOUT_TEXTS;
   const { designWidth, designHeight } = frameOfShape(layout.shape);
   return {
@@ -128,6 +133,6 @@ export async function readLayoutTexts(layout: StoryLayout | undefined, mode: Sto
     room: [ROOM, ...pictureSizes(layout).map(roomWords)].join(' '),
     cameraShape: "its picture's",
     iconSize: 'an icon 120 across (on a panel at least 96)',
-    layouts: await layoutsSection(layout, mode),
+    layouts: await layoutsSection(layout, mode, isFreestyle),
   };
 }

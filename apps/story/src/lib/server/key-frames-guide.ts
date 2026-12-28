@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { leftOutLine, type LeftOutScene, type SceneNote } from '@visual-flow/story-core';
 import type { StoryLayout } from '@/lib/story-format';
+import { withFreestyle } from './freestyle-guide';
 import { readLayoutTexts } from './guide-layouts';
 import { overlayGuide } from './guide-overlay';
 import { composeL0Guide, readGuideParts, type GuideSettings } from './mixed-guide';
@@ -21,9 +22,9 @@ export async function loadKeyFramesGuide(settings: GuideSettings, layout?: Story
     readFile(V3_GUIDE_PATH, 'utf8'),
     readFile(KEY_FRAMES_GUIDE_PATH, 'utf8'),
     readGuideParts(settings),
-    readLayoutTexts(layout, 'key-frames'),
+    readLayoutTexts(layout, 'key-frames', settings.style === 'freestyle'),
   ]);
-  return composeL0Guide(overlayGuide(core, overlay), { ...parts, layout: layoutTexts }, settings.author, settings.goal);
+  return composeL0Guide(await withFreestyle(overlayGuide(core, overlay), settings, 'key-frames'), { ...parts, layout: layoutTexts }, settings.author, settings.goal);
 }
 
 export const KEY_FRAMES_REQUEST_LEAD =

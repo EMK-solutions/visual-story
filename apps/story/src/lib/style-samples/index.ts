@@ -3,6 +3,7 @@ import { BUSINESS_SAMPLE } from './business';
 import { DATA_STORY_SAMPLE } from './data-story';
 import { EDITORIAL_SAMPLE } from './editorial';
 import { EXPLAINER_SAMPLE } from './explainer';
+import { FREESTYLE_SAMPLE } from './freestyle';
 import { MONEY_FLOW_SAMPLE } from './money-flow';
 import { BIG_NUMBER_SAMPLE } from './spares/big-number';
 import { DAY_RINGS_SAMPLE } from './spares/day-rings';
@@ -24,6 +25,7 @@ export const STYLE_SAMPLES: Readonly<Record<StylePresetId, SampleSource>> = {
   explainer: EXPLAINER_SAMPLE,
   editorial: EDITORIAL_SAMPLE,
   'data-story': DATA_STORY_SAMPLE,
+  freestyle: FREESTYLE_SAMPLE,
 };
 
 /** Good pictures kept in reserve (the product owner, 2026-12-22): shown on `/lab/samples` only. */

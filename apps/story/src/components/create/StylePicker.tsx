@@ -31,7 +31,7 @@ export function StylePicker({ style, themeId, font, presets, onChange }: StylePi
         name="style"
         presets={STYLE_PRESETS}
         choice={style}
-        columns="grid-cols-2 md:grid-cols-4"
+        columns="grid-cols-2 md:grid-cols-3 xl:grid-cols-5"
         picture={(id) => <StyleSample sample={STYLE_SAMPLES[id]} theme={themeId} font={font} />}
         onChange={onChange}
       />

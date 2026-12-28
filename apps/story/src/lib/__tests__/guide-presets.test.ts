@@ -3,9 +3,9 @@ import { EMPTY_GOAL, goalLines, PACE_PRESETS, STYLE_IDS, STYLE_PRESETS } from '.
 
 describe('the preset catalogue', () => {
   it('lists the styles in order, with the same ids as STYLE_IDS', () => {
-    expect(STYLE_PRESETS.map((preset) => preset.id)).toEqual(['business', 'explainer', 'editorial', 'data-story']);
+    expect(STYLE_PRESETS.map((preset) => preset.id)).toEqual(['business', 'explainer', 'editorial', 'data-story', 'freestyle']);
     expect(new Set(STYLE_PRESETS.map((preset) => preset.id))).toEqual(new Set(STYLE_IDS));
-    expect(STYLE_PRESETS.map((preset) => preset.title)).toEqual(['Business presentation', 'Explainer', 'Editorial', 'Data story']);
+    expect(STYLE_PRESETS.map((preset) => preset.title)).toEqual(['Business presentation', 'Explainer', 'Editorial', 'Data story', 'Freestyle']);
   });
 
   it('lists the paces calm, balanced, lively', () => {
