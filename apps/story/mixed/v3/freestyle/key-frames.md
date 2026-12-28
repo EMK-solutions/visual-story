@@ -43,6 +43,23 @@ The parcel is one element in all three frames, so it travels. The warehouse, the
 
 ## What makes it good
 
+**Plan the shots first.** Before the elements, write a `"plan"` at the top of your answer (code does not read it; it is for you):
+
+```json
+{ "plan": {
+  "world": "What lies where on the canvas, from left to right and in depth, several screens wide.",
+  "shots": [ "p1, close: one photo fills the frame.", "p2, wide: it was one tile of a wall of hundreds; the camera pulls out.", "p3, travel: along the wall to …" ] } }
+```
+
+- **Change the size of the shot:** close, medium, wide. The camera of a close shot is less than half as wide as that of a wide one. Two neighbouring shots of the same place at the same size are one shot too many.
+- **No fixed screen furniture:** no title, menu, window, board or row of cards that stays while something inside it changes. Each shot has a place of its own in the world, and the camera goes there.
+- **The shot fills its frame:** the leading thing is large, may run past the edges, and stands on the stage itself, not in a card.
+
+**A place for each shot**
+- **Give a place a ground of its own:** one large drawing under its things, first in `elements`, that runs well past every edge the camera shows: a calm tint of a tone, a wall of photos, a table top. The camera then travels from place to place, and the viewer sees where a new part begins. Keep it quiet: no bands, slants, grids or lines that say nothing.
+- **Go inside:** into a photo, a page, a chip; what is inside is the next place.
+- A gradient belongs to the drawing it is written in: each drawing that uses `url(#wash)` lists `wash` in its own `gradients`. A drawing's own `width` and `height` are at most 10000; its box may be larger.
+
 **A film, not slides**
 - **Every frame changes something the viewer can follow:** the camera goes in, out or along; a thing travels, opens, splits, fills, is sorted, joins another. When two frames differ only in their words, draw the second one again.
 - **Show what the words say, not the words.** Most frames need no title. A word stands on the screen where a name or a number must stick, beside the thing it names.
@@ -60,7 +77,7 @@ The parcel is one element in all three frames, so it travels. The warehouse, the
 
 **True and readable**
 - **Only what the script says.** Show no number, name, date or result the script does not say.
-- **Large enough to read on a laptop:** as seen through the camera, a label's box at least 90 high, {{ICON_SIZE}}, a figure at least 220 high. A word that lies outside the leading thing is as large as one inside it.
+- **Large enough to read on a laptop:** as seen through the camera, a label's box at least 90 high, {{ICON_SIZE}}, a figure at least 220 high; words inside a drawing have letters (`fontSize`, times how much the drawing is enlarged by its box and the camera) of at least 45. A word that lies outside the leading thing is as large as one inside it.
 
 **Hints**
 - **The hint says the move you would want to see,** in the words that are true for the frames. The camera words are the strongest you have: use them when the camera changes.

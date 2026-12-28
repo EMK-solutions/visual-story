@@ -8,14 +8,17 @@ const CELL = 160;
 const TILE = 136;
 /** The tile the camera goes to. */
 const LIT = { column: 7, row: 3 } as const;
+/** No tiles behind the title. */
+const TITLE_ROOM = { columns: 5, rows: 3 } as const;
 
 /** A wall of photos that fades with the distance from the one that is looked for. */
-const WALL: DrawingNode[] = Array.from({ length: COLUMNS * ROWS }, (_, index) => {
-  const [column, row] = [index % COLUMNS, Math.floor(index / COLUMNS)];
-  const distance = Math.hypot(column - LIT.column, (row - LIT.row) * 1.2);
-  const tone = (column * 5 + row * 3) % 4 === 0 ? 'tone:accent' : 'tone:primary';
-  return rect(column * CELL + 12, row * CELL - 8, TILE, TILE, tone, { rx: 16, fillOpacity: Number(Math.max(0.08, 0.62 - distance * 0.09).toFixed(2)) });
-});
+const WALL: DrawingNode[] = Array.from({ length: COLUMNS * ROWS }, (_, index) => ({ column: index % COLUMNS, row: Math.floor(index / COLUMNS) }))
+  .filter(({ column, row }) => column >= TITLE_ROOM.columns || row >= TITLE_ROOM.rows)
+  .map(({ column, row }) => {
+    const distance = Math.hypot(column - LIT.column, (row - LIT.row) * 1.2);
+    const tone = (column * 5 + row * 3) % 4 === 0 ? 'tone:accent' : 'tone:primary';
+    return rect(column * CELL + 12, row * CELL - 8, TILE, TILE, tone, { rx: 16, fillOpacity: Number(Math.max(0.08, 0.62 - distance * 0.09).toFixed(2)) });
+  });
 
 /** The photo itself, grown out of the wall: hills under a sun. */
 const PHOTO: DrawingNode[] = [

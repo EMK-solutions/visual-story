@@ -186,3 +186,23 @@ describe('the retry note of a caller', () => {
     expect(answerRounds(['first'], check, { retry: undefined }).next).toBe(retryNote(['fault of first']));
   });
 });
+
+describe('an empty band', () => {
+  const BAND = 'Picture "Open": the bottom 38% of the frame is empty. Move things down or make them larger.';
+
+  it('alone costs no other answer, and stays with the round as advice', async () => {
+    const chat = chatOf('band');
+    const rounds = await chatRounds(chat, 'S', 'U', () => ({ value: 'v', faults: [BAND] }));
+    expect(rounds.ok).toBe(true);
+    expect(chat).toHaveBeenCalledTimes(1);
+    expect(rounds.attempts[0]).toMatchObject({ faults: [], advice: [BAND] });
+  });
+
+  it('goes to the model along with a fault that has to be put right', async () => {
+    const chat = chatOf('band and more', 'clean');
+    await chatRounds(chat, 'S', 'U', (answer) => (answer === 'clean' ? check(answer) : { value: 'v', faults: ['A real fault.', BAND] }));
+    const note = chat.mock.calls[1]?.[0].at(-1)?.content;
+    expect(note).toContain('A real fault.');
+    expect(note).toContain(BAND);
+  });
+});
