@@ -12,6 +12,7 @@ import {
   newStoryboard,
   type NewVersion,
   type StoryboardDoc,
+  type StoryboardEdit,
   type StoryboardSave,
   type StoryboardSummary,
   type StoryboardVersion,
@@ -188,16 +189,35 @@ function slugOf(name: string): string {
 
 const defaultRandom = (): string => randomUUID().replace(/-/g, '');
 
-export async function createStoryboard(name: string, now: Date = new Date(), random: () => string = defaultRandom): Promise<StoryboardDoc> {
+/** `content`: what the storyboard starts with instead of the default settings and no scenes. Wrong content throws before anything is made. */
+export async function createStoryboard(
+  name: string,
+  now: Date = new Date(),
+  random: () => string = defaultRandom,
+  content: Partial<Pick<StoryboardDoc, 'settings' | 'scenes'>> = {},
+): Promise<StoryboardDoc> {
   const store = await storyStore();
   const slug = slugOf(name);
   for (let attempt = 0; attempt < MAX_ID_TRIES; attempt += 1) {
     const id = `${slug}-${random().slice(0, SUFFIX_LENGTH)}`;
     if (!STORYBOARD_ID.test(id)) continue;
-    const doc = newStoryboard(id, name, now);
+    const doc: StoryboardDoc = { ...newStoryboard(id, name, now), ...content };
     if (await store.create(storedStoryboardSchema.parse(storedFromDoc(doc)))) return doc;
   }
   throw new Error('No free storyboard id');
+}
+
+/** Reads one variant, saves what `saveOf` makes of it and hands it out again, all in the queue of the storyboard. */
+function saveEdit(id: string, saveOf: (doc: StoryboardDoc) => StoryboardSave, now: Date, editionId: string | undefined): Promise<UpdateResult> {
+  if (!STORYBOARD_ID.test(id)) return Promise.resolve({ kind: 'missing' });
+  return inQueue(id, async (store): Promise<UpdateResult> => {
+    const held = await readDoc(id, store);
+    if (!held) return { kind: 'missing' };
+    const edition = editionOf(held.stored, editionId).id;
+    const next: StoredStoryboard = { ...withEditionEdit(held.stored, edition, saveOf(editionDoc(held.stored, edition))), updatedAt: now.toISOString() };
+    await writeDoc(store, id, next, held);
+    return { kind: 'ok', value: editionDoc(next, edition) };
+  });
 }
 
 /**
@@ -206,15 +226,20 @@ export async function createStoryboard(name: string, now: Date = new Date(), ran
  * With `knownVersionId` the notes and approvals of later versions stay: the page that saves has not seen them.
  */
 export function updateStoryboard(id: string, edit: StoryboardSave, now: Date = new Date(), editionId?: string): Promise<UpdateResult> {
-  if (!STORYBOARD_ID.test(id)) return Promise.resolve({ kind: 'missing' });
-  return inQueue(id, async (store): Promise<UpdateResult> => {
-    const held = await readDoc(id, store);
-    if (!held) return { kind: 'missing' };
-    const edition = editionOf(held.stored, editionId).id;
-    const next: StoredStoryboard = { ...withEditionEdit(held.stored, edition, edit), updatedAt: now.toISOString() };
-    await writeDoc(store, id, next, held);
-    return { kind: 'ok', value: editionDoc(next, edition) };
-  });
+  return saveEdit(id, () => edit, now, editionId);
+}
+
+/**
+ * Changes only what `change` gives back, made from the document as it is when its turn comes, so a change of one field never
+ * writes back old values of the others. `change` is pure: it runs again when another server was faster. What it throws comes out, and nothing is saved.
+ * The stored text edits stay unless `change` gives some.
+ */
+export function editStoryboard(id: string, change: (doc: StoryboardDoc) => Partial<StoryboardEdit>, now: Date = new Date(), editionId?: string): Promise<UpdateResult> {
+  const saveOf = (doc: StoryboardDoc): StoryboardSave => {
+    const { name, settings, scenes, notes, approvals } = doc;
+    return { name, settings, scenes, notes, approvals, ...change(doc) };
+  };
+  return saveEdit(id, saveOf, now, editionId);
 }
 
 /** *Restore*: makes an earlier version the current one of its variant. Unknown version: `unknown-version`. */

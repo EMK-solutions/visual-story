@@ -237,7 +237,7 @@ Tools take the time as `new Date()` where they call the store. Scene ids come fr
 - Acceptance: `pnpm check` passes. The answer for a storyboard with ten scenes of 500 characters is under 10,000 characters (assert it in the test).
 - Parallel: no
 
-### [ ] P1.3 One field at a time in the store
+### [x] P1.3 One field at a time in the store
 - Files: `lib/server/storyboards.ts` (change): `editStoryboard`, the private `saveEdit` that it shares with `updateStoryboard`, and the fourth argument `content` of `createStoryboard`, as in *Design*. Nothing else changes; the route and all callers keep their calls. The document with `content` goes through `storedStoryboardSchema.parse` as before, so wrong content throws before a file is made.
 - Tests: `lib/server/__tests__/storyboards-edit.test.ts` (create; `storyboards.test.ts` is long already), with the set-up of `storyboards-editions.test.ts`:
   - a change of the name keeps settings, scenes, notes, approvals, text edits, versions and the current version;
