@@ -211,7 +211,7 @@ Answers: the scene as it is now, without its texts (id, position, title, number 
 
 Errors: no scene with this id; a `position` past the end.
 
-Key frames made before stay as they are. The scene then shows as "script changed".
+Key frames made before stay as they are. When the words, what it shows or the layout change, the scene then shows as "script changed". A new title or place does not count.
 
 ### delete_scenes (P1)
 

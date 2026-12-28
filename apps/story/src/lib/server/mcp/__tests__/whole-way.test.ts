@@ -36,9 +36,9 @@ it('makes and changes a storyboard that the studio shows the same', async () => 
   await dataOf('list_options');
   const created = await dataOf('create_storyboard', {
     name: 'Support',
-    brief: { goal: { audience: 'Team leads' }, style: { presetId: 'business' }, colours: 'ocean' },
+    brief: { goal: { audience: 'Team leads' }, style: { presetId: 'explainer', text: 'Drawn by hand' }, pace: { presetId: 'calm' }, colours: 'ocean', font: 'lora', format: { shape: '9:16' } },
     scenes: [
-      { title: 'Waiting', shows: 'A queue', speech: 'Customers wait too long.' },
+      { title: 'Waiting', shows: 'A queue', speech: 'Customers wait too long.', layout: { kind: 'speaker' } },
       { title: 'Target', speech: 'We answer within one hour.' },
       { title: 'Extra', speech: 'This goes away.' },
     ],
@@ -59,6 +59,15 @@ it('makes and changes a storyboard that the studio shows the same', async () => 
   expect(scenes[2].speech).toBe('We answer within the hour.');
   expect(read.brief as BriefAnswer).toMatchObject({ name: 'Support', goal: { audience: 'Team leads', takeaway: 'One hour' }, colours: 'ocean' });
   expect(doc.name).toBe('Support');
+  expect(doc.settings).toMatchObject({
+    goal: { audience: 'Team leads', takeaway: 'One hour', purpose: '' },
+    style: { presetId: 'explainer', text: 'Drawn by hand' },
+    pace: { presetId: 'calm' },
+    themeId: 'ocean',
+    font: 'lora',
+    format: { shape: '9:16' },
+  });
+  expect(doc.scenes.map(({ staging }) => staging)).toEqual([{ kind: 'speaker' }, undefined, undefined]);
   expect(briefAnswer(doc)).toEqual(read.brief);
   expect(doc.scenes.map(words)).toEqual(scenes.map(words));
 });

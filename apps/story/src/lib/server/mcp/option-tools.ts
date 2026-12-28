@@ -11,8 +11,8 @@ import { studioTool, type StudioTool } from './tool';
 const LAYOUT_WORDS: Readonly<Record<(typeof STAGING_KINDS)[number], { fields: string; meaning: string }>> = {
   content: { fields: '', meaning: 'The animation has the whole picture' },
   speaker: { fields: '', meaning: 'The speaker fills the picture. For a scene only' },
-  beside: { fields: 'side: left or right; share: 60 or 70', meaning: 'The speaker at one side (16:9). Default share 60' },
-  stacked: { fields: 'speaker: top or bottom; share: 50 or 60', meaning: 'The speaker above or below (9:16). Default share 50' },
+  beside: { fields: 'side: left or right; share (in a brief only): 60 or 70', meaning: 'The speaker at one side (16:9). Default share 60' },
+  stacked: { fields: 'speaker: top or bottom; share (in a brief only): 50 or 60', meaning: 'The speaker above or below (9:16). Default share 50' },
   over: { fields: 'corner: bottom-left or bottom-right', meaning: 'The speaker over the picture' },
 };
 

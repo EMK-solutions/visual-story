@@ -5,7 +5,7 @@ import { briefAnswer, sceneLine, studioLink } from './answers';
 import { briefFields, briefSchema, nameField, withBrief, type BriefChange } from './brief-change';
 import { editionId, storyboardId } from './fields';
 import { editForTool } from './open-storyboard';
-import { newScenesSchema, scenesOf, type SceneFields } from './script-change';
+import { scenesOf, scenesSchema, type SceneFields } from './script-change';
 import { studioTool, ToolError, type StudioTool } from './tool';
 
 interface NewStoryboard {
@@ -31,8 +31,11 @@ async function create({ name = DEFAULT_STORYBOARD_NAME, brief, scenes }: NewStor
 
 type BriefEdit = BriefChange & { storyboardId: string; editionId?: string; name?: string };
 
+/** An object without a value in it, like `goal: {}`, changes nothing either. */
+const isGiven = (value: unknown): boolean => (typeof value === 'object' && value !== null ? Object.values(value).some(isGiven) : value !== undefined);
+
 async function setBrief({ storyboardId: id, editionId: edition, name, ...change }: BriefEdit, origin: string): Promise<object> {
-  if ([name, ...Object.values(change)].every((value) => value === undefined)) {
+  if (![name, ...Object.values(change)].some(isGiven)) {
     throw new ToolError('Give at least one field to change: name, goal, style, pace, colours, font or format.');
   }
   const doc = await editForTool(id, edition, ({ settings }) => ({ settings: withBrief(settings, change), ...(name === undefined ? {} : { name }) }));
@@ -49,7 +52,7 @@ export const BRIEF_TOOLS: readonly StudioTool[] = [
     input: z.strictObject({
       name: nameField.optional(),
       brief: briefSchema.optional().describe('The brief: the fields of set_brief without name'),
-      scenes: newScenesSchema.optional().describe('The scenes of the script, in order'),
+      scenes: scenesSchema.optional().describe('The scenes of the script, in order'),
     }),
     run: (args, { origin }) => create(args, origin),
   }),
@@ -57,7 +60,7 @@ export const BRIEF_TOOLS: readonly StudioTool[] = [
     name: 'set_brief',
     title: 'Change the brief',
     description:
-      'Changes the brief: name, goal, style, pace, colours, font, format. A field you leave out keeps its value. Another style or pace drops own instructions (text) written for the one before. Look and goal count for all variants of a storyboard, the format for one.',
+      'Changes the brief: name, goal, style, pace, colours, font, format. A field you leave out keeps its value. Another style or pace drops own instructions (text) written for the one before. The goal counts for all variants of a storyboard, the look for all that have none of their own, the format for one.',
     access: 'change',
     input: z.strictObject({ storyboardId, editionId, name: nameField.optional(), ...briefFields }),
     run: (args, { origin }) => setBrief(args, origin),

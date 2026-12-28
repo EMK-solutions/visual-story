@@ -23,7 +23,9 @@ export const sceneFieldsSchema = z.strictObject({
   layout: sceneLayoutSchema.optional().describe('Only for a scene that differs from the story'),
 });
 
-export const newScenesSchema = z.array(sceneFieldsSchema).min(1).max(SCENE_LIMITS.scenes);
+/** The scenes of a new storyboard; none is fine. */
+export const scenesSchema = z.array(sceneFieldsSchema).max(SCENE_LIMITS.scenes);
+export const newScenesSchema = scenesSchema.min(1);
 
 export type SceneFields = z.output<typeof sceneFieldsSchema>;
 

@@ -59,7 +59,7 @@ export const SCENE_TOOLS: readonly StudioTool[] = [
     name: 'update_scene',
     title: 'Change a scene',
     description:
-      'Changes one scene. A field you leave out keeps its value; layout null means: as the story. position moves the scene. Key frames made before stay, and the scene then shows as "script changed".',
+      'Changes one scene. A field you leave out keeps its value; layout null means: as the story. position moves the scene. Key frames made before stay. When the words, what it shows or the layout change, the scene then shows as "script changed".',
     access: 'change',
     input: z.strictObject({
       storyboardId,

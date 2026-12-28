@@ -72,7 +72,7 @@ Steps:
 
 ### P1 — Server on the dev machine: brief and script
 
-- Status: in progress
+- Status: in review
 - Phase file: `P1-brief-and-script.md`
 - Delivery: branch `feat/mcp-server-p1`, plan worktree, PR "feat(story): MCP server with brief and script tools"
 - Detail: needed · Review: opus · Implementer: sonnet

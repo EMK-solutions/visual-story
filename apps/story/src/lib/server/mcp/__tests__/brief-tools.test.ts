@@ -75,7 +75,15 @@ describe('set_brief', () => {
 
   it('refuses a call without a field', async () => {
     const id = await newId();
-    expect((await mcp.call('set_brief', { storyboardId: id })).text).toBe('Give at least one field to change: name, goal, style, pace, colours, font or format.');
+    const before = (await docOf(id)).updatedAt;
+    for (const change of [{}, { goal: {} }, { style: {}, format: {} }]) {
+      expect((await mcp.call('set_brief', { storyboardId: id, ...change })).text).toBe('Give at least one field to change: name, goal, style, pace, colours, font or format.');
+    }
+    expect((await docOf(id)).updatedAt).toBe(before);
+  });
+
+  it('makes a storyboard from an empty list of scenes', async () => {
+    expect((await mcp.call('create_storyboard', { name: 'Empty', scenes: [] })).data).toMatchObject({ scenes: [] });
   });
 
   it('holds together with add_scenes that runs at once', async () => {
