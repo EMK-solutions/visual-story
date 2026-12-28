@@ -2,6 +2,7 @@ import type { FontId, Staging } from '@visual-flow/story-core';
 import { studioUrl, type StudioStep } from '@/components/create/studio-steps';
 import type { PacePresetId, StoryGoal, StylePresetId } from '@/lib/guide-presets';
 import { withRoomOf, type StoryShape } from '@/lib/story-format';
+import type { EditionView } from '@/lib/server/storyboards';
 import type { PresetChoice, StoryboardDoc, StoryboardScene, ThemeChoice } from '@/lib/storyboard-doc';
 import { sceneProblems, sceneStats } from '@/lib/storyboard-scenes';
 
@@ -51,6 +52,10 @@ export function sceneLine(scene: StoryboardScene, index: number): SceneLine {
   };
 }
 
-/** The studio page of a storyboard. `editionId`: only when the call named one. */
+/** The variant a link names: the one the call named, else the one worked on when the storyboard has several, so that the link never opens another. */
+export const linkEdition = ({ editions, editionId }: Pick<EditionView, 'editions' | 'editionId'>, named?: string): string | undefined =>
+  named ?? (editions.length > 1 ? editionId : undefined);
+
+/** The studio page of a storyboard. `editionId`: only when the call named one, or as `linkEdition` says. */
 export const studioLink = (origin: string, storyboardId: string, step: StudioStep, editionId?: string): string =>
   `${origin}${studioUrl(storyboardId, step, editionId ?? null)}`;

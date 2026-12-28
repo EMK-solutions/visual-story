@@ -299,7 +299,7 @@ lib/server/mcp/own-model-tools.ts     get_own_model_request, submit_own_model_an
 - Acceptance: `pnpm check` passes.
 - Parallel: no (needs P2.1)
 
-### [ ] P2.3 `get_version`
+### [x] P2.3 `get_version`
 - Files:
   - `lib/server/mcp/open-storyboard.ts` (change): the third argument of `openForTool`. `lib/server/mcp/answers.ts` (change): `linkEdition`. `lib/server/mcp/fields.ts` (change): `versionId`.
   - `lib/server/mcp/scene-page.ts` (change): `SCENE_PAGE_CHARS` goes from 40,000 to 24,000, for the reason in *Design 5*: with the ids and the JSON around the texts an answer then stays near 30,000.
@@ -320,6 +320,7 @@ lib/server/mcp/own-model-tools.ts     get_own_model_request, submit_own_model_an
 - Parallel: yes (with P2.1 and P2.2)
 
 ### [ ] P2.4 `estimate_generation`, `start_generation`, `get_generation`
+- Built already by P2.3: `credits.ts` with `creditsOf` and the export of `MICROS_PER_CREDIT` (this step only adds `creditNote()`). From here on each step that adds a tool also adds its name to `BUILT_TOOLS` in `whole-way.test.ts`.
 - Files:
   - `lib/server/usage/billing-meter.ts` (change): export `MICROS_PER_CREDIT`. `lib/server/mcp/credits.ts` (create): as in *Design 7*.
   - `lib/server/mcp/run-target.ts` (create): as in *Design 3*. `lib/server/mcp/fields.ts` (change): `sceneIds`; `scene-tools.ts` (change): uses it.

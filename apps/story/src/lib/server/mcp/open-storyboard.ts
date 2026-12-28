@@ -1,17 +1,23 @@
 import type { EditionSummary } from '@/lib/story-editions';
 import type { StoryboardDoc, StoryboardEdit } from '@/lib/storyboard-doc';
-import { editStoryboard, openEdition, type EditionView } from '@/lib/server/storyboards';
+import { editStoryboard, openEdition, readEdition, type EditionView } from '@/lib/server/storyboards';
 import { ToolError } from './tool';
 
 const NO_STORYBOARD = 'No such storyboard.';
+const NO_VERSION = 'No such version.';
 
 const variantWords = ({ id, name, shape, isArchived }: EditionSummary): string => `${id} "${name}" (${shape}${isArchived ? ', archived' : ''})`;
 
-/** The variant a tool works on. Throws a `ToolError` without a storyboard, and without `editionId` when there are several. */
-export async function openForTool(storyboardId: string, editionId?: string): Promise<EditionView> {
-  const view = await openEdition(storyboardId, editionId);
+/**
+ * The variant a tool works on: the one named, else the one that holds the version, else the only one. Throws a `ToolError`
+ * without a storyboard, for a version that the named variant does not have, and when there are several and neither is named.
+ */
+export async function openForTool(storyboardId: string, editionId?: string, versionId?: string): Promise<EditionView> {
+  const isFoundByVersion = editionId === undefined && versionId !== undefined;
+  const view = await (isFoundByVersion ? readEdition(storyboardId, { versionId }) : openEdition(storyboardId, editionId));
   if (view === null) throw new ToolError(NO_STORYBOARD);
-  if (editionId === undefined && view.editions.length > 1) {
+  if (versionId !== undefined && !view.doc.versions.some(({ id }) => id === versionId)) throw new ToolError(NO_VERSION);
+  if (!isFoundByVersion && editionId === undefined && view.editions.length > 1) {
     throw new ToolError(`This storyboard has several variants. Give editionId: ${view.editions.map(variantWords).join(', ')}.`);
   }
   return view;
