@@ -124,10 +124,13 @@ describe('the tools beside the text', () => {
   it('stand beside the text, or in the open tab, never twice', () => {
     selectBrief();
     expect(screen.getAllByRole('group', { name: 'Text tools' })).toHaveLength(1);
-    expect(screen.queryByRole('button', { name: 'Edit words' })).toBeNull();
+    expect(tools().getByRole('textbox', { name: 'Words' })).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: 'Notes' }));
     expect(screen.getAllByRole('group', { name: 'Text tools' })).toHaveLength(1);
-    expect(tools().getByRole('button', { name: 'Edit words' })).toBeTruthy();
+    expect(tools().queryByRole('textbox', { name: 'Words' })).toBeNull();
+    expect(tools().getByRole('button', { name: 'Bold' })).toBeTruthy();
+    // The words are opened on the picture.
+    expect(screen.queryByRole('button', { name: /^Edit / })).toBeNull();
   });
 
   it('take a typed size', () => {

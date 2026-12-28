@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useRef, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
-import type { FramePart, FramePartRef, Project, WordField } from '@visual-flow/story-core';
+import type { FramePart, FramePartRef, Project } from '@visual-flow/story-core';
 import { BeforePicture } from './BeforePicture';
 import type { BoardReview } from './board-review';
 import { HoldBeforeButton } from './HoldBeforeButton';
@@ -69,14 +69,10 @@ export interface OneFrameProps {
 }
 
 /** The tools of the selected text, on a frame at rest; null: none is selected. */
-function textTools({ project, view, texts, selection, review, playback, onOpen }: OneFrameProps): TextToolsProps | null {
+function textTools({ project, view, texts, review, playback, onOpen }: OneFrameProps): TextToolsProps | null {
   if (!texts?.selected || !review || playback.status !== 'still') return null;
-  const { startTyping, selected, lock } = texts;
-  const onEditWords = (field: WordField) => {
-    const part = selection.path.at(-1);
-    if (part) startTyping(part, field);
-  };
-  return { project, view, selected, isLocked: lock !== null, isApproved: review.isApproved, onOpen, onEditWords };
+  const { selected, lock } = texts;
+  return { project, view, selected, isLocked: lock !== null, isApproved: review.isApproved, onOpen };
 }
 
 /** Enlarged, the note is in a pop-up beside the part. Nothing selected shows none; the button in the head is for a note on the frame. */

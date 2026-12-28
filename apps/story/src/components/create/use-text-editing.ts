@@ -53,8 +53,8 @@ export interface TextEditing {
   lock: string | null;
   /** The words of the selected text that are being typed on the picture; null: none. */
   typing: WordPlace | null;
-  /** Selects a text of the frame shown, when it is not, and starts typing in it: in `field`, or in the words at a point, else in its first ones. False when the part holds no words. */
-  startTyping(part: FramePart, at?: WordField | { x: number; y: number }): boolean;
+  /** Selects a text of the frame shown, when it is not, and starts typing in it: in the words at a point, else in its first ones. False when the part holds no words. */
+  startTyping(part: FramePart, at?: { x: number; y: number }): boolean;
   stopTyping(): void;
   /** The number and the label of an element that holds both, from the top; none for any other part. */
   rowsOf(part: FramePartRef): readonly TextRow[];
@@ -167,11 +167,11 @@ export function useTextEditing({ board, actions, review, selection, parts, frame
   const rowsOf = useCallback((part: FramePartRef) => (part.kind === 'element' ? textRows(measuring, project, frameId, part.id) : []), [measuring, project, frameId]);
   const pickRow = useCallback((part: FramePartRef, next: StatPart) => setPicked((last) => (last?.elementId === part.id && last.row === next ? last : { elementId: part.id, row: next })), []);
   const startTyping = useCallback(
-    (part: FramePart, at?: WordField | { x: number; y: number }) => {
-      const under = typeof at === 'object' ? nearestTo(rowsOf(part), at.y)?.part : undefined;
+    (part: FramePart, at?: { x: number; y: number }) => {
+      const under = at && nearestTo(rowsOf(part), at.y)?.part;
       const text = lock !== null || part.kind !== 'element' ? null : editableText(project, frameId, part.id, under ?? (part.id === elementId ? row : 'number'));
       const places = text === null ? [] : wordPlaces(measuring, project, text);
-      const field = typeof at === 'string' ? at : at ? nearestTo(places, at.y)?.field : places[0]?.field;
+      const field = at ? nearestTo(places, at.y)?.field : places[0]?.field;
       if (field === undefined) return false;
       if (text?.part) pickRow(part, text.part);
       select({ kind: 'part', part });

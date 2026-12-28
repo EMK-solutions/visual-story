@@ -124,12 +124,14 @@ it('goes from one to the other with the arrow keys, and Enter opens the one it i
   expect(stat().getAttribute('aria-label')).toBe('62%');
 });
 
-it('has one button for its words on the bar', () => {
+it('keeps the one that was typed in selected, with its tools on the bar', () => {
   fireEvent.click(screen.getByRole('tab', { name: 'Notes' }));
   fireEvent.doubleClick(layer(), at('label'));
   fireEvent.keyDown(field(), { key: 'Escape' });
-  fireEvent.click(tools().getByRole('button', { name: 'Edit words' }));
-  expect(field().value).toBe('Tasks complete');
+  expect(stat().getAttribute('aria-label')).toBe('Tasks complete');
+  fireEvent.click(tools().getByRole('button', { name: 'Italic' }));
+  openText();
+  expect(steps()).toEqual(['Italic, "Tasks complete"']);
 });
 
 it('is selected after its card while the Text tab is closed', () => {
