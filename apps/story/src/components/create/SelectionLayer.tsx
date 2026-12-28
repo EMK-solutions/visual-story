@@ -6,6 +6,8 @@ import { PartBox } from './PartBox';
 import { isOnAnimation, placeStyle, type PicturePlace } from './picture-place';
 import { flatParts, partKey, siblingPart } from './selection';
 import { shortcutKey } from './shortcut-key';
+import { nearestTo, type TextRow } from './text-editing';
+import type { TextEditing } from './use-text-editing';
 
 export interface SelectionLayerProps {
   frameId: string;
@@ -19,6 +21,8 @@ export interface SelectionLayerProps {
   onSelect: (part: FramePartRef | null) => void;
   /** N on a part, which is selected first; elsewhere the page has that key. */
   onWriteNote: () => void;
+  /** Texts of the frame can be changed by hand; absent: they cannot. */
+  texts?: LayerTexts;
   ref?: Ref<HTMLDivElement>;
   /** Drawn over the parts. */
   children?: ReactNode;
@@ -26,7 +30,24 @@ export interface SelectionLayerProps {
 
 type Point = { x: number; y: number };
 
+/** What the keys and a double click do to a text. */
+export interface LayerTexts extends Pick<TextEditing, 'rowsOf' | 'row' | 'pickRow'> {
+  /** Starts typing in a part, in the words at a point when there are several; false when it holds none. */
+  edit: (part: FramePart, at?: Point) => boolean;
+  /** A click selects the text under it at once, not first the card around it. */
+  isFirst: boolean;
+  /** The text under a point; null: none. */
+  at: (point: Point) => FramePart | null;
+  /** Moves the part, when it is the selected text; false when it cannot. */
+  nudge: (part: FramePart, by: Point) => boolean;
+}
+
 const HELP = 'Enter selects a part, and goes into a selected one. Up and down: the parts beside it. Escape: one level out. N: write the note.';
+const TEXT_HELP = ' On a selected text, Enter or F2 opens its words, and Alt with an arrow key moves it.';
+/** Shares of the view a key moves a text, and with Shift. */
+const NUDGE = 0.01;
+const FINE_NUDGE = 0.002;
+const ARROWS: Readonly<Record<string, Point>> = { ArrowLeft: { x: -1, y: 0 }, ArrowRight: { x: 1, y: 0 }, ArrowUp: { x: 0, y: -1 }, ArrowDown: { x: 0, y: 1 } };
 /** Keys of the player that change the frame. */
 const FRAME_KEYS: readonly string[] = ['ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown'];
 
@@ -38,22 +59,38 @@ function pointIn(box: HTMLElement | null, event: MouseEvent): Point | null {
 }
 
 /** The part a click reaches. On the speaker and beside the animation there is none. */
-const partAt = (parts: readonly FramePart[], place: PicturePlace, point: Point, selected: FramePartRef | null): FramePart | null =>
-  isOnAnimation(place, point) ? clickedPart(parts, point, selected) : null;
+const partAt = ({ parts, place, selected, texts }: Pick<SelectionLayerProps, 'parts' | 'place' | 'selected' | 'texts'>, point: Point): FramePart | null =>
+  isOnAnimation(place, point) ? ((texts?.isFirst ? texts.at(point) : null) ?? clickedPart(parts, point, selected)) : null;
+
+/** What the pointer is on: a part, and of a number with a label the one of the two. */
+interface Hovered {
+  part: FramePartRef;
+  row: TextRow | null;
+}
 
 /** The part the next click reaches, also after the selection or the frame changed under a pointer at rest. */
-function useHoveredPart(parts: readonly FramePart[], place: PicturePlace, selected: FramePartRef | null) {
-  const [hovered, setHovered] = useState<FramePartRef | null>(null);
+function useHoveredPart({ parts, place, selected, texts }: Pick<SelectionLayerProps, 'parts' | 'place' | 'selected' | 'texts'>) {
+  const [hovered, setHovered] = useState<Hovered | null>(null);
   const point = useRef<Point | null>(null);
   const hoverAt = (at: Point | null) => {
     point.current = at;
-    const next = at && partAt(parts, place, at, selected);
-    setHovered((last) => (isSamePart(last, next) ? last : next));
+    const part = at && partAt({ parts, place, selected, texts }, at);
+    const next = at && part && { part, row: rowAt(texts, part, at) };
+    setHovered((last) => (isSamePart(last?.part ?? null, part) && last?.row?.part === next?.row?.part ? last : next));
   };
   const hoverRef = useRef(hoverAt);
   hoverRef.current = hoverAt;
-  useEffect(() => hoverRef.current(point.current), [parts, place, selected]);
+  useEffect(() => hoverRef.current(point.current), [parts, place, selected, texts]);
   return { hovered, hoverAt };
+}
+
+/** Of a number with a label the one under a point; null for any other part. */
+const rowAt = (texts: LayerTexts | undefined, part: FramePartRef, { y }: Point): TextRow | null => (texts && nearestTo(texts.rowsOf(part), y)) ?? null;
+
+/** A part as it is marked: of a number with a label only the one of the two that is selected or under the pointer. */
+function markedPart(part: FramePart, isSelected: boolean, hovered: Hovered | null, texts: LayerTexts | undefined): FramePart {
+  const row = isSelected ? texts?.rowsOf(part).find((one) => one.part === texts.row) : isSamePart(part, hovered?.part ?? null) ? hovered?.row : null;
+  return row ? { ...part, name: row.name, box: row.box } : part;
 }
 
 const focusedPart = (root: HTMLElement | null): boolean =>
@@ -78,20 +115,41 @@ function useFollowingFocus(root: RefObject<HTMLDivElement | null>, frameId: stri
   };
 }
 
-interface LayerKeys extends Pick<SelectionLayerProps, 'parts' | 'selected' | 'onSelect' | 'onWriteNote'> {
+/** F2 and Alt with an arrow key on a part; true when it was one of them. */
+function handleTextKey(event: KeyboardEvent, part: FramePart, texts: LayerTexts): boolean {
+  if (event.ctrlKey || event.metaKey) return false;
+  if (event.key === 'F2' && !event.altKey) return texts.edit(part);
+  const way = event.altKey ? ARROWS[event.key] : undefined;
+  const by = event.shiftKey ? FINE_NUDGE : NUDGE;
+  return way !== undefined && texts.nudge(part, { x: way.x * by, y: way.y * by });
+}
+
+/** The other text of a selected number with a label, above or below the selected one. */
+function besideRow(texts: LayerTexts | undefined, part: FramePart, by: 1 | -1): TextRow | null {
+  const rows = texts?.rowsOf(part) ?? [];
+  const at = rows.findIndex((row) => row.part === texts?.row);
+  return at < 0 ? null : (rows[at + by] ?? null);
+}
+
+interface LayerKeys extends Pick<SelectionLayerProps, 'parts' | 'selected' | 'onSelect' | 'onWriteNote' | 'texts'> {
   all: readonly FramePart[];
   setLeaving: (leaving: boolean) => void;
 }
 
 /** The keys on a part that has the focus; what it leaves is the page's. */
-function handleLayerKey(event: KeyboardEvent<HTMLDivElement>, { parts, all, selected, onSelect, onWriteNote, setLeaving }: LayerKeys): void {
+function handleLayerKey(event: KeyboardEvent<HTMLDivElement>, { parts, all, selected, onSelect, onWriteNote, texts, setLeaving }: LayerKeys): void {
   const key = event.target instanceof HTMLElement ? event.target.dataset.part : undefined;
   const part = all.find((one) => partKey(one) === key);
+  // Alt+Left is *Back* in the browser: not on a text that it moves.
+  if (part && texts && handleTextKey(event, part, texts)) return event.preventDefault();
   if (!part || event.ctrlKey || event.altKey || event.metaKey) return;
   if (FRAME_KEYS.includes(event.key)) return setLeaving(!event.shiftKey);
   if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
-    const beside = siblingPart(parts, part, event.key === 'ArrowDown' ? 1 : -1);
-    if (beside) onSelect(beside);
+    const by = event.key === 'ArrowDown' ? 1 : -1;
+    const row = isSamePart(part, selected) ? besideRow(texts, part, by) : null;
+    const beside = siblingPart(parts, part, by);
+    if (row) texts?.pickRow(part, row.part);
+    else if (beside) onSelect(beside);
   } else if (shortcutKey(event) === 'n') {
     if (!isSamePart(part, selected)) onSelect(part);
     onWriteNote();
@@ -102,24 +160,37 @@ function handleLayerKey(event: KeyboardEvent<HTMLDivElement>, { parts, all, sele
 }
 
 /** Lies exactly over the picture of a still frame: selects its parts by pointer and by keyboard. The parts stand where the animation shows. */
-export function SelectionLayer({ frameId, label, parts, place, selected, onSelect, onWriteNote, ref, children }: SelectionLayerProps) {
+export function SelectionLayer({ frameId, label, parts, place, selected, onSelect, onWriteNote, texts, ref, children }: SelectionLayerProps) {
   const helpId = useId();
   const root = useRef<HTMLDivElement>(null);
   const animation = useRef<HTMLDivElement>(null);
   useImperativeHandle<HTMLDivElement | null, HTMLDivElement | null>(ref, () => root.current, []);
   const [focused, setFocused] = useState<FramePartRef | null>(null);
-  const { hovered, hoverAt } = useHoveredPart(parts, place, selected);
+  const { hovered, hoverAt } = useHoveredPart({ parts, place, selected, texts });
   const setLeaving = useFollowingFocus(root, frameId, selected);
   const all = useMemo(() => flatParts(parts), [parts]);
   const tabStop = all.find((part) => isSamePart(part, selected)) ?? all.find((part) => isSamePart(part, focused)) ?? all[0] ?? null;
 
+  // The other text of the selected number and label, under the pointer.
+  const otherRow = hovered && isSamePart(hovered.part, selected) && hovered.row?.part !== texts?.row ? hovered.row : null;
+
   const onClick = (event: MouseEvent<HTMLDivElement>) => {
     const point = pointIn(animation.current, event);
-    if (point) onSelect(partAt(parts, place, point, selected));
+    if (!point) return;
+    const part = partAt({ parts, place, selected, texts }, point);
+    const row = part && rowAt(texts, part, point);
+    if (part && row) texts?.pickRow(part, row.part);
+    onSelect(part);
+  };
+  const onDoubleClick = (event: MouseEvent<HTMLDivElement>) => {
+    const point = pointIn(animation.current, event);
+    const text = point && isOnAnimation(place, point) ? texts?.at(point) : null;
+    if (text && point) texts?.edit(text, point);
   };
   const onPress = (part: FramePart) => {
     const next = isSamePart(part, selected) ? part.children[0] : part;
     if (next) onSelect(next);
+    else texts?.edit(part);
   };
 
   return (
@@ -131,18 +202,21 @@ export function SelectionLayer({ frameId, label, parts, place, selected, onSelec
       onMouseMove={(event) => hoverAt(pointIn(animation.current, event))}
       onMouseLeave={() => hoverAt(null)}
       onClick={onClick}
-      onKeyDown={(event) => handleLayerKey(event, { parts, all, selected, onSelect, onWriteNote, setLeaving })}
+      onDoubleClick={onDoubleClick}
+      onKeyDown={(event) => handleLayerKey(event, { parts, all, selected, onSelect, onWriteNote, texts, setLeaving })}
       onBlur={() => setLeaving(false)}
       className={`absolute inset-0 ${hovered ? 'cursor-pointer' : ''}`}
     >
       <span id={helpId} className="sr-only">
-        {HELP}
+        {texts ? HELP + TEXT_HELP : HELP}
       </span>
       {/* It cuts nothing off: a name tag may reach over the speaker. */}
       <div ref={animation} data-testid="parts-view" className="review-viewport absolute" style={placeStyle(place.viewport)}>
-        {all.map((part) => (
-          <PartBox key={partKey(part)} part={part} isSelected={isSamePart(part, selected)} isHovered={isSamePart(part, hovered)} isTabStop={part === tabStop} onPress={onPress} onFocus={setFocused} />
-        ))}
+        {all.map((part) => {
+          const isSelected = isSamePart(part, selected);
+          return <PartBox key={partKey(part)} part={part} shown={markedPart(part, isSelected, hovered, texts)} isSelected={isSelected} isHovered={isSamePart(part, hovered?.part ?? null)} isTabStop={part === tabStop} onPress={onPress} onFocus={setFocused} />;
+        })}
+        {otherRow && <div aria-hidden data-testid="other-row" className="pointer-events-none absolute z-10 border-2 border-dashed border-teal-400" style={placeStyle(otherRow.box)} />}
         {children}
       </div>
     </div>

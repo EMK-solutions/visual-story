@@ -7,6 +7,8 @@ import { partKey } from './selection';
 
 export interface PartBoxProps {
   part: FramePart;
+  /** Its name and place as marked: of a number with a label one of the two, without a tag: it would cover the other. */
+  shown: FramePart;
   isSelected: boolean;
   isHovered: boolean;
   /** The one part the Tab key reaches. */
@@ -37,8 +39,8 @@ function borderOf(isSelected: boolean, isHovered: boolean): string {
  * One part of a frame: its outline and its name when it is selected, hovered or focused by keyboard. The pointer passes
  * through to the layer, which knows what lies under it; the button is for the keyboard and screen readers.
  */
-export function PartBox({ part, isSelected, isHovered, isTabStop, onPress, onFocus }: PartBoxProps) {
-  const { box, name } = part;
+export function PartBox({ part, shown, isSelected, isHovered, isTabStop, onPress, onFocus }: PartBoxProps) {
+  const { box, name } = shown;
   const onClick = (event: MouseEvent) => {
     event.stopPropagation();
     onPress(part);
@@ -49,7 +51,7 @@ export function PartBox({ part, isSelected, isHovered, isTabStop, onPress, onFoc
       type="button"
       data-part={partKey(part)}
       data-hovered={isHovered ? '' : undefined}
-      aria-label={partLabel(part)}
+      aria-label={partLabel(shown)}
       aria-pressed={isSelected}
       tabIndex={isTabStop ? 0 : -1}
       onClick={onClick}
@@ -57,7 +59,7 @@ export function PartBox({ part, isSelected, isHovered, isTabStop, onPress, onFoc
       style={placeStyle(box)}
       className={`group pointer-events-none absolute border-2 outline-none ${isSelected || isHovered ? 'z-10' : 'focus-visible:z-10'} ${borderOf(isSelected, isHovered)}`}
     >
-      <span aria-hidden className={`absolute w-max max-w-60 truncate rounded-sm bg-teal-400 px-1.5 text-xs font-medium text-slate-950 ${tagPlace} ${isSelected || isHovered ? 'block' : 'hidden group-focus-visible:block'}`}>
+      <span aria-hidden className={`absolute w-max max-w-60 truncate rounded-sm bg-teal-400 px-1.5 text-xs font-medium text-slate-950 ${tagPlace} ${shown !== part ? 'hidden' : isSelected || isHovered ? 'block' : 'hidden group-focus-visible:block'}`}>
         {name}
       </span>
     </button>

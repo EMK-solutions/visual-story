@@ -5,6 +5,7 @@ import type { Project } from '@visual-flow/story-core';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import type { ComparedEdition } from './compare-variants';
 import { CompareRow } from './CompareRow';
+import { useLiveTextSteps } from './live-text-steps';
 import { compareCandidates, compareVersions, type CompareGroup, type CompareSide } from './storyboard-compare';
 import { versionModeText } from './studio-steps';
 import { useStoryboardVersion } from './use-storyboard-version';
@@ -105,6 +106,7 @@ function OtherSide({ storyboardId, compareWith, versions, shown, others, ownName
 /** *Compare*: the shown version beside another version, frame by frame, or beside another variant, scene by scene. Read-only: it only reads versions. */
 export function CompareView({ storyboardId, versions, currentVersionId, shown, compareWith, others, ownName, onCompareWith }: CompareViewProps) {
   const candidates = compareCandidates(versions, shown.version.id);
+  const stepsOf = useLiveTextSteps();
   return (
     <section aria-label="Compare" className="space-y-3">
       <label className="flex items-center gap-2 text-sm text-slate-800">
@@ -112,7 +114,7 @@ export function CompareView({ storyboardId, versions, currentVersionId, shown, c
         <select aria-label="Compare with" value={compareWith} onChange={(event) => onCompareWith(event.target.value)} className="rounded-md border border-slate-300 px-2 py-1 text-sm">
           {candidates.map((one) => (
             <option key={one.id} value={one.id}>
-              {versionOptionText(one, currentVersionId)}
+              {versionOptionText(one, currentVersionId, stepsOf(one.id)?.length)}
             </option>
           ))}
           {[...candidates.map(({ id }) => id), ...others.map(({ keyFramesId }) => keyFramesId)].includes(compareWith) ? null : <option value={compareWith}>{compareWith}</option>}

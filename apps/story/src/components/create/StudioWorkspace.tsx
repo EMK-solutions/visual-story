@@ -5,6 +5,7 @@ import type { StoryboardDoc } from '@/lib/storyboard-doc';
 import type { ScriptNow } from '@/lib/version-scenes';
 import { EditionMenu } from './EditionMenu';
 import { hasSeveral } from './edition-words';
+import { LiveTextStepsContext, useDocTextSteps } from './live-text-steps';
 import { ReviewStep } from './ReviewStep';
 import type { ReviewScript } from './review-scenes';
 import { openIndex } from './scene-list';
@@ -148,6 +149,7 @@ export function StudioWorkspace(props: StudioWorkspaceProps) {
   const { save, change, retry, flush } = state;
   const { updateTabs, place, places, ways, versions, sounds, mayLeave, variants, estimates, script } = useWorkspace(props);
   const { shownVersionId, run, newLook } = versions;
+  const liveTextSteps = useDocTextSteps(doc);
 
   const menu = <EditionMenu {...variants} editionId={editionId} takesFocus={isSwitched} />;
   const close = () => {
@@ -157,6 +159,7 @@ export function StudioWorkspace(props: StudioWorkspaceProps) {
 
   return (
     <SeveralVariants value={hasSeveral(variants.editions)}>
+    <LiveTextStepsContext value={liveTextSteps}>
       <div className="review-page mx-auto flex w-full max-w-[120rem] flex-col gap-3 px-4 py-3 review-wide:min-h-0 review-wide:flex-1">
         {step === 4 && shownVersionId !== null ? (
           <ReviewStep
@@ -182,6 +185,7 @@ export function StudioWorkspace(props: StudioWorkspaceProps) {
           </StudioStepPage>
         )}
       </div>
+    </LiveTextStepsContext>
     </SeveralVariants>
   );
 }

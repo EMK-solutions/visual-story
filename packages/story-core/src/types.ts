@@ -1,7 +1,7 @@
 /** In-memory story document. Loadable from JSON. No database. */
 
 import type { SnapshotArea } from './areas/types';
-import type { SlotContent } from './content-types';
+import type { SlotContent, TextAlign } from './content-types';
 import type { Staging } from './staging/types';
 
 export type { CardSurface, CardVariant, ColorScale, ConnectorRoute, GroupLayout, IconShape, LineHeightKeyword, ListMarker, MapRegionFlag, MarkerSide, NameSize, ShapeKind, SlotContent, TextAlign, TextFit, TextStyle } from './content-types';
@@ -138,7 +138,26 @@ export interface ElementLook {
   border?: { width: number; tone?: ToneRole };
   /** The colour of its paper: a tone and how strongly it shows (0 to 1; omitted: 1). Omitted: by its kind. */
   fill?: { tone?: ToneRole; strength?: number };
+  /** What the author changed by hand on the words of this text (TE). Never written by a model and never stored: it is laid on when a version is read. */
+  text?: TextLook;
+  /** The same for the label of a stat, whose number has `text`. */
+  label?: LetterLook;
 }
+
+/** How a text's words look by the author's hand (TE, ADR-024); each field wins over what its style gives. */
+export interface TextLook {
+  weight?: 'regular' | 'bold';
+  italic?: boolean;
+  align?: TextAlign;
+  /** Of a `body` only: the size of its letters in design pixels. The letters of other texts follow their box. */
+  size?: number;
+  /** Of a number with a label only: the size of its letters as a share of what its box gives. Omitted: 1. */
+  scale?: number;
+  tone?: ToneRole;
+}
+
+/** What the author changes on the letters of a stat's number or of its label, which both stand in the middle of one box. */
+export type LetterLook = Pick<TextLook, 'weight' | 'italic' | 'tone' | 'scale'>;
 
 /** What a variant may change of an element's look (TT P5, ADR-011 decision 4): the edge, fill, corners and shadow of its paper. */
 export type VariantLook = Pick<ElementLook, 'border' | 'fill' | 'corners' | 'shadow'>;

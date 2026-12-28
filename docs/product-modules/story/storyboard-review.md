@@ -128,11 +128,27 @@ Keys, everywhere but in a field:
 4. *Hold to see before*, on every version made by an update, shows the same frame in the version before, for as long as the button or the key B is held; a screen reader's press turns it on and off. It says when the frame did not change, and a frame that is new says so. It goes by *Compare*, so after an engine change it can show a difference on a frame that stayed fixed.
 5. *Got it* closes the tab. The version menu keeps how many notes were applied, and *Show this update* opens the tab again. The tab is remembered until the page is reloaded; after that it is found there too.
 
+### 7. Change a text by hand
+
+Nothing here calls a model ([ADR-024](../../technical-architecture/adr-024-text-edits-by-hand.md)).
+
+1. A double click on a text, or Enter or F2 on a selected one, opens its words on the picture. Ctrl+Enter or a click outside keeps them, *Esc* drops them. In anything but running text, Enter keeps them too. A single click still selects: first the card, then what is in it; while the tab *Text* is open, at once the text under it. A number and its label are one part with two texts: a double click opens the one it is on.
+2. Beside the selected text: size, bold, italic, left, centre, right, colour from the theme, *Reset text*. In *Enlarge* these are on top of the note. The tab *Text* has the same tools; while it is open nothing lies on the picture.
+3. The handles at the sides change the width, the box itself can be dragged; a body also has a handle for its height. It rests on the middle of the frame, the edges of its area and other texts (Alt: exactly where it is let go). Alt with an arrow key moves it, with Shift in small steps. A text in a card stays in the card.
+4. ⚠ *Also changes frames 1.3 and 1.4*, or *Size, style and place change all 4 copies made from this template*, shows before the first change. A press lists the frames and names the approved ones, which stay approved.
+   A text of a template's copy has a choice, *Applies to*: *All 4 copies* (the default) or *Only this one*. A copy changed alone stays a copy: it keeps what it has of its own when the others change that too, and takes over every other change. A smaller title stays smaller, and still turns bold with the others. *Same as the others* takes its own changes back. A copy that differs opens with *Only this one* chosen.
+5. ⚠ *Words are cut off* offers only what helps: *Widen box*, *Make box taller*, *Wrap to two lines*, *Shrink text*. A box that now lies on another text or leaves the frame gives a warning, no more.
+6. *Undo* and *Redo* (Ctrl+Z, Ctrl+Shift+Z) work after a reload too. The tab lists the steps; *Back to the original* takes back all of them.
+7. Title, caption, statement and body get everything. A number and its label are two texts: each is selected, typed, sized and styled alone, and the other one keeps its size and makes room. They share their place: they always stand in the middle of one box, which is moved and made wider for both. Where the width of that box limited the letters, a wider one makes them larger. Chips, lane titles, labels of shapes and numbers of a fixed size get other words only. Words inside a drawing the model made stay with notes, and the tab says so.
+8. Edits belong to the version. The version menu counts them, *Compare* shows them, and a version made from an edited one takes them along. The script does not change: these are the words on the picture.
+9. Nothing can be changed during a run, while the story plays, or by people who may only read.
+
 ### Tabs of the panel
 
 | Tab | Shows |
 |---|---|
 | *Notes* | The note on the selection, and the notes that reach this frame. Open by default |
+| *Text* | The words and the look of the selected text, *Undo*, *Redo* and the list of text edits |
 | *Script* | The words spoken on this frame, with the words before and after in grey. For a changed scene, above them, what changed in its words, its description and its layout |
 | *Motion* | How the frame arrives (the hint) and what stays; plays that one move |
 | *Blocks* | The building blocks seen in this frame; *Show all* lists templates, recurring elements, drawings and icons |
@@ -205,6 +221,24 @@ A story that was animated straight from the script is reviewed and changed like 
 | AC-DN-12 | The new version is an animated draft with the notes and approvals of the kept scenes | auto | `storyboard-scenes-draft.test.ts`, `scenes.test.ts` |
 | AC-DN-13 | A scene that cannot stay as it is is named before anything is paid | auto | `storyboard-scenes-draft.test.ts` |
 
+### US-SR-006: Change a text by hand — `Done`
+
+As an author I want to change the words and the look of a text on the frame myself, so that a small correction costs no model run. Built 2026-12-27 ([plan](./plans/text-edits/master-plan.md)); not tried by the product owner yet.
+
+| ID | Criterion | Check | Tested by |
+|---|---|---|---|
+| AC-TE-1 | I type on the picture; Enter keeps the words, *Esc* drops them, and the focus goes back to the text | auto | `review-text-edits.test.ts` |
+| AC-TE-2 | I change size, style, alignment and colour, and nothing else on the frame moves | auto, browser | `review-text-edits.test.ts`, `text-edits.test.ts`, `text-by-hand.test.ts` |
+| AC-TE-3 | I make the box wider or move it; a text in a card stays in the card | auto, browser | `text-snap.test.ts`, `text-editing.test.ts` |
+| AC-TE-4 | Before the first change I see which frames and copies it reaches, the approved ones named | auto | `review-text-edits.test.ts` |
+| AC-TE-5 | When words are cut off I am told, and every fix offered makes them show | auto | `text-editing.test.ts` |
+| AC-TE-6 | Edits are saved by themselves; undo works step by step, also after a reload, back to the identical original | auto, browser | `use-text-steps.test.ts`, `storyboards-text-edits.test.ts` |
+| AC-TE-7 | An update starts from my words and keeps my looks; words that fail the checks do not stop it | auto, browser with a prepared answer | `storyboards-text-edits.test.ts` |
+| AC-TE-9 | A change of a copy is for all copies unless I choose *Only this one*; that copy keeps its difference when all change later | auto, browser | `review-text-edits.test.ts`, `text-edits.test.ts` |
+| AC-TE-10 | A double click on the label of a number opens the label, on the number the number; with the tab *Text* open one click selects a text in a card | auto, browser | `review-text-stat.test.ts` |
+| AC-TE-11 | A number and its label are selected and changed apart: words, size, bold, italic and colour; the arrow keys go from one to the other | auto, browser | `review-text-stat.test.ts`, `text-edits.test.ts`, `stat-face.test.ts` |
+| AC-TE-8 | Nothing can be edited during a run, while the story plays, or by people who may only read | auto | `review-text-edits.test.ts` |
+
 ## What the code did before
 
 Facts the implementation had to deal with, checked on 2026-12-22 (`dev`, f225412). Kept to explain the decisions; [ADR-012](../../technical-architecture/adr-012-notes-on-parts-of-a-frame.md) and the code say what holds now.
@@ -245,7 +279,7 @@ Product owner, 2026-12-23:
 
 ## Out of scope
 
-- **Direct edits** on the selected part (text, alignment, place in the layout, look), with no model run. This is the next step after this page, and the selection is built so that it can carry them.
+- **Direct edits** of anything but texts (icons, cards, pictures, the layout). Texts can be changed by hand since 2026-12-27 (US-SR-006); what may come later is in its [plan](./plans/text-edits/master-plan.md#later).
 - A check by code that only the selected part changed. Changing one part often moves its neighbours.
 - Groups of scenes, replies to notes, several reviewers.
 - Editing a move of an animated draft by hand. Notes on a draft are in scope since 2026-12-25 (US-SR-005).
@@ -265,6 +299,7 @@ Paths without a folder are in `apps/story/src/components/create/`.
 | Place of the author | `use-review-places.ts` (frame and tab per version, the scene asked for), `use-script-place.ts`, `review-view.ts` (`openingPlace`), both held by `StudioWorkspace` |
 | Selection | `SelectionLayer`, `use-selection.ts`, `use-frame-parts.ts`, `packages/story-core/src/key-frames/parts.ts` |
 | Notes | `NoteEditor`, `NoteList`, `NotePins`, `NotePopup`, `use-open-note.ts`, `note-list.ts`, `note-places.ts`, `reach-words.ts`, `apps/story/src/lib/storyboard-notes.ts` |
+| Text edits (TE) | `TextToolbar`, `TextControls`, `TextNotices`, `TextEditField`, `TextBoxHandles`, `TextOnPicture`, `TextTab`, `TextHistory`, `use-text-editing.ts`, `use-text-steps.ts`, `text-editing.ts`, `text-snap.ts`, `text-layer.ts`, `text-step-words.ts`, `edited-version.ts`, `live-text-steps.ts`; `apps/story/src/lib/version-text-edits.ts`, `lib/server/author-words.ts`; `packages/story-core/src/text-edits/` |
 | Update | `UpdateMenu`, `UpdateSummary`, `update-summary.ts`, `RunStatus`, `RunNow`, `RunSteps`, `run-view.ts` (the steps of a run), `UpdateTab`, `update-report.ts`, `use-update-tabs.ts`, `HoldBeforeButton`, `use-hold-before.ts`, `use-base-version.ts`, `packages/story-core/src/key-frames/part-change.ts` |
 | Voice (SN P2) | `use-voiced-version.ts`, `use-joined-sound.ts`, `voice-play.ts`, `VoiceNotice`, `voice-notice-words.ts`, `apps/story/src/lib/voiced-version.ts` |
 | Keys | `use-review-keys.ts` |
@@ -275,4 +310,5 @@ Paths without a folder are in `apps/story/src/components/create/`.
 - [Master plan](./plans/storyboard-review/master-plan.md): how it is built, phase by phase.
 - [Storyboard studio](./storyboard-studio.md): the workflow, the update route and the version rules this page keeps.
 - [ADR-010](../../technical-architecture/adr-010-key-frames-first.md): key frames first, and what an update may change.
+- [ADR-024](../../technical-architecture/adr-024-text-edits-by-hand.md): text edits laid over a version.
 - [ADR-012](../../technical-architecture/adr-012-notes-on-parts-of-a-frame.md): notes on parts of a frame, and *Check*.

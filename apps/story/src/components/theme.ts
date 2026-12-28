@@ -34,6 +34,9 @@ const TONED_WORDS = 70;
 /** A palette colour for words on the stage. */
 export const wordColor = (project: Project, color: string): string => `color-mix(in srgb, ${color} ${TONED_WORDS}%, ${stageLook(project) === 'light' ? 'black' : 'white'})`;
 
+/** The same for words on light paper, whatever the stage. */
+export const wordColorOnPaper = (color: string): string => `color-mix(in srgb, ${color} ${TONED_WORDS}%, black)`;
+
 /** How much of its colour, made lighter, the fill and the edge of a box have. The palette is for fills with white words, and its blue is hardly seen as a thin edge on the dark stage. */
 const BOX_COLOR = { light: 65, fill: 22, edge: 80 };
 

@@ -15,7 +15,7 @@ const store = vi.hoisted(() => ({
   updateStoryboard: vi.fn(),
   addVersion: vi.fn(),
   restoreVersion: vi.fn(),
-  readVersion: vi.fn(),
+  readStoredVersion: vi.fn(),
 }));
 vi.mock('@/lib/server/storyboards', () => store);
 
@@ -160,9 +160,9 @@ describe('/api/storyboards/[id]/versions', () => {
 describe('/api/storyboards/[id]/versions/[versionId]', () => {
   it('GET: 400 for bad ids, 404 for none, 200', async () => {
     expect((await getVersion(request(), ctx({ id: ID, versionId: 'x' }))).status).toBe(400);
-    store.readVersion.mockResolvedValueOnce(null);
+    store.readStoredVersion.mockResolvedValueOnce(null);
     expect((await getVersion(request(), ctx({ id: ID, versionId: 'v1' }))).status).toBe(404);
-    store.readVersion.mockResolvedValueOnce({ version: { id: 'v1' }, answer: null, project: null, prompt: null });
+    store.readStoredVersion.mockResolvedValueOnce({ version: { id: 'v1' }, answer: null, project: null, prompt: null });
     expect((await getVersion(request(), ctx({ id: ID, versionId: 'v1' }))).status).toBe(200);
   });
 });
@@ -190,7 +190,7 @@ describe('every route', () => {
     store.updateStoryboard.mockRejectedValue(boom);
     store.addVersion.mockRejectedValue(boom);
     store.restoreVersion.mockRejectedValue(boom);
-    store.readVersion.mockRejectedValue(boom);
+    store.readStoredVersion.mockRejectedValue(boom);
     const answers = await Promise.all([
       getList(),
       postCreate(request()),

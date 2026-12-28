@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { popupPlace, type Rect } from '../popup-place';
+import { barPlace, popupPlace, type Rect } from '../popup-place';
 
 const ROOM: Rect = { left: 16, top: 56, width: 1200, height: 600 };
 const SIZE = { width: 320, height: 300 };
@@ -44,5 +44,19 @@ describe('popupPlace', () => {
 
   it('starts at the edge of a room narrower than itself', () => {
     expect(popupPlace(rect(20, 60, 10, 10), SIZE, { ...ROOM, width: 200 })).toEqual({ left: ROOM.left, top: ROOM.top });
+  });
+});
+
+describe('the bar of a text', () => {
+  const frame = { left: 0, top: 100, width: 500, height: 280 };
+  const bar = { width: 400, height: 180 };
+
+  it('stands above the text, or below it', () => {
+    expect(barPlace({ left: 20, top: 330, width: 100, height: 30 }, bar, frame)).toEqual({ left: 20, top: 124 });
+    expect(barPlace({ left: 20, top: 110, width: 100, height: 30 }, bar, frame)).toEqual({ left: 20, top: 152 });
+  });
+
+  it('never covers a text in the middle, even without room for it in the frame', () => {
+    expect(barPlace({ left: 300, top: 200, width: 150, height: 70 }, bar, frame)).toEqual({ left: 100, top: 282 });
   });
 });

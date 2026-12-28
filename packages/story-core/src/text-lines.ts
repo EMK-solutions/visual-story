@@ -22,9 +22,9 @@ export function hasContentHeights(measuring: Measuring): boolean {
   return measuring.measurer !== estimateMeasurer;
 }
 
-/** Height of one line of a body: 30 × its line height (world units, as the stage draws it at the resting box); 40.5 with no keyword. */
-export function bodyLine(lineHeight?: LineHeightKeyword): number {
-  return TEXT_STYLES.body.size * lineHeightOf('body', lineHeight);
+/** Height of one line of a body: its size (30, or the author's) × its line height (world units, as the stage draws it at the resting box); 40.5 with no keyword. */
+export function bodyLine(lineHeight?: LineHeightKeyword, size: number = TEXT_STYLES.body.size): number {
+  return size * lineHeightOf('body', lineHeight);
 }
 
 /** `bodyLine()`: 30 × 1.35 = 40.5. */
@@ -42,7 +42,7 @@ const LETTER_EXTENT = 1.2;
  * letters end at about 119.4. Other fonts have deeper descenders: in Lora, Manrope, Open Sans and Noto Sans a held last
  * line can lose up to about 1.1 px of its descender tips with no fault (TM P6 phase file, *Risks*).
  */
-const lineRounding = (line: number): number => (line - TEXT_STYLES.body.size * LETTER_EXTENT) / 2;
+const lineRounding = (line: number, size: number): number => (line - size * LETTER_EXTENT) / 2;
 
 /** The style a body is wrapped with: rule `{ slack: 1 }`, so no room (D1). */
 export function bodyStyle(font: FontId): MeasureStyle {
@@ -50,9 +50,9 @@ export function bodyStyle(font: FontId): MeasureStyle {
 }
 
 /** How many whole lines of a body a box `height` high holds: a line is held when its letters fit (`lineRounding`); 0 when the box is lower than one line's letters. */
-export function bodyLines(height: number, lineHeight?: LineHeightKeyword): number {
-  const line = bodyLine(lineHeight);
-  return Math.max(0, Math.floor((height + lineRounding(line)) / line));
+export function bodyLines(height: number, lineHeight?: LineHeightKeyword, size: number = TEXT_STYLES.body.size): number {
+  const line = bodyLine(lineHeight, size);
+  return Math.max(0, Math.floor((height + lineRounding(line, size)) / line));
 }
 
 /** The lines of a body at `width`: at least 1. */
@@ -110,7 +110,7 @@ export function labelFits(measuring: Measuring, element: Element, box: { width: 
   const { content } = element;
   if (content.kind !== 'text' || content.style === 'body') return true;
   const kind = textKindOf(content);
-  const look = element.look?.weight;
+  const look = element.look?.text?.weight ?? element.look?.weight;
   if (content.lines === 2) return twoLineFits(measuring, content.text, box.height, kind, look, box.width, textLineHeight(content));
   return oneLineNeed(measuring, content.text, box.height, kind, look) <= box.width + cutTolerance(measuring.measurer);
 }

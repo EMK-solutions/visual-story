@@ -1,6 +1,7 @@
 import { fixedInputOf, textVersionBase, type EarlierNote, type FixedInput, type FramePartRef, type KeyFramesSheet, type NoteOrigin, type UpdateNote, type UpdateRequest } from '@visual-flow/story-core';
 import { MAX_APPROVALS, MAX_NOTES, MAX_UPDATE_ITEMS, type StoryboardApproval, type StoryboardDoc, type StoryboardNote, type StoryboardVersion, type VersionUpdate } from '@/lib/storyboard-doc';
 import type { VersionKept } from '@/lib/version-record';
+import { withTextEditsOf } from '@/lib/version-text-edits';
 
 /**
  * Notes and approvals of a storyboard. Each belongs to the version it was written on, and its target is an id of
@@ -204,16 +205,21 @@ export function withNotesOf(local: readonly StoryboardNote[], server: readonly S
   return missing.length === 0 ? (local as StoryboardNote[]) : [...local, ...missing];
 }
 
-type Marks = Pick<StoryboardDoc, 'notes' | 'approvals'>;
+/** `textEdits`: absent when the page has none to say anything about; it stays absent. */
+type Marks = Pick<StoryboardDoc, 'notes' | 'approvals' | 'textEdits'>;
 
 /** The newest version of a storyboard; null: it has none. */
 export const newestVersionId = (versions: readonly Pick<StoryboardVersion, 'id'>[]): string | null => versions.at(-1)?.id ?? null;
 
 /** The marks of a page without those on versions it had and the server has no more: they were deleted. The same lists when there are none. */
-export function withoutGoneMarks({ notes, approvals }: Marks, had: StoryboardDoc['versions'], versions: StoryboardDoc['versions']): Marks {
+export function withoutGoneMarks({ notes, approvals, textEdits }: Marks, had: StoryboardDoc['versions'], versions: StoryboardDoc['versions']): Marks {
   const gone = new Set(had.map(({ id }) => id).filter((id) => !versions.some((version) => version.id === id)));
-  if (gone.size === 0) return { notes, approvals };
-  return { notes: notes.filter(({ versionId }) => versionId === undefined || !gone.has(versionId)), approvals: approvals.filter(({ versionId }) => !gone.has(versionId)) };
+  if (gone.size === 0) return { notes, approvals, ...(textEdits ? { textEdits } : {}) };
+  return {
+    notes: notes.filter(({ versionId }) => versionId === undefined || !gone.has(versionId)),
+    approvals: approvals.filter(({ versionId }) => !gone.has(versionId)),
+    ...(textEdits ? { textEdits: textEdits.filter(({ versionId }) => !gone.has(versionId)) } : {}),
+  };
 }
 
 const upTo = <T>(list: T[], limit: number): T[] => (list.length > limit ? list.slice(0, limit) : list);
@@ -223,12 +229,13 @@ const upTo = <T>(list: T[], limit: number): T[] => (list.length > limit ? list.s
  * marks to its version, and a page that did not see it says nothing about them. Marks of a known version stay as the
  * page has them. As many as fit; the same lists when nothing is added.
  */
-export function withLaterMarks({ notes, approvals }: Marks, stored: Marks & Pick<StoryboardDoc, 'versions'>, knownVersionId: string | null): Marks {
+export function withLaterMarks({ notes, approvals, textEdits }: Marks, stored: Marks & Pick<StoryboardDoc, 'versions'>, knownVersionId: string | null): Marks {
   const known = knownVersionId === null ? 0 : Number(knownVersionId.slice(1));
   const later = stored.versions.filter(({ id }) => Number(id.slice(1)) > known);
   return {
     notes: upTo(later.reduce((list, { id }) => withNotesOf(list, stored.notes, id), notes), MAX_NOTES),
     approvals: upTo(later.reduce((list, { id }) => withApprovalsOf(list, stored.approvals, id), approvals), MAX_APPROVALS),
+    ...(textEdits ? { textEdits: later.reduce((list, { id }) => withTextEditsOf(list, stored.textEdits, id), textEdits) } : {}),
   };
 }
 
