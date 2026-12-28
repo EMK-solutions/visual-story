@@ -132,6 +132,12 @@ Camera words and `count` add no window: the camera eases over the whole move, an
 
 Lines and connectors never take part in that one-after-another: a line that comes in is timed from its two ends, so it never shows while either end is still unseen. Without a window from the engine it draws once both ends are there (from the later end of their windows, at 0.9 at the latest, and never before either end starts); with `build`, a line the engine timed keeps its end and starts no earlier than either end starts.
 
+The same steps will also be open to Claude Code, Codex and other harnesses through the [MCP server](./mcp-server.md):
+
+| Also through | Status |
+|---|---|
+| [MCP server](./mcp-server.md) | `ToDo` |
+
 ## User experience
 
 A page `/create`, *Storyboard studio* in the *Make* area of the top bar. One row on top of every step: back to the list, the storyboard's name, the steps (what each holds shows on hover), the save state, and on the right the step's action: *Next: Script*, *Next: Create*, in Review its own controls; in Create the actions are on the page. The page has the height of the window and the row stays in sight; in a small window (under 1024 × 600) the whole page scrolls. Every step saves itself; the author can go to any step from the row. The Script lab stays as the developer's tool.

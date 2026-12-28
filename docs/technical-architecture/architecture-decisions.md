@@ -36,3 +36,4 @@ Each decision is recorded in its own file with the following structure:
 | ADR-022 | 2026-12-25 | [Notes and updates on animated drafts](./adr-022-notes-on-animated-drafts.md) | Accepted |
 | ADR-023 | 2026-12-25 | [Stories in the database, and the hosted site](./adr-023-hosted-stories.md) | Accepted |
 | ADR-024 | 2026-12-27 | [Text edits laid over a version](./adr-024-text-edits-by-hand.md) | Accepted |
+| ADR-027 | 2026-12-28 | [An MCP server for the Storyboard studio](./adr-027-mcp-server.md) | Accepted |
