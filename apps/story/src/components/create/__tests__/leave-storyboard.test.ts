@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, configure, render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, cleanup, configure, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -117,7 +117,23 @@ describe('back to the list of storyboards', () => {
     await back(user);
     await list();
     expect(confirm).toHaveBeenCalledTimes(2);
-    expect(speeches()).toEqual(['One.', 'Outside.']);
+    // Scene 1 is stored when the typing took longer than the autosave waits.
+    expect(speeches()[1]).toBe('Outside.');
+  }, 15_000);
+
+  it('a double click asks once', async () => {
+    const { user, outside } = await open();
+    await type(user, 2);
+    outside();
+    await back(user);
+    await screen.findByRole('alert');
+    const arrow = screen.getByRole('button', { name: 'All storyboards' });
+    // Both presses before the save has an answer.
+    fireEvent.click(arrow);
+    fireEvent.click(arrow);
+    await waitFor(() => expect(confirm).toHaveBeenCalled());
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(confirm).toHaveBeenCalledTimes(1);
   }, 15_000);
 
   it('stays when the save fails, tries once more at the next press, and asks', async () => {

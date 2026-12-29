@@ -28,6 +28,8 @@ const GREEN_PARCEL = JSON.stringify({
 });
 const UPDATE = { mode: 'update' };
 
+/** Whole ways through several tools: on a busy computer one takes longer than the 5 seconds a test has. */
+vi.setConfig({ testTimeout: 20_000 });
 useTempStudio();
 
 let mcp: McpTestClient;

@@ -154,9 +154,15 @@ export function StudioWorkspace(props: StudioWorkspaceProps) {
   const { shownVersionId, run, newLook } = versions;
   const liveTextSteps = useDocTextSteps(doc);
 
+  /** One question at a time, also after a double click. */
+  const isLeaving = useRef(false);
   const menu = <EditionMenu {...variants} editionId={editionId} takesFocus={isSwitched} />;
   const close = () => {
-    void mayLeaveStoryboard(state, mayLeave).then((isFree) => isFree && onClose());
+    if (isLeaving.current) return;
+    isLeaving.current = true;
+    void mayLeaveStoryboard(state, mayLeave)
+      .then((isFree) => isFree && onClose())
+      .finally(() => (isLeaving.current = false));
   };
   const head = <StudioHead doc={doc} shownVersionId={shownVersionId} step={step} editions={menu} save={save} onRetry={retry} onRename={(name) => change((edit) => ({ ...edit, name }))} onClose={close} onStep={ways.go} />;
 
