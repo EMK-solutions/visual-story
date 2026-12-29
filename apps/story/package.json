@@ -15,7 +15,8 @@
     "free-run": "tsx scripts/free-run.ts",
     "judge-run": "tsx scripts/judge-run.ts",
     "mixed-run": "tsx scripts/mixed-run.ts",
-    "storyboard-round": "tsx scripts/storyboard-round.ts"
+    "storyboard-round": "tsx scripts/storyboard-round.ts",
+    "mcp-oauth-trial": "tsx scripts/mcp-oauth/trial.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
