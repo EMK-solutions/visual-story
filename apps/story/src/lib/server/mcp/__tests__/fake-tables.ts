@@ -31,6 +31,14 @@ const stored = (value: Row): Row => JSON.parse(JSON.stringify(value)) as Row;
 const now = (): string => new Date().toISOString();
 const isBefore = (one: unknown, other: string): boolean => Date.parse(String(one)) < Date.parse(other);
 
+/** The value of a column, or of a field in a JSON column as text: `state->>seenAt`. */
+function valueAt(row: Row, column: string): unknown {
+  const [name = '', field] = column.split('->>');
+  if (field === undefined) return row[name];
+  const value = (row[name] as Row | null)?.[field];
+  return value === undefined || value === null ? null : String(value);
+}
+
 /** Only the one condition `claim` asks for. */
 function eitherOf(text: string): Test {
   const [, silentSince] = /^is_running\.eq\.false,updated_at\.lt\.(.+)$/.exec(text) ?? [];
@@ -81,6 +89,11 @@ export function fakeTables(rows: Record<string, Row[]>): FakeTables {
       eq: (column: string, value: unknown) => also((row) => row[column] === value),
       match: (values: Row) => also((row) => Object.entries(values).every(([column, value]) => row[column] === value)),
       lt: (column: string, value: string) => also((row) => isBefore(row[column], value)),
+      lte: (column: string, value: string) =>
+        also((row) => {
+          const there = valueAt(row, column);
+          return typeof there === 'string' && there <= value;
+        }),
       gte: (column: string, value: string) => also((row) => !isBefore(row[column], value)),
       or: (text: string) => also(eitherOf(text)),
       select: () => query,

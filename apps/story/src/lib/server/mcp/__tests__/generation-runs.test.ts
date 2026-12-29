@@ -211,6 +211,61 @@ describe('startRun', () => {
   });
 });
 
+describe('a write that gets no answer', () => {
+  /** A run whose next `times` writes hang. `arrive` lets them through after all. */
+  async function runWithHangingWrites(times: number) {
+    const request = newRequest();
+    const work = madeUpRun();
+    const { run, ended } = started(await startRun(request, work.begin));
+    const store = runStore();
+    const { write } = store;
+    const late: GenerationRun[] = [];
+    const spy = vi.spyOn(store, 'write');
+    for (let time = 1; time <= times; time += 1) {
+      spy.mockImplementationOnce((state) => {
+        late.push(state);
+        return new Promise<void>(() => undefined);
+      });
+    }
+    return { request, work, run, ended, late, arrive: () => Promise.all(late.map((state) => write(state))) };
+  }
+
+  it('does not stop the signs of life', async () => {
+    const { request, work, run, ended, late } = await runWithHangingWrites(1);
+    await vi.advanceTimersByTimeAsync(RUN_TIMES.silentMs + RUN_TIMES.beatMs);
+    expect(late).toHaveLength(1);
+    expect(await stateOf(request)).toMatchObject({ id: run.id, seenAt: Date.now() });
+    expect(await startRun(request, madeUpRun().begin)).toMatchObject({ kind: 'taken' });
+    await work.say(KEPT);
+    await ended;
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('changes nothing when it arrives after a newer state, also of the same moment', async () => {
+    const { request, work, ended, arrive } = await runWithHangingWrites(1);
+    await work.say(answer(1, 1));
+    await work.say(KEPT);
+    await vi.advanceTimersByTimeAsync(RUN_TIMES.writeMs);
+    await ended;
+    const last = await stateOf(request);
+    expect(last).toMatchObject({ answers: [{ number: 1 }], outcome: { kind: 'kept' } });
+    await arrive();
+    expect(await stateOf(request)).toEqual(last);
+  });
+
+  it('does not lose the outcome, which is written within the silence', async () => {
+    // A sign of life and the first three tries of the end.
+    const { request, work, ended, late } = await runWithHangingWrites(4);
+    await vi.advanceTimersByTimeAsync(RUN_TIMES.beatMs);
+    await work.say(KEPT);
+    await vi.advanceTimersByTimeAsync(RUN_TIMES.silentMs - RUN_TIMES.beatMs);
+    await ended;
+    expect(late.map(({ outcome }) => outcome?.kind)).toEqual([undefined, 'kept', 'kept', 'kept']);
+    expect((await stateOf(request)).outcome).toMatchObject({ kind: 'kept' });
+    expect(vi.getTimerCount()).toBe(0);
+  });
+});
+
 describe('the last write of a run', () => {
   /** A run at its end, whose next `times` writes fail. */
   async function endWithFaults(times: number) {

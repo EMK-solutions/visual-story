@@ -55,6 +55,16 @@ describe('the runs of two servers', () => {
     expect(await server().read(STORY)).toEqual({ ...answered, seenAt: START + 5_000 });
   });
 
+  it('keep the newer state when an older write arrives after it', async () => {
+    const first = server();
+    await first.claim(ONE);
+    const ended = { ...ONE, seenAt: START + 2, outcome: LOST };
+    await first.write(ended);
+    await first.write({ ...ONE, seenAt: START + 1 });
+    expect(tables.rows[TABLE]).toMatchObject([{ state: ended, is_running: false }]);
+    expect((await server().read(STORY))?.outcome).toEqual(LOST);
+  });
+
   it('give the place away after the end', async () => {
     const first = server();
     await first.claim(ONE);

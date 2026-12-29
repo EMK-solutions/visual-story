@@ -37,7 +37,9 @@ export function hostedRunStore(): RunStore {
     async write(run) {
       const row = await findRow(run.storyboardId);
       if (row === null) return;
-      const { error } = await table(row).update(columnsOf(run)).eq('story_id', row.rowId).eq('run_id', run.id);
+      // Checked by the database, because a write that was given up can arrive after the next one. As text: a time in
+      // milliseconds has 13 digits until the year 2286.
+      const { error } = await table(row).update(columnsOf(run)).eq('story_id', row.rowId).eq('run_id', run.id).lte('state->>seenAt', String(run.seenAt));
       failOn(error, 'the run was not written');
     },
 

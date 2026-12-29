@@ -72,6 +72,14 @@ describe('get_storyboard', () => {
     expect(second?.layout).not.toHaveProperty('share');
   });
 
+  it('links to the public address behind a proxy', async () => {
+    const id = await make('Behind a proxy');
+    const outside = await connectMcp({ 'x-forwarded-host': 'app.animastory.app', 'x-forwarded-proto': 'https' });
+    const { data } = await outside.call('get_storyboard', { storyboardId: id });
+    await outside.close();
+    expect(data.link).toBe(`https://app.animastory.app/create?id=${id}&step=1`);
+  });
+
   it('links to the brief, the script or Review', async () => {
     const empty = await make('Empty');
     const written = await make('Written', PARCEL_SCENES);

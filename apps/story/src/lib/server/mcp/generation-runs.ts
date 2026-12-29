@@ -19,6 +19,8 @@ export const RUN_TIMES = {
   /** How long one question waits for the end, and how often it looks. */
   waitMs: 40_000,
   lookMs: 1_000,
+  /** How long one write may take. Shorter than a beat, and short enough for all tries of the last state within the silence. */
+  writeMs: 3_000,
   /** The pauses before the last state is written again when that failed: no later write makes up for it. */
   lastWriteMs: [1_000, 2_000, 4_000],
 } as const;
@@ -37,7 +39,7 @@ export interface GenerationRun {
   mode: AgentMode;
   /** Milliseconds. */
   startedAt: number;
-  /** The last sign of life; of a run that has ended, its end. */
+  /** The last sign of life; of a run that has ended, its end. Higher with each state of a run, so it also tells the newer of two. */
   seenAt: number;
   /** Each checked answer. */
   answers: RunAnswer[];
@@ -61,7 +63,7 @@ export const generationRunSchema: z.ZodType<GenerationRun> = z.object({
 export interface RunStore {
   /** Takes the place of the storyboard's run. False while another one is alive there. */
   claim(run: GenerationRun): Promise<boolean>;
-  /** Writes the run; nothing happens when another one has its place. */
+  /** Writes the run; nothing happens when another one has its place, or when a newer state of the run is there: a write can arrive late. */
   write(run: GenerationRun): Promise<void>;
   /** Frees the place of a run that was refused before it began. */
   drop(run: GenerationRun): Promise<void>;
@@ -89,7 +91,8 @@ const MEMORY_STORE: RunStore = {
     return true;
   },
   write: async (run) => {
-    if (hasItsPlace(run)) runs().set(run.storyboardId, run);
+    const there = runs().get(run.storyboardId);
+    if (there?.id === run.id && there.seenAt <= run.seenAt) runs().set(run.storyboardId, run);
   },
   drop: async (run) => {
     if (hasItsPlace(run)) runs().delete(run.storyboardId);
@@ -111,15 +114,28 @@ async function readOutcome(lines: AsyncIterable<RunLine>, onAnswer: (answer: Run
 
 const pause = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** Writes a state and gives up after a while. The write may still arrive: the store then keeps the newer state. */
+async function writeInTime(store: RunStore, run: GenerationRun): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error('the store did not answer in time')), RUN_TIMES.writeMs);
+  });
+  try {
+    await Promise.race([store.write(run), late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function writeLast(store: RunStore, run: GenerationRun): Promise<void> {
   for (const ms of RUN_TIMES.lastWriteMs) {
     try {
-      return await store.write(run);
+      return await writeInTime(store, run);
     } catch {
       await pause(ms);
     }
   }
-  await store.write(run);
+  await writeInTime(store, run);
 }
 
 /** Writes how far a run is, from now on also every few seconds, until it is ended or stopped. */
@@ -134,16 +150,17 @@ interface RunReport {
 function reportRun(store: RunStore, first: GenerationRun): RunReport {
   let run = first;
   let written = Promise.resolve();
-  // One after the other, so that an old state never lands on a newer one. A write that fails is made up for by the next one.
+  const writeState = (next: GenerationRun): Promise<void> => writeInTime(store, next);
+  // One after the other. A write that fails or takes too long is made up for by the next one.
   const report = (change: Partial<Pick<GenerationRun, 'answers' | 'outcome'>>, write: (next: GenerationRun) => Promise<void>): void => {
-    const next: GenerationRun = { ...run, ...change, seenAt: Date.now() };
+    const next: GenerationRun = { ...run, ...change, seenAt: Math.max(Date.now(), run.seenAt + 1) };
     run = next;
     written = written.then(() => write(next)).catch((error: unknown) => console.error('mcp: the state of a run was not written', error));
   };
-  const beat = setInterval(() => report({}, store.write), RUN_TIMES.beatMs);
+  const beat = setInterval(() => report({}, writeState), RUN_TIMES.beatMs);
   const stop = (): void => clearInterval(beat);
   return {
-    answer: (answer) => report({ answers: [...run.answers, answer] }, store.write),
+    answer: (answer) => report({ answers: [...run.answers, answer] }, writeState),
     end: async (outcome) => {
       stop();
       report({ outcome }, (last) => writeLast(store, last));

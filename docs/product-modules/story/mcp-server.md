@@ -512,7 +512,7 @@ Part 1 of `get_own_model_request` with the same fields starts again. An answer t
 
 **Nothing is compared when no request is stored**: after a restart of the dev server, after the 6 hours, when the fields are not those of the request, or when a run has ended and another answer comes without a new request. That answer counts as the first one, on the storyboard as it is now. Then a changed script is not noticed, and an answer that was already kept is kept a second time after a restart.
 
-Two sessions of one person that work on the same storyboard with the same fields share the three answers. On the hosted site two calls can reach two servers at the same moment. The second one is then answered "Another call with the same fields was just being handled. Send it again." When both send an answer that is good enough, two versions can be kept.
+Two sessions of one person that work on the same storyboard with the same fields share the three answers. On the hosted site two calls can reach two servers at the same moment. The second one is then answered "Another call with the same fields was just being handled. Send it again." The later parts of a request can be read at the same time without this answer. When both send an answer that is good enough, two versions can be kept.
 
 An update whose answer changes nothing and says why for every note ends at once: see [Mode update](#mode-update).
 
@@ -580,6 +580,8 @@ Deleting scenes and notes is a change of a storyboard, so it works. No password 
 ### Disconnect
 
 It counts at once for our server: the next call gets 401, and the renewal fails. Our server asks Supabase about the token at each request. Only the data API of Supabase, asked directly, takes the old token until it ends, at most one hour. The other app and the browser stay logged in.
+
+A run of our server's model that is under way when the app is disconnected goes on to its end, at most 300 seconds: it uses its credits and saves its version.
 
 ## User stories
 

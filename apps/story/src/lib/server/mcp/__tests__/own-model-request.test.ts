@@ -91,12 +91,26 @@ describe('a later part', () => {
     expect(partOf(await ask({ part: 2 })).number).toBe(2);
   });
 
-  it('is refused in words when another server was faster', async () => {
+  it('is given when another server renewed the same request at the same time', async () => {
     await ask();
-    vi.spyOn(ownRoundStore(), 'write').mockResolvedValueOnce(false).mockResolvedValueOnce(false);
+    vi.spyOn(ownRoundStore(), 'write').mockResolvedValueOnce(false);
+    expect(partOf(await ask({ part: 2 })).number).toBe(2);
+  });
+
+  it('is refused in words when another server began another request, and so is part 1', async () => {
+    await ask();
+    const rounds = ownRoundStore();
+    const { write } = rounds;
+    vi.spyOn(rounds, 'write')
+      .mockImplementationOnce(async (key, mine, held) => {
+        if (mine.state === 'open') await write(key, { ...mine, requestHash: 'another' }, held);
+        return false;
+      })
+      .mockResolvedValueOnce(false);
     const sentence = 'Another call with the same fields was just being handled. Send it again.';
     expect(await ask({ part: 2 })).toMatchObject({ isError: true, text: sentence });
     expect(await ask()).toMatchObject({ isError: true, text: sentence });
+    expect(partOf(await ask()).number).toBe(1);
     expect(partOf(await ask({ part: 2 })).number).toBe(2);
   });
 

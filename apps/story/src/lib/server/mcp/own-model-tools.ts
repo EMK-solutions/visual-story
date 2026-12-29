@@ -68,6 +68,16 @@ async function writeOpen(store: OwnRoundStore, key: OwnRoundKey, rounds: OpenRou
   if (!(await store.write(key, rounds, held))) throw new ToolError(OVERTAKEN);
 }
 
+/**
+ * Keeps the entry of a request that is being read. A harness may ask for the later parts all at once, on several servers:
+ * then only one of the writes counts, which is no fault as long as the entry still holds the same request.
+ */
+async function keepOpen(store: OwnRoundStore, key: OwnRoundKey, rounds: OpenRounds, held: HeldRounds | null, part: number): Promise<void> {
+  if (await store.write(key, rounds, held)) return;
+  const now = part === 1 ? null : openRounds((await store.read(key))?.rounds ?? null);
+  if (now?.requestHash !== rounds.requestHash) throw new ToolError(OVERTAKEN);
+}
+
 /** Writes the end of a run. Never throws: a version may be kept by now, and after an error the harness would send the answer again. */
 async function writeEnd(store: OwnRoundStore, key: OwnRoundKey, reply: object, answerHash: string, held: HeldRounds | null): Promise<void> {
   try {
@@ -106,7 +116,7 @@ async function getOwnModelRequest(ask: RunAsk, part: number): Promise<TextAnswer
     if (part > parts.length) throw new ToolError(`The request has ${parts.length} ${parts.length === 1 ? 'part' : 'parts'}.`);
     // After the end only part 1 starts again: the reply to the last answer is kept for a harness that lost it.
     if (stored?.state !== 'ended') {
-      await writeOpen(store, key, { state: 'open', requestHash: hash, basedOn: request.basedOn, answers: before?.answers ?? [], usedAt: Date.now() }, held);
+      await keepOpen(store, key, { state: 'open', requestHash: hash, basedOn: request.basedOn, answers: before?.answers ?? [], usedAt: Date.now() }, held, part);
     }
     return partAnswer(parts, part);
   });
