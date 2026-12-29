@@ -53,7 +53,7 @@ describe('a session in the cookie', () => {
 });
 
 describe('a request of an app', () => {
-  const app: AppPerson = { token: appToken(), clientId: APP_ID, userId: ANN.id, account: ANN.email };
+  const app: AppPerson = { token: appToken(), clientId: APP_ID, userId: ANN.id, account: ANN.email, endsAt: 1_800_000_000_000 };
 
   it('is its person, without a cookie and without a question', async () => {
     const seen = await withAppPerson(app, async () => [await currentPerson(), await currentAccount()]);

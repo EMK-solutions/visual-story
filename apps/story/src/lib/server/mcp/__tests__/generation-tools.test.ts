@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import * as agentRoute from '@/app/api/storyboard-agent/route';
+import { LEAST_TOKEN_SECONDS, withAppPerson } from '@/lib/auth/client-token';
 import * as store from '@/lib/server/storyboards';
 import { ModelError } from '@/lib/server/models/types';
+import * as requestMeter from '@/lib/server/usage/request-meter';
 import { UsageError } from '@/lib/server/usage/usage-meter';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import { GENERATION_TOOLS } from '../generation-tools';
@@ -202,6 +205,45 @@ describe('a run that is refused before the first question', () => {
   it('needs a version for an update', async () => {
     expect(await start({ mode: 'update' })).toMatchObject({ isError: true, text: 'The storyboard has no version to update yet. Make key frames first.' });
     expect(mocks.createChat).not.toHaveBeenCalled();
+  });
+});
+
+describe('a run for an app whose token ends', () => {
+  const tool = GENERATION_TOOLS.find(({ name }) => name === 'start_generation');
+  const spies = () => [vi.spyOn(agentRoute, 'POST'), vi.spyOn(requestMeter, 'usageMeter')];
+  /** The text of the tool, called with a token that ends in so many seconds. */
+  async function startWith(seconds: number): Promise<{ isError?: boolean; text: string }> {
+    if (tool === undefined) throw new Error('no tool');
+    const person = { token: 'token', clientId: 'app', userId: 'ann', account: 'ann@example.test', endsAt: Date.now() + seconds * 1000 };
+    const { isError, content } = await withAppPerson(person, () => runStudioTool(tool, { storyboardId: id, mode: 'key-frames' }, { origin: ORIGIN }));
+    return { isError, text: content[0]?.type === 'text' ? content[0].text : '' };
+  }
+
+  it.each([
+    [LEAST_TOKEN_SECONDS - 1, 'in 6 minutes.'],
+    [290, 'in 5 minutes.'],
+    [20, 'in 1 minute.'],
+    [-5, 'in 1 minute.'],
+  ])('is refused in words with %i seconds left, before the route, the meter and the run', async (seconds, wait) => {
+    const called = spies();
+    const { isError, text } = await startWith(seconds);
+    expect(isError).toBe(true);
+    expect(text).toContain('No run was started and no credits were used');
+    expect(text).toContain(`Call start_generation again ${wait}`);
+    for (const spy of called) expect(spy).not.toHaveBeenCalled();
+    expect(mocks.createChat).not.toHaveBeenCalled();
+    expect(mocks.after).not.toHaveBeenCalled();
+    expect(await runStore().read(id)).toBeNull();
+  });
+
+  it('starts with more', async () => {
+    const called = spies();
+    mocks.chat.mockResolvedValueOnce(PARCEL_ANSWER);
+    const { isError, text } = await startWith(LEAST_TOKEN_SECONDS + 30);
+    expect(isError).toBeUndefined();
+    expect(JSON.parse(text)).toMatchObject({ state: 'working' });
+    for (const spy of called) expect(spy).toHaveBeenCalledTimes(1);
+    await mocks.after.mock.calls[0]?.[0];
   });
 });
 

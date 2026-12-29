@@ -155,7 +155,7 @@ A scene of the script and a scene of a version have different ids. Notes use the
 | Several variants and no `editionId` | The storyboard has several variants: give `editionId`. The variants are listed with id and name |
 | No version with this id | "No such version." |
 | The stored storyboard cannot be read or saved | "The storyboard could not be read." or "The storyboard could not be saved." |
-| Hosted, no token, or one that was refused or ends in less than 6 minutes | The request is refused with 401: the harness logs in or renews its token, and sends the request again |
+| Hosted, no token, or one that was refused or has ended | The request is refused with 401: the harness logs in or renews its token, and sends the request again |
 | Hosted, the account cannot be checked | The request is refused with 503: "Your account could not be checked. Try again in a moment." The log-in stays |
 | Hosted, a guest changes something | "Guests cannot make anything here." |
 | Hosted, the workspace cannot be opened | "Your workspace could not be opened. Try again in a moment." |
@@ -364,6 +364,7 @@ Errors: those of [a run](#errors-of-a-run), and:
 |---|---|
 | A run works | "A run works on this storyboard already: run-… Ask get_generation how far it is." |
 | Another start at the same moment | "Another run was just starting on this storyboard. Call start_generation again." |
+| Hosted, the token of the app ends in less than 6 minutes | "No run was started and no credits were used: the log-in of this app has to be renewed first, or it could end before the run is saved. The app renews it by itself. Call start_generation again in N minutes." See [Signing in](#signing-in-p4) |
 
 ### get_generation (P2)
 
@@ -640,7 +641,9 @@ A request without a good token gets 401 with `WWW-Authenticate: Bearer … scope
 
 The endpoint takes only the token of an app, in the `Authorization` header. A session of the browser does not open it. The token of an app opens nothing else of the site, also not in the place of the session cookie. A request from a page of another site is refused with 403.
 
-**The token must be good for 6 more minutes** (360 seconds), for every request. A run goes on for up to 300 seconds after the answer and saves with the same token. An earlier 401 lets the harness renew the token and send the request again. A token lasts one hour.
+**A token works until it ends**, one hour after it was made. Then the endpoint answers 401 and the harness renews it. It is not refused earlier: Codex renews a token only at its end, and with an early 401 it started without any tool.
+
+**Only `start_generation` needs 6 more minutes** (360 seconds). A run goes on for up to 300 seconds after the answer and saves with the same token. With less time left the tool starts nothing, costs nothing and says in how many minutes to call again. By then the token has ended and the harness has renewed it.
 
 ### What an app reaches
 

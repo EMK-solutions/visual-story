@@ -59,7 +59,7 @@ Not taken: `answer` as an object (Codex wrote the JSON text without an error); a
 
 ## Review
 
-### [ ] P5.4 An app may work until its access runs out (found in the trial)
+### [x] P5.4 An app may work until its access runs out (found in the trial)
 
 **Found:** Codex starts without any tool when its token has less than 360 seconds left. It got the 401, read the metadata and gave up. 6 minutes later, with the token run out, it renewed by itself. So it renews by the end time it knows, not after a 401. P4 had assumed the 401 for every client.
 

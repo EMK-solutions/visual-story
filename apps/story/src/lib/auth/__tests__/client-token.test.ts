@@ -1,6 +1,6 @@
 import { AuthApiError, AuthRetryableFetchError, AuthSessionMissingError, AuthUnknownError } from '@supabase/supabase-js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { appPerson, checkClientToken, clientIdIn, isBrowserToken, LEAST_TOKEN_SECONDS, withAppPerson, type AppPerson } from '../client-token';
+import { appPerson, checkClientToken, clientIdIn, isBrowserToken, withAppPerson, type AppPerson } from '../client-token';
 import { ACCOUNT_WAIT_MS } from '../within-wait';
 import { ANN, APP_ID, appToken, browserToken, PROJECT_URL, secondFactorToken, sessionValue, tokenWith } from './tokens';
 
@@ -15,7 +15,7 @@ const withHeader = (authorization?: string, more: Record<string, string> = {}): 
   new Request('https://story.example/api/mcp', { method: 'POST', headers: { ...(authorization === undefined ? {} : { authorization }), ...more } });
 const check = (token: string) => checkClientToken(withHeader(`Bearer ${token}`));
 const endingIn = (seconds: number, claims: object = {}): string => tokenWith({ sub: ANN.id, client_id: APP_ID, exp: NOW / 1000 + seconds, ...claims });
-const person = (name: string): AppPerson => ({ token: `token-${name}`, clientId: APP_ID, userId: name, account: name });
+const person = (name: string): AppPerson => ({ token: `token-${name}`, clientId: APP_ID, userId: name, account: name, endsAt: NOW });
 
 beforeEach(() => {
   vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', PROJECT_URL);
@@ -51,9 +51,8 @@ describe('a request that is refused before anybody is asked', () => {
     expect(await checkClientToken(withHeader(undefined, { cookie: `visual-story-auth=${sessionValue(appToken())}` }))).toEqual(REFUSED);
   });
 
-  it('has a token that ends before a run would', async () => {
-    expect(await checkClientToken(withHeader(`Bearer ${endingIn(LEAST_TOKEN_SECONDS - 1)}`), NOW)).toEqual(REFUSED);
-    expect(await checkClientToken(withHeader(`Bearer ${endingIn(-1)}`), NOW)).toEqual(REFUSED);
+  it.each([0, -1, -3600])('has a token that ended (%i seconds left)', async (seconds) => {
+    expect(await checkClientToken(withHeader(`Bearer ${endingIn(seconds)}`), NOW)).toEqual(REFUSED);
   });
 
   it('comes to a site without a project', async () => {
@@ -64,14 +63,14 @@ describe('a request that is refused before anybody is asked', () => {
 
 describe('the token of an app', () => {
   it.each(['Bearer', 'bearer', 'BEARER'])('is taken after "%s", and names the person', async (kind) => {
-    const token = appToken();
-    expect(await checkClientToken(withHeader(`${kind} ${token}`))).toEqual({ kind: 'person', person: { token, clientId: APP_ID, userId: ANN.id, account: ANN.email } });
+    const token = endingIn(3600);
+    const person = { token, clientId: APP_ID, userId: ANN.id, account: ANN.email, endsAt: NOW + 3_600_000 };
+    expect(await checkClientToken(withHeader(`${kind} ${token}`), NOW)).toEqual({ kind: 'person', person });
     expect(mocks.getUser).toHaveBeenCalledWith(token);
   });
 
-  it('is taken with 360 seconds left', async () => {
-    expect(LEAST_TOKEN_SECONDS).toBe(360);
-    expect(await checkClientToken(withHeader(`Bearer ${endingIn(360)}`), NOW)).toMatchObject({ kind: 'person' });
+  it.each([300, 1])('is taken until it ends (%i seconds left), and its end is known', async (seconds) => {
+    expect(await checkClientToken(withHeader(`Bearer ${endingIn(seconds)}`), NOW)).toMatchObject({ kind: 'person', person: { endsAt: NOW + seconds * 1000 } });
   });
 
   it('is checked by a client that keeps no session', async () => {

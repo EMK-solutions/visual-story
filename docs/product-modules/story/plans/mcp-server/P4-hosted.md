@@ -115,6 +115,8 @@ export function clientIdIn(token: string): string | null;
 
 **Why 360 seconds, and why for every request:** a run goes on for up to 300 seconds after the answer and saves with this token. A tool cannot answer 401 by itself, and both clients renew after a 401 and send the request again (rows 12 and 15). So one rule for the whole endpoint is simpler and safe. The trial and P5 confirm it.
 
+**Changed in P5:** Codex does not renew after an early 401, so only `start_generation` asks for the 360 seconds. See [P5.4](./P5-trial.md).
+
 **Asking `getUser()` on each request** makes *Disconnect* count at once for our server.
 
 `lib/auth/server.ts` changes:

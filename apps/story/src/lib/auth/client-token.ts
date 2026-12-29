@@ -15,6 +15,8 @@ export interface AppPerson {
   userId: string;
   /** The email, else the id. */
   account: string;
+  /** When the token ends, in milliseconds. */
+  endsAt: number;
 }
 
 /** `failed`: the Supabase project did not answer, so nobody knows. */
@@ -24,8 +26,8 @@ const REFUSED: TokenAnswer = { kind: 'refused' };
 const FAILED: TokenAnswer = { kind: 'failed' };
 
 /**
- * A run goes on for up to 300 seconds and saves with the token at its end. The app renews an earlier one after a 401 and
- * sends the request again.
+ * What work needs that goes on after the answer: a run takes up to 300 seconds and saves with the token at its end. Only
+ * such work asks for it. The endpoint takes a token until it ends, because Codex renews it only then and not after a 401.
  */
 export const LEAST_TOKEN_SECONDS = 360;
 
@@ -80,12 +82,12 @@ const hasNoAnswer = ({ name, status = 0 }: { name: string; status?: number }): b
   name === 'AuthRetryableFetchError' || name === 'AuthUnknownError' || status === TOO_MANY_REQUESTS || status >= SERVER_FAULT;
 
 /** Asks the auth server, which checks the signature, the end and the session of the token: *Disconnect* counts at once. */
-async function askAuthServer({ url, publishableKey }: AuthSettings, token: string, clientId: string): Promise<TokenAnswer> {
+async function askAuthServer({ url, publishableKey }: AuthSettings, token: string, clientId: string, endsAt: number): Promise<TokenAnswer> {
   const { auth } = createClient(url, publishableKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data, error } = await auth.getUser(token);
   if (error) return hasNoAnswer(error) ? FAILED : REFUSED;
   const { id, email } = data.user;
-  return { kind: 'person', person: { token, clientId, userId: id, account: email || id } };
+  return { kind: 'person', person: { token, clientId, userId: id, account: email || id, endsAt } };
 }
 
 /** Who sent the request, by the token in its header. A cookie is never read here. `now` in milliseconds. */
@@ -95,8 +97,8 @@ export async function checkClientToken(request: Request, now: number = Date.now(
   if (settings === null || token === null) return REFUSED;
   const clientId = clientIdIn(token);
   const end = claimsIn(token)?.exp;
-  if (clientId === null || typeof end !== 'number' || end - now / 1000 < LEAST_TOKEN_SECONDS) return REFUSED;
-  return withinWait(() => askAuthServer(settings, token, clientId), FAILED);
+  if (clientId === null || typeof end !== 'number' || end * 1000 <= now) return REFUSED;
+  return withinWait(() => askAuthServer(settings, token, clientId, end * 1000), FAILED);
 }
 
 const current = new AsyncLocalStorage<AppPerson>();

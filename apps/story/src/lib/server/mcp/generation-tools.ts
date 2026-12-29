@@ -1,6 +1,7 @@
 import { after } from 'next/server';
 import { z } from 'zod';
 import type { ModeEstimate } from '@/lib/storyboard-estimate';
+import { appPerson, LEAST_TOKEN_SECONDS } from '@/lib/auth/client-token';
 import { estimateScenes, estimateStoryboard } from '@/lib/server/storyboard-estimate';
 import { versionsFullError } from '@/lib/server/storyboard-run';
 import { readAllVersions, readEdition, readVersion } from '@/lib/server/storyboards';
@@ -64,8 +65,21 @@ async function estimateGeneration({ mode, ...ask }: Omit<RunAsk, 'mode'> & { mod
   };
 }
 
+/** Throws when the token of the app would end before a run saves with it. Without an app there is no such limit. */
+function checkTimeForRun(now: number = Date.now()): void {
+  const app = appPerson();
+  if (app === null) return;
+  const secondsLeft = (app.endsAt - now) / 1000;
+  if (secondsLeft >= LEAST_TOKEN_SECONDS) return;
+  // The next full minute, so that the token has ended by then: the app renews it only after its end.
+  const minutes = Math.max(0, Math.floor(secondsLeft / 60)) + 1;
+  const wait = minutes === 1 ? '1 minute' : `${minutes} minutes`;
+  throw new ToolError(`No run was started and no credits were used: the log-in of this app has to be renewed first, or it could end before the run is saved. The app renews it by itself. Call start_generation again in ${wait}.`);
+}
+
 async function startGeneration(ask: RunAsk): Promise<object> {
   const { request } = await runTarget(ask);
+  checkTimeForRun();
   const started = await startRun(request);
   if (started.kind === 'taken') {
     // Null: the other one was refused in the same moment.

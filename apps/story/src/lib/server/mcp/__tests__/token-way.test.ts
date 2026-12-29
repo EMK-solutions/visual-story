@@ -60,7 +60,7 @@ afterEach(() => {
   expect(site.cookies).not.toHaveBeenCalled();
 });
 
-const connect = (userId: string) => connectMcp({ authorization: `Bearer ${appToken(userId)}` });
+const connect = (userId: string, seconds?: number) => connectMcp({ authorization: `Bearer ${appToken(userId, seconds)}` });
 
 describe('a client with the token of an app', () => {
   it('works on the storyboards of its person', async () => {
@@ -90,6 +90,17 @@ describe('a client with the token of an app', () => {
     await Promise.all([ann.close(), ben.close()]);
   });
 
+  it('has all tools with 5 minutes left, and only a run is refused, in words', async () => {
+    const ann = await connect(ANN.id, 300);
+    expect((await ann.client.listTools()).tools.map(({ name }) => name)).toContain('start_generation');
+    expect((await ann.call('list_storyboards')).data).toMatchObject({ total: 1 });
+    asked = [];
+    const refused = await ann.call('start_generation', { storyboardId: document.id, mode: 'key-frames' });
+    expect(refused).toMatchObject({ isError: true, text: expect.stringContaining('No run was started and no credits were used') });
+    expect(asked.some((line) => line.startsWith('/rest/v1/story_generation_runs'))).toBe(false);
+    await ann.close();
+  });
+
   it('is the same person in the run that is called in process', async () => {
     const ann = await connect(ANN.id);
     asked = [];
@@ -106,6 +117,7 @@ describe('a client with the token of an app', () => {
 it.each([
   ['no token', undefined],
   ['the token of a browser session', browserToken()],
+  ['a token that has ended', appToken(ANN.id, -1)],
 ])('refuses %s before a tool runs', async (_, token) => {
   const headers = { 'content-type': 'application/json', ...(token === undefined ? {} : { authorization: `Bearer ${token}` }) };
   expect((await POST(new Request('http://localhost:3001/api/mcp', { method: 'POST', headers, body: '{}' }))).status).toBe(401);

@@ -5,7 +5,7 @@ import { answerMcpRequest } from '../request-guard';
 const mocks = vi.hoisted(() => ({ checkClientToken: vi.fn<() => Promise<TokenAnswer>>() }));
 vi.mock('@/lib/auth/client-token', async (importOriginal) => ({ ...(await importOriginal<typeof import('@/lib/auth/client-token')>()), ...mocks }));
 
-const ANN: AppPerson = { token: 'token', clientId: 'app', userId: 'ann', account: 'ann@example.test' };
+const ANN: AppPerson = { token: 'token', clientId: 'app', userId: 'ann', account: 'ann@example.test', endsAt: 1_800_000_000_000 };
 const work = vi.fn(async () => Response.json({ person: appPerson()?.userId ?? null }));
 
 beforeEach(() => {
