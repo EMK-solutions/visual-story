@@ -319,7 +319,7 @@ P3.1 and P3.2 can run beside P3.3: they touch only `lib/server/mcp/`. P3.1 needs
 - Acceptance: `pnpm check` and `pnpm --filter @visual-flow/story build` pass; the user accepted the preview; no console errors.
 - Parallel: no (after P3.3)
 
-### [ ] P3.5 Both orders of writing, instructions, docs
+### [x] P3.5 Both orders of writing, instructions, docs
 - Implementer: sonnet
 - Files:
   - `components/create/__tests__/two-writers.test.ts` (create, jsdom): `useStoryboard` with a `fetch` that calls the real `GET` and `PUT` of `app/api/storyboards/[id]/route.ts` on a temporary folder (`useTempStudio`). The tools through `runStudioTool` with the tools of `STUDIO_TOOLS`. No other fakes.

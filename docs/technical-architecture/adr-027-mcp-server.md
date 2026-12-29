@@ -18,6 +18,7 @@ The tools are in the [spec](../product-modules/story/mcp-server.md). The work is
 3. **The person comes from the token, not from a tool.** `createServerAuthClient()` and `currentPerson()` get a second source beside the cookie: the bearer token of the request, held in an `AsyncLocalStorage`. The code behind them stays as it is, and the row rules hold.
 4. **A run is started, then asked about.** A run takes about 3 minutes, and Codex stops a tool after 60 seconds by default. `start_generation` answers at once with a run id. `get_generation` waits at most 40 seconds and says how far the run is.
 5. **Sign-in is the OAuth 2.1 server of Supabase Auth.** The harness opens the browser, the person logs in as usual and allows access. The token is a normal token of that person.
+6. **The studio and the tools do not write over each other.** A save of the studio names, for each part it changed, the value it started from. The server merges parts that only one side changed and refuses the save when both changed the same part.
 
 Three more points were decided by the owner of the product:
 
@@ -32,6 +33,8 @@ Three more points were decided by the owner of the product:
 - **One long tool call for a run.** Harnesses stop a tool that takes too long.
 - **Tools that write to the tables directly.** The checks, the credits and the saving would exist twice.
 - **Dynamic client registration.** Then any client could register itself on the hosted site.
+- **Refuse every save that is out of date** (by `updatedAt` or a revision). A person who types in one scene while the harness changes another would be refused, two open tabs would refuse each other, and a save when the page is closed cannot be tried again, so its words would be lost. The page would need the same merge anyway to keep the typed words.
+- **One stamp over all fields that a save replaces.** It says rightly whether something changed, but refuses in the same cases.
 
 ## Consequences
 

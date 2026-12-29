@@ -23,6 +23,8 @@ describe('the MCP server', () => {
     expect(mcp.client.getInstructions()).toBe(INSTRUCTIONS);
     expect(INSTRUCTIONS.split('\n\n')[0]?.length).toBeLessThanOrEqual(FIRST_PARAGRAPH_LIMIT);
     expect(INSTRUCTIONS).not.toMatch(/made on the studio page/);
+    // An open page takes the changes over by itself.
+    expect(INSTRUCTIONS).not.toMatch(/reload/i);
     expect(INSTRUCTIONS).toContain('submit_own_model_answer');
   });
 

@@ -14,9 +14,11 @@ A storyboard made through MCP is the same one the studio shows. The documents, c
 Built so far, on the dev server:
 
 - the endpoint and the tools for the brief and the script (P1): `list_options`, `list_storyboards`, `get_storyboard`, `create_storyboard`, `set_brief`, `add_scenes`, `update_scene`, `delete_scenes`;
-- key frames and animated drafts, for the whole script or for chosen scenes (P2): `get_own_model_request` and `submit_own_model_answer` for the harness's own model, `estimate_generation`, `start_generation` and `get_generation` for our server's model, and `get_version` to read the result in words.
+- key frames and animated drafts, for the whole script or for chosen scenes (P2): `get_own_model_request` and `submit_own_model_answer` for the harness's own model, `estimate_generation`, `start_generation` and `get_generation` for our server's model, and `get_version` to read the result in words;
+- the *Review* step (P3): `add_notes`, `delete_notes`, `approve_frames`, `restore_version`, and mode `update`, which carries out the notes;
+- an open studio page and the harness can work on one storyboard at the same time (P3): see [When the studio is open too](#when-the-studio-is-open-too).
 
-Not built yet: notes, approvals and updates (P3), the log-in on the hosted site (P4). Each tool below is marked with the phase that builds it. Plan: [master plan](./plans/mcp-server/master-plan.md). Decision record: [ADR-027](../../technical-architecture/adr-027-mcp-server.md).
+Not built yet: the log-in on the hosted site (P4). Each tool below is marked with the phase that builds it. Plan: [master plan](./plans/mcp-server/master-plan.md). Decision record: [ADR-027](../../technical-architecture/adr-027-mcp-server.md).
 
 ## Problem statement
 
@@ -54,8 +56,6 @@ claude mcp add --transport http animastory http://localhost:3001/api/mcp
 ```
 
 When the app runs on another port, use that port.
-
-An open studio page saves its own copy of the storyboard, so it can write over a change made from the harness. Reload the page after such a change, until P3 solves this.
 
 ## Common rules of the tools
 
@@ -261,7 +261,15 @@ A run of chosen scenes builds on a version: the scenes that are not chosen are k
 
 A run of the whole script has no base: a version id is refused there.
 
-### start_generation (P2; mode `update` P3)
+#### Mode update
+
+An update carries out the notes of one version and keeps the result as a new version. It takes `baseVersionId`, left out: the current version. The base can hold key frames or an animated draft, and the new version holds the same kind. `sceneIds` is refused: the notes say what changes. There is no estimate, so the harness says this when it asks the person before `start_generation`.
+
+- An approved key frame does not change. The approvals go on to the new version, the notes stay on the base version.
+- The answer names each note that was not carried out, with its reason.
+- When an answer changes nothing and gives a reason for every note, the run ends at once: no version is kept, and the reasons are answered.
+
+### start_generation (P2, P3)
 
 Asks our server's model. It costs credits on the hosted site. On the dev server the provider of the model is paid.
 
@@ -270,9 +278,9 @@ The text of the tool says: by default the harness's own model writes the picture
 | Field | Type and limit |
 |---|---|
 | `storyboardId`, `editionId` | see above |
-| `mode` | `key-frames` or `animated`. To come (P3): `update`, which carries out the notes of a version |
-| `sceneIds` | array of 1 to 40 different scene ids, optional: the scenes to make; the others of the base version are kept. One run makes at most 12 scenes |
-| `baseVersionId` | a version id, optional, only with `sceneIds`: see [The base version](#the-base-version). With `update` (P3): the version whose notes are carried out |
+| `mode` | `key-frames`, `animated` or `update`, which carries out the notes of a version: see [Mode update](#mode-update) |
+| `sceneIds` | array of 1 to 40 different scene ids, optional: the scenes to make; the others of the base version are kept. One run makes at most 12 scenes. Not with `update` |
+| `baseVersionId` | a version id, optional, only with `sceneIds` or `update`: see [The base version](#the-base-version). With `update`: the version whose notes are carried out |
 
 It answers at once with a `runId` and the state `working`. Only one run works on a storyboard at a time, all variants together. A run that was started on the studio page is not known here: both are then kept, one after the other.
 
@@ -296,8 +304,8 @@ Answers by `state`:
 | `state` | With |
 |---|---|
 | `working` | The seconds so far, and each checked answer: its number, the most there can be, how many faults |
-| `done` | The new version id, the number of answers, the faults left (how many, and the first 10), the warnings (at most 20), about how many credits it cost, seconds and the link to *Review*. For an update (P3) also the notes that were not carried out |
-| `nothing kept` | The same without a version and a link: no answer could be built |
+| `done` | The new version id, the number of answers, the faults left (how many, and the first 10), the warnings (at most 20), about how many credits it cost, seconds and the link to *Review*. For an update also `notApplied`: the notes that were not carried out, see [below](#notes-that-were-not-carried-out) |
+| `nothing kept` | The same without a version and a link: no answer could be built, or an update changed nothing and said why |
 | `failed` | Why, about how many credits it cost before, and the seconds |
 
 A run can end with faults left after the third answer. The credits are left out when the cost is not known.
@@ -308,7 +316,11 @@ Errors: "No such run. Only the last run of a storyboard is known, and none after
 
 A run can fail because the model is busy, refuses or cannot be reached, or because the credits do not allow the next answer. On the hosted site (P4) a run is cut off after 300 seconds.
 
-### get_own_model_request (P2; mode `update` P3)
+#### Notes that were not carried out
+
+Each entry of `notApplied` has `noteId`, `partly` (true when a part of the note was carried out), `reason`, and `note`: the text of the note, cut to 120 characters. `note` is left out when the note was deleted meanwhile.
+
+### get_own_model_request (P2, P3)
 
 The request that the harness's own model answers. It costs no credits and needs no model key.
 
@@ -317,13 +329,15 @@ The request that the harness's own model answers. It costs no credits and needs 
 | `storyboardId`, `editionId`, `mode`, `sceneIds`, `baseVersionId` | as in `start_generation` |
 | `part` | integer from 1, optional. Default 1, which starts again without the earlier answers |
 
+With mode `update` the request holds the notes and the storyboard so far.
+
 Answers with plain text, not JSON: the part, between two marks that say which part it is of how many, and what to call next. Read all parts in order before writing. Joined they hold the guide, the request, for a run of chosen scenes the scenes that are kept, and how to send the answer.
 
 A part has at most 30,000 characters, about 10,000 tokens at worst: Codex keeps only that much of a tool answer by default. A request has about 2 to 4 parts, with a large base version up to 6.
 
 Errors: those of [a run](#errors-of-a-run), except the model key and the credits; "The request has 3 parts."; the storyboard changed since the part before, see [below](#generation-by-the-harnesss-own-model).
 
-### submit_own_model_answer (P2; mode `update` P3)
+### submit_own_model_answer (P2, P3)
 
 | Field | Type and limit |
 |---|---|
@@ -338,8 +352,8 @@ Answers by `state`:
 | `state` | With |
 |---|---|
 | `correct it` | Which answer it was, the most there can be (3), how many faults, and `next`: the faults in words and what to send. Nothing is kept yet |
-| `done` | The kept version: its id, the number of answers, the faults left, the warnings and the link to *Review*. When it was built on another version than the current one, also `basedOn` and a `note`: "Built on v1, not on v2, which was current. What only v2 holds is not in it." For an update (P3) also the notes that were not carried out |
-| `nothing kept` | The third answer could not be built either: the faults |
+| `done` | The kept version: its id, the number of answers, the faults left, the warnings and the link to *Review*. When it was built on another version than the current one, also `basedOn` and a `note`: "Built on v1, not on v2, which was current. What only v2 holds is not in it." For an update also [`notApplied`](#notes-that-were-not-carried-out) |
+| `nothing kept` | The third answer could not be built either: the faults. For an update that changed nothing and gave a reason for every note: `notApplied` |
 
 Errors: those of [a run](#errors-of-a-run), except the model key and the credits; the storyboard changed since the request; "The storyboard version could not be saved.". After the last one the same answer can be sent again.
 
@@ -356,16 +370,18 @@ These stop `start_generation` and the own-model tools before anything is paid. `
 | The speaker fills every scene of the run | "The speaker fills every scene of this run, so there is nothing to draw. Give a scene another layout, or choose one that has pictures." |
 | A scene id that the script does not have | "One of the scenes is not in the script any more." |
 | The variant has 200 versions | "This storyboard has 200 versions, the most it can keep, so no new one can be made. Start a new storyboard." |
-| `baseVersionId` without `sceneIds` | "baseVersionId goes with sceneIds." |
+| `baseVersionId` without `sceneIds`, in a mode other than `update` | "baseVersionId goes with sceneIds." |
+| `update` with `sceneIds` | "sceneIds does not go with mode update: the notes say what changes." |
+| `update`, and there is no version | "The storyboard has no version to update yet. Make key frames first." |
 | `animated` with `sceneIds`, and no version to build on | "An animated draft of chosen scenes needs an animated draft as its base, and there is none yet." |
 | `animated` with `sceneIds` on key frames | "An animated draft of chosen scenes needs an animated draft as its base, and v1 holds key frames." |
 | `key-frames` with `sceneIds` on an animated draft | "Version v2 is an animated draft: use mode animated, or give the baseVersionId of a version with key frames." |
 | A kept scene takes parts of its picture from a scene that is made again | The scenes are named: add them to `sceneIds` |
 | The kept scenes leave no room for their notes and approvals (`start_generation`, and the `problem` of `estimate_generation`) | Delete notes or take approvals back first |
-| The base version can no longer be read | "Version v2 can no longer be read as a storyboard, so it cannot be updated." |
-| Update (P3): the version has no notes | "Version v2 has no notes: write a note first." |
-| Update (P3): more than 200 notes on the version | One update takes at most 200: delete some |
-| Update (P3): every frame the notes reach is approved | No frame may change: take an approval back |
+| `update`: the base version can no longer be read | "Version v2 can no longer be read as a storyboard, so it cannot be updated." (of a draft: "as an animated draft") |
+| `update`: the version has no notes | "Version v2 has no notes: write a note first." |
+| `update`: more than 200 notes on the version | "Version v2 has 201 notes; one update takes at most 200. Delete some first." |
+| `update`: every frame the notes reach is approved | "No frame may change: every frame the notes reach is approved. Take an approval back first." |
 | The model named in the storyboard is not known | "The model of this storyboard is not known." |
 | Our server's model has no key (`start_generation`) | The provider has no key |
 | The credits do not allow an answer (`start_generation`) | "This can take up to N credits, and you have M left. New credits come on …", or that the credits could not be checked. Said by `get_generation`, when the run has begun |
@@ -408,49 +424,67 @@ Errors: "The storyboard has no version yet. Make key frames first."; "No such ve
 
 | Field | Type and limit |
 |---|---|
-| `storyboardId`, `versionId` | see above. A note belongs to a version |
-| `notes` | array, at least 1 |
-| `notes[].scope` | `story`, `scene`, `frame` (a key frame), `key-visual` |
-| `notes[].target` | string, 1 to 200 characters: the id of the scene, key frame or key visual in this version. Left out for `story` |
-| `notes[].text` | string, 1 to 2,000 characters |
+| `storyboardId`, `versionId` | see above. A note belongs to a version, and the version says which variant |
+| `notes` | array of 1 to 200 |
+| `notes[].scope` | `story`, `scene`, `frame` (a key frame), `block` (a building block) |
+| `notes[].target` | string, 1 to 200 characters: the id of the scene, key frame or building block in this version, from `get_version`. Left out for `story` |
+| `notes[].text` | string, 1 to 2,000 characters, not blank |
 
-One version holds at most 200 notes, the most one update takes. A variant holds at most 2,000.
+The rules are those of the studio page:
 
-Answers: the notes of the version with their ids and the studio link.
+- A building block has one note. A second one is refused, also in the same call; it does not replace the first. Scenes, key frames and the story take several.
+- A key frame is approved or has notes of its own, never both.
+- There is no `key-visual` scope: a key visual that recurs is a building block too. Old notes on key visuals can still be deleted.
+- Blocks exist in animated drafts too, so every scope works on a draft.
 
-Errors: a target that the version does not have; a `key-visual` note on an animated draft; too many notes.
+One version holds at most 200 notes, the most one update takes. A variant holds at most 2,000. When one note of a call is refused, none is written.
 
-The notes are carried out by an update: `start_generation` or the own-model tools with mode `update`.
+Answers: `added` (the new ids, in the order of `notes`), `notes: { total, newest }` of the version (the 20 newest, as in `get_version`) and the link to *Review*.
+
+Errors:
+
+| When | In words |
+|---|---|
+| No `target` | "A note on a scene needs a target." (also "a key frame", "a building block") |
+| A `target` for the story | "A note on the story has no target." |
+| A target that the version does not have | `"scene-1" is no scene of version v2. Its scenes: s1, s2. Take the ids from get_version.` (at most 20 ids) |
+| A note on an approved key frame | "Key frame p2 is approved. Take the approval back first, or put the note on its scene." |
+| A block that has a note | "Building block element:parcel has a note already (n-v1-block-…). Delete it first, or write both in one note." |
+| A block named twice in one call | "Building block element:parcel is named twice. Write one note." |
+| Too many notes on the version | "Version v2 has 198 notes and can hold 200. Delete some first, or update the storyboard." |
+| Too many notes in the variant | "The storyboard has 1,999 notes in all versions and can hold 2,000. Delete some first." |
+
+The notes change nothing by themselves. An update carries them out: see [Mode update](#mode-update).
 
 ### delete_notes (P3)
 
-Fields: `storyboardId`, `versionId`, `noteIds` (array of 1 to 200 ids, each 1 to 64 lower case letters, digits or `-`).
+Fields: `storyboardId`, `versionId`, `noteIds` (array of 1 to 200 different ids, each 1 to 64 lower case letters, digits or `-`). The harness asks the person first: the person may have written the notes.
 
-Answers: the notes that are left and the studio link.
+Answers: `notes` of the version that are left (left out when there is none) and the link.
 
-Errors: a note id that the version does not have. Then nothing is deleted.
+Errors: "Version v2 has no note n-….". Then nothing is deleted.
 
 ### approve_frames (P3)
 
 | Field | Type and limit |
 |---|---|
 | `storyboardId`, `versionId` | see above |
-| `frameIds` | array of key frame ids of this version, at least 1 |
+| `frameIds` | array of 1 to 200 different key frame ids of this version, from `get_version` |
 | `approved` | boolean, optional. Default `true`; `false` takes the approval back |
 
-A variant holds at most 4,000 approvals. An update never changes an approved frame.
+A variant holds at most 4,000 approvals. An update never changes an approved frame. A frame that is in the wanted state already is fine.
 
-Answers: the approved frames of the version and the studio link.
+Answers: `approved` (the approved frames of the version in story order, each with `id` and `place`), `frames` (how many key frames the version has) and the link.
 
-Errors: a frame that the version does not have; too many approvals.
+Errors: a frame that the version does not have (as in `add_notes`); "Key frame p3 has a note of its own. Delete the note first."; "The storyboard can hold 4,000 approvals. Take some back first.".
 
 ### restore_version (P3)
 
 Fields: `storyboardId`, `versionId`.
 
-Makes an earlier version the current one of its variant. Nothing is lost: the other versions stay. The script does not change.
+Makes an earlier version the current one of its variant. Nothing is lost: the other versions stay. The script does not change. For the current version nothing is saved.
 
-Answers: the current version and the studio link.
+Answers: `currentVersionId`, `made` (how the version was made) and the link.
 
 Errors: "No such version.".
 
@@ -478,11 +512,23 @@ Part 1 of `get_own_model_request` with the same fields starts again. An answer t
 
 Two sessions that work on the same storyboard with the same fields share the three answers.
 
-To come with updates (P3): an update whose answer changes nothing and says why for every note ends at once. No version is kept, and the reasons are answered.
+An update whose answer changes nothing and says why for every note ends at once: see [Mode update](#mode-update).
 
-## When the studio is open too (P3)
+## When the studio is open too
 
-A save of the studio page names the document it started from. A save that is out of date is refused, so a change from the harness is not written over. A page with nothing unsaved takes the change over, on focus and while a run works. Otherwise it shows a short notice with *Reload*.
+A person can keep the studio page open while the harness works. Neither side writes over the other. A page that was opened before this was built must be reloaded once: its saves still replace everything.
+
+**A save is merged part by part.** The parts are the name, each setting, the order of the scenes, each scene, each note, each approval and the text edits of each version. A save says for every part the page changed what the part was before. A part that only one side changed is taken from that side. When both changed the same part, the whole save is refused and nothing is written. Both sides can add and delete scenes; the order is a conflict only when both moved scenes that were there before. New versions, restores, voice and variants never refuse a save.
+
+When the answer to a save is lost (no connection, an error of the server), the save may have arrived all the same. The next save therefore also names what such saves sent (`unsure`), so the page's own lost words do not count as a change from outside.
+
+**The page looks for changes** when it gets the focus, when it becomes visible and every 15 seconds while it is visible, but only while nothing is unsaved. It takes a change over without a word, in the parts the person did not touch.
+
+**Conflict.** One bar above the page, for example: "Scene 2 was also changed outside this page. Your changes are not saved yet. To keep your text, copy it before you reload." with *Reload*. It names every part, however many. While it is open, nothing of the page is saved, also not changes in other scenes, and the save state says "Not saved". *Reload* gives up only the parts the bar names, takes the text from outside for them, and saves the rest. When it cannot read the storyboard, the bar says why and stays.
+
+**A new current version** while *Review* is open does not move the page. A bar says "A new version was made outside this page." or "Another version was made the current one outside this page." with *Show it*. In the other steps the page follows the current version by itself.
+
+A conflict also comes when both sides together add more than 40 scenes. After *Reload* the page then holds more than 40 and says "Not saved: a storyboard can have 40 scenes. Delete one.".
 
 ## Signing in (P4)
 
@@ -512,14 +558,14 @@ As a user, I see the estimate, agree, and let our server's model do the work (P2
 - The run is started, then asked about, and works with a tool timeout of 60 seconds.
 - It happens only when I ask for it.
 
-### US-MCP-004: Steer the storyboard from my harness — `ToDo`
+### US-MCP-004: Steer the storyboard from my harness — `InProgress`
 
 As an author, I write notes, approve frames, update and go back to an earlier version (P3).
 
 - An update never changes an approved frame.
 - The answer names the notes that were not carried out.
 
-### US-MCP-005: Work in the studio and the harness side by side — `ToDo`
+### US-MCP-005: Work in the studio and the harness side by side — `InProgress`
 
 As an author, I keep the studio open while the harness changes the storyboard, and lose nothing (P3).
 
@@ -545,13 +591,16 @@ Paths are under `apps/story/src/`.
 | Who may ask at all (`Host`, `Origin`, 401 while a log-in is required) | `lib/server/mcp/request-guard.ts` |
 | Name, instructions, list of tools | `lib/server/mcp/server.ts` |
 | Form of a tool, errors in words | `lib/server/mcp/tool.ts`, `fields.ts` |
-| Tools | `lib/server/mcp/option-tools.ts`, `storyboard-tools.ts`, `brief-tools.ts`, `scene-tools.ts`, `version-tools.ts`, `own-model-tools.ts`, `generation-tools.ts` |
+| Tools | `lib/server/mcp/option-tools.ts`, `storyboard-tools.ts`, `brief-tools.ts`, `scene-tools.ts`, `version-tools.ts`, `own-model-tools.ts`, `generation-tools.ts`, `review-tools.ts` |
 | Behind the tools | `lib/server/mcp/open-storyboard.ts`, `answers.ts`, `scene-page.ts`, `brief-change.ts`, `script-change.ts`; `lib/server/storyboards.ts` (`editStoryboard`) |
-| A version in words, in pages | `lib/server/mcp/version-page.ts` |
+| A version in words, in pages | `lib/server/mcp/version-page.ts`, `version-view.ts` |
+| Notes and approvals by the tools, with the rules of the page | `lib/server/mcp/review-change.ts` |
+| Saves merged part by part | `lib/storyboard-merge.ts` (pure), `lib/server/save-conflict.ts`, `lib/server/storyboards.ts` (`updateStoryboard`), `app/api/storyboards/[id]/route.ts` (`since`, 409) |
+| The page beside the harness | `components/create/use-storyboard.ts`, `autosave.ts`, `use-outside-look.ts`, `use-studio-versions.ts`, `OutsideNotice.tsx`, `part-words.ts` |
 | What a run works on (variant, base version), its call and its errors in words | `lib/server/mcp/run-target.ts`, `agent-call.ts` (calls `app/api/storyboard-agent/` in the same process), `run-words.ts` |
 | Runs of our server's model | `lib/server/mcp/generation-runs.ts`, `generation-answers.ts`, `credits.ts` |
 | Request and answers of the harness's own model | `lib/server/mcp/own-request.ts`, `own-rounds.ts` |
-| Tests | `lib/server/mcp/__tests__/` (`whole-way.test.ts`: brief and script, from a new storyboard to what the studio loads; `generation-way.test.ts`: key frames, one more scene and an animated draft; `mcp-client.ts`: a real MCP client on the route; `parcel-story.ts`: a storyboard and answers for it), `lib/server/__tests__/storyboards-edit.test.ts` |
+| Tests | `lib/server/mcp/__tests__/` (`whole-way.test.ts`: brief and script, from a new storyboard to what the studio loads; `generation-way.test.ts`: key frames, one more scene and an animated draft; `review-tools.test.ts`, `review-change.test.ts`, `update-way.test.ts`: from notes to a new version; `mcp-client.ts`: a real MCP client on the route; `parcel-story.ts`: a storyboard and answers for it), `lib/server/__tests__/storyboards-edit.test.ts`, `storyboards-merge.test.ts`, `lib/__tests__/storyboard-merge.test.ts`, `components/create/__tests__/` (`two-writers.test.ts`: the page and the tools on one storyboard; `use-storyboard.test.ts`, `use-outside-look.test.ts`, `outside-notice.test.ts`, `part-words.test.ts`) |
 
 ## Dependencies
 
@@ -570,7 +619,3 @@ Later, not in this plan:
 - an npm package or a stdio server;
 - organization settings and billing;
 - deleting storyboards.
-
-## Open questions
-
-- [ ] The studio no longer writes notes on key visuals: it writes notes on building blocks (`block`, one per block). Should `add_notes` take `block` instead of, or beside, `key-visual`? To settle in P3.

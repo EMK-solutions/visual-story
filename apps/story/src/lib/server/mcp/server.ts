@@ -28,7 +28,7 @@ export const INSTRUCTIONS = [
   'Key frames come first: still pictures of each scene, quick to look at. An animated draft has all moves and takes longer. Make key frames unless the person asks for the animation. get_version tells you in words what a version holds. To draw some scenes anew, give their sceneIds: the others stay as they are.',
   'To change pictures that are there, as in "draw scene 2 larger", write what should change with add_notes, then use mode update of get_own_model_request, not sceneIds. approve_frames locks key frames that must stay as they are. Afterwards tell the person which notes were not carried out, and why. restore_version goes back to an earlier version.',
   'A storyboard can have several variants of the same script. A tool that needs to know which one says so and names them; give editionId then.',
-  'If the person has the studio page open, ask them to reload it after your changes, because an open page saves its own copy.',
+  'The person may have the studio page open. It takes over your changes within seconds. Before you change a scene again, read it with get_storyboard, because the person may have changed it.',
 ].join('\n\n');
 
 /** Makes a new server for each request, so nothing is kept between requests. */
