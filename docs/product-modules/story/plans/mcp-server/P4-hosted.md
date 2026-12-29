@@ -395,7 +395,7 @@ Order: P4.1 alone. Then P4.2, P4.4a and P4.4c beside each other. Then P4.3 and P
 - Acceptance: `pnpm check`. By hand on the trial instance with the MCP client of the script: read a request in parts, restart the app between part 1 and 2, send a faulty answer, restart, send a corrected one: the rounds go on and the version is kept (use a stored answer of the tests, no model). `start_generation` is refused in words because there is no model key. The way of `after()` with a real run is not tried here, because it needs a model; it is written down for P5.
 - Parallel: yes (with P4.3, after P4.2 and P4.4a)
 
-### [ ] P4.4c The look reads only the time
+### [x] P4.4c The look reads only the time
 - Implementer: sonnet
 - Files:
   - `lib/server/story-store/types.ts`, `database-store.ts`, `file-store.ts` (change): `readTime(id: string): Promise<string | null>` (*Design 9*). Database: `.select('at:document->>updatedAt')`. File: from `read`.

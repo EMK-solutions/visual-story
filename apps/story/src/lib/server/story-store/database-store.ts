@@ -64,6 +64,17 @@ export function databaseStore(owner: StoryOwner): StoryStore {
       return data;
     },
 
+    async readTime(id) {
+      const { data, error } = await client
+        .from('stories')
+        .select('at:document->>updatedAt')
+        .eq('workspace_id', workspaceId)
+        .eq('slug', id)
+        .maybeSingle<{ at: string | null }>();
+      failOn(error, 'the story was not read');
+      return data?.at ?? null;
+    },
+
     async readAll() {
       const { data, error } = await client
         .from('stories')
