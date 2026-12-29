@@ -27,6 +27,8 @@ const snapshots = (WHOLE.snapshots as Fields[]).map((frame) => ({ ...frame, cont
 /** All three scenes as an animated draft, without faults. */
 const DRAFT_ANSWER = JSON.stringify(readKeyFramesAnswer({ ...WHOLE, snapshots }).v3);
 const KEY_FRAMES = { mode: 'key-frames' };
+/** The whole way takes over a second alone, and several beside the other suites. */
+const WAY_MS = 20_000;
 
 useTempStudio();
 
@@ -107,4 +109,4 @@ it('makes key frames, one more scene and an animated draft that the studio reads
     { id: 'v3', mode: 'animated', input: { made: 'model' } },
   ]);
   kept.forEach(({ project }) => expect(project).not.toBeNull());
-});
+}, WAY_MS);
