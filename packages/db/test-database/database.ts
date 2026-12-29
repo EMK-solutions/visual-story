@@ -13,8 +13,11 @@ const TEST_DATABASE_NAME = /^story_test_[0-9a-f]+$/;
 const MIGRATION_FILE = /^(\d+)_(.+)\.sql$/;
 
 export interface TestDatabase {
-  /** A connection as `postgres`, the role that runs migrations. It bypasses row security. Closed by `drop`. */
-  connect(): Promise<pg.Client>;
+  /**
+   * A connection as `postgres`, the role that runs migrations. It bypasses row security. Closed by `drop`.
+   * `supabase_auth_admin` is the auth server: the owner of its tables.
+   */
+  connect(role?: 'postgres' | 'supabase_auth_admin'): Promise<pg.Client>;
   drop(): Promise<void>;
 }
 
@@ -28,16 +31,17 @@ interface Migration {
 /** The client whose transaction `actingAs` has open, so `errorCode` can set a savepoint in it. */
 const openTransaction = new AsyncLocalStorage<pg.Client>();
 
-function databaseUrl(database?: string): string {
+function databaseUrl(database?: string, user?: string): string {
   const value = process.env.TEST_DATABASE_URL;
   if (!value) throw new Error('Run pnpm test:db');
   const url = new URL(value);
   if (database !== undefined) url.pathname = `/${database}`;
+  if (user !== undefined) url.username = user;
   return url.href;
 }
 
-async function openClient(database?: string): Promise<pg.Client> {
-  const client = new pg.Client({ connectionString: databaseUrl(database) });
+async function openClient(database?: string, user?: string): Promise<pg.Client> {
+  const client = new pg.Client({ connectionString: databaseUrl(database, user) });
   await client.connect();
   return client;
 }
@@ -105,9 +109,11 @@ async function runMigrations(database: TestDatabase, migrations: Migration[]): P
 function openTestDatabase(name: string): TestDatabase {
   const clients = new Set<pg.Client>();
   return {
-    async connect() {
-      const client = await openClient(name);
+    async connect(role) {
+      // Only the superuser can take the role of the auth server, which has no password in the image.
+      const client = await openClient(name, role === 'supabase_auth_admin' ? 'supabase_admin' : role);
       clients.add(client);
+      if (role === 'supabase_auth_admin') await client.query('set session authorization supabase_auth_admin');
       return client;
     },
     async drop() {

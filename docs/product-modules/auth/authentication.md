@@ -9,6 +9,8 @@
 - **Come back to the same page**: a page that needs an account leads to the log-in page and back. A return address on another site is ignored.
 - **Log out**: in the bar or the left panel of the story app, or in the account menu of the deck app.
 
+There are no passwords. The database deletes a password that comes with a new account and refuses one for an account in use, so nobody can log in with one. Why: [ADR-019](../../technical-architecture/adr-019-shared-sign-in.md#addition-of-2026-12-29-the-database-stores-no-passwords).
+
 ## What needs an account
 
 | App | Open | Needs an account |
@@ -115,6 +117,24 @@ It shows each difference and asks before it changes something.
 
 To try the bot check locally, set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` to a [test key of Turnstile](https://developers.cloudflare.com/turnstile/troubleshooting/testing/). The local Supabase project takes codes with and without a token.
 
+## After the release of the rule against passwords
+
+Once, after `supabase db push` has brought `20261229120000_no_passwords.sql` to the hosted project. No setting changes. In the SQL editor:
+
+```sql
+-- Stored passwords. It must be 0
+select count(*) from auth.users where encrypted_password <> '';
+
+-- Sessions that were opened with a password. No row is expected, because the site has never offered passwords
+select s.id, s.user_id, s.created_at from auth.sessions s
+join auth.mfa_amr_claims a on a.session_id = s.id
+where a.authentication_method = 'password';
+```
+
+The migration logs nobody out. When the second query shows a session, look at it, and end it with `delete from auth.sessions where id = '...'`. A page that is open can go on for up to an hour.
+
+Then log in by code on the site, with a new address and with a known one. When a log-in fails, see [ADR-019](../../technical-architecture/adr-019-shared-sign-in.md#addition-of-2026-12-29-the-database-stores-no-passwords).
+
 ## Code
 
 | What | `apps/story/src` | `apps/web/src` |
@@ -128,7 +148,7 @@ To try the bot check locally, set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` to a [test ke
 | Pages | `app/auth/` | `app/[locale]/auth/`, `app/auth/callback/` |
 | Screens and account control | `components/auth/` (`WorkspaceFailed`: the workspace did not open) | `components/auth/`, `components/app-nav/user-menu.tsx` |
 
-Database: the function `ensure_personal_access` in `supabase/migrations/` (`..._personal_access.sql`) gives the workspace and creates it at the first use. `ensurePersonalAccess` of `packages/db` calls it for both apps. The account tables are in `..._emk_accounts_0001_accounts.sql`, a copy from `@emk/accounts`, and the rights on content in `..._workspace_access.sql`.
+Database: the function `ensure_personal_access` in `supabase/migrations/` (`..._personal_access.sql`) gives the workspace and creates it at the first use. `ensurePersonalAccess` of `packages/db` calls it for both apps. The account tables are in `..._emk_accounts_0001_accounts.sql`, a copy from `@emk/accounts`, and the rights on content in `..._workspace_access.sql`. The triggers in `..._no_passwords.sql` keep `auth.users` without passwords.
 
 Tests: `access.test.ts`, `settings.test.ts`, `session.test.ts`, `shared-copies.test.ts`, `proxy.test.ts`, `callback.test.ts`, `current-workspace.test.ts` and the `page.test.ts` of the studio and of the credits in the story app; `site-config.test.ts`, `shared-copies.test.ts`, `middleware.test.ts`, `proxy.test.ts`, `callback.test.ts`, `current-workspace.test.ts` and the `page.test.tsx` of the dashboard in the deck app; `personal-access.test.ts` in `packages/db/src`, and the database tests in `packages/db/test-database/` (`pnpm test:db`).
 

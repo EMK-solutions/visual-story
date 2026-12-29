@@ -38,7 +38,7 @@ await signOut(supabase);
 ```
 
 - Auth middleware in `lib/supabase/middleware.ts` refreshes sessions on every request.
-- People log in with an email code. There are no passwords. Google and GitHub are options (`docs/product-modules/auth/authentication.md`).
+- People log in with an email code. There are no passwords, and the database refuses them (ADR-019). Google and GitHub are options (`docs/product-modules/auth/authentication.md`).
 - Always check `user` before data operations — never assume auth state.
 
 ## Workspace Data

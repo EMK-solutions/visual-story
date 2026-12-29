@@ -5,7 +5,7 @@
 
 ## Overview
 
-People log in with a code that they get by email. There are no passwords. A new address gets an account at its first log-in. An organization and a workspace are created when the person first needs them, and stay hidden while there is one of each. Google and GitHub are built and switched off until their keys exist.
+People log in with a code that they get by email. There are no passwords, and the database stores none. A new address gets an account at its first log-in. An organization and a workspace are created when the person first needs them, and stay hidden while there is one of each. Google and GitHub are built and switched off until their keys exist.
 
 Both apps use the same sign-in, from the public package [`@emk/auth`](https://github.com/EMK-solutions/shared-packages). It holds the forms, the texts, the actions and the Supabase clients. This repository holds only the settings, the pages and the rules about what needs an account.
 
