@@ -177,7 +177,7 @@ A look adopts the document without a word. The page changes under the person's e
 
 P3.1 and P3.2 can run beside P3.3: they touch only `lib/server/mcp/`. P3.1 needs P2 finished.
 
-### [ ] P3.1 `add_notes`, `delete_notes`, `approve_frames`, `restore_version`
+### [x] P3.1 `add_notes`, `delete_notes`, `approve_frames`, `restore_version`
 - Implementer: sonnet
 - Files:
   - `lib/server/mcp/version-view.ts` (create): `readVersionView(storyboardId: string, versionId: string): Promise<{ read: VersionRead; view: StoryboardView }>`: the part of `get_version` that reads the version and its view, with its two errors ("No such version.", "Version v2 has no pictures."). `version-tools.ts` (change): uses it, same answers.

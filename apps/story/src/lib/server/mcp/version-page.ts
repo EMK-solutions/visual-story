@@ -40,8 +40,8 @@ function listField(name: string, items: readonly unknown[], limit = Infinity): F
 
 const places = (labels: readonly string[]): Fields => listField('seenIn', labels, VERSION_LIMITS.places);
 
-/** The newest first. */
-function notesField(all: StoryboardDoc['notes'], versionId: string): Fields {
+/** The number of the version's notes and the newest of them, the newest first; nothing without notes. */
+export function notesField(all: StoryboardDoc['notes'], versionId: string): Fields {
   const notes = notesOf(all, versionId);
   if (notes.length === 0) return {};
   const newest = notes

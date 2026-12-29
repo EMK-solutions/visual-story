@@ -1,7 +1,10 @@
 import { z } from 'zod';
 import { EDITION_ID } from '@/lib/story-editions';
-import { STORYBOARD_ID, STORYBOARD_MODES } from '@/lib/storyboard-doc';
+import { STORYBOARD_ID, STORYBOARD_MODES, storyboardNoteSchema } from '@/lib/storyboard-doc';
 import { SCENE_ID, SCENE_LIMITS, VERSION_ID } from '@/lib/version-record';
+
+/** The most ids one call can name. */
+export const MAX_LISTED_IDS = 200;
 
 /** The fields that many tools take. */
 export const storyboardId = z
@@ -24,6 +27,12 @@ export const sceneIds = z
   .min(1)
   .max(SCENE_LIMITS.scenes)
   .refine((ids) => new Set(ids).size === ids.length, 'Each scene id once.');
+
+export const noteIds = z
+  .array(storyboardNoteSchema.shape.id)
+  .min(1)
+  .max(MAX_LISTED_IDS)
+  .refine((ids) => new Set(ids).size === ids.length, 'Each note id once.');
 
 export const runMode = z.enum(STORYBOARD_MODES).describe('key-frames: still pictures of each scene; animated: a draft with all moves');
 

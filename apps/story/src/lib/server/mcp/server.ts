@@ -3,6 +3,7 @@ import { BRIEF_TOOLS } from './brief-tools';
 import { GENERATION_TOOLS } from './generation-tools';
 import { OPTION_TOOLS } from './option-tools';
 import { OWN_MODEL_TOOLS } from './own-model-tools';
+import { REVIEW_TOOLS } from './review-tools';
 import { SCENE_TOOLS } from './scene-tools';
 import { STORYBOARD_TOOLS } from './storyboard-tools';
 import { registerStudioTool, type StudioTool } from './tool';
@@ -17,6 +18,7 @@ export const STUDIO_TOOLS: readonly StudioTool[] = [
   // Before the runs of our server's model, because it is the default.
   ...OWN_MODEL_TOOLS,
   ...GENERATION_TOOLS,
+  ...REVIEW_TOOLS,
 ];
 
 /** What a client gives its model. The first paragraph is complete in itself: some clients cut the rest. */

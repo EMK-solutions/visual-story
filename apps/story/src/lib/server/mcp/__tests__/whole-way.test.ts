@@ -7,6 +7,10 @@ import { connectMcp, useTempStudio, type McpTestClient } from './mcp-client';
 
 /** The tools of the spec that are built so far. */
 const BUILT_TOOLS = [
+  'add_notes',
+  'delete_notes',
+  'approve_frames',
+  'restore_version',
   'list_options',
   'list_storyboards',
   'get_storyboard',
