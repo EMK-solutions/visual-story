@@ -144,14 +144,19 @@ export async function migrate(database: TestDatabase): Promise<void> {
   await runMigrations(database, readMigrations());
 }
 
-/** Runs `work` in a transaction as this role and person, and rolls back. */
+/** Runs `work` in a transaction as this role and person, and rolls back. `clientId`: the token of an app of this person. */
 export async function actingAs<T>(
   client: pg.Client,
   role: 'anon' | 'authenticated' | 'service_role',
   userId: string | null,
   work: () => Promise<T>,
+  clientId?: string,
 ): Promise<T> {
-  const claims = userId === null ? { role } : { role, sub: userId };
+  const claims = {
+    role,
+    ...(userId === null ? {} : { sub: userId }),
+    ...(clientId === undefined ? {} : { client_id: clientId }),
+  };
   await client.query('begin');
   try {
     // Both settings, because auth.uid() reads the first one or the second one, depending on its version.

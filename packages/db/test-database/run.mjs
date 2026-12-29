@@ -12,6 +12,16 @@ import { fileURLToPath } from 'node:url';
 // Tag 17.11.0.006, the one of the Supabase CLI in the root package.json. Change both together.
 const IMAGE =
   'public.ecr.aws/supabase/postgres@sha256:c141fd17ac6a76c4323e90b3aee8ff1a23d2e89e547c2b963cfadc309c079cc2';
+/** The auth service makes this function at its start, and it does not run here. Its text is that of v2.197.0. */
+const AUTH_JWT = `
+create or replace function auth.jwt() returns jsonb language sql stable as $$
+  select
+    coalesce(
+        nullif(current_setting('request.jwt.claim', true), ''),
+        nullif(current_setting('request.jwt.claims', true), '')
+    )::jsonb
+$$;
+`;
 const LABEL = 'visual-story-tests';
 const PASSWORD = 'postgres';
 const READY_SECONDS = 90;
@@ -104,13 +114,19 @@ async function readPort(id) {
   return port;
 }
 
-/** The tests copy this database, because nobody may be connected to a database that is copied. */
-async function createTemplate(id) {
+async function runSql(id, { user, database, input }) {
   const { code, stderr } = await docker(
-    ['exec', '-i', id, 'psql', '-h', '127.0.0.1', '-U', 'postgres', '-v', 'ON_ERROR_STOP=1'],
-    { input: 'create database story_template template postgres;\n' },
+    ['exec', '-i', id, 'psql', '-h', '127.0.0.1', '-U', user, '-d', database, '-v', 'ON_ERROR_STOP=1'],
+    { input },
   );
   if (code !== 0) throw new RunError(`The template database was not created:\n${stderr}`);
+}
+
+/** The tests copy this database, because nobody may be connected to a database that is copied. */
+async function createTemplate(id) {
+  await runSql(id, { user: 'postgres', database: 'postgres', input: 'create database story_template template postgres;\n' });
+  // The role of the auth service, because `postgres` may not add to its schema.
+  await runSql(id, { user: 'supabase_auth_admin', database: 'story_template', input: AUTH_JWT });
 }
 
 /** The file that starts Vitest. Node runs it directly, because on Windows the command is a .cmd file. */

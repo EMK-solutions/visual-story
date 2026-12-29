@@ -186,9 +186,12 @@ create policy "Apps have no access" on public.presentations as restrictive for a
 | `story_versions` | read, add; not delete |
 | `story_voices`, `story_recording_words` | read |
 | `story_generation_runs`, `story_own_rounds` (new) | everything the person may |
+| `tenants`, `tenant_members`, `workspaces`, `workspace_members` | read what the person reads: the names of the organization and the workspace, the ids and roles of the members. No email address and no name of a person stands there. It cannot write: nobody signed in has the right |
 | All others in `public`, with `story_voice_runs`, and `storage.objects` | nothing |
 
-Functions that run with the rights of their owner are not covered by policies. `ensure_personal_access` is needed. `usage_summary` stays open: a person's own credits, read only. A database test goes through the catalog, so **a table that somebody adds later fails the test until it is sorted into one of the two groups**.
+The four account tables get no policy of ours. `@emk/accounts` allows no other policy on them, and `accounts_schema_differences()` would report it: our database tests would fail, and a later file of the package could refuse to run. The tables of `@emk/billing` get none either: nobody signed in has a right on them.
+
+Functions that run with the rights of their owner are not covered by policies. `ensure_personal_access` is needed. `usage_summary` stays open: a person's own credits, read only. A database test goes through the catalog, so **a table that somebody adds later fails the test until it is sorted: open, closed or an account table**.
 
 ### 7. No password can be set
 
@@ -302,7 +305,7 @@ Order: P4.1 alone. Then P4.2, P4.4a and P4.4c beside each other. Then P4.3 and P
 | e | Scope `email` without `openid`, and the parameter `resource` | A token comes; there is no error for `resource`. *stop* | Holds. `resource` is ignored: it is not in the token. No id token. `openid` works here too. An unknown scope is refused |
 | f | Renewal | A new token for the same person with `client_id`; the old renewal token fails after 10 seconds; with the other client's id it fails. Two renewals at the same time within 10 seconds both work. *stop* | Holds. Two renewals at once both work. Old token after 10 seconds: 400 `refresh_token_already_used`; the newest one goes on. Other client: 400. The address for browser sessions refuses the renewal token (400), so no token without `client_id` comes out |
 | g | Row rules | Ann's token reads Ann's story, not Ben's, and cannot write into Ben's workspace. *stop* | Holds. One story, Ann's. Adding to Ben's workspace: `42501`. Changing Ben's story: 0 rows |
-| h | The policies of *Design 6* | With the token `presentations`, `profiles`, `workspaces` and a file of `story-sounds` give nothing; the same with Ann's browser session works; `ensure_personal_access` and `save_story` work with the token. *stop* | Holds. Without the policies the token saw 7 tables and could read and add sounds. With them: nothing in all 13 closed tables and in the sounds, the browser session as before. Both functions work. Deleting: 0 rows |
+| h | The policies of *Design 6* | With the token `presentations`, `profiles` and a file of `story-sounds` give nothing; the same with Ann's browser session works; the four account tables can be read, only for the own workspace, and every way to write there is refused; `ensure_personal_access` and `save_story` work with the token. *stop* | Holds. Without the policies the token saw 7 tables and could read and add sounds. With the migration: nothing in the 9 closed tables and in the sounds, the browser session as before. The four account tables: only the own workspace, each insert, update and delete refused with `42501`. Both functions work. Deleting a story or version: 0 rows. (The first trial closed the account tables too, see *Deviations* 10) |
 | i | The account | Seen before the trigger: `PUT /user` with a new password, a new email, a new name; `/factors`; `/logout`; `/user/oauth/grants`. With the trigger: no password can be set, also not with a browser session, and log-in by code still works for a new and a known address. An email change does nothing without the old mailbox. *stop* for the password and the email | **Does not hold.** Without the trigger: the token sets a password (200), this ends the browser session, and the log-in with it still works after *Disconnect*. New name: 200. `/logout` ends all sessions. It can list the grants and allow Codex. `/factors`, passkeys and linking are off. Email: does not change without the old mailbox. With the trigger: password 500, with the token and in the browser; log-in by code works. **But a password sent to `/signup` for an address before its first log-in stays and works after the person logged in by code. The trigger does not see it, because it is an insert** |
 | j | Revoke | After `revokeGrant`: `getUser()` refuses the old token at once, the renewal fails, the browser session of the person goes on. The data API takes the token until it ends: note it. *stop* for the first two | Holds. `getUser()` refuses at once (403 `session_not_found`; supabase-js makes `AuthSessionMissingError` of it). Renewal: 400. The browser session and the other app go on. The data API still took the token |
 | k | Allowed before | A second connect of the same client gives a code without a question | Holds. With one more scope it asks again, and after a revoke too |
@@ -313,7 +316,7 @@ Order: P4.1 alone. Then P4.2, P4.4a and P4.4c beside each other. Then P4.3 and P
 - Acceptance: the script runs twice in a row with the same result. All *stop* rows hold. `docker ps` shows the containers of `visual-story` and `emk-website` with an unchanged start time. When a *stop* row fails: no commit beyond the script and the table, report to the lead, who asks the user.
 - Parallel: no
 
-### [ ] P4.2 The token opens `/api/mcp`, and only that
+### [x] P4.2 The token opens `/api/mcp`, and only that
 - Implementer: opus
 - Files:
   - `lib/auth/client-token.ts` (create): *Design 3*.
@@ -359,7 +362,7 @@ Order: P4.1 alone. Then P4.2, P4.4a and P4.4c beside each other. Then P4.3 and P
 - Acceptance: `pnpm check`. By hand on the trial instance: enter the clients with the script, twice (the second time nothing changes); start a connect with `trial.ts --open` (prints the address, listens on port 21418 and shows whether a code came, not the code), log in in the browser as a new person, press *Allow*, and see the code arrive; *Don't allow* arrives as `access_denied`; a second connect goes through without a question; the page does not open in a frame. The way back survives the log-in.
 - Parallel: yes (with P4.4b, after P4.2)
 
-### [ ] P4.4a Migration: what apps reach, no passwords, runs and rounds
+### [x] P4.4a Migration: what apps reach, no passwords, runs and rounds
 - Implementer: opus
 - Files:
   - `supabase/migrations/<time>_app_access.sql` (create): *Design 6* and *7*. `is_app_request()` with `revoke all … from public, anon` and `grant execute … to authenticated, service_role`. The part for `storage.objects` in a `do` block that ends when there is no storage, as in `20261225210100_story_sounds.sql`.
@@ -368,7 +371,7 @@ Order: P4.1 alone. Then P4.2, P4.4a and P4.4c beside each other. Then P4.3 and P
   - `packages/db/test-database/database.ts` (change): `actingAs(client, role, userId, work, clientId?: string)`: adds `client_id` to the claims. All other callers stay as they are.
   - `packages/db/test-database/app-access.test.ts` (create), `packages/db/test-database/generation-runs.test.ts` (create).
 - Tests:
-  - `app-access.test.ts`: two lists in the test, `STORY_TABLES` and `CLOSED_TABLES`; together they are exactly the tables of `public` on which `authenticated` has a right (a new table fails here, with a message that says what to do). With a `client_id`, every closed table gives 0 rows although the same person sees rows without it (`addContent`, `addPersonWithWorkspace`), and inserts fail with `42501`. Stories: read, insert, update and `save_story` with a new version work; delete gives 0 rows, for `story_versions` too. Voices and words: read works, insert fails, update gives 0 rows. `ensure_personal_access()` works. A stranger with a `client_id` sees nothing. Without a `client_id` everything is as before.
+  - `app-access.test.ts`: three lists in the test, `STORY_TABLES`, `CLOSED_TABLES` and `ACCOUNT_TABLES` (read, never written); together they are exactly the tables of `public` on which `authenticated` has a right (a new table fails here, with a message that says what to do). With a `client_id`, every closed table gives 0 rows although the same person sees rows without it (`addContent`, `addPersonWithWorkspace`), and inserts fail with `42501`. Stories: read, insert, update and `save_story` with a new version work; delete gives 0 rows, for `story_versions` too. Voices and words: read works, insert fails, update gives 0 rows. `ensure_personal_access()` works. A stranger with a `client_id` sees nothing. Without a `client_id` everything is as before.
   - Passwords in the same file: an update of `auth.users` to another non-empty password fails, as `postgres` and as `supabase_auth_admin`; the same value, null and `''` pass; other columns pass; an insert with a password passes.
   - `generation-runs.test.ts`: the pattern of `stories.test.ts`: member, guest, stranger, for read, insert, update, delete; `story_id` cannot be changed; a wrong `run_id` or `key_hash` is refused; two persons have rounds with the same key hash and do not see each other's; a guest writes the own rounds; rows go with their story; `updated_at` moves on update.
   - `grants.test.ts`, `stories.test.ts` stay unchanged and pass.
@@ -431,7 +434,7 @@ Order: P4.1 alone. Then P4.2, P4.4a and P4.4c beside each other. Then P4.3 and P
   - `apps/story/scripts/mcp-oauth/trial.ts` (change): option `--way`: the whole way against an app: Ann and Ben log in by code, allow, both clients in turn; Ann makes a storyboard with three scenes, writes a note, reads a request, sends a stored answer; Ben reads none of it by id, neither with `get_storyboard` nor `get_generation`; a renewal in between; revoke; refused. It says per line what it saw.
   - `apps/story/.env.example` (change): `MCP_CLAUDE_CODE_CLIENT_ID=`, `MCP_CODEX_CLIENT_ID=` with two lines of comment: public, printed by `mcp-clients`, needed only where the log-in is required.
   - `docs/product-modules/story/mcp-server.md`: *Signing in* as built: who may connect, the 401 and the metadata, what a token reaches, the 360 seconds, *Disconnect* counts at once for our server; US-MCP-006 `InProgress` (done after P5); runs and rounds on the hosted site.
-  - `docs/technical-architecture/adr-027-mcp-server.md`: the consequence about revoked tokens corrected; new points: restrictive policies, no passwords by trigger, a token in a cookie is no session, what stays open (*Design 7*).
+  - `docs/technical-architecture/adr-027-mcp-server.md`: the consequence about revoked tokens corrected; new points: restrictive policies, an app reads the four account tables as the person does and why (*Design 6*), no passwords by trigger, a token in a cookie is no session, what stays open (*Design 7*).
   - `docs/technical-architecture/adr-019-shared-sign-in.md`: one line: the database refuses a password.
   - `docs/product-modules/auth/authentication.md`: the row `/oauth/consent`, `/connect`, `/api/mcp` in *What needs an account*; a new section *Connect Claude Code and Codex: hosted settings* with the steps of P4.6b, word for word; *Code* and *Tests*.
   - `docs/product-modules/story/storyboard-studio.md`: a link to `/connect`. `AGENTS.md`: the row of the MCP server in the Feature map, and *Auth*.
@@ -491,6 +494,7 @@ Order: P4.1 alone. Then P4.2, P4.4a and P4.4c beside each other. Then P4.3 and P
 7. **The metadata route** moves from P4.3 to P4.2, because the 401 names it.
 8. **`withMcpAuth`** of the package is not used, see *Design 4*.
 9. **Apps cannot delete** stories or versions, although the person can. No tool does it.
+10. **Apps can read the four account tables**, as the person does. The first plan closed them. The README of `@emk/accounts` allows no other policy on these tables, and its check would report one. They hold no email address and no name of a person.
 
 Open question, before the commit of P4.4a:
 

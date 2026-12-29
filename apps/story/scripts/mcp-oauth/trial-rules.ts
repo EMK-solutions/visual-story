@@ -3,8 +3,14 @@
  * called `trial_…`, and hangs on two functions, so `REMOVE_RULES` takes all of it away.
  */
 
-/** An app may do something with these. All other tables are closed to it. */
-export const STORY_TABLES: readonly string[] = ['stories', 'story_versions', 'story_voices', 'story_recording_words'];
+/** An app may do something with these. */
+export const STORY_TABLES: readonly string[] = [
+  'stories', 'story_versions', 'story_voices', 'story_recording_words', 'story_generation_runs', 'story_own_rounds',
+];
+/** An app reads these as the person does, and writes nothing: `@emk/accounts` allows no further policy on them. */
+export const ACCOUNT_TABLES: readonly string[] = ['tenants', 'tenant_members', 'workspaces', 'workspace_members'];
+/** All other tables are closed to an app. */
+export const isClosed = (table: string): boolean => !STORY_TABLES.includes(table) && !ACCOUNT_TABLES.includes(table);
 
 export const REMOVE_RULES = `
 set client_min_messages = warning;
@@ -25,7 +31,7 @@ declare
 begin
   for closed in
     select tablename from pg_tables
-    where schemaname = 'public' and tablename not in (${STORY_TABLES.map((name) => `'${name}'`).join(', ')})
+    where schemaname = 'public' and tablename not in (${[...STORY_TABLES, ...ACCOUNT_TABLES].map((name) => `'${name}'`).join(', ')})
   loop
     execute format('create policy "trial_no_access" on public.%I as restrictive for all to authenticated
       using (not (select public.trial_is_app_request()))', closed);
