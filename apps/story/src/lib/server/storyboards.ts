@@ -47,6 +47,7 @@ import { withAuthorWords } from './author-words';
 import { EditionError } from './edition-error';
 import { jsonText } from './files';
 import { createQueue } from './queue';
+import { mergedSave } from './save-conflict';
 import { retryStale, storyStore, type NewVersionContent, type StoryStore } from './story-store';
 
 /**
@@ -207,14 +208,14 @@ export async function createStoryboard(
   throw new Error('No free storyboard id');
 }
 
-/** Reads one variant, saves what `saveOf` makes of it and hands it out again, all in the queue of the storyboard. */
-function saveEdit(id: string, saveOf: (doc: StoryboardDoc) => StoryboardSave, now: Date, editionId: string | undefined): Promise<UpdateResult> {
+/** Reads one variant, saves what `saveOf` makes of it (`hasOwnLook`: its look is its own) and hands it out again, all in the queue of the storyboard. */
+function saveEdit(id: string, saveOf: (doc: StoryboardDoc, hasOwnLook: boolean) => StoryboardSave, now: Date, editionId: string | undefined): Promise<UpdateResult> {
   if (!STORYBOARD_ID.test(id)) return Promise.resolve({ kind: 'missing' });
   return inQueue(id, async (store): Promise<UpdateResult> => {
     const held = await readDoc(id, store);
     if (!held) return { kind: 'missing' };
-    const edition = editionOf(held.stored, editionId).id;
-    const next: StoredStoryboard = { ...withEditionEdit(held.stored, edition, saveOf(editionDoc(held.stored, edition))), updatedAt: now.toISOString() };
+    const { id: edition, look } = editionOf(held.stored, editionId);
+    const next: StoredStoryboard = { ...withEditionEdit(held.stored, edition, saveOf(editionDoc(held.stored, edition), look !== undefined)), updatedAt: now.toISOString() };
     await writeDoc(store, id, next, held);
     return { kind: 'ok', value: editionDoc(next, edition) };
   });
@@ -223,10 +224,12 @@ function saveEdit(id: string, saveOf: (doc: StoryboardDoc) => StoryboardSave, no
 /**
  * Autosave: never touches the versions or which one is current, so a late save cannot undo a new version. The next
  * document takes the edit's five fields only (`withEditionEdit`), so a caller that passes more cannot overwrite `versions`, `id` or `createdAt`.
- * With `knownVersionId` the notes and approvals of later versions stay: the page that saves has not seen them.
+ * With `base` only what the page changed is saved, merged with the document of its turn; a `SaveConflict` is thrown, and
+ * nothing saved, when somebody else changed the same part. Without it the edit replaces everything, but with
+ * `knownVersionId` the notes and approvals of later versions stay: the page that saves has not seen them.
  */
 export function updateStoryboard(id: string, edit: StoryboardSave, now: Date = new Date(), editionId?: string): Promise<UpdateResult> {
-  return saveEdit(id, () => edit, now, editionId);
+  return saveEdit(id, (doc, hasOwnLook) => mergedSave(edit, doc, hasOwnLook), now, editionId);
 }
 
 /**

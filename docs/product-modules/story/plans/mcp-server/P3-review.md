@@ -78,11 +78,12 @@ More rules:
 - **The order of the scenes** is merged: both sides can add and delete scenes. It is a conflict only when both moved scenes that were there before.
 - **A mark on a version that the server no longer has** is dropped, without a conflict, as today.
 - **The name** counts as the same when it differs only in blanks at its ends: the server trims it while the person types.
+- **A save whose answer was lost** (no connection, a 5xx, an answer that cannot be read) may have been written. The next save says per part what such saves sent (`unsure`: the first value and the newest 4, equal ones once). Rule 3 then reads: the server still has the value of `base` **or one of the `unsure` values**. This counts only for parts in `base`, and for the order of the scenes too. So a part that was changed back after a lost save is in `base` as well: else the lost save would win.
 - **All or nothing.** Saving only some parts would leave half of an edit. The person loses nothing by it, see *Design 4*.
 
 **What this gives:**
 
-- The own saves of a page never refuse each other: after each save the base moves on (*Design 3*).
+- The own saves of a page do not refuse each other: after each save the base moves on, and a lost one is `unsure` (*Design 3*).
 - Two tabs refuse each other only when both changed the same part, and a tab takes the changes over when it gets the focus.
 - New versions, restores, voice and variants never refuse a save.
 - A save on page hide is merged by the server.
@@ -99,13 +100,17 @@ export function partsOf(edit: StoryboardEdit): Parts;
 export function isSamePart(key: string, a: unknown, b: unknown): boolean;
 export function changedParts(before: Parts, now: Parts): string[];
 /** `base` of a save. */
-export function saveBase(before: Parts, edit: StoryboardEdit): SaveBase;
+export function saveBase(before: Parts, edit: StoryboardEdit, unsure?: Unsure): SaveBase;
+/** Per part what saves without a clear answer sent; null: the part was not there. */
+export type Unsure = Readonly<Record<string, readonly unknown[]>>;
+/** After a save without a clear answer. */
+export function afterLost(unsure: Unsure, sent: StoryboardEdit, sentBase: SaveBase): Unsure;
 export interface MergedEdit { edit: StoryboardEdit; conflicts: string[] }
 /** `prefer`: whose value a conflict gets. */
-export function mergeEdits(base: SaveBase, mine: StoryboardEdit, theirs: StoryboardDoc, prefer: 'mine' | 'theirs'): MergedEdit;
+export function mergeEdits(base: SaveBase, mine: StoryboardEdit, theirs: StoryboardDoc, prefer: 'mine' | 'theirs', unsure?: Unsure): MergedEdit;
 
 /** What a page shows, and what the server last had of it. */
-export interface HeldEdit { edit: StoryboardEdit; base: Parts }
+export interface HeldEdit { edit: StoryboardEdit; base: Parts; unsure?: Unsure }
 /** The page after a document of the server came. */
 export function afterServer(held: HeldEdit, theirs: StoryboardDoc, prefer?: 'mine' | 'theirs'): HeldEdit;
 /** The base after a save was accepted: the parts it named have the values that were sent. */
@@ -121,18 +126,20 @@ Details of `mergeEdits`:
 
 Details of `afterServer`: merge with `saveBase(held.base, held.edit)`. The new base is `partsOf(theirs)`, but a part in conflict keeps its **old** base value (only with `prefer: 'mine'`). So the next save of that part is refused by the server and is not taken for a change of the harness's text.
 
-**On the wire:** `StoryboardSave` gets `base?: Record<string, unknown>`; schema `z.record(z.string().max(400), z.unknown()).optional()`. The values are only compared, never stored. `knownVersionId` and `hasOwnLook` are still sent. With `base` the server ignores `knownVersionId`, because marks the page does not name stay anyway.
+**On the wire:** `StoryboardSave` gets `base?: Record<string, unknown>`; schema `z.record(z.string().max(400), z.unknown()).optional()`. `unsure?: Record<string, unknown[]>` has the same keys and at most 5 values each. The values are only compared, never stored. `knownVersionId` and `hasOwnLook` are still sent. With `base` the server ignores `knownVersionId`, because marks the page does not name stay anyway.
 
-**The server:** `updateStoryboard` with `base` saves `mergeEdits(base, edit, doc, 'mine')`, made from the document of its turn. With conflicts it throws `SaveConflict` (new, `lib/server/save-conflict.ts`, `readonly parts: string[]`). When the merged lists are over a limit of `storyboardSaveSchema`, it throws `SaveConflict` with `scenes`, or with the keys of the notes or approvals the page added. The route answers 409 `{ error: 'The storyboard was changed outside this page.', parts }`.
+**The server:** `updateStoryboard` with `base` saves `mergeEdits(base, edit, doc, 'mine')`, made from the document of its turn. With conflicts it throws `SaveConflict` (new, `lib/server/save-conflict.ts`, `readonly parts: string[]`; `mergedSave` beside it does the merge). A look that the page took for the other kind (`hasOwnLook`) is left out of `base`: it is not written, so it is no conflict; for this `saveEdit` tells the change whether the look is the variant's own. When the merged lists are over a limit of `storyboardSaveSchema`, it throws `SaveConflict` with `scenes`, or with the keys of the notes or approvals the page added. The route answers 409 `{ error: 'The storyboard was changed outside this page.', parts }`.
 
 ### 3. The page's side of a save
 
-In `use-storyboard.ts`, beside `docRef`: `baseRef: Parts` (from the loaded document), and `sentRef: { edit, base } | null`.
+In `use-storyboard.ts`, beside `docRef`: `marksRef: { base: Parts; unsure: Unsure }` (`base` from the loaded document). What was sent is known from the save itself.
 
-- **A save is made when it is sent**, not when the person typed: from `docRef`, with `saveBase(baseRef.current, edit)`. Else a waiting copy from before a takeover would bring old values back as if the person had written them. For this `createAutosave` gets the option `prepare?: (edit: StoryboardSave) => StoryboardSave`, called right before the check and the sending, also in `dispose`. Default: the edit as it is.
-- **An answer to a save:** `baseRef = afterSave(...)` first, always. Then `adopt`, which ignores a document older than the page's, as today.
+- **A save is made when it is sent**, not when the person typed: from `docRef`, with `saveBase(base, edit, unsure)`. Else a waiting copy from before a takeover would bring old values back as if the person had written them. For this `createAutosave` gets the option `prepare?: (edit: StoryboardSave) => StoryboardSave`, called right before the check and the sending, also in `dispose`. Default: the edit as it is.
+- **An answer to a save:** the base is `afterSave(...)` first, always, and nothing is unsure any more. Then `adopt`, which ignores a document older than the page's, as today.
+- **No clear answer:** what was sent goes to `unsure` (`afterLost`). A 4xx, a 409 among them, was not written and adds nothing (`isNotWritten` of `SaveResult`). A document taken over leaves `unsure` as it is: it is there only while something is unsaved.
+- **The page is left during a save:** a last save can follow. The hook keeps the page as it was left, and moves the base of that copy. Else this save would be refused over the page's own one, or be made of another storyboard.
 - **`adopt(server)`** (a run, a restore, a save, a look): `afterServer({ edit, base }, server)`; the shown document is `{ ...server, ...edit }`. This replaces `withLaterMarks` and `withoutGoneMarks` there. Those two stay for pages without `base` and in `story-editions.ts`.
-- **`setEditions`** that takes another look over: the four look parts of `baseRef` move too, because this is no edit.
+- **`setEditions`** that takes another look over: the four look parts of the base move too, because this is no edit; unsure values of them go.
 - **409:** `saveStoryboard` gives `{ kind: 'conflict', parts }`; the autosave keeps the edit as unsent and goes to `{ kind: 'conflict', parts }`. It counts as unsaved (`hasUnsaved` true, `isSaved` false), so runs refuse to start and closing the tab asks. The next change tries again.
 
 ### 4. Taking over, and what the person sees
@@ -243,7 +250,7 @@ P3.1 and P3.2 can run beside P3.3: they touch only `lib/server/mcp/`. P3.1 needs
 - Acceptance: `pnpm check` passes; `paid-calls.test.ts` and `paid-routes.ts` unchanged; the first paragraph of `INSTRUCTIONS` has at most 512 characters.
 - Parallel: no (after P3.1; may run beside P3.3)
 
-### [ ] P3.3 A save names what it started from
+### [x] P3.3 A save names what it started from
 - Implementer: **opus**. One commit, because the page and the server must agree. Write the pure module and its tests first.
 - Files:
   - `lib/storyboard-merge.ts` (create): as in *Design 2*. Under 250 lines; no import from `components/`.
@@ -286,6 +293,7 @@ P3.1 and P3.2 can run beside P3.3: they touch only `lib/server/mcp/`. P3.1 needs
   - `components/create/use-outside-look.ts` (create): `LOOK_EVERY_MS = 15_000`; `useOutsideLook(look: () => Promise<void>): void`: focus, visible, interval while visible; one look at a time; nothing after unmount.
   - `components/create/use-storyboard.ts` (change): the look (`setEditions`, then `adopt`); `StoryboardState` gets `conflict: readonly string[] | null` (set by a conflict, null after the next good save, so it does not flicker while the person types) and `takeOver(): Promise<string | null>` (*Reload*; the reason when it failed). After `takeOver` the autosave gets a push, so what is left is saved and the state goes back to *Saved*. A document that is gone changes nothing.
   - `components/create/part-words.ts` (create), pure: `conflictWords(parts: readonly string[], scenes: readonly StoryboardScene[]): string`: the first sentence of the bar. A scene that is not on the page is "a scene".
+  - Too many scenes: the conflict `scenes` also comes when both sides together have more than 40 scenes, and after *Reload* the page then holds 41 (found in P3.3). The save state says so in a sentence a person can act on ("Not saved: a storyboard can have 40 scenes. Delete one."), not "scenes is not valid", and nothing is lost.
   - `components/create/OutsideNotice.tsx` (create): both bars of *Design 4*. Props: `conflict: string | null`, `onReload`, `version: 'new' | 'other' | null`, `onShow`. The conflict comes first; one bar at a time. `shrink-0`, no room kept when there is none. Buttons as in `ScriptChangedBar`. An outer `div` with `tabIndex={-1}` is always there, empty and without height when there is nothing to say; it is the `box` of `useLostFocus`, so the focus is not lost when the button goes away.
   - `components/create/use-studio-versions.ts` (change): the page follows a version (`followedId`, at first `doc.currentVersionId`): shown is `viewed ?? followed ?? current ?? newest`, each only when the document has it. Runs, *Apply new look*, *Restore* and *Delete all versions* of this page follow at once. Outside of step 4 it follows the current version. `StudioVersions` gets `outside: 'new' | 'other' | null` and `showCurrent(): void`.
   - `components/create/StudioWorkspace.tsx` (change): `<OutsideNotice … />` as the first child of the `review-page` div. Only this and the import.
@@ -348,6 +356,8 @@ P3.1 and P3.2 can run beside P3.3: they touch only `lib/server/mcp/`. P3.1 needs
 - **When `feat/freestyle` comes in:** the table in *Design 5*. Its wording of versions (`nameOf`) does not reach the bars, because they name no version. The error sentences of the tools keep the ids.
 
 ## Risks and edge cases
+
+- **A lost save that arrives after the retry** (saves have no timeout of their own): usually it gets a 409 and writes nothing. When the person changed the part back to its old value meanwhile, it is accepted, and the changed text returns without a word. Accepted: it needs a broken connection, a late arrival and a change back in the same part.
 
 - **A person closes the page within 0.8 seconds of typing in a scene that the harness has just changed.** The browser asks before it closes. When the person leaves anyway, their last words in this scene are lost and the harness's stay.
 - **A save on page hide over 60,000 bytes** is sent without `keepalive`, as today. The base makes a body larger by the parts that changed.

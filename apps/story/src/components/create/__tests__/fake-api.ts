@@ -3,6 +3,7 @@ import { RUN_LINES_TYPE, type RunLine } from '@/lib/run-lines';
 import type { EditionSummary } from '@/lib/story-editions';
 import { lookOf } from '@/lib/story-look';
 import { DEFAULT_STORYBOARD_SETTINGS, newStoryboard, type StoryboardDoc, type StoryboardSave } from '@/lib/storyboard-doc';
+import { mergeEdits } from '@/lib/storyboard-merge';
 import { withLaterMarks } from '@/lib/storyboard-notes';
 
 /** A fake `fetch` for component tests: routes keyed '<METHOD> <path>' (no query); unknown ones answer 404 `{ error }`. */
@@ -98,8 +99,13 @@ export function storedDoc(over: Partial<StoryboardDoc> = {}): StoryboardDoc {
   };
 }
 
-/** The document after a PUT, as the store writes it: the edit, and the marks of versions the page did not know. */
+/** The document after a PUT, as the store writes it: merged when it says what it started from, else the edit and the marks of versions the page did not know. A conflict throws: a test of one answers the 409 itself. */
 export function savedIn(doc: StoryboardDoc, init: RequestInit | undefined): StoryboardDoc {
-  const { knownVersionId, hasOwnLook: _own, ...edit } = JSON.parse(String(init?.body)) as StoryboardSave;
+  const { knownVersionId, hasOwnLook: _own, base, unsure, ...edit } = JSON.parse(String(init?.body)) as StoryboardSave;
+  if (base !== undefined) {
+    const merged = mergeEdits(base, edit, doc, 'mine', unsure);
+    if (merged.conflicts.length > 0) throw new Error(`Both sides changed ${merged.conflicts.join(', ')}`);
+    return { ...doc, ...merged.edit };
+  }
   return { ...doc, ...edit, ...(knownVersionId === undefined ? {} : withLaterMarks(edit, doc, knownVersionId)) };
 }

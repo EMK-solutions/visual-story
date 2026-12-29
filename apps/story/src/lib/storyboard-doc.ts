@@ -48,6 +48,10 @@ export const NOTE_TEXT_LIMIT = 2000;
 export const MAX_NOTES = 2000;
 export const MAX_APPROVALS = 4000;
 const NOT_APPLIED_REASON_LIMIT = 300;
+/** The longest key of a part in the `base` of a save. */
+const PART_KEY_LIMIT = 400;
+/** The most values of a part in the `unsure` of a save. */
+export const MAX_UNSURE_VALUES = 5;
 const MAX_ANSWER_CHARS = 4_000_000;
 
 export interface PresetChoice<Id extends string> {
@@ -174,6 +178,10 @@ export interface StoryboardSave extends StoryboardEdit {
   knownVersionId?: string | null;
   /** Whether the page took the look for the variant's own or for the shared one. When it is the other kind by now, the look is not written. Absent: it is written where it belongs. */
   hasOwnLook?: boolean;
+  /** The parts the page changed, each with its value before that (`storyboard-merge.ts`); null: there was none. The save is merged with what is stored then, and `knownVersionId` does not count. Only compared, never stored. Absent, from a page from before it: the save replaces everything. */
+  base?: Record<string, unknown>;
+  /** With `base`: per part of it, what earlier saves of the page sent without a clear answer; null: the part was not there. The server may hold one of them, and that is no change of somebody else. */
+  unsure?: Record<string, unknown[]>;
 }
 
 /** The POST body of a new version; the server gives id, createdAt and file names. */
@@ -358,6 +366,8 @@ export const storyboardSaveSchema: z.ZodType<StoryboardSave> = z.strictObject({
   textEdits: textEditsSchema.optional(),
   knownVersionId: currentVersionSchema.optional(),
   hasOwnLook: z.boolean().optional(),
+  base: z.record(z.string().max(PART_KEY_LIMIT), z.unknown()).optional(),
+  unsure: z.record(z.string().max(PART_KEY_LIMIT), z.array(z.unknown()).max(MAX_UNSURE_VALUES)).optional(),
 });
 
 /** The POST body of *Restore*: which version becomes the current one. */

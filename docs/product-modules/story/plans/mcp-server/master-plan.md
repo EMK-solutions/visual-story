@@ -88,7 +88,7 @@ Steps:
 
 ### P2 — Generation
 
-- Status: in review
+- Status: done
 - Phase file: `P2-generation.md`
 - Delivery: branch `feat/mcp-server-p2`, plan worktree, PR "feat(story): key frames and animated drafts through MCP"
 - Detail: needed · Review: opus · Implementer: opus
@@ -179,3 +179,4 @@ None that block the whole plan.
 - 2026-12-28: P2 in progress. The user approved one read-only field in the agent route.
 - 2026-12-29 · P2 · in review · #128 · two Opus rounds: one blocking and twelve nits, all fixed · full run green on 8b6f0b27
 - 2026-12-29 · P3 · in progress · detail plan done, the user chose the merge of saves by part and the bar for a new version
+- 2026-12-29 · P2 · done · #128 merged (26188d03), CI green on the first run

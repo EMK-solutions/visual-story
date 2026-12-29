@@ -12,6 +12,8 @@ export type SaveState =
   | { kind: 'saving' }
   | { kind: 'failed'; message: string }
   | { kind: 'refused'; message: string }
+  /** Somebody else changed these parts too. */
+  | { kind: 'conflict'; parts: string[] }
   | { kind: 'gone' };
 
 /** The fields PUT may change, picked by name; `textEdits` only when there are any or were: never `currentVersionId`, `versions`, `id` or times. */
@@ -19,12 +21,14 @@ export function editOf(doc: StoryboardEdit): StoryboardEdit {
   return { name: doc.name, settings: doc.settings, scenes: doc.scenes, notes: doc.notes, approvals: doc.approvals, ...(doc.textEdits === undefined ? {} : { textEdits: doc.textEdits }) };
 }
 
-/** What is sent of an edit: those fields, the newest version the page knew when it was made, and whose look it took it for. */
+/** What is sent of an edit: those fields, the newest version the page knew when it was made, whose look it took it for, what the changed parts were before, and what lost saves sent of them. */
 function saveOf(edit: StoryboardSave): StoryboardSave {
   return {
     ...editOf(edit),
     ...(edit.knownVersionId !== undefined ? { knownVersionId: edit.knownVersionId } : {}),
     ...(edit.hasOwnLook !== undefined ? { hasOwnLook: edit.hasOwnLook } : {}),
+    ...(edit.base !== undefined ? { base: edit.base } : {}),
+    ...(edit.unsure !== undefined ? { unsure: edit.unsure } : {}),
   };
 }
 
@@ -36,6 +40,8 @@ export function refusalOf(error: z.ZodError): string {
 }
 
 export interface AutosaveOptions {
+  /** The edit to send, asked right before it is checked and sent, also on retry and on dispose; default: the one pushed. A page can have taken a document over while the edit waited. */
+  prepare?: (edit: StoryboardSave) => StoryboardSave;
   save: (edit: StoryboardSave, options: { keepalive: boolean }) => Promise<SaveResult>;
   onState: (state: SaveState) => void;
   onSaved: (doc: StoryboardDoc) => void;
@@ -47,9 +53,9 @@ export interface Autosave {
   push(edit: StoryboardSave): void;
   /** Sends a waiting edit now; resolves when nothing is in flight. */
   flush(options?: { keepalive?: boolean }): Promise<void>;
-  /** Sends the last unsent edit now (after failed or refused). */
+  /** Sends the last unsent edit now (after failed, refused or a conflict). */
   retry(): void;
-  /** Waiting, saving, failed or refused. */
+  /** Waiting, saving, failed, refused or in conflict. */
   hasUnsaved(): boolean;
   /** Everything is on the server. False also when the storyboard is gone from it, where nothing is left to send. */
   isSaved(): boolean;
@@ -58,7 +64,7 @@ export interface Autosave {
 }
 
 export function createAutosave(options: AutosaveOptions): Autosave {
-  const { save, onState, onSaved, delayMs = AUTOSAVE_DELAY_MS } = options;
+  const { save, prepare = (edit) => edit, onState, onSaved, delayMs = AUTOSAVE_DELAY_MS } = options;
   let state: SaveState = { kind: 'saved' };
   let pending: StoryboardSave | null = null;
   let unsent: StoryboardSave | null = null;
@@ -75,7 +81,8 @@ export function createAutosave(options: AutosaveOptions): Autosave {
     timer = null;
   };
 
-  async function sendOne(edit: StoryboardSave, keepalive: boolean): Promise<void> {
+  async function sendOne(pushed: StoryboardSave, keepalive: boolean): Promise<void> {
+    const edit = prepare(pushed);
     const checked = storyboardSaveSchema.safeParse(edit);
     if (!checked.success) {
       unsent = edit;
@@ -94,7 +101,7 @@ export function createAutosave(options: AutosaveOptions): Autosave {
       emit({ kind: 'gone' });
     } else {
       unsent = edit;
-      emit({ kind: result.kind, message: result.message });
+      emit(result.kind === 'conflict' ? result : { kind: result.kind, message: result.message });
     }
   }
 
@@ -134,14 +141,14 @@ export function createAutosave(options: AutosaveOptions): Autosave {
       if (pending !== null) void drain(false);
     },
     hasUnsaved() {
-      return state.kind === 'waiting' || state.kind === 'saving' || state.kind === 'failed' || state.kind === 'refused';
+      return state.kind === 'waiting' || state.kind === 'saving' || state.kind === 'failed' || state.kind === 'refused' || state.kind === 'conflict';
     },
     isSaved: () => state.kind === 'saved',
     dispose() {
       clearTimer();
       isDisposed = true;
       if (pending === null || running) return;
-      const edit = pending;
+      const edit = prepare(pending);
       pending = null;
       if (storyboardSaveSchema.safeParse(edit).success) void save(edit, { keepalive: true }).catch(() => undefined);
     },

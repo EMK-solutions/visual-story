@@ -187,4 +187,50 @@ describe('autosave', () => {
     expect(states).toHaveLength(before);
     expect(onSaved).not.toHaveBeenCalled();
   });
+
+  it('asks for the edit when it is sent: after the delay, on retry and on dispose', async () => {
+    let name = 'Typed';
+    const save = vi
+      .fn<(edit: StoryboardEdit, options: { keepalive: boolean }) => Promise<SaveResult>>()
+      .mockResolvedValueOnce({ kind: 'failed', message: 'Down.' })
+      .mockResolvedValue({ kind: 'ok', doc: storedDoc() });
+    const prepare = vi.fn((pushed: StoryboardEdit) => ({ ...pushed, name, base: { name: 'Before' } }));
+    const autosave = createAutosave({ save, prepare, onState: () => undefined, onSaved: () => undefined });
+    autosave.push(edit('A'));
+    expect(prepare).not.toHaveBeenCalled();
+    name = 'After the delay';
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS);
+    name = 'On retry';
+    autosave.retry();
+    await vi.advanceTimersByTimeAsync(0);
+    autosave.push(edit('B'));
+    name = 'On dispose';
+    autosave.dispose();
+    expect(save.mock.calls.map(([sent]) => sent.name)).toEqual(['After the delay', 'On retry', 'On dispose']);
+    expect(save.mock.calls[0]?.[0]).toMatchObject({ base: { name: 'Before' } });
+  });
+
+  it('checks the edit it was given, not the one pushed', async () => {
+    const save = vi.fn(async (): Promise<SaveResult> => ({ kind: 'ok', doc: storedDoc() }));
+    const states: SaveState[] = [];
+    const autosave = createAutosave({ save, prepare: (pushed) => ({ ...pushed, name: ' ' }), onState: (state) => states.push(state), onSaved: () => undefined });
+    autosave.push(edit('A'));
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS);
+    expect(save).not.toHaveBeenCalled();
+    expect(states.at(-1)?.kind).toBe('refused');
+  });
+
+  it('counts a conflict as unsaved, and tries again with the next push', async () => {
+    const { autosave, save, states } = setup([{ kind: 'conflict', parts: ['name'] }]);
+    autosave.push(edit('A'));
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS);
+    expect(states.at(-1)).toEqual({ kind: 'conflict', parts: ['name'] });
+    expect([autosave.hasUnsaved(), autosave.isSaved()]).toEqual([true, false]);
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS * 5);
+    expect(save).toHaveBeenCalledTimes(1);
+    autosave.push(edit('B'));
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS);
+    expect(save).toHaveBeenCalledTimes(2);
+    expect([autosave.hasUnsaved(), autosave.isSaved()]).toEqual([false, true]);
+  });
 });

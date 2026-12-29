@@ -28,10 +28,14 @@ export type SaveResult =
   | { kind: 'ok'; doc: StoryboardDoc }
   | { kind: 'missing' }
   | { kind: 'refused'; message: string }
-  | { kind: 'failed'; message: string };
+  /** Somebody else changed these parts too (keys as in `storyboard-merge.ts`); nothing was saved. */
+  | { kind: 'conflict'; parts: string[] }
+  /** `isNotWritten`: the server said so. Without it the save may have arrived all the same: no connection, an error of the server, an answer that cannot be read. */
+  | { kind: 'failed'; message: string; isNotWritten?: true };
 
 /** The browser's keepalive cap is 64 KiB of body. */
 const KEEPALIVE_LIMIT = 60_000;
+const SERVER_ERROR = 500;
 const NO_CONNECTION = 'No connection to the app. Your changes are kept here.';
 export const NO_CONNECTION_READ = 'No connection to the app.';
 const NOT_READ_BACK = 'The saved storyboard could not be read back.';
@@ -44,6 +48,7 @@ const docAnswerSchema = z.object({ doc: z.unknown() });
 const editionSchema = z.object({ id: z.string(), name: z.string(), isArchived: z.boolean(), shape: z.enum(STORY_SHAPES), look: lookSchema, hasOwnLook: z.boolean(), versions: z.number(), keyFramesId: z.string().nullable(), keyFramesShape: z.enum(STORY_SHAPES).nullable() });
 const editionsSchema = z.object({ editionId: z.string(), editions: z.array(editionSchema) });
 const editionStatesSchema = z.object({ editions: z.array(editionSchema.extend({ outdated: z.number().nullable(), isLookNew: z.boolean().nullable() })) });
+const conflictSchema = z.object({ parts: z.array(z.string()).min(1) });
 const lookAnswerSchema = z.object({ doc: storyboardDocSchema, version: storyboardVersionSchema });
 
 export interface PresetWithText<Id extends string> extends GuidePreset<Id> {
@@ -203,7 +208,11 @@ export async function saveStoryboard(id: string, editionId: string, edit: Storyb
   }
   if (response.status === 404) return { kind: 'missing' };
   if (response.status === 400) return { kind: 'refused', message: await errorText(response, 'The storyboard is not valid.') };
-  if (!response.ok) return { kind: 'failed', message: await errorText(response, 'The storyboard could not be saved.') };
+  if (response.status === 409) {
+    const conflict = conflictSchema.safeParse(await response.clone().json().catch(() => null));
+    if (conflict.success) return { kind: 'conflict', parts: conflict.data.parts };
+  }
+  if (!response.ok) return { kind: 'failed', message: await errorText(response, 'The storyboard could not be saved.'), ...(response.status < SERVER_ERROR ? { isNotWritten: true } : {}) };
   try {
     return { kind: 'ok', doc: docOf(await response.json(), NOT_READ_BACK) };
   } catch {
