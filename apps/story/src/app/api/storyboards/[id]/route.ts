@@ -10,7 +10,7 @@ type Context = { params: Promise<{ id: string }> };
 const badId = () => NextResponse.json({ error: 'Not a storyboard id.' }, { status: 400 });
 const notFound = () => NextResponse.json({ error: 'No such storyboard.' }, { status: 404 });
 
-/** GET: one variant of a storyboard as a document (`?edition=`; without it the first that is not archived), its id, and all variants. */
+/** GET: one variant of a storyboard as a document (`?edition=`; without it the first that is not archived), its id, and all variants. With `since=<updatedAt>`: `{ unchanged: true }` when the storyboard still has that time. */
 export async function GET(request: NextRequest, { params }: Context) {
   const blocked = await refusedStudio('read');
   if (blocked) return blocked;
@@ -20,7 +20,8 @@ export async function GET(request: NextRequest, { params }: Context) {
   if (editionId === null) return badEdition();
   try {
     const view = await openEdition(id, editionId);
-    return view ? NextResponse.json(view) : notFound();
+    if (view === null) return notFound();
+    return NextResponse.json(view.doc.updatedAt === request.nextUrl.searchParams.get('since') ? { unchanged: true } : view);
   } catch (error) {
     return editionFailure(error, 'The storyboard could not be read.');
   }

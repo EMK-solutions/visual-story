@@ -69,6 +69,17 @@ describe('/api/storyboards/[id]', () => {
     expect(await response.json()).toEqual({ doc: { id: ID }, editionId: 'e1', editions: [] });
   });
 
+  it('GET with since: says only whether the storyboard changed', async () => {
+    const view = { doc: { id: ID, updatedAt: '2026-12-02T10:00:00.000Z' }, editionId: 'e1', editions: [] };
+    store.openEdition.mockResolvedValue(view);
+    const since = async (time: string) => (await getOne(new NextRequest(`http://localhost/api/storyboards/${ID}?edition=e1&since=${encodeURIComponent(time)}`), ctx({ id: ID }))).json();
+    expect(await since('2026-12-02T10:00:00.000Z')).toEqual({ unchanged: true });
+    expect(await since('2026-12-01T10:00:00.000Z')).toEqual(view);
+    expect(await since('')).toEqual(view);
+    store.openEdition.mockResolvedValue(null);
+    expect((await getOne(new NextRequest(`http://localhost/api/storyboards/${ID}?since=x`), ctx({ id: ID }))).status).toBe(404);
+  });
+
   it('PUT: 400 for a body with versions or a current version, 404 from the store, 200', async () => {
     expect((await putOne(request({ ...edit, versions: [] }), ctx({ id: ID }))).status).toBe(400);
     expect((await putOne(request({ ...edit, currentVersionId: 'v1' }), ctx({ id: ID }))).status).toBe(400);

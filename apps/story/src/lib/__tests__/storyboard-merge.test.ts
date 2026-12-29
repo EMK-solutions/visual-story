@@ -236,6 +236,15 @@ describe('afterServer', () => {
     expect(saveBase(next.base, next.edit)).toEqual({ name: 'Story' });
   });
 
+  it('by key: only the named part is given up, and it is not unsure any more', () => {
+    const edit = editOf({ ...START, scenes: [scene('a', 'Mine'), scene('b', 'Mine'), scene('c')] });
+    const unsure = { 'scene:scene-a': [scene('a', 'Lost')], 'scene:scene-b': [scene('b', 'Lost')] };
+    const next = afterServer({ edit, base: partsOf(START), unsure }, theirs, (key) => (key === 'scene:scene-a' ? 'theirs' : 'mine'));
+    expect(speeches(next)).toEqual(['Theirs', 'Mine', 'c']);
+    expect(next.unsure).toEqual({ 'scene:scene-b': [scene('b', 'Lost')] });
+    expect(saveBase(next.base, next.edit, next.unsure)).toEqual({ 'scene:scene-b': scene('b') });
+  });
+
   it('takes a page without changes over whole', () => {
     const next = afterServer({ edit: editOf(START), base: partsOf(START) }, theirs);
     expect(next.edit).toEqual(editOf(theirs));

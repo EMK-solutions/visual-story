@@ -48,6 +48,7 @@ const docAnswerSchema = z.object({ doc: z.unknown() });
 const editionSchema = z.object({ id: z.string(), name: z.string(), isArchived: z.boolean(), shape: z.enum(STORY_SHAPES), look: lookSchema, hasOwnLook: z.boolean(), versions: z.number(), keyFramesId: z.string().nullable(), keyFramesShape: z.enum(STORY_SHAPES).nullable() });
 const editionsSchema = z.object({ editionId: z.string(), editions: z.array(editionSchema) });
 const editionStatesSchema = z.object({ editions: z.array(editionSchema.extend({ outdated: z.number().nullable(), isLookNew: z.boolean().nullable() })) });
+const unchangedSchema = z.object({ unchanged: z.literal(true) });
 const conflictSchema = z.object({ parts: z.array(z.string()).min(1) });
 const lookAnswerSchema = z.object({ doc: storyboardDocSchema, version: storyboardVersionSchema });
 
@@ -113,9 +114,17 @@ function openOf(answer: unknown, message: string): OpenStoryboard {
 
 /** The variant, or without an id the first that is not archived; null when there is none. */
 export async function readStoryboard(id: string, editionId: string | null): Promise<OpenStoryboard | null> {
-  const response = await fetch(`${pathOf(id)}${editionId === null ? '' : `?${inEdition(editionId)}`}`, { cache: 'no-store' });
+  const response = await getOrThrow(`${pathOf(id)}${editionId === null ? '' : `?${inEdition(editionId)}`}`);
   if (response.status === 404) return null;
   return openOf(await json<unknown>(response), NOT_READ);
+}
+
+/** `readStoryboard`, when anything changed since the `updatedAt` of an earlier reading. */
+export async function readChanged(id: string, editionId: string, since: string): Promise<OpenStoryboard | 'unchanged' | null> {
+  const response = await getOrThrow(`${pathOf(id)}?${inEdition(editionId)}&since=${encodeURIComponent(since)}`);
+  if (response.status === 404) return null;
+  const answer = await json<unknown>(response);
+  return unchangedSchema.safeParse(answer).success ? 'unchanged' : openOf(answer, NOT_READ);
 }
 
 async function sendEdition(url: string, method: 'POST' | 'PATCH', body: NewEdition | EditionChange): Promise<OpenStoryboard> {

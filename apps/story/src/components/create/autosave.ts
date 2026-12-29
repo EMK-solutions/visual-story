@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import { storyboardSaveSchema, type StoryboardDoc, type StoryboardEdit, type StoryboardSave } from '@/lib/storyboard-doc';
+import { SCENE_LIMITS, storyboardSaveSchema, type StoryboardDoc, type StoryboardEdit, type StoryboardSave } from '@/lib/storyboard-doc';
 import type { SaveResult } from './studio-api';
 
 /** One debounced, one-at-a-time saver of a storyboard's edit. Pure TypeScript, no React. */
@@ -34,8 +34,11 @@ function saveOf(edit: StoryboardSave): StoryboardSave {
 
 /** A plain sentence for the first issue of a refused edit. */
 export function refusalOf(error: z.ZodError): string {
-  const path = error.issues[0]?.path ?? [];
+  const issue = error.issues[0];
+  const path = issue?.path ?? [];
   if (path.length === 1 && path[0] === 'name') return 'Give the storyboard a name to save it.';
+  // Each side added one: both are on the page, and the person chooses which scene goes.
+  if (path.length === 1 && path[0] === 'scenes' && issue?.code === 'too_big') return `Not saved: a storyboard can have ${SCENE_LIMITS.scenes} scenes. Delete one.`;
   return `Not saved: ${path.join('.') || 'the storyboard'} is not valid.`;
 }
 

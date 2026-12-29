@@ -16,6 +16,8 @@ export type Unsure = Readonly<Record<string, readonly unknown[]>>;
 export const NONE_UNSURE: Unsure = {};
 
 type Side = 'mine' | 'theirs';
+/** Whose value a part in conflict gets: one side for all parts, or by its key. */
+export type Prefer = Side | ((key: string) => Side);
 type Setting = keyof StoryboardSettings;
 
 const NAME = 'name';
@@ -65,6 +67,8 @@ export function changedParts(before: Parts, now: Parts): string[] {
   return [...new Set([...before.keys(), ...now.keys()])].filter((key) => !isSamePart(key, before.get(key), now.get(key)));
 }
 
+const sideOf = (prefer: Prefer, key: string): Side => (typeof prefer === 'string' ? prefer : prefer(key));
+
 const unsureOf = (unsure: Unsure, key: string): readonly unknown[] => (Object.hasOwn(unsure, key) ? (unsure[key] ?? []) : []);
 
 /**
@@ -101,13 +105,13 @@ export interface MergedEdit {
 /** Whose value a part gets. `same`: both have it. */
 type Take = (key: string, mine: unknown, theirs: unknown) => Side | 'same';
 
-function takeBy(base: SaveBase, unsure: Unsure, prefer: Side, conflicts: string[]): Take {
+function takeBy(base: SaveBase, unsure: Unsure, prefer: Prefer, conflicts: string[]): Take {
   return (key, mine, theirs) => {
     if (isSamePart(key, mine, theirs)) return 'same';
     if (!Object.hasOwn(base, key)) return 'theirs';
     if ([base[key], ...unsureOf(unsure, key)].some((value) => isSamePart(key, value, theirs))) return 'mine';
     conflicts.push(key);
-    return prefer;
+    return sideOf(prefer, key);
   };
 }
 
@@ -152,13 +156,13 @@ function startOrder(base: SaveBase, unsure: Unsure, mine: readonly string[], the
 }
 
 /** The ids of `ids` in the merged order. Both sides may add and delete scenes; a conflict is only when both moved those that were there `before`. */
-function mergeOrder(before: readonly string[], mine: readonly string[], theirs: readonly string[], ids: ReadonlySet<string>, prefer: Side, conflicts: string[]): string[] {
+function mergeOrder(before: readonly string[], mine: readonly string[], theirs: readonly string[], ids: ReadonlySet<string>, prefer: Prefer, conflicts: string[]): string[] {
   const common = new Set(before.filter((id) => mine.includes(id) && theirs.includes(id)));
   const orderIn = (all: readonly string[]): string[] => all.filter((id) => common.has(id));
   const hasMoved = (all: readonly string[]): boolean => !isEqual(orderIn(all), orderIn(before));
   const isClash = hasMoved(mine) && hasMoved(theirs) && !isEqual(orderIn(mine), orderIn(theirs));
   if (isClash) conflicts.push(ORDER);
-  const startsMine = hasMoved(mine) && (!hasMoved(theirs) || (isClash && prefer === 'mine'));
+  const startsMine = hasMoved(mine) && (!hasMoved(theirs) || (isClash && sideOf(prefer, ORDER) === 'mine'));
   const [start, other] = startsMine ? [mine, theirs] : [theirs, mine];
   const order = start.filter((id) => ids.has(id));
   let previous = -1;
@@ -169,7 +173,7 @@ function mergeOrder(before: readonly string[], mine: readonly string[], theirs: 
   return order;
 }
 
-function mergeScenes(base: SaveBase, unsure: Unsure, mine: StoryboardScene[], theirs: StoryboardScene[], prefer: Side, take: Take, conflicts: string[]): StoryboardScene[] {
+function mergeScenes(base: SaveBase, unsure: Unsure, mine: StoryboardScene[], theirs: StoryboardScene[], prefer: Prefer, take: Take, conflicts: string[]): StoryboardScene[] {
   const scenes = new Map(mergeList(mine, theirs, { keyOf: sceneKey, valueOf: (scene) => scene }, take).map((scene) => [scene.id, scene]));
   const idsOf = (all: readonly StoryboardScene[]): string[] => all.map(({ id }) => id);
   const before = startOrder(base, unsure, idsOf(mine), idsOf(theirs));
@@ -182,8 +186,8 @@ function mergeSettings(mine: StoryboardSettings, theirs: StoryboardSettings, tak
   return own.length === SETTINGS.length ? mine : { ...theirs, ...Object.fromEntries(own.map((setting) => [setting, mine[setting]])) };
 }
 
-/** The page's edit and the server's document as one edit. `prefer`: whose value a conflict gets. `unsure` counts for parts of `base` only. */
-export function mergeEdits(base: SaveBase, mine: StoryboardEdit, theirs: StoryboardDoc, prefer: Side, unsure: Unsure = NONE_UNSURE): MergedEdit {
+/** The page's edit and the server's document as one edit. `unsure` counts for parts of `base` only. */
+export function mergeEdits(base: SaveBase, mine: StoryboardEdit, theirs: StoryboardDoc, prefer: Prefer, unsure: Unsure = NONE_UNSURE): MergedEdit {
   const conflicts: string[] = [];
   const take = takeBy(base, unsure, prefer, conflicts);
   const versions = new Set(theirs.versions.map(({ id }) => id));
@@ -191,7 +195,7 @@ export function mergeEdits(base: SaveBase, mine: StoryboardEdit, theirs: Storybo
   const nameOf = take(NAME, mine.name, theirs.name);
   const textEdits = mine.textEdits === undefined ? theirs.textEdits : mergeList(mine.textEdits, theirs.textEdits ?? [], { keyOf: textsKey, valueOf: ({ steps }) => steps, isGone }, take);
   const edit: StoryboardEdit = {
-    name: (nameOf === 'same' ? prefer : nameOf) === 'mine' ? mine.name : theirs.name,
+    name: (nameOf === 'same' ? sideOf(prefer, NAME) : nameOf) === 'mine' ? mine.name : theirs.name,
     settings: mergeSettings(mine.settings, theirs.settings, take),
     scenes: mergeScenes(base, unsure, mine.scenes, theirs.scenes, prefer, take, conflicts),
     notes: mergeList(mine.notes, theirs.notes, { keyOf: noteKey, valueOf: (note) => note, isGone }, take),
@@ -209,15 +213,21 @@ export interface HeldEdit {
 }
 
 /**
- * The page after a document of the server came. With `mine` a part in conflict keeps the person's value and its old base,
- * so that the next save of it is refused and not taken for a change of what the server has now.
+ * The page after a document of the server came. A part in conflict that stays `mine` keeps the person's value and its old
+ * base, so that the next save of it is refused and not taken for a change of what the server has now. One that becomes
+ * `theirs` is no change of the page any more, and nothing is unsure in it.
  */
-export function afterServer(held: HeldEdit, theirs: StoryboardDoc, prefer: Side = 'mine'): HeldEdit {
+export function afterServer(held: HeldEdit, theirs: StoryboardDoc, prefer: Prefer = 'mine'): HeldEdit {
   const { unsure } = held;
   const { edit, conflicts } = mergeEdits(saveBase(held.base, held.edit, unsure), held.edit, theirs, prefer, unsure);
-  const open = new Set(prefer === 'mine' ? conflicts : []);
+  const open = new Set(conflicts.filter((key) => sideOf(prefer, key) === 'mine'));
+  const isGiven = (key: string): boolean => conflicts.includes(key) && !open.has(key);
   const base = [...partsOf(theirs)].filter(([key]) => !open.has(key));
-  return { ...held, edit, base: new Map([...base, ...[...held.base].filter(([key]) => open.has(key))]) };
+  return {
+    edit,
+    base: new Map([...base, ...[...held.base].filter(([key]) => open.has(key))]),
+    ...(unsure === undefined ? {} : { unsure: Object.fromEntries(Object.entries(unsure).filter(([key]) => !isGiven(key))) }),
+  };
 }
 
 /** The base after a save was accepted: the parts it named have the values that were sent. */

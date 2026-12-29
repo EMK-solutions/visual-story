@@ -285,7 +285,7 @@ P3.1 and P3.2 can run beside P3.3: they touch only `lib/server/mcp/`. P3.1 needs
 - Acceptance: `pnpm check` passes. By hand, for pages from before this change: a `PUT` without `base`, sent with `curl`, is saved whole as before.
 - Parallel: yes (with P3.1 and P3.2)
 
-### [ ] P3.4 The page takes outside changes over, and says so when it cannot
+### [x] P3.4 The page takes outside changes over, and says so when it cannot
 - Implementer: **opus**. **Preview for the user before the commit.** The step ends uncommitted; the lead shows it, then commits.
 - Files:
   - `app/api/storyboards/[id]/route.ts` (change): `GET` with `since`: `{ unchanged: true }` when `updatedAt` is equal.

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { withFont, withThemePreset, type Project } from '@visual-flow/story-core';
-import { cleanup, configure, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, configure, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -88,6 +88,17 @@ describe('the ticks of Create', () => {
     expect(ticks()).toEqual([false, false]);
   }, 15_000);
 
+  it('are gone after another version from outside, which Create then starts from', async () => {
+    let stored = withNotes();
+    const user = show(3, stored, { [GET]: () => jsonResponse({ doc: stored }) });
+    await tick(user, 1);
+    expect(ticks()).toEqual([true, false]);
+    stored = keptDoc();
+    fireEvent(window, new Event('focus'));
+    await waitFor(() => expect(ticks()).toEqual([false, false]));
+    expect(screen.queryByRole('button', { name: 'Show it' })).toBeNull();
+  });
+
   it('do not come back with a restored version after a run', async () => {
     const doc = withNotes();
     const kept = keptDoc();
@@ -132,6 +143,14 @@ describe('the version shown', () => {
 });
 
 describe('"New look applied."', () => {
+  it('opens the new version, and is no change from outside', async () => {
+    const user = showLook(4);
+    await openVersions(user);
+    await applyLook(user);
+    await screen.findByText('Version 2 of 2');
+    expect(screen.queryByRole('button', { name: 'Show it' })).toBeNull();
+  });
+
   it('is gone after a visit to another step', async () => {
     const user = showLook(3);
     await applyLook(user);
