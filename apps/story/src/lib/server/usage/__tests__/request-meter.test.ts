@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { appToken, browserToken } from '@/lib/auth/__tests__/tokens';
 import { ACCOUNT_WAIT_MS } from '@/lib/auth/within-wait';
 import { usageMeter } from '../request-meter';
 import { FREE_METER, usageFailure } from '../usage-meter';
 
-const mocks = vi.hoisted(() => ({ rpc: vi.fn(), getUser: vi.fn(), createAuthClient: vi.fn(), createClient: vi.fn(), billing: vi.fn() }));
+const mocks = vi.hoisted(() => ({ rpc: vi.fn(), getUser: vi.fn(), getSession: vi.fn(), createAuthClient: vi.fn(), createClient: vi.fn(), billing: vi.fn() }));
 vi.mock('@emk/auth/server/create-auth-server-client', () => ({ createAuthServerClient: mocks.createAuthClient }));
 vi.mock('@supabase/supabase-js', () => ({ createClient: mocks.createClient }));
 vi.mock('next/headers', () => ({ cookies: async () => ({ getAll: () => [], set: vi.fn() }), headers: async () => new Headers() }));
@@ -35,9 +36,10 @@ beforeEach(() => {
   vi.stubEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', 'public-key');
   vi.stubEnv('SUPABASE_SECRET_KEY', SECRET);
   for (const mock of Object.values(mocks)) mock.mockReset();
-  mocks.createAuthClient.mockReturnValue({ rpc: mocks.rpc, auth: { getUser: mocks.getUser } });
+  mocks.createAuthClient.mockReturnValue({ rpc: mocks.rpc, auth: { getUser: mocks.getUser, getSession: mocks.getSession } });
   mocks.createClient.mockReturnValue({ rpc: mocks.billing });
   mocks.getUser.mockResolvedValue({ data: { user: { id: USER, email: 'ann@example.com' } } });
+  mocks.getSession.mockResolvedValue({ data: { session: { access_token: browserToken() } } });
   opens();
   log.mockClear();
 });
@@ -84,6 +86,11 @@ describe('usageMeter refuses', () => {
 
   it('a request without a person', async () => {
     mocks.rpc.mockResolvedValue({ data: null, error: { code: '42501' }, status: 401 });
+    expect(await refusal()).toEqual([401, { error: 'Log in to do this.' }]);
+  });
+
+  it('the token of an app in the cookie, which is no session', async () => {
+    mocks.getSession.mockResolvedValue({ data: { session: { access_token: appToken() } } });
     expect(await refusal()).toEqual([401, { error: 'Log in to do this.' }]);
   });
 
