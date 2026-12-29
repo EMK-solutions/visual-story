@@ -9,7 +9,7 @@ vi.mock('@/lib/server/models', async (importOriginal) => ({ ...(await importOrig
 
 const ANSWER_CHARS = 31_000;
 const KEYS = ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'ANTHROPIC_PROFILE', 'OPENAI_API_KEY', 'GEMINI_API_KEY', 'GOOGLE_API_KEY'];
-const CHANGED = 'The storyboard has changed since you read the request. Call get_own_model_request again and write a new answer.';
+const CHANGED = 'The storyboard has changed since you read the request. Call get_own_model_request again from part 1 and write a new answer.';
 
 useTempStudio();
 
@@ -84,7 +84,8 @@ describe('a later part', () => {
   it('is refused when the script changed, and part 1 starts again', async () => {
     await ask();
     await changeSpeech();
-    expect(await ask({ part: 2 })).toMatchObject({ isError: true, text: CHANGED });
+    // The same call again is refused too, however often.
+    for (let time = 1; time <= 3; time += 1) expect(await ask({ part: 2 })).toMatchObject({ isError: true, text: CHANGED });
     expect(partOf(await ask()).number).toBe(1);
     expect(partOf(await ask({ part: 2 })).number).toBe(2);
   });
@@ -122,6 +123,17 @@ describe('the request of chosen scenes', () => {
     let rest = '';
     for (let part = 2; part <= total; part += 1) rest += partOf(await ask({ ...HALL, part })).content;
     expect(before.endsWith(rest)).toBe(true);
+  });
+});
+
+describe('the request of a first run of chosen scenes', () => {
+  it('has changed when the storyboard has a version by now', async () => {
+    const first = { sceneIds: ['scene-1'] };
+    await ask(first);
+    await keepParcel(id);
+    for (let time = 1; time <= 2; time += 1) expect(await ask({ ...first, part: 2 })).toMatchObject({ isError: true, text: CHANGED });
+    expect(partOf(await ask(first)).number).toBe(1);
+    expect(partOf(await ask({ ...first, part: 2 })).number).toBe(2);
   });
 });
 

@@ -37,11 +37,12 @@ describe('the MCP server', () => {
     }
   });
 
-  it('marks the tools that only read and those that destroy', async () => {
+  it('marks the tools that only read, those that destroy and the one that asks a paid model', async () => {
     const { tools } = await mcp.client.listTools();
-    const hinted = (hint: 'readOnlyHint' | 'destructiveHint') => tools.filter((tool) => tool.annotations?.[hint]).map((tool) => tool.name);
+    const hinted = (hint: 'readOnlyHint' | 'destructiveHint' | 'openWorldHint') => tools.filter((tool) => tool.annotations?.[hint]).map((tool) => tool.name);
     expect(hinted('readOnlyHint')).toEqual(STUDIO_TOOLS.filter((tool) => tool.access === 'read').map((tool) => tool.name));
     expect(hinted('destructiveHint')).toEqual(STUDIO_TOOLS.filter((tool) => tool.isDestructive).map((tool) => tool.name));
+    expect(hinted('openWorldHint')).toEqual(['start_generation']);
   });
 
   it('refuses a tool it does not have', async () => {

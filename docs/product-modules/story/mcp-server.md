@@ -74,7 +74,7 @@ A scene of the script and a scene of a version have different ids. Notes use the
 
 - Every tool that changes something answers with the new state in short and the studio link.
 - The studio link is `/create?id=<storyboardId>&step=<1 to 4>`, with `&edition=<editionId>` when a variant was chosen, on the address of the app. Step 4 is *Review* and opens once a version exists.
-- Read tools carry `readOnlyHint`. `delete_scenes` and `delete_notes` carry `destructiveHint`.
+- Read tools carry `readOnlyHint`. `delete_scenes` and `delete_notes` carry `destructiveHint`. `start_generation` alone carries `openWorldHint`: it asks a model outside of the studio, which is paid.
 
 ### Errors every tool can have
 
@@ -244,6 +244,8 @@ Answers:
 - `note`: what a credit is. One credit is 0.001 US dollars of model cost. A server without a log-in says: "This server counts no credits, but the provider of the model is paid: 1 credit stands for 0.001 US dollars.";
 - that a run of the harness's own model costs no credits.
 
+The credits are an estimate. The credits of a finished run (`get_generation`, `get_version`) are "about" too: they are rounded up once for the whole run, but the bill rounds each answer up by itself, so it can be a few credits higher.
+
 It never calls a model. The studio has no estimate for an update, and neither has this tool.
 
 Errors: "No such version."; "baseVersionId goes with sceneIds."; "The guide could not be loaded.".
@@ -294,13 +296,13 @@ Answers by `state`:
 | `state` | With |
 |---|---|
 | `working` | The seconds so far, and each checked answer: its number, the most there can be, how many faults |
-| `done` | The new version id, the number of answers, the faults left (how many, and the first 10), the warnings (at most 20), credits, seconds and the link to *Review*. For an update (P3) also the notes that were not carried out |
+| `done` | The new version id, the number of answers, the faults left (how many, and the first 10), the warnings (at most 20), about how many credits it cost, seconds and the link to *Review*. For an update (P3) also the notes that were not carried out |
 | `nothing kept` | The same without a version and a link: no answer could be built |
-| `failed` | Why, the credits it cost before, and the seconds |
+| `failed` | Why, about how many credits it cost before, and the seconds |
 
 A run can end with faults left after the third answer. The credits are left out when the cost is not known.
 
-Only the last run of a storyboard is known, and it is kept in the memory of the server. **When the dev server restarts, a run that works is lost**, with the answers that were paid for, and `get_generation` does not know it any more. A run without a sign of life for 30 seconds is answered as `failed`.
+Only the last run of a storyboard is known, and it is kept in the memory of the server. **When the dev server restarts, a run that works is lost**, with the answers that were paid for, and `get_generation` does not know it any more. A run without a sign of life for 30 seconds is answered as `failed`: "The run stopped before its end. Look at the versions in get_storyboard. Ask the person before you start again."
 
 Errors: "No such run. Only the last run of a storyboard is known, and none after the server started again. get_storyboard lists the versions."
 
@@ -336,7 +338,7 @@ Answers by `state`:
 | `state` | With |
 |---|---|
 | `correct it` | Which answer it was, the most there can be (3), how many faults, and `next`: the faults in words and what to send. Nothing is kept yet |
-| `done` | The kept version: its id, the number of answers, the faults left, the warnings and the link to *Review*. For an update (P3) also the notes that were not carried out |
+| `done` | The kept version: its id, the number of answers, the faults left, the warnings and the link to *Review*. When it was built on another version than the current one, also `basedOn` and a `note`: "Built on v1, not on v2, which was current. The changes of v2 are not in it." For an update (P3) also the notes that were not carried out |
 | `nothing kept` | The third answer could not be built either: the faults |
 
 Errors: those of [a run](#errors-of-a-run), except the model key and the credits; the storyboard changed since the request; "The storyboard version could not be saved.". After the last one the same answer can be sent again.
@@ -359,7 +361,7 @@ These stop `start_generation` and the own-model tools before anything is paid. `
 | `animated` with `sceneIds` on key frames | "An animated draft of chosen scenes needs an animated draft as its base, and v1 holds key frames." |
 | `key-frames` with `sceneIds` on an animated draft | "Version v2 is an animated draft: use mode animated, or give the baseVersionId of a version with key frames." |
 | A kept scene takes parts of its picture from a scene that is made again | The scenes are named: add them to `sceneIds` |
-| The kept scenes leave no room for their notes and approvals (`start_generation` only) | Delete notes or take approvals back first |
+| The kept scenes leave no room for their notes and approvals (`start_generation`, and the `problem` of `estimate_generation`) | Delete notes or take approvals back first |
 | The base version can no longer be read | "Version v2 can no longer be read as a storyboard, so it cannot be updated." |
 | Update (P3): the version has no notes | "Version v2 has no notes: write a note first." |
 | Update (P3): more than 200 notes on the version | One update takes at most 200: delete some |
@@ -368,7 +370,7 @@ These stop `start_generation` and the own-model tools before anything is paid. `
 | Our server's model has no key (`start_generation`) | The provider has no key |
 | The credits do not allow an answer (`start_generation`) | "This can take up to N credits, and you have M left. New credits come on …", or that the credits could not be checked. Said by `get_generation`, when the run has begun |
 
-The room for notes and approvals is not checked for the harness's own model, and `estimate_generation` does not see it. There the first notes that fit are copied to the new version, and all stay on the base version.
+The room for notes and approvals is not checked for the harness's own model. There the first notes that fit are copied to the new version, and all stay on the base version.
 
 ### get_version (P2)
 
@@ -466,10 +468,13 @@ This is the default. The harness's model writes the pictures, and our server che
 What the server remembers between the calls:
 
 - **The earlier answers of the run**, so the model sends only the new one. They are kept in the memory of the server for 6 hours after the last use, for at most 100 runs. They belong to the storyboard, variant, mode, scenes and base version of the request.
-- **The base version.** A run of chosen scenes stays on the version it was asked for, also when another one is current by then.
-- **What the request was made from.** When the script, the brief or something else in the request changed since, the answer is refused: "The storyboard has changed since you read the request. Call get_own_model_request again and write a new answer." So no pictures for old words are kept.
+- **The base version.** A run of chosen scenes stays on the version it was asked for, also when another one is current by then. The answer then says so with `basedOn` and `note`.
+- **What the request was made from.** When the script, the brief or something else in the request changed since, the answer and every later part are refused: "The storyboard has changed since you read the request. Call get_own_model_request again from part 1 and write a new answer." The same is said when the base version was deleted, and when a first run of chosen scenes finds that there is a version by now. Sending the same call again does not help: only part 1 takes the new request. So no pictures for old words are kept.
+- **The end of the run.** The last answer, sent again with the same fields, gets the same reply, and no second version is kept. This is for a harness whose reply got lost.
 
-Part 1 of `get_own_model_request` with the same fields starts again. After a restart of the dev server, or after the 6 hours, the next answer counts as the first one. An answer that is sent twice in a row counts once.
+Part 1 of `get_own_model_request` with the same fields starts again. An answer that is sent twice in a row counts once.
+
+**Nothing is compared when no request is stored**: after a restart of the dev server, after the 6 hours, or when a run has ended and another answer comes without a new request. That answer counts as the first one, on the storyboard as it is now. Then a changed script is not noticed, and an answer that was already kept is kept a second time after a restart.
 
 Two sessions that work on the same storyboard with the same fields share the three answers.
 

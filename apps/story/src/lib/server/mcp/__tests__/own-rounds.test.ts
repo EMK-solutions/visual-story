@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { OWN_ROUND_LIMITS, ownRoundStore, roundsKey, type OwnRounds } from '../own-rounds';
+import { OWN_ROUND_LIMITS, ownRoundStore, roundsKey, type OpenRounds } from '../own-rounds';
 import type { RunAsk } from '../run-target';
 
 const ASK: RunAsk = { storyboardId: 'sb-1', mode: 'key-frames', sceneIds: ['scene-1', 'scene-2'] };
@@ -28,30 +28,23 @@ describe('roundsKey', () => {
 
 describe('the store of rounds', () => {
   const store = ownRoundStore();
-  const rounds = (more: Partial<OwnRounds> = {}): OwnRounds => ({ requestHash: 'hash', basedOn: null, answers: [], usedAt: Date.now(), ...more });
-  const used = new Set<string>();
-  const write = (key: string, more?: Partial<OwnRounds>): Promise<void> => {
-    used.add(key);
-    return store.write(key, rounds(more));
-  };
+  const rounds = (more: Partial<OpenRounds> = {}): OpenRounds => ({ state: 'open', requestHash: 'hash', basedOn: null, answers: [], usedAt: Date.now(), ...more });
+  const write = (key: string, more?: Partial<OpenRounds>): Promise<void> => store.write(key, rounds(more));
 
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
   });
-  afterEach(async () => {
+  afterEach(() => {
     vi.useRealTimers();
-    for (const key of used) await store.remove(key);
-    used.clear();
+    Reflect.deleteProperty(globalThis, Symbol.for('visualstory.own-model-rounds'));
   });
 
   it('keeps the answers of each key apart', async () => {
     await write('a', { answers: ['one'] });
     await write('b', { answers: ['two'] });
-    expect((await store.read('a'))?.answers).toEqual(['one']);
-    expect((await store.read('b'))?.answers).toEqual(['two']);
-    await store.remove('a');
-    expect(await store.read('a')).toBeNull();
-    expect(await store.read('b')).not.toBeNull();
+    expect(await store.read('a')).toMatchObject({ answers: ['one'] });
+    expect(await store.read('b')).toMatchObject({ answers: ['two'] });
+    expect(await store.read('c')).toBeNull();
   });
 
   it('lets go of an entry 6 hours after its last use', async () => {
@@ -61,7 +54,7 @@ describe('the store of rounds', () => {
     await write('used');
     expect(await store.read('old')).not.toBeNull();
     vi.advanceTimersByTime(1);
-    await write('new');
+    // Nothing was written since: the time counts on its own.
     expect(await store.read('old')).toBeNull();
     expect(await store.read('used')).not.toBeNull();
   });

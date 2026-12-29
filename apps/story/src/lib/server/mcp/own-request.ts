@@ -46,5 +46,5 @@ export function requestParts(text: string): string[] {
   return parts;
 }
 
-/** Tells whether the request is still the one the model read. */
-export const requestHash = (text: string): string => createHash('sha256').update(text).digest('hex');
+/** Tells whether a request or an answer is the same as before, without keeping it. */
+export const textHash = (text: string): string => createHash('sha256').update(text).digest('hex');

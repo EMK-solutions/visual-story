@@ -2,19 +2,20 @@ import { z } from 'zod';
 import { MAX_ROUNDS } from '@/lib/server/agent-rounds';
 import type { EditionView } from '@/lib/server/storyboards';
 import { createQueue } from '@/lib/server/queue';
-import { agentPrompt, checkOwnAnswers, type AgentRequest } from './agent-call';
+import type { StoryboardDoc } from '@/lib/storyboard-doc';
+import { agentPrompt, checkOwnAnswers, type AgentRequest, type RunOutcome } from './agent-call';
 import { linkEdition, studioLink } from './answers';
 import { RUN_FIELDS, runMode } from './fields';
 import { outcomeAnswer } from './generation-answers';
 import { openForTool } from './open-storyboard';
-import { requestHash, requestParts, requestText } from './own-request';
-import { ownRoundStore, roundsKey, type OwnRounds } from './own-rounds';
+import { requestParts, requestText, textHash } from './own-request';
+import { ownRoundStore, roundsKey, type OpenRounds, type OwnRounds } from './own-rounds';
 import { runTarget, type RunAsk } from './run-target';
 import { studioTool, TextAnswer, ToolError, type StudioTool } from './tool';
 
 /** Pictures by the harness's own model: our server gives the request and calls no model (ADR-027). */
 
-const CHANGED = 'The storyboard has changed since you read the request. Call get_own_model_request again and write a new answer.';
+const CHANGED = 'The storyboard has changed since you read the request. Call get_own_model_request again from part 1 and write a new answer.';
 
 const ANSWER_CHARS = { min: 2, max: 400_000 } as const;
 const MODEL_NAME_CHARS = 80;
@@ -33,11 +34,33 @@ interface OwnRequest {
 async function ownRequest(ask: RunAsk): Promise<OwnRequest> {
   const { view, request } = await runTarget(ask);
   const text = requestText(await agentPrompt(request));
-  return { view, request, text, hash: requestHash(text) };
+  return { view, request, text, hash: textHash(text) };
 }
 
 /** The ask on the base its request was made for, whatever version is current by now. */
-const pinned = (ask: RunAsk, rounds: OwnRounds | null): RunAsk => (rounds?.basedOn === undefined ? ask : { ...ask, baseVersionId: rounds.basedOn });
+const pinned = (ask: RunAsk, rounds: OpenRounds | null): RunAsk => (rounds?.basedOn === undefined ? ask : { ...ask, baseVersionId: rounds.basedOn });
+
+/** The rounds that still take answers: a run that has ended is no part of the next one. */
+const openRounds = (rounds: OwnRounds | null): OpenRounds | null => (rounds?.state === 'open' ? rounds : null);
+
+/** Whether a request on this base can still be made: a first run only without versions, any other while its base is there. */
+function isBaseThere({ versions }: Pick<StoryboardDoc, 'versions'>, basedOn: OpenRounds['basedOn']): boolean {
+  if (basedOn === undefined) return true;
+  return basedOn === null ? versions.length === 0 : versions.some(({ id }) => id === basedOn);
+}
+
+/**
+ * The request of a run that may have begun before. Throws `CHANGED` when it is not the one the model read. The caller keeps
+ * the entry then: without it the same call, sent again, would count as the first one and pass.
+ */
+async function requestOfRun(ask: RunAsk, editionId: string, before: OpenRounds | null): Promise<OwnRequest> {
+  if (before === null) return ownRequest(ask);
+  const { doc } = await openForTool(ask.storyboardId, editionId);
+  if (!isBaseThere(doc, before.basedOn)) throw new ToolError(CHANGED);
+  const made = await ownRequest(pinned(ask, before));
+  if (made.hash !== before.requestHash) throw new ToolError(CHANGED);
+  return made;
+}
 
 function partAnswer(parts: readonly string[], part: number): TextAnswer {
   const place = `part ${part} of ${parts.length}`;
@@ -59,15 +82,11 @@ async function getOwnModelRequest(ask: RunAsk, part: number): Promise<TextAnswer
   return queue(key, async () => {
     const store = ownRoundStore();
     // Part 1 starts again, on the version that is current now.
-    const before = part === 1 ? null : await store.read(key);
-    const { request, text, hash } = await ownRequest(pinned(ask, before));
-    if (before !== null && before.requestHash !== hash) {
-      await store.remove(key);
-      throw new ToolError(CHANGED);
-    }
+    const before = part === 1 ? null : openRounds(await store.read(key));
+    const { request, text, hash } = await requestOfRun(ask, editionId, before);
     const parts = requestParts(text);
     if (part > parts.length) throw new ToolError(`The request has ${parts.length} ${parts.length === 1 ? 'part' : 'parts'}.`);
-    await store.write(key, { requestHash: hash, basedOn: request.basedOn, answers: before?.answers ?? [], usedAt: Date.now() });
+    await store.write(key, { state: 'open', requestHash: hash, basedOn: request.basedOn, answers: before?.answers ?? [], usedAt: Date.now() });
     return partAnswer(parts, part);
   });
 }
@@ -75,29 +94,44 @@ async function getOwnModelRequest(ask: RunAsk, part: number): Promise<TextAnswer
 /** The answers with a new one. One that is sent twice in a row counts once: a harness repeats a call whose reply got lost. */
 const withAnswer = (answers: readonly string[], answer: string): string[] => (answers.at(-1) === answer ? [...answers] : [...answers, answer]);
 
+/** Says it when the kept version was built on another one than the current one. `view`: the storyboard before it was kept. */
+function basedOnNote({ doc }: EditionView, { basedOn }: AgentRequest): object {
+  const current = doc.currentVersionId;
+  // Undefined: the whole script. Null: a first run, so there is no other version.
+  if (typeof basedOn !== 'string' || current === null || basedOn === current) return {};
+  return { basedOn, note: `Built on ${basedOn}, not on ${current}, which was current. The changes of ${current} are not in it.` };
+}
+
+/** The reply to the last answer of a run. */
+function endReply(ask: RunAsk, { view, request }: OwnRequest, outcome: RunOutcome, origin: string): object {
+  const { storyboardId, editionId } = ask;
+  const more = outcome.kind === 'kept' ? { ...basedOnNote(view, request), link: studioLink(origin, storyboardId, 4, linkEdition(view, editionId)) } : {};
+  return { storyboardId, ...outcomeAnswer(outcome), ...more };
+}
+
 async function submitOwnModelAnswer(ask: RunAsk, answer: string, model: string, origin: string): Promise<object> {
   const { storyboardId } = ask;
   const { editionId } = await openForTool(storyboardId, ask.editionId, ask.baseVersionId ?? undefined);
   const key = roundsKey(ask, editionId);
   return queue(key, async () => {
     const store = ownRoundStore();
-    const before = await store.read(key);
-    const { view, request, hash } = await ownRequest(pinned(ask, before));
-    if (before !== null && before.requestHash !== hash) {
-      await store.remove(key);
-      throw new ToolError(CHANGED);
-    }
+    const stored = await store.read(key);
+    const answerHash = textHash(answer);
+    // The reply got lost: checked again, the answer would be kept twice or be faulty on the version it made.
+    if (stored?.state === 'ended' && stored.answerHash === answerHash) return stored.reply;
+    const before = openRounds(stored);
+    const made = await requestOfRun(ask, editionId, before);
+    const { request, hash } = made;
     const answers = withAnswer(before?.answers ?? [], answer);
     // When this throws, the entry stays as it was, so the same answer can be sent again.
     const round = await checkOwnAnswers(request, answers, model);
     if (!round.isDone) {
-      await store.write(key, { requestHash: hash, basedOn: request.basedOn, answers, usedAt: Date.now() });
+      await store.write(key, { state: 'open', requestHash: hash, basedOn: request.basedOn, answers, usedAt: Date.now() });
       return { storyboardId, state: 'correct it', answer: round.number, most: MAX_ROUNDS, faults: round.faults, next: round.next };
     }
-    await store.remove(key);
-    const { outcome } = round;
-    const link = outcome.kind === 'kept' ? { link: studioLink(origin, storyboardId, 4, linkEdition(view, ask.editionId)) } : {};
-    return { storyboardId, ...outcomeAnswer(outcome), ...link };
+    const reply = endReply(ask, made, round.outcome, origin);
+    await store.write(key, { state: 'ended', answerHash, reply, usedAt: Date.now() });
+    return reply;
   });
 }
 

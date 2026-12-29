@@ -99,6 +99,7 @@ export const GENERATION_TOOLS: readonly StudioTool[] = [
     description:
       "Asks our server's model for the pictures. It costs credits. Use it only when the person asks for our server's model; by default you write the pictures yourself, see get_own_model_request. Before you call it, show the person the numbers of estimate_generation and get a yes. mode key-frames makes a storyboard of key frames, animated a draft with all moves. sceneIds makes only these scenes and keeps the others of the base version. It answers at once with a runId.",
     access: 'change',
+    isOpenWorld: true,
     input: z.strictObject({ ...RUN_FIELDS, mode: runMode }),
     run: (args) => startGeneration(args),
   }),

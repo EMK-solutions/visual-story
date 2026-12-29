@@ -6,7 +6,7 @@ import { ToolError } from '../tool';
 
 const START = Date.UTC(2026, 11, 28);
 const LOST = 'The storyboard could not be made.';
-const DIED = 'The run stopped before its end. Look at the versions in get_storyboard, then start again.';
+const DIED = 'The run stopped before its end. Look at the versions in get_storyboard. Ask the person before you start again.';
 
 const KEPT: RunLine = {
   type: 'result',

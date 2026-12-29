@@ -25,6 +25,8 @@ interface ToolDefinition<Input extends z.ZodObject> {
   description: string;
   access: ToolAccess;
   isDestructive?: boolean;
+  /** Reaches outside of the studio, like a run of a paid model: gets `openWorldHint`. */
+  isOpenWorld?: boolean;
   input: Input;
   run(args: z.output<Input>, context: ToolContext): Promise<object>;
 }
@@ -36,18 +38,20 @@ export interface StudioTool {
   description: string;
   access: ToolAccess;
   isDestructive: boolean;
+  isOpenWorld: boolean;
   input: z.ZodObject;
   run(args: unknown, context: ToolContext): Promise<object>;
 }
 
 export function studioTool<Input extends z.ZodObject>(definition: ToolDefinition<Input>): StudioTool {
-  const { name, title, description, access, isDestructive = false, input } = definition;
+  const { name, title, description, access, isDestructive = false, isOpenWorld = false, input } = definition;
   return {
     name,
     title,
     description,
     access,
     isDestructive,
+    isOpenWorld,
     input,
     run: async (args, context) => definition.run(definition.input.parse(args), context),
   };
@@ -76,10 +80,10 @@ export async function runStudioTool(tool: StudioTool, args: unknown, context: To
 }
 
 export function registerStudioTool(server: McpServer, tool: StudioTool): void {
-  const { name, title, description, input, access, isDestructive } = tool;
+  const { name, title, description, input, access, isDestructive, isOpenWorld } = tool;
   server.registerTool(
     name,
-    { title, description, inputSchema: input, annotations: { readOnlyHint: access === 'read', destructiveHint: isDestructive, openWorldHint: false } },
+    { title, description, inputSchema: input, annotations: { readOnlyHint: access === 'read', destructiveHint: isDestructive, openWorldHint: isOpenWorld } },
     (args, context) => {
       const request = context.http?.req;
       return runStudioTool(tool, args, { origin: request ? new URL(request.url).origin : '' });

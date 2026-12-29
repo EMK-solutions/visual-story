@@ -19,7 +19,7 @@ export const RUN_TIMES = {
   lookMs: 1_000,
 } as const;
 
-const DIED = 'The run stopped before its end. Look at the versions in get_storyboard, then start again.';
+const DIED = 'The run stopped before its end. Look at the versions in get_storyboard. Ask the person before you start again.';
 const NOT_MADE = 'The storyboard could not be made.';
 
 export const RUN_ID = /^run-[0-9a-f]{12}$/;

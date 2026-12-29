@@ -166,7 +166,7 @@ export function waitForRun(storyboardId: string, runId: string): Promise<Generat
 ```
 
 - The memory store is a `Map` by storyboard id on `globalThis` under `Symbol.for('visualstory.generation-runs')`, as in `voice-run.ts`: every route can have its own copy of a module.
-- `RUN_TIMES = { beatMs: 5_000, silentMs: 30_000, waitMs: 40_000, lookMs: 1_000 }`. A run without an outcome that was silent for `silentMs` counts as dead: `claim` may replace it, and `waitForRun` gives it back with the outcome `failed`, "The run stopped before its end. Look at the versions in get_storyboard, then start again.", cost null.
+- `RUN_TIMES = { beatMs: 5_000, silentMs: 30_000, waitMs: 40_000, lookMs: 1_000 }`. A run without an outcome that was silent for `silentMs` counts as dead: `claim` may replace it, and `waitForRun` gives it back with the outcome `failed`, "The run stopped before its end. Look at the versions in get_storyboard. Ask the person before you start again.", cost null.
 - `startRun`: `claim`, then `begin`. When `begin` throws, `drop` the run and throw on. Else a detached promise reads the lines: an `answer` line is added and written, the last line becomes the outcome. While it reads, a timer writes `seenAt` every `beatMs`; it is cleared at the end. Lines that end without a result, or reading that throws, become `failed` with "The storyboard could not be made.". Writes go one after the other, so that an old state never lands on a newer one. `ended` never rejects.
 - `waitForRun` looks at the store every `lookMs`, at most `waitMs`. It asks the store and does not listen to the run, because on the hosted site another server may do the work.
 - **One at a time** counts for the runs of this tool. A run that the studio page starts is not known here; both would be kept as versions, one after the other, as two pages do today.
@@ -175,7 +175,10 @@ export function waitForRun(storyboardId: string, runId: string): Promise<Generat
 ### 5. Rounds of the harness's own model (`own-rounds.ts`)
 
 ```ts
-export interface OwnRounds {
+export type OwnRounds = OpenRounds | EndedRounds;
+/** A run that waits for an answer. */
+export interface OpenRounds {
+  state: 'open';
   /** SHA-256 of the whole request text the model read. */
   requestHash: string;
   /** The base the request was made for: also when another version is current by now. */
@@ -184,10 +187,17 @@ export interface OwnRounds {
   answers: string[];
   usedAt: number;
 }
+/** A run that has ended, for a harness that repeats the last call because its reply got lost. */
+export interface EndedRounds {
+  state: 'ended';
+  /** SHA-256 of the last answer. */
+  answerHash: string;
+  reply: object;
+  usedAt: number;
+}
 export interface OwnRoundStore {
   read(key: string): Promise<OwnRounds | null>;
   write(key: string, rounds: OwnRounds): Promise<void>;
-  remove(key: string): Promise<void>;
 }
 export const ownRoundStore: () => OwnRoundStore;
 /** The fields a request and its answer share, the scene ids sorted. */
@@ -196,10 +206,12 @@ export const roundsKey: (ask: RunAsk, editionId: string) => string;
 
 - **Where:** in memory, as the runs, under `Symbol.for('visualstory.own-model-rounds')`.
 - **Keyed by** storyboard, variant, mode, scene ids and `baseVersionId` as given. So the fields of the spec stay, and no id has to be carried along.
-- **How long:** 6 hours after the last use, and at most 100 entries, the oldest go first. Both are checked on `write`.
-- **The base is pinned.** Without `baseVersionId` a request uses the current version of that moment. The answer is checked on that base, also when another version is current by then.
-- **When the storyboard changed meanwhile:** at every later part and at every answer the request text is made again and its hash compared. Another hash means that the script, the brief, the notes, the voice or the guide changed. Then the entry is removed and the tool says: "The storyboard has changed since you read the request. Call get_own_model_request again and write a new answer." Without this check pictures for old words could be kept as pictures for the new ones, and no page would show it.
-- **When nothing is stored** (the server started again, or it is too long ago): the answer counts as the first one.
+- **How long:** 6 hours after the last use, and at most 100 entries, the oldest go first. Both are checked on `write`, the time on `read` too.
+- **The base is pinned.** Without `baseVersionId` a request uses the current version of that moment. The answer is checked on that base, also when another version is current by then. The reply then has `basedOn` and a `note` that names both versions.
+- **When the pinned base cannot be used any more** (it was deleted, or there was none and the variant has a version by now), the tool answers as for a changed storyboard. This is seen from the document, before the route is asked. A `baseVersionId` that the call names itself and that is gone stays "No such version.".
+- **When the storyboard changed meanwhile:** at every later part and at every answer the request text is made again and its hash compared. Another hash means that the script, the brief, the notes, the voice or the guide changed. Then the tool says: "The storyboard has changed since you read the request. Call get_own_model_request again from part 1 and write a new answer." The entry stays, so the same call is refused however often it is sent; only part 1 replaces it. Without this check pictures for old words could be kept as pictures for the new ones, and no page would show it.
+- **When the run has ended**, the entry holds the hash of the last answer and the reply. The same answer gets the same reply. Another answer starts a new run, and so does part 1.
+- **When nothing is stored** (the server started again, or it is too long ago), or the run has ended: nothing is compared, and the answer counts as the first one.
 - **An answer sent twice** in a row counts once: a harness repeats a call whose answer got lost.
 - Changes of one key go through `createQueue('visualstory.own-model-round-queues')`.
 
@@ -212,7 +224,7 @@ export const REQUEST_PART_CHARS = 30_000;
 export function requestText(messages: readonly ChatMessage[]): string;
 /** Cut after a line where one ends in the last 2,000 characters of a part, else at the limit, never inside a character. Joined they are the text. */
 export function requestParts(text: string): string[];
-export const requestHash: (text: string) => string;
+export const textHash: (text: string) => string;
 ```
 
 `requestText` writes each turn as a heading line, a blank line and its content, apart by blank lines. Headings: `===== GUIDE =====` (system), `===== REQUEST =====` (user), `===== THE STORYBOARD SO FAR, AS YOUR OWN EARLIER ANSWER =====` (assistant). It ends with:
@@ -240,7 +252,7 @@ A new helper in `answers.ts`, `linkEdition(view: EditionView, named?: string): s
 
 ### 7. Numbers
 
-- Costs are US dollars in the code and in stored runs, and credits in answers: `creditsOf(usd: number | null): number | null` in `credits.ts` is `creditsForCost(microsFromUsd(usd), MICROS_PER_CREDIT)` from `@emk/billing/core/credits`. `MICROS_PER_CREDIT` becomes an export of `lib/server/usage/billing-meter.ts`.
+- Costs are US dollars in the code and in stored runs, and credits in answers. These are "about": the sum of a run is rounded up once, and the bill rounds each answer up by itself. `creditsOf(usd: number | null): number | null` in `credits.ts` is `creditsForCost(microsFromUsd(usd), MICROS_PER_CREDIT)` from `@emk/billing/core/credits`. `MICROS_PER_CREDIT` becomes an export of `lib/server/usage/billing-meter.ts`.
 - `creditNote(): string` says "1 credit is 0.001 US dollars of model cost." with `loginRequired()`, else "This server counts no credits, but the provider of the model is paid: 1 credit stands for 0.001 US dollars.".
 
 ### Files
@@ -374,11 +386,11 @@ lib/server/mcp/own-model-tools.ts     get_own_model_request, submit_own_model_an
 ### [x] P2.6 `submit_own_model_answer`, and the instructions
 - Files:
   - `lib/server/mcp/own-model-tools.ts` (change): `submit_own_model_answer`, access `change`: the fields of the request without `part`, `answer` (string, 2 to 400,000 characters), `model` (string, trimmed, 1 to 80 characters). In the queue of the key:
-    1. Read the entry. Make the request again, on the pinned base when there is one. Another hash: remove the entry and answer as in *Design 5*.
+    1. Read the entry. Make the request again, on the pinned base when there is one. Another hash: answer as in *Design 5*.
     2. The answers so far, and the new one when it is not equal to the last.
     3. `checkOwnAnswers`. When it throws, the entry stays as it was: the same answer can be sent again.
     4. Not done: write the entry with the answers and the pinned base. Answers `{ storyboardId, state: 'correct it', answer: 1, most: 3, faults: 4, next }`, `most` from `MAX_ROUNDS`, `next` as the route wrote it.
-    5. Done: remove the entry. Answers `{ storyboardId, ...outcomeAnswer(outcome), link }`, without credits. The link goes to step 4, and is there only when a version was kept.
+    5. Done: write the end, as in *Design 5*. Answers `{ storyboardId, ...outcomeAnswer(outcome), link }`, without credits. The link goes to step 4, and is there only when a version was kept.
     - Description: `Sends the JSON object you wrote for get_own_model_request, with the same fields. The server checks it. While state is "correct it", nothing is kept: do what "next" says and send again, at most 3 answers in all. When a version was kept you get its id and the link to Review: give the person the link, and say it when faults are left.`
   - `lib/server/mcp/server.ts` (change): `INSTRUCTIONS` becomes this text. The first paragraph has 505 characters; it may not pass 512.
 
@@ -432,7 +444,7 @@ lib/server/mcp/own-model-tools.ts     get_own_model_request, submit_own_model_an
 - **P3, mode `update`:** the tools take `AGENT_MODES` instead of `STORYBOARD_MODES`; `runTarget` gets a branch: no `sceneIds`, and `basedOn` is `baseVersionId` or the current version. The route, `agent-call.ts`, the runs, the rounds and the answers with `notApplied` need no change. `estimate_generation` has no estimate for it.
 - **P4, several servers:**
   - `runStore()` chooses a store on the table `story_generation_runs`, with the shape of `generationRunSchema`; `claim` as in `voice-run-hosted.ts`.
-  - `ownRoundStore()` needs a table too, which the master plan does not name yet: key, hash, base, at most two answers of up to 400,000 characters each, and the time of the last use. Without it an answer that lands on another server would count as the first one.
+  - `ownRoundStore()` needs a table too, which the master plan does not name yet: key, hash, base, at most two answers of up to 400,000 characters each, or for a run that has ended the hash of the last answer and the reply, and the time of the last use. Without it an answer that lands on another server would count as the first one.
   - `start_generation` calls `after(started.ended)`, and `app/api/mcp/route.ts` gets `maxDuration = 300`.
   - The run goes on after the answer, so the token must be good to its end, and saving needs `withStoryOwner` or the token's context. Both are set around `beginModelRun` and the reading of its lines, in `startRun`.
   - The database store repeats the last write of a run when it fails: else the run reads as stopped although its version is kept.
@@ -443,7 +455,7 @@ lib/server/mcp/own-model-tools.ts     get_own_model_request, submit_own_model_an
 ## Risks and edge cases
 
 - **Two harness sessions work on the same storyboard with the same fields** and share the three rounds. The result is still checked, but one of them can get the note for the other's answer. Accepted.
-- **A lost reply after the last answer.** When the harness sends the same answer again, a second equal version is kept. Nothing is harmed.
+- **A lost reply after the last answer.** When the harness sends the same answer again, it gets the same reply. Only after a restart of the server, or after 6 hours, a second equal version is kept. The reply is the one of that time, also when the versions were deleted since.
 - **The dev server restarts** in a run of our server's model: the run is lost with the answers it paid for, as in the studio today.
 - **The own model works while our server's run works.** Both are kept, one after the other. The queue of the store keeps them apart.
 - **An error of `versionsFullError` or the kind of the base** is checked in `run-target.ts` and in the route. The sentences differ slightly; the tool's comes first.
@@ -479,4 +491,20 @@ Left for later:
 
 ## Review
 
-<!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+### Round 1 (2026-12-29, Opus, `origin/dev..758cc158`): one blocking, eight nits, no plan finding
+
+| # | Finding | Decision |
+|---|---|---|
+| 1 | **Blocking.** The refusal "The storyboard has changed" is passed by sending the same call again: the entry is removed, so the next call counts as the first. The same for a later part. | Fix: the entry stays, only part 1 replaces it. `CHANGED` says "from part 1" |
+| 2 | A pinned base that cannot be used any more (none, and there is a version by now; or deleted) gives a refusal without a way on | Fix: answer with `CHANGED` |
+| 3 | An answer on a pinned base that is not the current version drops the newer scenes, and the reply does not say so | Fix: the reply names the base and says that later changes are not in it |
+| 4 | After a lost reply the same good answer comes back as faulty, or is kept twice | Fix: the entry keeps the hash of the last answer with its reply; the same answer gets the same reply |
+| 5 | "then start again" invites a second paid run without a question | Fix: "Ask the person before you start again." |
+| 6 | `start_generation` is announced with `openWorldHint: false` | Fix: `true` for it alone |
+| 7 | The 6 hours count only on `write` | Fix: on `read` too |
+| 8 | Two sentences of the spec are not true (lines 371 and 470) | Fix |
+| 9 | Credits are rounded once for the sum, the bill rounds each answer | Spec: "about" |
+
+- [x] P2.fix: 1 to 9 as decided.
+
+For P4: `get_generation` does not check that the person may open the storyboard, and the memory stores do not know the workspace. The database stores bring both.

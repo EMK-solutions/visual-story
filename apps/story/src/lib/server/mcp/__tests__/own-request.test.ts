@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { REQUEST_PART_CHARS, requestHash, requestParts, requestText } from '../own-request';
+import { REQUEST_PART_CHARS, requestParts, requestText, textHash } from '../own-request';
 
 const system = { role: 'system', content: 'The guide.' } as const;
 const user = { role: 'user', content: 'The script.' } as const;
@@ -53,7 +53,7 @@ describe('requestParts', () => {
 });
 
 it('tells two requests apart', () => {
-  expect(requestHash('one')).toMatch(/^[0-9a-f]{64}$/);
-  expect(requestHash('one')).toBe(requestHash('one'));
-  expect(requestHash('one')).not.toBe(requestHash('two'));
+  expect(textHash('one')).toMatch(/^[0-9a-f]{64}$/);
+  expect(textHash('one')).toBe(textHash('one'));
+  expect(textHash('one')).not.toBe(textHash('two'));
 });

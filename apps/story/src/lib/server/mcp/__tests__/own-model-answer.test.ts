@@ -14,7 +14,7 @@ vi.mock('@/lib/server/storyboards', async (importOriginal) => {
   return { ...actual, addVersion: vi.fn(actual.addVersion), openEdition: vi.fn(actual.openEdition) };
 });
 
-const CHANGED = 'The storyboard has changed since you read the request. Call get_own_model_request again and write a new answer.';
+const CHANGED = 'The storyboard has changed since you read the request. Call get_own_model_request again from part 1 and write a new answer.';
 const NOT_JSON = ['Here is your storyboard.', 'Here it is again.', 'And once more.'];
 /** The answer without the hint of p2, as another text each time. */
 const FAULTY = [NO_HINT_ANSWER, `${NO_HINT_ANSWER} `, `${NO_HINT_ANSWER}  `];
@@ -107,6 +107,49 @@ describe('the answers of the whole script', () => {
   });
 });
 
+describe('the last answer sent again, because its reply got lost', () => {
+  it('gets the same reply and is not kept twice', async () => {
+    await request();
+    await submit(NO_HINT_ANSWER);
+    const reply = await submit(PARCEL_ANSWER);
+    expect(reply.data).toMatchObject({ state: 'done', versionId: 'v1', answers: 2 });
+    await changeWord();
+    for (let time = 1; time <= 2; time += 1) expect(await submit(PARCEL_ANSWER)).toEqual(reply);
+    expect(await versions()).toHaveLength(1);
+  });
+
+  it('is kept once when both calls come at once', async () => {
+    await request();
+    const [one, other] = await Promise.all([submit(PARCEL_ANSWER), submit(PARCEL_ANSWER)]);
+    expect(one?.data).toMatchObject({ state: 'done', versionId: 'v1' });
+    expect(other).toEqual(one);
+    expect(await versions()).toHaveLength(1);
+  });
+
+  it('gets the same reply when nothing was kept', async () => {
+    const reply = (await submitAll(NOT_JSON)).at(-1);
+    expect(reply?.data.state).toBe('nothing kept');
+    expect(await submit(NOT_JSON[2] ?? '')).toEqual(reply);
+  });
+
+  it('gets the same reply for chosen scenes, whose version is the current one by then', async () => {
+    await keepParcel(id);
+    await addHallScene(id);
+    await request(HALL);
+    const reply = await submit(HALL_ANSWER, HALL);
+    expect(reply.data).toMatchObject({ state: 'done', versionId: 'v2' });
+    expect(await submit(HALL_ANSWER, HALL)).toEqual(reply);
+    expect(await versions()).toHaveLength(2);
+  });
+
+  it('starts a new run when part 1 was read again', async () => {
+    await request();
+    await submit(PARCEL_ANSWER);
+    await request();
+    expect((await submit(PARCEL_ANSWER)).data).toMatchObject({ state: 'done', versionId: 'v2', answers: 1 });
+  });
+});
+
 describe('the request that an answer belongs to', () => {
   it('may be unknown: the answer counts as the first one', async () => {
     expect((await submit(NO_HINT_ANSWER)).data).toMatchObject({ state: 'correct it', answer: 1 });
@@ -125,7 +168,8 @@ describe('the request that an answer belongs to', () => {
   it('is out of date when a word of the script changed', async () => {
     await request();
     await changeWord();
-    expect(await submit(PARCEL_ANSWER)).toMatchObject({ isError: true, text: CHANGED });
+    // The same call again is refused too, however often.
+    for (let time = 1; time <= 3; time += 1) expect(await submit(PARCEL_ANSWER)).toMatchObject({ isError: true, text: CHANGED });
     expect(await versions()).toEqual([]);
     await request();
     expect((await submit(PARCEL_ANSWER)).data).toMatchObject({ state: 'done', versionId: 'v1', answers: 1 });
@@ -133,11 +177,33 @@ describe('the request that an answer belongs to', () => {
 });
 
 describe('the answer for chosen scenes', () => {
+  it('is out of date when it was a first run and there is a version by now', async () => {
+    const first = { sceneIds: ['scene-1'] };
+    await request(first);
+    await keepParcel(id);
+    for (let time = 1; time <= 2; time += 1) expect(await submit(PARCEL_ANSWER, first)).toMatchObject({ isError: true, text: CHANGED });
+    expect(await versions()).toHaveLength(1);
+  });
+
+  it('is out of date when its base was deleted', async () => {
+    await keepParcel(id);
+    await addHallScene(id);
+    await request(HALL);
+    await store.deleteVersions(id, 'v1');
+    for (let time = 1; time <= 2; time += 1) expect(await submit(HALL_ANSWER, HALL)).toMatchObject({ isError: true, text: CHANGED });
+    // A base that the call names itself is refused by its name.
+    expect((await submit(HALL_ANSWER, { ...HALL, baseVersionId: 'v1' })).text).toBe('No such version.');
+    expect(await versions()).toEqual([]);
+  });
+
   it('is kept with the other key frames unchanged', async () => {
     await keepParcel(id);
     await addHallScene(id);
     await request(HALL);
-    expect((await submit(HALL_ANSWER, HALL)).data).toMatchObject({ state: 'done', versionId: 'v2', faultsLeft: 0 });
+    const { data } = await submit(HALL_ANSWER, HALL);
+    expect(data).toMatchObject({ state: 'done', versionId: 'v2', faultsLeft: 0 });
+    expect(data).not.toHaveProperty('basedOn');
+    expect(data).not.toHaveProperty('note');
     expect((await versions())[1]).toMatchObject({ mode: 'scenes', basedOn: 'v1', kept: { scenes: ['warehouse', 'delivery'] } });
     const kept = ['p1', 'p2', 'p4'];
     expect(await framesOf('v2', kept)).toEqual(await framesOf('v1', kept));
@@ -156,7 +222,13 @@ describe('the answer for chosen scenes', () => {
 
     // The correction stays on it too.
     expect((await submit('Not JSON.', HALL)).data).toMatchObject({ state: 'correct it', answer: 1 });
-    expect((await submit(HALL_ANSWER, HALL)).data).toMatchObject({ state: 'done', versionId: 'v3', answers: 2 });
+    expect((await submit(HALL_ANSWER, HALL)).data).toMatchObject({
+      state: 'done',
+      versionId: 'v3',
+      answers: 2,
+      basedOn: 'v1',
+      note: 'Built on v1, not on v2, which was current. The changes of v2 are not in it.',
+    });
     expect((await versions())[2]).toMatchObject({ basedOn: 'v1' });
   });
 
