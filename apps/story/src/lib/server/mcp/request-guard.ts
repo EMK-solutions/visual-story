@@ -1,10 +1,22 @@
 import { hostHeaderValidationResponse, localhostAllowedHostnames, localhostAllowedOrigins, originValidationResponse } from '@modelcontextprotocol/server';
-import { loginRequired, NEEDS_ACCOUNT } from '@/lib/auth/access';
+import { loginRequired } from '@/lib/auth/access';
+import { bearerToken, checkClientToken, withAppPerson } from '@/lib/auth/client-token';
+import { loginChallenge, publicOrigin } from './resource-metadata';
 
-/** The answer that refuses a request to the MCP endpoint, or null. Until P4 nobody gets in where a log-in is required. */
-export function refusedMcpRequest(request: Request): Response | null {
-  // No `WWW-Authenticate` header: there is nothing a client could log in to yet.
-  if (loginRequired()) return Response.json(NEEDS_ACCOUNT, { status: 401 });
-  // A web page open in the person's browser must not reach the server of their machine (DNS rebinding).
-  return hostHeaderValidationResponse(request, localhostAllowedHostnames()) ?? originValidationResponse(request, localhostAllowedOrigins()) ?? null;
+const NOT_CHECKED = { error: 'Your account could not be checked. Try again in a moment.' } as const;
+
+/** On a dev server without a log-in: a web page open in the person's browser must not reach the server of their machine (DNS rebinding). */
+const refusedMcpRequest = (request: Request): Response | undefined =>
+  hostHeaderValidationResponse(request, localhostAllowedHostnames()) ?? originValidationResponse(request, localhostAllowedOrigins());
+
+/** Answers a request to the MCP endpoint: checks who asks, then runs `work` as this person. `proxy.ts` checks nothing here. */
+export async function answerMcpRequest(request: Request, work: (request: Request) => Promise<Response>): Promise<Response> {
+  if (!loginRequired()) return refusedMcpRequest(request) ?? work(request);
+  const foreignPage = originValidationResponse(request, [new URL(publicOrigin(request)).hostname]);
+  if (foreignPage) return foreignPage;
+  const answer = await checkClientToken(request);
+  if (answer.kind === 'person') return withAppPerson(answer.person, () => work(request));
+  // No 401 for an outage: the app would log the person out.
+  if (answer.kind === 'failed') return Response.json(NOT_CHECKED, { status: 503 });
+  return loginChallenge(request, bearerToken(request) !== null);
 }

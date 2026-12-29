@@ -20,7 +20,7 @@ const query = vi.hoisted(() => (table: string) => {
 });
 vi.mock('next/server', async (importOriginal) => ({ ...(await importOriginal<typeof import('next/server')>()), after: vi.fn() }));
 vi.mock('@emk/auth/server/create-auth-server-client', () => ({
-  createAuthServerClient: () => ({ from: query, rpc: mocks.access, auth: { getUser: async () => ({ data: { user: { id: 'person' } }, error: null }) } }),
+  createAuthServerClient: () => ({ from: query, rpc: mocks.access, auth: { getUser: async () => ({ data: { user: { id: 'person' } }, error: null }), getSession: async () => ({ data: { session: { access_token: 'of a browser' } } }) } }),
 }));
 vi.mock('@supabase/supabase-js', () => ({ createClient: mocks.createBillingClient }));
 vi.mock('next/headers', () => ({ cookies: async () => ({ getAll: () => [], set: vi.fn() }), headers: async () => new Headers() }));

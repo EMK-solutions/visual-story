@@ -53,10 +53,10 @@ async function routeFetch(url: string | URL, init?: RequestInit): Promise<Respon
   return new Response(null, { status: 405 });
 }
 
-/** A real MCP client on the route, without a network. */
-export async function connectMcp(): Promise<McpTestClient> {
+/** A real MCP client on the route, without a network. `headers` go with each request. */
+export async function connectMcp(headers: Record<string, string> = {}): Promise<McpTestClient> {
   const client = new Client({ name: 'test', version: '1.0.0' });
-  await client.connect(new StreamableHTTPClientTransport(new URL(ENDPOINT), { fetch: routeFetch }));
+  await client.connect(new StreamableHTTPClientTransport(new URL(ENDPOINT), { fetch: routeFetch, requestInit: { headers } }));
   return {
     client,
     async call(name, args = {}) {

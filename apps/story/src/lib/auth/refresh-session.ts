@@ -10,7 +10,7 @@ export interface RefreshedSession {
   response: NextResponse;
 }
 
-/** Renews the session when it has run out, and says whether there is one. It never throws: a failure, or a project that does not answer, means no session. */
+/** Renews the session when it has run out, and says whether there is one. The token of an app (`client-token.ts`) in the cookie is none. It never throws: a failure, or a project that does not answer, means no session. */
 export async function refreshSession(request: NextRequest, settings: AuthSettings): Promise<RefreshedSession> {
   let response = NextResponse.next({ request });
   const client = createAuthServerClient({
@@ -29,6 +29,9 @@ export async function refreshSession(request: NextRequest, settings: AuthSetting
       },
     },
   });
-  const signedIn = await withinWait(async () => Boolean((await client.auth.getClaims()).data?.claims.sub), false);
+  const signedIn = await withinWait(async () => {
+    const claims = (await client.auth.getClaims()).data?.claims;
+    return Boolean(claims?.sub) && !claims?.client_id;
+  }, false);
   return { signedIn, response };
 }

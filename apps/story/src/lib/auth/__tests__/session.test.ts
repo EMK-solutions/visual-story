@@ -4,8 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { refreshSession } from '../refresh-session';
 import { refusedWithoutAccount } from '../server';
 import { ACCOUNT_WAIT_MS } from '../within-wait';
+import { browserToken } from './tokens';
 
-const auth = vi.hoisted(() => ({ getClaims: vi.fn(), getUser: vi.fn(), options: null as unknown }));
+const auth = vi.hoisted(() => ({ getClaims: vi.fn(), getUser: vi.fn(), getSession: vi.fn(), options: null as unknown }));
 vi.mock('@emk/auth/server/create-auth-server-client', () => ({
   createAuthServerClient: (options: AuthServerClientOptions) => {
     auth.options = options;
@@ -25,6 +26,7 @@ beforeEach(() => {
   vi.stubEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', SETTINGS.publishableKey);
   auth.getClaims.mockReset();
   auth.getUser.mockReset();
+  auth.getSession.mockReset().mockResolvedValue({ data: { session: { access_token: browserToken() } } });
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -36,6 +38,7 @@ describe('refreshSession', () => {
     ['a person', { data: { claims: { sub: 'user-1' } } }, true],
     ['nobody', { data: null }, false],
     ['a session without a person', { data: { claims: {} } }, false],
+    ['nobody in the token of an app', { data: { claims: { sub: 'user-1', client_id: 'app-1' } } }, false],
   ])('finds %s', async (_name, answer, expected) => {
     auth.getClaims.mockResolvedValue(answer);
     expect((await refresh()).signedIn).toBe(expected);
