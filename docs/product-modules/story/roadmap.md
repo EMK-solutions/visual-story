@@ -353,6 +353,22 @@ Not in the [templates and text plan](./plans/templates-and-text/master-plan.md):
 | Gradient paper | `look.fill` of a card or panel takes a gradient of theme colours, as drawings already can | `ToDo` |
 | Drop `keyVisuals` from the guide | Measure whether the storyboard guide loses anything without it, since building blocks come from code | `ToDo` |
 
+## MCP server, later
+
+Not in the [MCP server plan](./plans/mcp-server/master-plan.md). Product doc: [Animastory MCP server](./mcp-server.md).
+
+| Item | What | Status |
+|---|---|---|
+| Voice and recordings | Generated voice and own recordings through the tools, as in [studio voice](./studio-voice.md) | `ToDo` |
+| Creating variants | A tool that makes a [variant](./story-variants.md). Today the tools work only on variants that exist | `ToDo` |
+| Video export | A video of the story, asked for in the chat. Waits for video export itself (see [Notes on order](#notes-on-order)) | `ToDo` |
+| Pictures of key frames in the chat | The person sees the key frames without opening *Review*. Today the answer is words and a link | `ToDo` |
+| A picture of the result for the model | The model that drew a version sees it and can correct what the checks do not find | `ToDo` |
+| The guide once per conversation | Each request of the harness's own model holds the guide again. Send it only the first time | `ToDo` |
+| `answer` as an object | `submit_own_model_answer` also takes the JSON object itself, not only its text | `ToDo` |
+| Animated draft from approved key frames | Today a draft is drawn anew from the script. See *Animate approved scenes* in [Storyboard studio, later](#storyboard-studio-later) | `ToDo` |
+| CI on a newer Node | CI runs on Node 20. Move it to a newer version | `ToDo` |
+
 ## Notes on order
 
 - **Motion before elements:** M1 proves the explainer moves (structure, then focus on a part) with today's elements. M2 then adds the elements those moves need most: cards whose icon or title can leave the card.

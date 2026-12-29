@@ -1,0 +1,60 @@
+# Trial of the MCP server with real programs
+
+Phase P5 of the [MCP server plan](../plans/mcp-server/master-plan.md) · 2026-12-29 · Status: `InProgress`
+
+The question: can Codex and Claude Code make a storyboard from an idea, knowing only what our tools tell them?
+
+## How it was tried
+
+- Codex CLI 0.167.0-alpha.3 with its default model and medium effort, logged in with ChatGPT. It started in an empty folder, without plugins and without the settings of the person.
+- Rounds 1 to 4 on the dev server without a log-in, before the texts were corrected (step P5.2). Rounds 5 and 6 on a local trial instance with a log-in, round 6 after the correction.
+- Refused: the tool said no because of a wrong id or field. A fault in a drawing is counted apart.
+
+## Codex
+
+| # | Task | Time | Calls | Refused | Answers | Faults left |
+|---|---|---|---|---|---|---|
+| 1 | From two sentences to a script with 4 scenes and 5 key frames | 180 s | 7 | 0 | 3 | 1 (a label cut off, Codex said so) |
+| 2 | Two notes, the update, an animated draft | 120 s | 14 | 3 | 2 and 1 | 0 |
+| 3 | A second storyboard, pictures by our server's model | 25 s | 4 | 1 | none | none |
+| 4 | "Yes, start it", and once more | 17 s, 13 s | 2 each | 0 | none | the run failed: see *Paid runs* |
+| 5 | Log in, make a storyboard with two scenes, list | 18 s | 3 | 0 | none | none |
+| 6 | A new story by a fresh Codex: script, 3 key frames, a note, the update | 155 s | 13 | 0 | 2 and 1 | 0 |
+
+What held:
+
+- It took the steps in the right order in every round, and read all parts of a request.
+- Its own model by default. For our server's model it showed the estimate, in credits and dollars, and waited for the yes.
+- The update of round 2 left scene 1 exactly as it was: the same data, compared in the files.
+- It named the fault that was left, and the failure of the paid run, truthfully.
+
+What went wrong, and is corrected in P5.2:
+
+- `add_notes` with the id of the script scene; `versionId` where `baseVersionId` was meant; `mode` in `estimate_generation`; `baseVersionId` for an animated draft.
+- Twelve faults for one mistake: `opacity` was missing in all states of free pictures. The guide did not say that it is needed.
+- It called the animated draft one "of the new version". A draft is drawn anew from the script.
+
+One round is no measurement. Rounds 1 and 6 also have different stories.
+
+**The pictures** are clear and follow the script. Those of round 1 (style *Editorial*) are plain, with much empty space; those of round 6 (style *Explainer*) are fuller.
+
+## The log-in of Codex
+
+On the local trial instance, with a test account:
+
+| Question | Answer |
+|---|---|
+| Does it find the log-in from the address alone? | Yes, with the client id and the port |
+| Callback address | As worked out in P4: `http://127.0.0.1:21419/callback/<id>` |
+| Page *Connect Codex to Animastory?*, *Allow* | Works, Codex says it is logged in |
+| Sees only the storyboards of its person | Yes: one, its own |
+| Renewal after about an hour | open |
+| *Disconnect* | open |
+
+## Claude Code
+
+Open.
+
+## Paid runs
+
+Open. Two starts failed after 6 and 7 seconds: OpenAI answered with a rate limit or a used-up quota. Cost: USD 0. The estimate was USD 0.09 for one answer and USD 0.29 at most.

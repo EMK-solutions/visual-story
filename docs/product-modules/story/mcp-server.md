@@ -21,6 +21,74 @@ Built so far:
 
 Not done yet: the settings of the hosted site ([steps](../auth/authentication.md#connect-claude-code-and-codex-hosted-settings)) and a trial with the real Claude Code and Codex (P5). Each tool below is marked with the phase that built it. Plan: [master plan](./plans/mcp-server/master-plan.md). Decision record: [ADR-027](../../technical-architecture/adr-027-mcp-server.md).
 
+## Set it up and use it
+
+You need Claude Code or Codex. Another harness that speaks MCP can use the dev server, but the hosted site lets in only these two.
+
+### On the hosted site
+
+The hosted site offers this only after the [hosted settings](../auth/authentication.md#connect-claude-code-and-codex-hosted-settings) are made.
+
+1. Log in on app.animastory.app and open *Connect* in the left panel.
+2. Follow the part for your app, and copy with *Copy*. The page puts the client id of each app into its text. The `<client-id>` below only stands for it, so take the text from the page.
+
+**Claude Code.** Run this in your terminal:
+
+```
+claude mcp add --transport http --client-id <client-id> --callback-port 21418 animastory https://app.animastory.app/api/mcp
+```
+
+Then type `/mcp` in Claude Code, choose `animastory` and log in.
+
+**Codex.** Add this to `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.animastory]
+url = "https://app.animastory.app/api/mcp"
+
+[mcp_servers.animastory.oauth]
+client_id = "<client-id>"
+callback_port = 21419
+```
+
+Then run this in your terminal and log in:
+
+```
+codex mcp login animastory
+```
+
+3. The browser opens. Log in with the code from the email, if you are not logged in already. The next page names the app and your account. Press *Allow*.
+
+**Disconnect** an app on the page *Connect*, under *Connected apps*. It counts at once: the next call of the app is refused. See [Disconnect](#disconnect).
+
+### On the dev server
+
+No log-in is needed: see [Connect on the dev server](#connect-on-the-dev-server).
+
+### An example conversation
+
+The words are an example. Your harness will say it differently.
+
+| You say | What the harness does |
+|---|---|
+| "Make a storyboard in Animastory. Our support team now answers most questions within a day. I want to show the leads how we got there and what comes next." | Makes the storyboard with a brief and a script of a few scenes (`create_storyboard`). Then its own model draws the key frames: it reads the request (`get_own_model_request`), sends its answer (`submit_own_model_answer`) and corrects the faults that the server names. It gives you the link to *Review*. |
+| You open the link and look at the key frames. | Nothing. The pictures are in *Review*, not in the chat. |
+| "Two notes. In the second scene, show the three changes one by one. And the last frame needs less text." | Reads the ids of the version (`get_version`) and writes the two notes (`add_notes`). |
+| "Update it." | Carries out the notes with its own model, in mode `update`. The result is a new version, and the earlier one stays. It says which notes were not carried out, and why. |
+| "Now make an animated draft." | Its own model draws the draft, in mode `animated`. It tells you that the draft is drawn from the script and does not start from the key frames. |
+
+You can also write the notes on the page *Review* yourself, and then ask for the update. The studio can stay open the whole time: see [When the studio is open too](#when-the-studio-is-open-too).
+
+### Limits
+
+- **Your harness's model does the drawing.** This is the default, and it takes no credits.
+- **Our server's model works only when you ask for it.** It takes credits. The harness shows the estimate first and waits for your yes. An update has no estimate, so the harness says that.
+- **An animated draft is drawn from the script.** It does not start from the key frames.
+- **On the hosted site a run of our server's model is cut off after 300 seconds.** Ask for fewer scenes when a run is too long.
+- **One request gets at most three answers.** Faults that are left after the third one are named.
+- **You can disconnect an app** at any time, on the page *Connect*.
+- **Not possible through these tools:** voice and recordings, creating variants, video export, and deleting storyboards. Variants that exist can be worked on. For what is planned, see [MCP server, later](./roadmap.md#mcp-server-later).
+
 ## Problem statement
 
 Today a storyboard can only be made on the pages. People who work in a harness have their material and their model there, and would have to copy it over by hand.
