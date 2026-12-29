@@ -76,11 +76,12 @@ async function startGeneration(ask: RunAsk): Promise<object> {
 async function getGeneration(args: { storyboardId: string; runId: string }, origin: string): Promise<object> {
   const run = await waitForRun(args.storyboardId, args.runId);
   if (run === null) throw new ToolError(NO_RUN);
-  const view = run.outcome?.kind === 'kept' ? await readEdition(args.storyboardId, { editionId: run.editionId }) : null;
+  const isChecked = run.outcome !== null && run.outcome.kind !== 'failed';
+  const view = isChecked ? await readEdition(args.storyboardId, { editionId: run.editionId }) : null;
   return {
     ...args,
-    ...runAnswer(run, Date.now()),
-    ...(view === null ? {} : { link: studioLink(origin, args.storyboardId, 4, linkEdition(view)) }),
+    ...runAnswer(run, Date.now(), view?.doc.notes),
+    ...(view === null || run.outcome?.kind !== 'kept' ? {} : { link: studioLink(origin, args.storyboardId, 4, linkEdition(view)) }),
   };
 }
 
@@ -97,7 +98,7 @@ export const GENERATION_TOOLS: readonly StudioTool[] = [
     name: 'start_generation',
     title: "Start a run of our server's model",
     description:
-      "Asks our server's model for the pictures. It costs credits. Use it only when the person asks for our server's model; by default you write the pictures yourself, see get_own_model_request. Before you call it, show the person the numbers of estimate_generation and get a yes. mode key-frames makes a storyboard of key frames, animated a draft with all moves. sceneIds makes only these scenes and keeps the others of the base version. It answers at once with a runId.",
+      "Asks our server's model for the pictures. It costs credits. Use it only when the person asks for our server's model; by default you write the pictures yourself, see get_own_model_request. Before you call it, show the person the numbers of estimate_generation and get a yes. mode key-frames makes a storyboard of key frames, animated a draft with all moves. sceneIds makes only these scenes and keeps the others of the base version. mode update carries out the notes of a version (see add_notes); baseVersionId says which, left out: the current one. There is no estimate for an update: say so when you ask the person. It answers at once with a runId.",
     access: 'change',
     isOpenWorld: true,
     input: z.strictObject({ ...RUN_FIELDS, mode: runMode }),

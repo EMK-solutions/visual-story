@@ -216,7 +216,7 @@ P3.1 and P3.2 can run beside P3.3: they touch only `lib/server/mcp/`. P3.1 needs
 - Acceptance: `pnpm check` passes.
 - Parallel: yes (with P3.3)
 
-### [ ] P3.2 Mode `update`
+### [x] P3.2 Mode `update`
 - Implementer: sonnet
 - Files:
   - `lib/server/mcp/run-target.ts` (change): a branch for `mode: 'update'` after `versionsFullError`: `sceneIds` given: "sceneIds does not go with mode update: the notes say what changes."; `basedOn` is `baseVersionId`, else `doc.currentVersionId`; none: "The storyboard has no version to update yet. Make key frames first.". The request has no `sceneIds`. The kind of the base does not matter: a draft stays a draft.

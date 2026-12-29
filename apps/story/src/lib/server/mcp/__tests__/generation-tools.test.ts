@@ -156,8 +156,8 @@ describe('a run that is refused before the first question', () => {
     expect((await ended(await start())).data).toMatchObject({ state: 'done' });
   });
 
-  it('offers no update', async () => {
-    expect((await start({ mode: 'update' })).isError).toBe(true);
+  it('needs a version for an update', async () => {
+    expect(await start({ mode: 'update' })).toMatchObject({ isError: true, text: 'The storyboard has no version to update yet. Make key frames first.' });
     expect(mocks.createChat).not.toHaveBeenCalled();
   });
 });

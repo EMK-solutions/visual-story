@@ -12,7 +12,7 @@ export interface RunAsk {
   editionId?: string;
   mode: AgentMode;
   sceneIds?: readonly string[];
-  /** Left out: the current version. Null: none, when an earlier request was made without a base (own-model-tools); the tools do not take it. */
+  /** The version a run of chosen scenes or an update starts from. Left out: the current one. Null: none, when an earlier request was made without a base (own-model-tools); the tools do not take it. */
   baseVersionId?: string | null;
 }
 
@@ -31,6 +31,14 @@ export function basedOnOf({ currentVersionId }: Pick<StoryboardDoc, 'currentVers
   return undefined;
 }
 
+/** The version whose notes an update carries out. Its kind does not matter: a draft stays a draft. */
+function updatedVersion({ currentVersionId }: Pick<StoryboardDoc, 'currentVersionId'>, { sceneIds, baseVersionId }: RunAsk): string {
+  if (sceneIds !== undefined) throw new ToolError('sceneIds does not go with mode update: the notes say what changes.');
+  const basedOn = baseVersionId ?? currentVersionId;
+  if (basedOn === null) throw new ToolError('The storyboard has no version to update yet. Make key frames first.');
+  return basedOn;
+}
+
 /** Throws when the base holds the other kind of pictures than the mode makes. */
 function checkKind({ versions }: Pick<StoryboardDoc, 'versions'>, mode: AgentMode, basedOn: string | null): void {
   const base = versions.find(({ id }) => id === basedOn);
@@ -47,8 +55,9 @@ export async function runTarget(ask: RunAsk): Promise<RunTarget> {
   const view = await openForTool(storyboardId, ask.editionId, ask.baseVersionId ?? undefined);
   const full = versionsFullError(view.doc);
   if (full !== null) throw new ToolError(full);
-  const basedOn = basedOnOf(view.doc, ask);
   const request: AgentRequest = { mode, storyboardId, editionId: view.editionId };
+  if (mode === 'update') return { view, request: { ...request, basedOn: updatedVersion(view.doc, ask) } };
+  const basedOn = basedOnOf(view.doc, ask);
   if (sceneIds === undefined || basedOn === undefined) return { view, request };
   checkKind(view.doc, mode, basedOn);
   return { view, request: { ...request, sceneIds, basedOn } };

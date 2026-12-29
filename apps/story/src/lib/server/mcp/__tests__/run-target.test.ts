@@ -81,12 +81,42 @@ describe('a run of chosen scenes', () => {
   });
 });
 
+describe('an update', () => {
+  const UPDATE = { mode: 'update' } as const;
+
+  it('starts from the current version or the named one, and has no scenes', async () => {
+    await keep('key frames');
+    await keep('key frames');
+    expect(await requestOf(UPDATE)).toEqual({ mode: 'update', storyboardId: id, editionId: 'e1', basedOn: 'v2' });
+    expect((await requestOf({ ...UPDATE, baseVersionId: 'v1' })).basedOn).toBe('v1');
+  });
+
+  it('takes a draft too', async () => {
+    await keep('draft');
+    expect((await requestOf(UPDATE)).basedOn).toBe('v1');
+  });
+
+  it('finds the variant by the version', async () => {
+    await keep('key frames');
+    await store.createEdition(id, { name: 'Short', from: 'e1', shape: '16:9', start: 'empty', look: 'shared' });
+    await keep('key frames', 'e2');
+    expect(await requestOf({ ...UPDATE, baseVersionId: 'v2' })).toMatchObject({ editionId: 'e2', basedOn: 'v2' });
+  });
+
+  it('needs a version, and takes no scenes', async () => {
+    expect(await refusal(UPDATE)).toBe('The storyboard has no version to update yet. Make key frames first.');
+    await keep('key frames');
+    expect(await refusal({ ...UPDATE, ...ONE })).toBe('sceneIds does not go with mode update: the notes say what changes.');
+  });
+});
+
 it('refuses any run when the storyboard can keep no more versions', async () => {
   const view = await store.openEdition(id);
   if (view === null) throw new Error('no storyboard');
   const versions = Array.from({ length: MAX_VERSIONS }, (_, index) => ({ ...PARCEL_V1, id: `v${index + 1}` }));
   const full = { ...view, doc: { ...view.doc, versions } };
-  vi.mocked(store.openEdition).mockResolvedValueOnce(full).mockResolvedValueOnce(full);
+  vi.mocked(store.openEdition).mockResolvedValueOnce(full).mockResolvedValueOnce(full).mockResolvedValueOnce(full);
   expect(await refusal({})).toContain(`This storyboard has ${MAX_VERSIONS} versions`);
   expect(await refusal(ONE)).toContain('Start a new storyboard.');
+  expect(await refusal({ mode: 'update' })).toContain('Start a new storyboard.');
 });

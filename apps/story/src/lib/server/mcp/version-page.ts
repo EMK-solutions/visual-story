@@ -27,7 +27,7 @@ export interface SceneAnswer {
 }
 
 /** At most `limit` characters, the last one `…` when something is gone; never half a character. */
-function cutText(text: string, limit: number): string {
+export function cutText(text: string, limit: number): string {
   if (text.length <= limit) return text;
   return `${text.slice(0, limit - 1).replace(/[\uD800-\uDBFF]$/, '')}…`;
 }
