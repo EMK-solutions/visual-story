@@ -1,6 +1,6 @@
 # P4 — Hosted, with sign-in
 
-Master plan: [master-plan.md](./master-plan.md) · Status: todo
+Master plan: [master-plan.md](./master-plan.md) · Status: in review
 
 ## Context
 
@@ -121,7 +121,7 @@ export function clientIdIn(token: string): string | null;
 
 - `createServerAuthClient()`: with an `appPerson()` it returns `createClient(url, publishableKey, { accessToken: async () => token })` from `@supabase/supabase-js`, and reads no cookies. Such a client throws when `.auth` is used, which is wanted.
 - `currentPerson()` and `currentAccount()`: with an `appPerson()` they answer from it, without a request.
-- **A cookie that holds a token with `client_id` counts as signed out**, in `currentPerson()`, `currentAccount()` and `refreshSession()`. Otherwise a program could put its token into the cookie and open every route of the studio. In `server.ts` the token is read with `client.auth.getSession()` of the same client, after `getUser()` said yes; in `refresh-session.ts` the claims are already there.
+- **A cookie that holds a token with `client_id` counts as signed out**, in `currentPerson()`, `currentAccount()` and `refreshSession()`. Otherwise a program could put its token into the cookie and open every route of the studio. In `server.ts` the token is read with `client.auth.getSession()` of the same client, after `getUser()` said yes; in `refresh-session.ts` the claims are already there. As built (P4.fix-a) a token with a second factor counts as signed out too, because this site has none.
 
 The context is set only by the route of `/api/mcp`. All other routes keep the cookie as their only source, so `/api/storyboards` stays closed to tokens of apps. The route `/api/storyboard-agent` is called in process and inherits the context, as today.
 
@@ -175,6 +175,7 @@ One function says whether a request comes from an app, and restrictive policies 
 ```sql
 create function public.is_app_request() returns boolean language sql stable set search_path = ''
   as $$ select (auth.jwt() ->> 'client_id') is not null $$;
+-- as built (P4.fix-a): security definer, and also true when the session of the token belongs to an app or has ended
 -- for example
 create policy "Apps have no access" on public.presentations as restrictive for all to authenticated
   using (not (select public.is_app_request()));
@@ -306,10 +307,11 @@ Order: P4.1 alone. Then P4.2, P4.4a and P4.4c beside each other. Then P4.3 and P
 | f | Renewal | A new token for the same person with `client_id`; the old renewal token fails after 10 seconds; with the other client's id it fails. Two renewals at the same time within 10 seconds both work. *stop* | Holds. Two renewals at once both work. Old token after 10 seconds: 400 `refresh_token_already_used`; the newest one goes on. Other client: 400. The address for browser sessions refuses the renewal token (400), so no token without `client_id` comes out |
 | g | Row rules | Ann's token reads Ann's story, not Ben's, and cannot write into Ben's workspace. *stop* | Holds. One story, Ann's. Adding to Ben's workspace: `42501`. Changing Ben's story: 0 rows |
 | h | The policies of *Design 6* | With the token `presentations`, `profiles` and a file of `story-sounds` give nothing; the same with Ann's browser session works; the four account tables can be read, only for the own workspace, and every way to write there is refused; `ensure_personal_access` and `save_story` work with the token. *stop* | Holds. Without the policies the token saw 7 tables and could read and add sounds. With the migration: nothing in the 9 closed tables and in the sounds, the browser session as before. The four account tables: only the own workspace, each insert, update and delete refused with `42501`. Both functions work. Deleting a story or version: 0 rows. (The first trial closed the account tables too, see *Deviations* 10) |
-| i | The account | Seen before the trigger: `PUT /user` with a new password, a new email, a new name; `/factors`; `/logout`; `/user/oauth/grants`. With the trigger: no password can be set, also not with a browser session, and log-in by code still works for a new and a known address. An email change does nothing without the old mailbox. *stop* for the password and the email | Holds, with `20261229120000_no_passwords.sql`. A password with the token or in the browser: 500. A password sent to `/signup` before the first log-in does not work after it, and no account has a stored one. Log-in by code works for a new and a known address. Email: does not change without the old mailbox. Seen without the rule: the token sets a password (200), this ends the browser session, and the log-in with it still works after *Disconnect*; the first trigger of *Design 7* left the password from `/signup`. Still open with a token: a new name (200), `/logout` ends all sessions, it can list the grants and allow Codex. `/factors`, passkeys and linking are off |
+| i | The account | Seen before the trigger: `PUT /user` with a new password, a new email, a new name; `/factors`; `/logout`; `/user/oauth/grants`. With the trigger: no password can be set, also not with a browser session, and log-in by code still works for a new and a known address. An email change does nothing without the old mailbox. *stop* for the password and the email | Holds, with `20261229120000_no_passwords.sql`. A password with the token or in the browser: 500. A password sent to `/signup` before the first log-in does not work after it, and no account has a stored one. Log-in by code works for a new and a known address. Email: does not change without the old mailbox. Seen without the rule: the token sets a password (200), this ends the browser session, and the log-in with it still works after *Disconnect*; the first trigger of *Design 7* left the password from `/signup`. Still open with a token: a new name (200), `/logout` ends all sessions, it can list the grants and allow Codex. `/factors`, passkeys and linking were off here only because the CLI switches them off for a local project. A hosted project has `/factors` with TOTP on. Now `supabase/config.toml` says it, see row m |
 | j | Revoke | After `revokeGrant`: `getUser()` refuses the old token at once, the renewal fails, the browser session of the person goes on. The data API takes the token until it ends: note it. *stop* for the first two | Holds. `getUser()` refuses at once (403 `session_not_found`; supabase-js makes `AuthSessionMissingError` of it). Renewal: 400. The browser session and the other app go on. The data API still took the token |
 | k | Allowed before | A second connect of the same client gives a code without a question | Holds. With one more scope it asks again, and after a revoke too |
 | l | A token in the place of a browser session | Whether `getClaims()` accepts it in the cookie. If so, *Design 3* is needed as written | `getClaims()` and `getUser()` both accept it, and the claims show `client_id`. *Design 3* is needed. A renewal from the cookie is refused |
+| m | A second factor, and the other ways to a token (P4.fix-a) | No way gives a token or a session that no longer names the app. With the second factor switched on for the trial, the token that comes out reaches no more than an app. *stop* | Holds, with our settings: `/factors` 422 `mfa_totp_enroll_not_enabled`, and phone, key, recovery codes, passkey, linking, wallet and anonymous are refused too. With TOTP on: the new token has no `client_id`, but `aal2`. With the first form of `is_app_request()` it reached all that the person reaches. With the new one: no row in the closed tables, no sound, no delete, also after the session has ended; its renewal without the client is refused (400); in the cookie of the studio and at `/api/mcp` 401. Not tried: a confirmed phone number, which needs an SMS provider |
 
 - Tests: none in `pnpm check`. `oauth-client.ts` and `people.ts` are used again in P4.2 to P4.6a.
 - Docs: the table above; one line in the progress log of the master plan is written by the lead.
@@ -445,7 +447,7 @@ Order: P4.1 alone. Then P4.2, P4.4a and P4.4c beside each other. Then P4.3 and P
 ### [ ] P4.6b Hosted settings, by the user
 - **Checkpoint.** After the merge into `dev` and after the user asked for the release. The lead gives the steps one by one; the user types them in their own terminal. No secret is pasted into the chat.
 - The steps stand word for word in [authentication.md](../../../auth/authentication.md#connect-claude-code-and-codex-hosted-settings), with what each one changes and its way back. In this order: signing keys, migrations, settings of the log-in, the two clients, their ids in Vercel, the release, checks. The release comes after the ids, so that one deployment is enough. Until then nobody can connect, because the released app has no page for the consent.
-- What to look at: the dry run lists only the new files (with the one against passwords, if it is not there yet); the difference of `config push` is only the OAuth server; the callback of Codex ends in `7y9S-hOFD4bU`.
+- What to look at: the dry run lists only the new files (with the one against passwords, if it is not there yet); the difference of `config push` is only what step 3 there lists; the callback of Codex ends in `7y9S-hOFD4bU`.
 - Check by hand, by the lead without an account: `POST /api/mcp` gives 401 with the header; the metadata names the project; registering a client is refused; `/connect` leads to the log-in page.
 - With the user's account, in P5: verification 4 of the master plan.
 - Way back: at each step in authentication.md. The fastest one is the rollback of the deployment in Vercel. Deleting the two clients stops new log-ins and renewals; a token that is out works for up to an hour (tried).
@@ -483,6 +485,7 @@ Order: P4.1 alone. Then P4.2, P4.4a and P4.4c beside each other. Then P4.3 and P
 8. **`withMcpAuth`** of the package is not used, see *Design 4*.
 9. **Apps cannot delete** stories or versions, although the person can. No tool does it.
 10. **Apps can read the four account tables**, as the person does. The first plan closed them. The README of `@emk/accounts` allows no other policy on these tables, and its check would report one. They hold no email address and no name of a person.
+11. **The claim `client_id` alone is not enough** (P4.fix-a, found in the review). The session of the token counts too, a token with a second factor is no browser session, and the other ways to log in are declared off.
 
 Open question, before the commit of P4.4a:
 

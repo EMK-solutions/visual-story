@@ -54,6 +54,27 @@ export function clientIdIn(token: string): string | null {
   return typeof clientId === 'string' && clientId !== '' ? clientId : null;
 }
 
+/** Whether an entry of the claim `amr` names a second factor: `totp`, `mfa/phone`, `mfa/webauthn`, `mfa/recovery_code`. */
+function isSecondFactor(entry: unknown): boolean {
+  const method: unknown = typeof entry === 'object' && entry !== null && 'method' in entry ? entry.method : entry;
+  return typeof method === 'string' && (method === 'totp' || method.startsWith('mfa/'));
+}
+
+/**
+ * Whether these claims are those of a log-in in the browser. Those of an app are not. Those with a second factor are not
+ * either: this site offers none, so no page of it made them, and such a token can come from the session of an app without
+ * naming the app. Before the site offers a second factor, this rule needs another answer (ADR-027).
+ */
+export function isBrowserSession({ client_id, aal, amr }: { client_id?: unknown; aal?: unknown; amr?: unknown }): boolean {
+  return !client_id && aal !== 'aal2' && !(Array.isArray(amr) && amr.some(isSecondFactor));
+}
+
+/** The same for a token, not verified. False when it is none. */
+export function isBrowserToken(token: string): boolean {
+  const claims = claimsIn(token);
+  return claims !== null && isBrowserSession(claims);
+}
+
 /** Whether the auth server gave no answer about the token. An answer that cannot be read is none: a 500 can be a page of a proxy. */
 const hasNoAnswer = ({ name, status = 0 }: { name: string; status?: number }): boolean =>
   name === 'AuthRetryableFetchError' || name === 'AuthUnknownError' || status === TOO_MANY_REQUESTS || status >= SERVER_FAULT;

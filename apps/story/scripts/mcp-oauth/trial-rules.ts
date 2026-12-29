@@ -20,8 +20,18 @@ drop function if exists public.trial_refuse_password() cascade;
 
 export const MAKE_RULES = `
 begin;
-create function public.trial_is_app_request() returns boolean language sql stable set search_path = ''
-  as $$ select (auth.jwt() ->> 'client_id') is not null $$;
+create function public.trial_is_app_request() returns boolean language plpgsql stable security definer set search_path = '' as $$
+declare
+  claims jsonb := auth.jwt();
+  caller_session uuid := nullif(claims ->> 'session_id', '')::uuid;
+  session_row jsonb;
+begin
+  if claims ->> 'client_id' is not null then return true; end if;
+  if caller_session is null then return false; end if;
+  select to_jsonb(s) into session_row from auth.sessions s where s.id = caller_session;
+  return session_row is null or session_row ->> 'oauth_client_id' is not null;
+end;
+$$;
 revoke all on function public.trial_is_app_request() from public, anon;
 grant execute on function public.trial_is_app_request() to authenticated, service_role;
 

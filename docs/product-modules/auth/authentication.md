@@ -92,7 +92,7 @@ Steps for the owner of the accounts:
 3. Set up an email sender. The built-in one of Supabase is only for tests. On the free plan Supabase also refuses our email template until an own sender is set (seen on 2026-12-25). Its standard email holds a link and no code, so nobody can log in on a hosted site before this step. We use Resend: the domain `animastory.app` with its DNS records in Vercel, and a key that may only send. The free plan sends 100 emails a day.
    With it goes the bot check: a Turnstile widget for `app.animastory.app`. **The order matters.** First set its site key as `NEXT_PUBLIC_TURNSTILE_SITE_KEY` in the hosting service and release the app. Then run `supabase config push`, which switches on the sender and the bot check together. In the other order, no code goes out. See [Change the hosted settings](#change-the-hosted-settings).
 4. Add the address of the site and `<site>/auth/callback` to the allowed redirect addresses.
-5. For Google and GitHub: create the keys, add them in Supabase, and set `NEXT_PUBLIC_AUTH_PROVIDERS=google,github`.
+5. For Google and GitHub: create the keys, add them in Supabase, and set `NEXT_PUBLIC_AUTH_PROVIDERS=google,github`. Not while outside apps can connect: first decide how an app is kept from linking an account of its own to the person ([ADR-027](../../technical-architecture/adr-027-mcp-server.md)).
 6. Set the two `NEXT_PUBLIC_SUPABASE_*` values, and `NEXT_PUBLIC_AUTH_PROVIDERS` if you use it, in the hosting service **before** the build, because the build copies them into the pages.
 7. Set `SUPABASE_SECRET_KEY` in the hosting service of the story app, for the server only and never with `NEXT_PUBLIC_` in its name. Without it no paid request starts. Step 1 has made the tables of the credits.
 8. Set a monthly spending limit at each model provider and at Google for the voice. It holds also when the count of the credits is wrong.
@@ -151,6 +151,8 @@ When it asks for the password of the database, type it at the question, not in t
 
 ### 3. Settings of the log-in
 
+Paste one line at a time. The questions for the two secrets show nothing, so a line that is pasted together with them would be taken as the secret.
+
 ```powershell
 function Read-Secret($what) { [Net.NetworkCredential]::new('', (Read-Host $what -AsSecureString)).Password }
 $env:RESEND_API_KEY = Read-Secret "Resend API key"
@@ -159,15 +161,22 @@ sb config push --project-ref kxonplratpgfkmibwmlh
 Remove-Item Env:RESEND_API_KEY, Env:TURNSTILE_SECRET_KEY
 ```
 
-The command shows each difference and asks. The difference must be only this:
+The command shows each difference and asks. A setting that already has our value on the project does not appear. Only these may:
 
 - the OAuth server is on (`oauth_server`, `enabled = true`);
 - its page is `/oauth/consent` (`authorization_url_path`);
-- `allow_dynamic_registration` stays `false`.
+- `allow_dynamic_registration` is `false`;
+- `auth.mfa.totp`: `enroll_enabled` and `verify_enabled` go from `true` to `false`. A hosted project has this second factor on by default, so expect these two;
+- `auth.mfa.phone` and `auth.mfa.web_authn`: the same two keys to `false`;
+- `auth.email`: `double_confirm_changes` to `true`;
+- `auth.sms`: `enable_signup` to `false`;
+- `auth.web3.solana` and `auth.web3.ethereum`: `enabled` to `false`.
 
-With any other difference answer `n` and stop. It switches the OAuth server on, and no app is entered yet.
+With any other difference answer `n` and stop. It switches the OAuth server on, and no app is entered yet. The site offers no second factor and no log-in by phone, passkey or wallet, and while apps can connect it must stay so ([ADR-027](../../technical-architecture/adr-027-mcp-server.md)).
 
-*Way back:* set `enabled = false` in `[auth.oauth_server]` of `supabase/config.toml` and run this step again. The log-in of people is not touched.
+Passkeys are not in the list: this version of the CLI does not send that setting. Step 7 looks at it.
+
+*Way back:* set `enabled = false` in `[auth.oauth_server]` of `supabase/config.toml` and run this step again. The log-in of people is not touched. Leave the other settings as they are.
 
 ### 4. Enter the two apps
 
@@ -199,7 +208,7 @@ In the Vercel project `animastory-app`, *Settings*, *Environment Variables*: add
 
 Merge the release into `main`, as for each release. The new deployment must be made after step 5, because a deployment takes the values that are there when it is made. When the app was released before, press *Redeploy* on the latest production deployment.
 
-*Way back:* *Instant Rollback* to the deployment before, in Vercel. No app gets in then, and the stories stay as they are.
+*Way back:* *Instant Rollback* to the deployment before, in Vercel. No app gets in then, and the stories stay as they are. After a rollback Vercel no longer puts new production deployments live by itself. To end that, press *Manage* on the tile of the production deployment, choose the deployment that should be live, and *Confirm* ([Vercel](https://vercel.com/docs/instant-rollback#undo-a-rollback)).
 
 ### 7. Check
 
@@ -217,13 +226,23 @@ curl.exe -s -i -X POST https://kxonplratpgfkmibwmlh.supabase.co/auth/v1/oauth/cl
 3. `307` to `/auth/login?next=%2Fconnect`, and `x-frame-options: DENY`.
 4. `403` with `oauth_dynamic_client_registration_disabled`: no app can register itself.
 
+Then look at the settings that no app may find open. The first command only reads. It is the log-in of the CLI that opens the project, so no secret is typed:
+
+```powershell
+sb config diff --project-ref kxonplratpgfkmibwmlh
+```
+
+5. No line with `auth.mfa`, `auth.sms`, `auth.web3`, `double_confirm_changes` or `enable_manual_linking`. The two secrets of step 3 may appear, because they are not set in the terminal now.
+6. In the dashboard of the project, *Authentication*, *Passkeys*: *Enable Passkey authentication* is off. The second factor has a [page of its own](https://supabase.com/dashboard/project/kxonplratpgfkmibwmlh/auth/mfa): the authenticator app (TOTP) and the phone are off.
+7. In the dashboard, the log-in providers: only *Email* is on, and no SMS provider is set.
+
 Then log in on the site and open *Connect* in the left panel. Both apps show what to type, with a client id. Connect one, press *Allow*, and let it list your storyboards. Then press *Disconnect* on the page: the next call of the app must fail.
 
 **When something is wrong with the apps**, the fastest way back is the rollback of step 6, then deleting the apps (step 4).
 
 ### Try it on this computer
 
-The log-in of apps also works with the local Supabase project, whose settings have it on. After an update of the repository run `pnpm supabase:stop` and `pnpm supabase:start` once, so that it reads the new settings, and `pnpm supabase:update`. Then enter the apps with `$env:SUPABASE_URL = "http://127.0.0.1:56321"` and `--server http://localhost:3001/api/mcp`, put the two printed lines into `apps/story/.env.local` beside `STORY_REQUIRE_LOGIN=on`, and restart the app.
+The log-in of apps also works with the local Supabase project, whose settings have it on. After an update of the repository run `pnpm supabase:stop` and `pnpm supabase:start` once, so that it reads the new settings, and `pnpm supabase:update`. Then enter the apps as in step 4, with `$env:SUPABASE_URL = "http://127.0.0.1:56321"`, `$env:SUPABASE_SECRET_KEY` set to the secret key that `pnpm supabase:status` shows, and `--server http://localhost:3001/api/mcp`, put the two printed lines into `apps/story/.env.local` beside `STORY_REQUIRE_LOGIN=on`, and restart the app.
 
 ## Change the hosted settings
 

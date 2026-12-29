@@ -89,6 +89,18 @@ describe('a generation run', () => {
     }, randomUUID());
   });
 
+  // `write` of `hosted-runs.ts` in the story app: a late write must not replace a newer one.
+  it('takes a state only when it is not older than the one that is there', async () => {
+    const write = (seenAt: number) =>
+      count(`update public.story_generation_runs set state = $2 where story_id = $1 and run_id = $3 and state->>'seenAt' <= $4`,
+        [storyId, JSON.stringify({ seenAt }), RUN_ID, String(seenAt)]);
+    const now = 1_798_550_000_000;
+    await client.query('update public.story_generation_runs set state = $2 where story_id = $1', [storyId, JSON.stringify({ seenAt: now })]);
+    await as(max, async () => {
+      expect([await write(now - 1), await write(now), await write(now + 1), await write(now)]).toEqual([0, 1, 1, 0]);
+    });
+  });
+
   it('cannot be moved to another story, and there is one at a time', async () => {
     await as(max, async () => {
       expect(await code('update public.story_generation_runs set story_id = $2 where story_id = $1', [storyId, emptyStoryId])).toBe(NOT_ALLOWED);

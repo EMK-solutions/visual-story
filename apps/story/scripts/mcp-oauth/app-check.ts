@@ -19,11 +19,14 @@ export interface CheckedPerson {
   browserRenewalToken: string;
 }
 
-export interface AppCheck {
+export interface CheckedSite {
   /** The address of the MCP endpoint. */
   serverUrl: string;
   projectUrl: string;
   publishableKey: string;
+}
+
+export interface AppCheck extends CheckedSite {
   ann: CheckedPerson;
   ben: CheckedPerson;
   /** Ann presses *Disconnect*. */
@@ -56,7 +59,7 @@ export async function callTools(serverUrl: string, token: string): Promise<ToolC
 }
 
 /** The cookies of a browser whose session holds these tokens. */
-async function cookiesWith({ projectUrl, publishableKey }: AppCheck, accessToken: string, refreshToken: string): Promise<string> {
+async function cookiesWith({ projectUrl, publishableKey }: CheckedSite, accessToken: string, refreshToken: string): Promise<string> {
   const jar = new Map<string, string>();
   const site = createAuthServerClient({
     url: projectUrl,
@@ -121,6 +124,21 @@ export async function statusOfMcp(serverUrl: string, headers: Record<string, str
   const response = await fetch(serverUrl, { method: 'POST', headers: { ...accept, ...headers }, body });
   await response.body?.cancel();
   return { status: response.status, challenge: response.headers.get('www-authenticate') ?? '' };
+}
+
+/** What a token opens in the site that an app got by adding a second factor: nothing. */
+export async function checkFactorToken(site: CheckedSite, { token, renewalToken }: { token: string; renewalToken: string }): Promise<AppFact[]> {
+  const { origin } = new URL(site.serverUrl);
+  const cookie = await cookiesWith(site, token, renewalToken);
+  const known = await fetch(`${site.projectUrl}/auth/v1/user`, { headers: { apikey: site.publishableKey, authorization: `Bearer ${token}` } });
+  const { status } = await fetch(`${origin}/api/storyboards`, { headers: { cookie } });
+  const { asked, opened } = await openedBy(origin, { cookie });
+  const mcp = await statusOfMcp(site.serverUrl, { authorization: `Bearer ${token}` });
+  return [
+    { ok: known.status === 200, seen: `a token after a second factor, which the auth server takes (${known.status})` },
+    { ok: status === 401 && opened.length === 0, seen: `it in the cookie: GET /api/storyboards ${status}; ${asked} locked requests, opened: ${opened.join(', ') || 'none'}` },
+    { ok: mcp.status === 401, seen: `it at ${MCP_PATH}: ${mcp.status}` },
+  ];
 }
 
 /** Runs all checks. The last one disconnects the app of Ann. */

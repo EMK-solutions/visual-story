@@ -4,7 +4,7 @@ import { createClient, type AuthError, type SupabaseClient, type User } from '@s
 import { cookies, headers } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { loginRequired, NEEDS_ACCOUNT } from './access';
-import { appPerson, clientIdIn } from './client-token';
+import { appPerson, isBrowserToken } from './client-token';
 import { authSettings, SESSION_COOKIE } from './settings';
 import { withinWait } from './within-wait';
 
@@ -37,14 +37,14 @@ export async function createServerAuthClient(): Promise<SupabaseClient | null> {
 
 /**
  * Whether this client of `createServerAuthClient` stands for a person: the one of an app at `/api/mcp`, or a session in
- * the cookie. The token of an app in the cookie is no session, or a program could open the whole studio with it. The
- * token is only read here: the auth server or the database must still take it.
+ * the cookie. The token of an app in the cookie is no session (`isBrowserSession`), or a program could open the whole
+ * studio with it. The token is only read here: the auth server or the database must still take it.
  */
 export async function hasPerson({ auth }: SupabaseClient): Promise<boolean> {
   // The client of an app has no `auth`.
   if (appPerson() !== null) return true;
   const token = (await auth.getSession()).data.session?.access_token;
-  return token !== undefined && clientIdIn(token) === null;
+  return token !== undefined && isBrowserToken(token);
 }
 
 /** The person of the session in the cookie, checked with the Supabase project. */

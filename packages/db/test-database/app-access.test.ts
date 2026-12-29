@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import type pg from 'pg';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { addContent, addPersonWithWorkspace, type Content, type PersonWithWorkspace } from './content';
 import { actingAs, createTestDatabase, errorCode, type TestDatabase } from './database';
@@ -202,5 +202,74 @@ describe('is_app_request', () => {
     expect(await byApp(ann, ask)).toBe(true);
     expect(await inBrowser(ann, ask)).toBe(false);
     expect(await actingAs(client, 'service_role', null, ask)).toBe(false);
+  });
+
+  it('runs once for a statement, not for each row', async () => {
+    const plan = await inBrowser(ann, async () => (await client.query('explain select * from public.presentations')).rows);
+    expect(JSON.stringify(plan)).toMatch(/InitPlan/);
+  });
+});
+
+describe('a token without `client_id`, by its session', () => {
+  const closed = CLOSED_TABLES;
+  let authServer: pg.Client;
+  const withSession = <T>(sessionId: string, work: () => Promise<T>): Promise<T> =>
+    actingAs(client, 'authenticated', ann.id, work, undefined, sessionId);
+  const ask = async (): Promise<unknown> => (await client.query('select public.is_app_request() as is_app')).rows[0]?.is_app;
+  async function addSession(columns: Record<string, string>): Promise<string> {
+    const row = { id: randomUUID(), user_id: ann.id, ...columns };
+    const names = Object.keys(row);
+    await authServer.query(`insert into auth.sessions (${names.join(', ')}) values (${names.map((_, at) => `$${at + 1}`).join(', ')})`, Object.values(row));
+    return row.id;
+  }
+
+  // The auth server makes this table at its start, and it does not run here: only what the function reads, with its rights.
+  beforeAll(async () => {
+    authServer = await database.connect('supabase_auth_admin');
+  });
+  beforeEach(async () => {
+    await authServer.query(`
+      drop table if exists auth.sessions;
+      create table auth.sessions (id uuid primary key, user_id uuid not null, oauth_client_id uuid);
+      alter table auth.sessions enable row level security;
+      grant select on auth.sessions to postgres;`);
+  });
+
+  it('is one of the browser when the session names no app', async () => {
+    const session = await addSession({});
+    expect(await withSession(session, ask)).toBe(false);
+    expect(await withSession(session, () => tablesWithRows(closed))).toEqual(closed);
+  });
+
+  it('is one of an app when the session names it, and then reaches what an app reaches', async () => {
+    const session = await addSession({ oauth_client_id: randomUUID() });
+    expect(await withSession(session, ask)).toBe(true);
+    await withSession(session, async () => {
+      expect(await tablesWithRows(closed)).toEqual([]);
+      expect(await count('delete from public.story_versions where story_id = $1', [storyId])).toBe(0);
+      expect(await count('delete from public.stories where id = $1', [storyId])).toBe(0);
+      expect(await saveWithVersion()).toBe(true);
+    });
+  });
+
+  it('counts as one of an app when the session has ended', async () => {
+    expect(await withSession(randomUUID(), ask)).toBe(true);
+  });
+
+  it('goes by its own session only, and gives nobody a look at the sessions', async () => {
+    await addSession({ oauth_client_id: randomUUID() });
+    const own = await addSession({});
+    expect(await withSession(own, ask)).toBe(false);
+    expect(await withSession(own, () => errorCode(() => client.query('select from auth.sessions')))).toBe(NOT_ALLOWED);
+  });
+
+  it('goes by the claim alone when the auth server has no such column, or no such table', async () => {
+    const session = await addSession({});
+    await authServer.query('alter table auth.sessions drop column oauth_client_id');
+    expect(await withSession(session, ask)).toBe(false);
+    expect(await byApp(ann, ask)).toBe(true);
+    await authServer.query('drop table auth.sessions');
+    expect(await withSession(session, ask)).toBe(false);
+    expect(await byApp(ann, ask)).toBe(true);
   });
 });

@@ -39,6 +39,9 @@ describe('refreshSession', () => {
     ['nobody', { data: null }, false],
     ['a session without a person', { data: { claims: {} } }, false],
     ['nobody in the token of an app', { data: { claims: { sub: 'user-1', client_id: 'app-1' } } }, false],
+    ['nobody at the level of a second factor', { data: { claims: { sub: 'user-1', aal: 'aal2' } } }, false],
+    ['nobody with a second factor', { data: { claims: { sub: 'user-1', aal: 'aal1', amr: [{ method: 'totp', timestamp: 1 }] } } }, false],
+    ['a person with a code by email', { data: { claims: { sub: 'user-1', aal: 'aal1', amr: [{ method: 'otp', timestamp: 1 }] } } }, true],
   ])('finds %s', async (_name, answer, expected) => {
     auth.getClaims.mockResolvedValue(answer);
     expect((await refresh()).signedIn).toBe(expected);

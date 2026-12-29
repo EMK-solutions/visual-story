@@ -2,7 +2,7 @@ import { AuthRetryableFetchError } from '@supabase/supabase-js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { withAppPerson, type AppPerson } from '../client-token';
 import { createServerAuthClient, currentAccount, currentPerson, refusedWithoutAccount } from '../server';
-import { ANN, APP_ID, appToken, browserToken, PROJECT_URL } from './tokens';
+import { ANN, APP_ID, appToken, browserToken, PROJECT_URL, secondFactorToken } from './tokens';
 
 const auth = vi.hoisted(() => ({ getUser: vi.fn(), getSession: vi.fn() }));
 const site = vi.hoisted(() => ({ createAuthServerClient: vi.fn(), cookies: vi.fn() }));
@@ -33,8 +33,8 @@ describe('a session in the cookie', () => {
     expect(await refusedWithoutAccount()).toBeNull();
   });
 
-  it('is nobody when it holds the token of an app, although the auth server takes it', async () => {
-    holds(appToken());
+  it.each([['of an app', appToken()], ['with a second factor, which this site does not have', secondFactorToken()]])('is nobody when it holds a token %s, although the auth server takes it', async (_name, token) => {
+    holds(token);
     expect(await currentPerson()).toEqual({ kind: 'signed-out' });
     expect(await currentAccount()).toBeNull();
     expect((await refusedWithoutAccount())?.status).toBe(401);

@@ -144,18 +144,23 @@ export async function migrate(database: TestDatabase): Promise<void> {
   await runMigrations(database, readMigrations());
 }
 
-/** Runs `work` in a transaction as this role and person, and rolls back. `clientId`: the token of an app of this person. */
+/**
+ * Runs `work` in a transaction as this role and person, and rolls back. `clientId`: the token of an app of this person.
+ * `sessionId`: the session of the token. A real token of a person always has one.
+ */
 export async function actingAs<T>(
   client: pg.Client,
   role: 'anon' | 'authenticated' | 'service_role',
   userId: string | null,
   work: () => Promise<T>,
   clientId?: string,
+  sessionId?: string,
 ): Promise<T> {
   const claims = {
     role,
     ...(userId === null ? {} : { sub: userId }),
     ...(clientId === undefined ? {} : { client_id: clientId }),
+    ...(sessionId === undefined ? {} : { session_id: sessionId }),
   };
   await client.query('begin');
   try {

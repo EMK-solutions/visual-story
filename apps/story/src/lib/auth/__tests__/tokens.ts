@@ -18,6 +18,10 @@ export const appToken = (userId: string = ANN.id): string => tokenWith({ sub: us
 /** The token of a log-in in the browser. */
 export const browserToken = (userId: string = ANN.id): string => tokenWith({ sub: userId, role: 'authenticated', exp: inAnHour() });
 
+/** A token of the same person after a second factor, as the auth server makes it also from the session of an app: without `client_id`. */
+export const secondFactorToken = (claims: object = { aal: 'aal2', amr: [{ method: 'totp', timestamp: 1 }, { method: 'otp', timestamp: 1 }] }): string =>
+  tokenWith({ sub: ANN.id, role: 'authenticated', exp: inAnHour(), ...claims });
+
 /** The value of the session cookie that holds this token. */
 export function sessionValue(token: string): string {
   const session = { access_token: token, refresh_token: 'renewal', token_type: 'bearer', expires_in: HOUR, expires_at: inAnHour(), user: { id: ANN.id } };

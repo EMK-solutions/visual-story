@@ -1,8 +1,8 @@
 import { AuthApiError, AuthRetryableFetchError, AuthSessionMissingError, AuthUnknownError } from '@supabase/supabase-js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { appPerson, checkClientToken, clientIdIn, LEAST_TOKEN_SECONDS, withAppPerson, type AppPerson } from '../client-token';
+import { appPerson, checkClientToken, clientIdIn, isBrowserToken, LEAST_TOKEN_SECONDS, withAppPerson, type AppPerson } from '../client-token';
 import { ACCOUNT_WAIT_MS } from '../within-wait';
-import { ANN, APP_ID, appToken, browserToken, PROJECT_URL, sessionValue, tokenWith } from './tokens';
+import { ANN, APP_ID, appToken, browserToken, PROJECT_URL, secondFactorToken, sessionValue, tokenWith } from './tokens';
 
 const mocks = vi.hoisted(() => ({ getUser: vi.fn(), createClient: vi.fn() }));
 vi.mock('@supabase/supabase-js', async (importOriginal) => ({ ...(await importOriginal<typeof import('@supabase/supabase-js')>()), createClient: mocks.createClient }));
@@ -138,4 +138,18 @@ describe('the person of a request', () => {
 
 it('finds the app in a token, and none in a browser session or a text', () => {
   expect([clientIdIn(appToken()), clientIdIn(browserToken()), clientIdIn('abc'), clientIdIn('')]).toEqual([APP_ID, null, null, null]);
+});
+
+describe('the token of a log-in in the browser', () => {
+  it('is one without an app and without a second factor', () => {
+    expect(isBrowserToken(browserToken())).toBe(true);
+    expect(isBrowserToken(secondFactorToken({ aal: 'aal1', amr: [{ method: 'otp', timestamp: 1 }] }))).toBe(true);
+    expect([appToken(), 'abc', ''].map(isBrowserToken)).toEqual([false, false, false]);
+  });
+
+  it.each<[string, object]>([
+    ['the level of a second factor', { aal: 'aal2' }],
+    ...['totp', 'mfa/phone', 'mfa/webauthn', 'mfa/recovery_code'].map((method) => [method, { aal: 'aal1', amr: [{ method: 'otp' }, { method }] }] as [string, object]),
+    ['a second factor as a plain word', { amr: ['totp'] }],
+  ])('is not one with %s', (_name, claims) => expect(isBrowserToken(secondFactorToken(claims))).toBe(false));
 });

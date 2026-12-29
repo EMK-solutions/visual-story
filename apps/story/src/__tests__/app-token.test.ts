@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { NextRequest, type NextResponse } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ANN, appToken, browserToken, PROJECT_URL, sessionCookies } from '@/lib/auth/__tests__/tokens';
+import { ANN, appToken, browserToken, PROJECT_URL, secondFactorToken, sessionCookies } from '@/lib/auth/__tests__/tokens';
 import { isOpen } from '@/lib/auth/access';
 import { config, proxy } from '../proxy';
 
@@ -78,6 +78,8 @@ describe('behind the proxy', () => {
     expect(await opened({ bearer: appToken(), cookie: appToken() })).toEqual([]);
   });
 
+  it('nothing opens for a token with a second factor in the cookie', async () => expect(await opened({ cookie: secondFactorToken() })).toEqual([]));
+
   it('everything opens for the same person with a browser session, so the refusals mean something', async () => {
     expect(locked.length).toBeGreaterThan(300);
     expect((await opened({ cookie: browserToken() })).length).toBe(locked.length);
@@ -100,6 +102,7 @@ describe('what the proxy does not see', () => {
     for (const handler of handlers) {
       expect(await statusOf(handler, { bearer: appToken() })).toBe(401);
       expect(await statusOf(handler, { cookie: appToken() })).toBe(401);
+      expect(await statusOf(handler, { cookie: secondFactorToken() })).toBe(401);
       expect(site.openWorkspace).not.toHaveBeenCalled();
       // Refused for another reason, like a missing extension.
       expect(await statusOf(handler, { cookie: browserToken() })).not.toBe(401);

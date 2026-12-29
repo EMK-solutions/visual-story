@@ -1,6 +1,6 @@
 /**
  * The trial of the MCP sign-in (P4.1): a script plays the client, and asks the auth server and the database the
- * questions a to l of docs/product-modules/story/plans/mcp-server/P4-hosted.md. One line per question, never a token.
+ * questions a to m of docs/product-modules/story/plans/mcp-server/P4-hosted.md. One line per question, never a token.
  *
  *   pnpm --filter @visual-flow/story mcp-oauth-trial
  *   pnpm --filter @visual-flow/story mcp-oauth-trial --server http://localhost:3101/api/mcp
@@ -21,7 +21,8 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { createAuthServerClient } from '@emk/auth/server/create-auth-server-client';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { callbackAddress } from '../../src/lib/server/mcp-clients';
-import { checkApp, type CheckedPerson } from './app-check';
+import { checkApp, checkFactorToken, type CheckedPerson } from './app-check';
+import { addFactor, askOtherWays, askQuietWays } from './factor-check';
 import {
   claimsOf,
   discover,
@@ -625,6 +626,33 @@ async function askCookie(trial: Trial): Promise<Fact[]> {
   ];
 }
 
+/** Whether an app gets a token that no longer names it, and what that one reaches. Last: it ends Ann's browser session. */
+async function askFactor(trial: Trial): Promise<Fact[]> {
+  const { ann } = trial;
+  if (trial.canTryWithoutRules) sql(MAKE_RULES);
+  const { accessToken } = await connect(trial, ann, 'claude');
+  const facts: Fact[] = [await askOtherWays(account, accessToken), await askQuietWays(account, accessToken)];
+  const factor = await addFactor(account, accessToken);
+  if (factor.kind === 'refused') return [...facts, { ok: true, seen: `second factor refused: ${factor.reason}` }];
+  const claims = claimsOf(factor.token);
+  const app = appClient(factor.token);
+  const presentation = await app.from('presentations').insert({ workspace_id: ann.workspaceId, created_by_user_id: ann.id, name: 'By an app' });
+  const [tables, sound] = [await tablesWithRows(app), await soundWays(app, ann)];
+  const renewed = await account('POST', '/token?grant_type=refresh_token', null, { refresh_token: factor.renewalToken });
+  const writes = await askWrites(app, ann);
+  await account('POST', '/logout?scope=local', factor.token);
+  const after = [...(await tablesWithRows(app)), ...(await soundWays(app, ann))];
+  return [
+    ...facts,
+    { seen: `second factor added: the new token has ${claims.client_id === undefined ? 'NO client_id' : 'client_id'}, aal ${String(claims.aal)}` },
+    { ok: tables.length === 0 && sound.length === 0, seen: `with it: rows in ${words(tables)}; sound: ${words(sound)}` },
+    { ok: presentation.error !== null, seen: `adding a presentation: ${presentation.error?.code ?? 'WENT THROUGH'}` },
+    ...writes,
+    { ok: renewed.status >= 400, seen: `its renewal at the address for browser sessions: ${renewed.short}` },
+    { ok: after.length === 0, seen: `after it has logged itself out: ${words(after)}` },
+  ];
+}
+
 // ---- The run
 
 const QUESTIONS: Question[] = [
@@ -640,6 +668,7 @@ const QUESTIONS: Question[] = [
   { letter: 'j', isStop: true, ask: askRevoke },
   { letter: 'k', isStop: false, ask: askSecond },
   { letter: 'l', isStop: false, ask: askCookie },
+  { letter: 'm', isStop: true, ask: askFactor },
 ];
 
 async function answerOf(question: Question, trial: Trial): Promise<Fact[]> {
@@ -677,6 +706,10 @@ async function askApp(serverUrl: string, stamp: string): Promise<void> {
       if (error) throw new Error(`Not disconnected: ${error.code ?? error.message}`);
     },
   });
+  const cem = await checked(await makePerson('cem', stamp));
+  const factor = await addFactor(account, cem.token);
+  if (factor.kind === 'refused') facts.push({ ok: true, seen: `second factor refused: ${factor.reason}` });
+  else facts.push(...(await checkFactorToken({ serverUrl, projectUrl: TRIAL_PROJECT, publishableKey: publishableKey() }, factor)));
   for (const { ok, seen } of facts) console.info(`${ok ? 'holds         ' : 'does not hold '} ${seen}`);
   if (facts.some(({ ok }) => !ok)) process.exitCode = 1;
 }
