@@ -3,6 +3,11 @@
  * questions a to l of docs/product-modules/story/plans/mcp-server/P4-hosted.md. One line per question, never a token.
  *
  *   pnpm --filter @visual-flow/story mcp-oauth-trial
+ *   pnpm --filter @visual-flow/story mcp-oauth-trial --server http://localhost:3101/api/mcp
+ *   pnpm --filter @visual-flow/story mcp-oauth-trial --server http://localhost:3101/api/mcp --open
+ *
+ * With `--open` a person plays the consent in a browser (`open-connect.ts`).
+ * With `--server` it checks a running app instead (`app-check.ts`), and changes no rule and no other client.
  *
  * Only against the instance `visual-story-oauth` on this computer. Environment: NEXT_PUBLIC_SUPABASE_URL,
  * NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY. It makes two accounts per run, and Ben is the one whose
@@ -10,9 +15,11 @@
  * when the migration has brought the real ones, the trial uses those, and leaves out what was seen without them.
  */
 import { execFileSync } from 'node:child_process';
-import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { createAuthServerClient } from '@emk/auth/server/create-auth-server-client';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { callbackAddress } from '../../src/lib/server/mcp-clients';
+import { checkApp, type CheckedPerson } from './app-check';
 import {
   claimsOf,
   discover,
@@ -23,8 +30,9 @@ import {
   type AuthServer,
   type Tokens,
 } from './oauth-client';
+import { openConnect } from './open-connect';
 import { BETWEEN_EMAILS_MS, emailCausedBy, logInByCode, pause } from './people';
-import { MAKE_RULES, REMOVE_RULES, STORY_TABLES } from './trial-rules';
+import { ACCOUNT_TABLES, isClosed, MAKE_RULES, REMOVE_RULES } from './trial-rules';
 
 const TRIAL_PROJECT = 'http://127.0.0.1:57321';
 const TRIAL_DATABASE = 'supabase_db_visual-story-oauth';
@@ -36,11 +44,9 @@ const TOKEN_SECONDS = 3600;
 
 type ClientKey = 'claude' | 'codex';
 const NAMES: Record<ClientKey, string> = { claude: 'Claude Code', codex: 'Codex' };
-/** Codex: the first 9 bytes of the SHA-256 of the server address. */
-const CODEX_ID = createHash('sha256').update(MCP_SERVER).digest().subarray(0, 9).toString('base64url');
 const CALLBACKS: Record<ClientKey, string> = {
-  claude: 'http://localhost:21418/callback',
-  codex: `http://127.0.0.1:21419/callback/${CODEX_ID}`,
+  claude: callbackAddress('claude-code', MCP_SERVER),
+  codex: callbackAddress('codex', MCP_SERVER),
 };
 
 interface Person {
@@ -200,26 +206,36 @@ async function addContent({ browser, id, workspaceId, storyId }: Person): Promis
   if (failed) throw new Error(`The content of Ann was not added: ${failed.error?.message}`);
 }
 
+/** The client Claude Code as it was entered before, or a new one. */
+async function claudeClient(): Promise<string> {
+  const { oauth } = admin().auth.admin;
+  const listed = await oauth.listClients();
+  if (listed.error) throw new Error(`The clients were not listed: ${listed.error.code}`);
+  const known = (listed.data.clients ?? []).find(({ client_name, redirect_uris }) => client_name === NAMES.claude && redirect_uris.includes(CALLBACKS.claude));
+  return known?.client_id ?? enterClient('claude');
+}
+
+async function enterClient(key: ClientKey): Promise<string> {
+  const { data, error } = await admin().auth.admin.oauth.createClient({
+    client_name: NAMES[key],
+    redirect_uris: [CALLBACKS[key]],
+    grant_types: ['authorization_code', 'refresh_token'],
+    response_types: ['code'],
+    scope: 'email',
+    token_endpoint_auth_method: 'none',
+  });
+  if (error) throw new Error(`${NAMES[key]} was not entered: ${error.code ?? error.message}`);
+  if (data.client_type !== 'public' || data.client_secret) throw new Error(`${NAMES[key]} is not a public client.`);
+  return data.client_id;
+}
+
 async function enterClients(): Promise<Record<ClientKey, string>> {
   const { oauth } = admin().auth.admin;
   const listed = await oauth.listClients();
   if (listed.error) throw new Error(`The clients were not listed: ${listed.error.code}`);
   // A project without any client answers without the list, although the type promises one.
   for (const old of listed.data.clients ?? []) await oauth.deleteClient(old.client_id);
-  const enter = async (key: ClientKey): Promise<string> => {
-    const { data, error } = await oauth.createClient({
-      client_name: NAMES[key],
-      redirect_uris: [CALLBACKS[key]],
-      grant_types: ['authorization_code', 'refresh_token'],
-      response_types: ['code'],
-      scope: 'email',
-      token_endpoint_auth_method: 'none',
-    });
-    if (error) throw new Error(`${NAMES[key]} was not entered: ${error.code ?? error.message}`);
-    if (data.client_type !== 'public' || data.client_secret) throw new Error(`${NAMES[key]} is not a public client.`);
-    return data.client_id;
-  };
-  return { claude: await enter('claude'), codex: await enter('codex') };
+  return { claude: await enterClient('claude'), codex: await enterClient('codex') };
 }
 
 // ---- The questions
@@ -362,15 +378,37 @@ async function askRows(trial: Trial): Promise<Fact[]> {
 const closedTables = (): string[] =>
   sql(`select relname from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and has_table_privilege('authenticated', oid, 'select') order by 1`)
     .split(/\r?\n/)
-    .filter((name) => !STORY_TABLES.includes(name));
+    .filter(isClosed);
 
-/** The closed tables in which this client sees rows. */
-async function tablesWithRows(client: SupabaseClient): Promise<string[]> {
-  const seen = await Promise.all(closedTables().map(async (table) => {
+/** Those of these tables in which this client sees rows. */
+async function tablesWithRows(client: SupabaseClient, tables: readonly string[] = closedTables()): Promise<string[]> {
+  const seen = await Promise.all(tables.map(async (table) => {
     const { data } = await client.from(table).select('*').limit(1);
     return data !== null && data.length > 0 ? [table] : [];
   }));
   return seen.flat();
+}
+
+/** The account tables: read as the person reads them, and every way to write refused. */
+async function askAccounts(app: SupabaseClient, { id, workspaceId }: Person): Promise<Fact[]> {
+  const read = await tablesWithRows(app, ACCOUNT_TABLES);
+  const { data: members } = await app.from('workspace_members').select('user_id');
+  const isOwn = members?.length === 1 && members[0]?.user_id === id;
+  const writes = await Promise.all(ACCOUNT_TABLES.flatMap((table) => {
+    const [column, value] = table.endsWith('_members') ? ['user_id', id] : ['id', randomUUID()];
+    const row: Record<string, unknown> = { [column]: value };
+    return [
+      app.from(table).insert(row),
+      app.from(table).update({ created_at: new Date().toISOString() }).eq(column, value),
+      app.from(table).delete().eq(column, value),
+    ];
+  }));
+  const renamed = await app.from('workspaces').update({ name: 'Taken' }).eq('id', workspaceId);
+  const passed = [...writes, renamed].filter(({ error }) => error?.code !== '42501').length;
+  return [
+    { ok: read.length === ACCOUNT_TABLES.length && isOwn, seen: `account tables: ${read.length} of ${ACCOUNT_TABLES.length} read, only the own workspace` },
+    { ok: passed === 0, seen: `writing there: ${passed === 0 ? 'refused in every way' : `${passed} WAYS NOT REFUSED`}` },
+  ];
 }
 
 /** What works on a sound: listing, reading, a signed address, adding. */
@@ -401,7 +439,7 @@ async function askPolicies(trial: Trial): Promise<Fact[]> {
   }
   const [appTables, browserTables] = [await tablesWithRows(app), await tablesWithRows(ann.browser)];
   const [appSound, browserSound] = [await soundWays(app, ann), await soundWays(ann.browser, ann)];
-  const named = ['presentations', 'profiles', 'workspaces'].every((table) => browserTables.includes(table));
+  const named = ['presentations', 'profiles'].every((table) => browserTables.includes(table));
   const presentation = await app.from('presentations').insert({ workspace_id: ann.workspaceId, created_by_user_id: ann.id, name: 'By an app' });
   const access = await app.rpc('ensure_personal_access').single<{ workspace_id: string }>();
   const story = await app.from('stories').select('revision').eq('id', ann.storyId).single<{ revision: number }>();
@@ -420,7 +458,7 @@ async function askPolicies(trial: Trial): Promise<Fact[]> {
     { ok: presentation.error !== null, seen: `adding a presentation: ${presentation.error?.code ?? 'WENT THROUGH'}` },
     { ok: access.data?.workspace_id === ann.workspaceId, seen: `ensure_personal_access ${access.error?.code ?? 'works'}` },
     { ok: saved.data === true && kept.data?.length === 1, seen: `save_story with a version ${saved.error?.code ?? 'works'}` },
-  ], ...(await askWrites(app, ann))];
+  ], ...(await askAccounts(app, ann)), ...(await askWrites(app, ann))];
 }
 
 /** What an app may not do with stories, although the person may. */
@@ -611,11 +649,42 @@ async function answerOf(question: Question, trial: Trial): Promise<Fact[]> {
   }
 }
 
+/** `--server`: the log-in is found from the 401 of the app, then the app is asked with the tokens. */
+async function askApp(serverUrl: string, stamp: string): Promise<void> {
+  if (!['localhost', '127.0.0.1'].includes(new URL(serverUrl).hostname)) throw new Error('The trial asks only an app on this computer.');
+  const server = await discover(serverUrl);
+  if (server.resource !== serverUrl) throw new Error('The 401 of the app names no log-in, or that of another address.');
+  const claude = await claudeClient();
+  if (process.argv.includes('--open')) return openConnect(server, serverUrl, claude);
+  const [ann, ben] = [await makePerson('ann', stamp), await makePerson('ben', stamp)];
+  const trial: Trial = { server, clients: { claude, codex: '' }, ann, ben, canTryWithoutRules: false };
+  const checked = async (person: Person): Promise<CheckedPerson> => {
+    const tokens = await finish(trial, await start(trial, person, 'claude', 'email', server.resource ?? undefined), server.resource ?? undefined);
+    const { session } = (await person.browser.auth.getSession()).data;
+    return { token: tokens.accessToken, renewalToken: tokens.refreshToken ?? '', browserToken: session?.access_token ?? '', browserRenewalToken: session?.refresh_token ?? '' };
+  };
+  const facts = await checkApp({
+    serverUrl,
+    projectUrl: TRIAL_PROJECT,
+    publishableKey: publishableKey(),
+    ann: await checked(ann),
+    ben: await checked(ben),
+    disconnectAnn: async () => {
+      const { error } = await ann.browser.auth.oauth.revokeGrant({ clientId: claude });
+      if (error) throw new Error(`Not disconnected: ${error.code ?? error.message}`);
+    },
+  });
+  for (const { ok, seen } of facts) console.info(`${ok ? 'holds         ' : 'does not hold '} ${seen}`);
+  if (facts.some(({ ok }) => !ok)) process.exitCode = 1;
+}
+
 async function main(): Promise<void> {
   if (process.env.NEXT_PUBLIC_SUPABASE_URL !== TRIAL_PROJECT) {
     throw new Error(`The trial runs only against ${TRIAL_PROJECT} (NEXT_PUBLIC_SUPABASE_URL).`);
   }
   const stamp = randomBytes(4).toString('hex');
+  const at = process.argv.indexOf('--server');
+  if (at !== -1 || process.argv.includes('--open')) return askApp((at === -1 ? undefined : process.argv[at + 1]) ?? MCP_SERVER, stamp);
   const canTryWithoutRules = sql(`select to_regprocedure('public.is_app_request()') is null`) === 't';
   if (canTryWithoutRules) sql(REMOVE_RULES);
   const trial: Trial = {

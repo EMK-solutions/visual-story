@@ -66,6 +66,14 @@ max_frequency = "1s"
 otp_length = 8
 otp_expiry = 600
 
+# Outside apps like Claude Code log a person in through this project (ADR-027). The person says yes on the page
+# `/oauth/consent` of the story app. Only the apps that we enter may ask: `pnpm --filter @visual-flow/story mcp-clients`.
+# The hosted project below takes these values over.
+[auth.oauth_server]
+enabled = true
+authorization_url_path = "/oauth/consent"
+allow_dynamic_registration = false
+
 # A new address gets this one, a known address the next one. Both hold only a code, no link.
 [auth.email.template.confirmation]
 subject = "Your Animastory code"

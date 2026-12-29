@@ -117,8 +117,8 @@ export async function discover(serverOrProjectUrl: string): Promise<AuthServer> 
   };
 }
 
-/** Asks for a log-in, and stops where a browser would show the consent page. */
-export async function startAuthorization(input: AuthorizationInput): Promise<StartedAuthorization> {
+/** The address that an app opens in the browser, and what it keeps for itself. */
+export function authorizationRequest(input: AuthorizationInput): { address: URL; verifier: string; state: string } {
   const verifier = randomBytes(32).toString('base64url');
   const state = randomBytes(16).toString('base64url');
   const address = new URL(input.server.authorizationEndpoint);
@@ -132,7 +132,12 @@ export async function startAuthorization(input: AuthorizationInput): Promise<Sta
     code_challenge_method: 'S256',
     ...(input.resource === undefined ? {} : { resource: input.resource }),
   }).toString();
+  return { address, verifier, state };
+}
 
+/** Asks for a log-in, and stops where a browser would show the consent page. */
+export async function startAuthorization(input: AuthorizationInput): Promise<StartedAuthorization> {
+  const { address, verifier, state } = authorizationRequest(input);
   const response = await fetch(address, { redirect: 'manual' });
   const location = response.headers.get('location');
   if (location === null) throw refusalOf(response.status, await jsonOf(response));

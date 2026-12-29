@@ -19,8 +19,8 @@ describe('site areas', () => {
     expect(isBare('/usage')).toBe(false);
   });
 
-  it('leaves the judge stills, the developer checks and signing in without it', () => {
-    for (const path of ['/lab/gallery/still', '/lab/measure', '/lab/drift', '/lab/samples', '/auth/login', '/auth/error']) {
+  it('leaves the judge stills, the developer checks, signing in and connecting an app without it', () => {
+    for (const path of ['/lab/gallery/still', '/lab/measure', '/lab/drift', '/lab/samples', '/auth/login', '/auth/error', '/oauth/consent']) {
       expect(isBare(path)).toBe(true);
     }
   });

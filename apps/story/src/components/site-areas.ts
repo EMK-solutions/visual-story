@@ -37,9 +37,9 @@ export const siteAreas = (hasLab: boolean = isDevelopment()): Area[] =>
 
 /**
  * Pages without the panel: drawn for a machine (the judge's stills), developer checks that measure or picture the
- * page, and signing in.
+ * page, signing in, and the question whether an app may connect.
  */
-const BARE = ['/lab/gallery/still', '/lab/measure', '/lab/drift', '/lab/samples', '/auth'];
+const BARE = ['/lab/gallery/still', '/lab/measure', '/lab/drift', '/lab/samples', '/auth', '/oauth'];
 
 /** Whether a page stands alone, without the app's panel. */
 export const isBare = (pathname: string): boolean => BARE.some((bare) => pathname === bare || pathname.startsWith(`${bare}/`));

@@ -162,7 +162,7 @@ The metadata, at `/.well-known/oauth-protected-resource` and at `/.well-known/oa
 | Allowed before (row 11) | Goes on to the app at once |
 | A new request | The question below |
 
-The question: heading "Connect <name of the client> to Animastory?". Then "You are logged in as <email>." A list, *It may*: "See the storyboards of your workspace", "Create and change storyboards, scenes and notes", "Start runs that use your credits, and see how many are left". *It may not*: "Delete storyboards", "See your presentations or your sound files". Then "Allow this only if you started it yourself, a moment ago, in <name>. You can disconnect it at any time under Connect." Buttons *Allow* and *Don't allow*, and a link *Use another account* to the log-in page with the way back.
+The question: heading "Connect <name of the client> to Animastory?". Then "You are logged in as <email>." A list, *It may*: "See the storyboards of your workspace", "Create and change storyboards, scenes and notes", "Start runs that use your credits, and see how many are left". *It may not*: "Delete storyboards", "See your presentations or your sound files". Then "Allow this only if you started it yourself, a moment ago, in <name>. You can disconnect it at any time under Connect." Buttons *Allow* and *Don't allow*, and a link *Use another account* to the log-in page with the way back, followed by ", then start again from <name>." (the auth server ties a request to the first account that opens it).
 
 Both buttons are server actions with the id as their only input. They call `approveAuthorization(id, { skipBrowserRedirect: true })` or `denyAuthorization(…)` with the client of the cookie, and redirect to the address they get. Before every redirect, also in the case "allowed before", the address is checked: protocol `http:`, host `localhost` or `127.0.0.1`, else the error text. We enter no other clients.
 
@@ -341,7 +341,7 @@ Order: P4.1 alone. Then P4.2, P4.4a and P4.4c beside each other. Then P4.3 and P
 - Acceptance: `pnpm check`. By hand on the trial instance, app on port 3101: `trial.ts --server http://localhost:3101/api/mcp` (new option: discovery from the 401 of the app, then `initialize`, `list_options`, `create_storyboard`, `list_storyboards`) works for Ann, and Ben does not see her story. The same token as bearer and as cookie at `GET /api/storyboards` gives 401. After a revoke the next call gives 401.
 - Parallel: yes (with P4.4a and P4.4c)
 
-### [ ] P4.3 The consent page and the two clients
+### [x] P4.3 The consent page and the two clients
 - Implementer: opus
 - Files:
   - `lib/server/mcp-clients.ts` (create): *Design 2*.
