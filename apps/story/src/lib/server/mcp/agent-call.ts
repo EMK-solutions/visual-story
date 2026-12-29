@@ -40,7 +40,8 @@ const checkedFields = {
   seconds: z.number(),
 };
 export const runOutcomeSchema = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('kept'), versionId: z.string(), ...checkedFields, warnings: z.array(z.string()).max(OUTCOME_LIMITS.warnings) }),
+  /** `basedOn`: the version whose other scenes are in it; left out when there is none. */
+  z.object({ kind: z.literal('kept'), versionId: z.string(), basedOn: z.string().optional(), ...checkedFields, warnings: z.array(z.string()).max(OUTCOME_LIMITS.warnings) }),
   z.object({ kind: z.literal('not-kept'), ...checkedFields }),
   z.object({ kind: z.literal('failed'), error: z.string(), costUsd: z.number().nullable() }),
 ]);
@@ -61,7 +62,7 @@ const resultSchema = z.object({
   costUsd: z.number().nullable(),
   seconds: z.number(),
   notApplied: notAppliedSchema.default([]),
-  saved: z.object({ version: z.object({ id: z.string(), input: z.object({ run: z.object({ warnings: z.array(z.string()).optional() }).optional() }) }) }).nullable(),
+  saved: z.object({ version: z.object({ id: z.string(), basedOn: z.string().optional(), input: z.object({ run: z.object({ warnings: z.array(z.string()).optional() }).optional() }) }) }).nullable(),
 });
 type RunResult = z.output<typeof resultSchema>;
 
@@ -91,8 +92,8 @@ function outcomeOf(result: RunResult): RunOutcome {
   const faults = faultsOf(result);
   const checked = { answers: attempts.length, faultsLeft: faults.length, faults: faults.slice(0, OUTCOME_LIMITS.faults), notApplied, costUsd, seconds };
   if (saved === null) return { kind: 'not-kept', ...checked };
-  const { id, input } = saved.version;
-  return { kind: 'kept', versionId: id, ...checked, warnings: (input.run?.warnings ?? []).slice(0, OUTCOME_LIMITS.warnings) };
+  const { id, basedOn, input } = saved.version;
+  return { kind: 'kept', versionId: id, ...(basedOn === undefined ? {} : { basedOn }), ...checked, warnings: (input.run?.warnings ?? []).slice(0, OUTCOME_LIMITS.warnings) };
 }
 
 /** The turns of a run, as our own model gets them. Calls no model. */

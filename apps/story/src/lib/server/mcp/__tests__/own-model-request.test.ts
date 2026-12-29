@@ -9,7 +9,7 @@ vi.mock('@/lib/server/models', async (importOriginal) => ({ ...(await importOrig
 
 const ANSWER_CHARS = 31_000;
 const KEYS = ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'ANTHROPIC_PROFILE', 'OPENAI_API_KEY', 'GEMINI_API_KEY', 'GOOGLE_API_KEY'];
-const CHANGED = 'The storyboard has changed since you read the request. Call get_own_model_request again from part 1 and write a new answer.';
+const CHANGED = 'The storyboard has changed since you read the request. Call get_own_model_request again from part 1, with the same fields, and write a new answer.';
 
 useTempStudio();
 

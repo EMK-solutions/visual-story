@@ -209,7 +209,7 @@ export const roundsKey: (ask: RunAsk, editionId: string) => string;
 - **How long:** 6 hours after the last use, and at most 100 entries, the oldest go first. Both are checked on `write`, the time on `read` too.
 - **The base is pinned.** Without `baseVersionId` a request uses the current version of that moment. The answer is checked on that base, also when another version is current by then. The reply then has `basedOn` and a `note` that names both versions.
 - **When the pinned base cannot be used any more** (it was deleted, or there was none and the variant has a version by now), the tool answers as for a changed storyboard. This is seen from the document, before the route is asked. A `baseVersionId` that the call names itself and that is gone stays "No such version.".
-- **When the storyboard changed meanwhile:** at every later part and at every answer the request text is made again and its hash compared. Another hash means that the script, the brief, the notes, the voice or the guide changed. Then the tool says: "The storyboard has changed since you read the request. Call get_own_model_request again from part 1 and write a new answer." The entry stays, so the same call is refused however often it is sent; only part 1 replaces it. Without this check pictures for old words could be kept as pictures for the new ones, and no page would show it.
+- **When the storyboard changed meanwhile:** at every later part and at every answer the request text is made again and its hash compared. Another hash means that the script, the brief, the notes, the voice or the guide changed. Then the tool says: "The storyboard has changed since you read the request. Call get_own_model_request again from part 1, with the same fields, and write a new answer." The entry stays, so the same call is refused however often it is sent; only part 1 replaces it. Without this check pictures for old words could be kept as pictures for the new ones, and no page would show it.
 - **When the run has ended**, the entry holds the hash of the last answer and the reply. The same answer gets the same reply. Another answer starts a new run, and so does part 1.
 - **When nothing is stored** (the server started again, or it is too long ago), or the run has ended: nothing is compared, and the answer counts as the first one.
 - **An answer sent twice** in a row counts once: a harness repeats a call whose answer got lost.
@@ -508,3 +508,7 @@ Left for later:
 - [x] P2.fix: 1 to 9 as decided.
 
 For P4: `get_generation` does not check that the person may open the storyboard, and the memory stores do not know the workspace. The database stores bring both.
+
+### Round 2 (2026-12-29, Opus, `758cc158..34ff7843`): no blocking, four nits, all fixed
+
+All nine findings of round 1 are fixed. Nits: a refused answer gets in when the call names the same run with other fields (the sentence and the spec now say "with the same fields"; accepted); the note about the base was false when the current version is older ("What only v2 holds is not in it."); the reply named a base when the kept version has none; a later part read after the end deleted the kept reply. The full run hit the 5 seconds of `generation-way.test.ts` under load: it has 20 seconds now.

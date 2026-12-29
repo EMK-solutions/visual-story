@@ -15,7 +15,7 @@ import { studioTool, TextAnswer, ToolError, type StudioTool } from './tool';
 
 /** Pictures by the harness's own model: our server gives the request and calls no model (ADR-027). */
 
-const CHANGED = 'The storyboard has changed since you read the request. Call get_own_model_request again from part 1 and write a new answer.';
+const CHANGED = 'The storyboard has changed since you read the request. Call get_own_model_request again from part 1, with the same fields, and write a new answer.';
 
 const ANSWER_CHARS = { min: 2, max: 400_000 } as const;
 const MODEL_NAME_CHARS = 80;
@@ -82,11 +82,15 @@ async function getOwnModelRequest(ask: RunAsk, part: number): Promise<TextAnswer
   return queue(key, async () => {
     const store = ownRoundStore();
     // Part 1 starts again, on the version that is current now.
-    const before = part === 1 ? null : openRounds(await store.read(key));
+    const stored = part === 1 ? null : await store.read(key);
+    const before = openRounds(stored);
     const { request, text, hash } = await requestOfRun(ask, editionId, before);
     const parts = requestParts(text);
     if (part > parts.length) throw new ToolError(`The request has ${parts.length} ${parts.length === 1 ? 'part' : 'parts'}.`);
-    await store.write(key, { state: 'open', requestHash: hash, basedOn: request.basedOn, answers: before?.answers ?? [], usedAt: Date.now() });
+    // After the end only part 1 starts again: the reply to the last answer is kept for a harness that lost it.
+    if (stored?.state !== 'ended') {
+      await store.write(key, { state: 'open', requestHash: hash, basedOn: request.basedOn, answers: before?.answers ?? [], usedAt: Date.now() });
+    }
     return partAnswer(parts, part);
   });
 }
@@ -95,17 +99,16 @@ async function getOwnModelRequest(ask: RunAsk, part: number): Promise<TextAnswer
 const withAnswer = (answers: readonly string[], answer: string): string[] => (answers.at(-1) === answer ? [...answers] : [...answers, answer]);
 
 /** Says it when the kept version was built on another one than the current one. `view`: the storyboard before it was kept. */
-function basedOnNote({ doc }: EditionView, { basedOn }: AgentRequest): object {
+function basedOnNote({ doc }: EditionView, basedOn: string | undefined): object {
   const current = doc.currentVersionId;
-  // Undefined: the whole script. Null: a first run, so there is no other version.
-  if (typeof basedOn !== 'string' || current === null || basedOn === current) return {};
-  return { basedOn, note: `Built on ${basedOn}, not on ${current}, which was current. The changes of ${current} are not in it.` };
+  if (basedOn === undefined || current === null || basedOn === current) return {};
+  return { basedOn, note: `Built on ${basedOn}, not on ${current}, which was current. What only ${current} holds is not in it.` };
 }
 
 /** The reply to the last answer of a run. */
-function endReply(ask: RunAsk, { view, request }: OwnRequest, outcome: RunOutcome, origin: string): object {
+function endReply(ask: RunAsk, { view }: OwnRequest, outcome: RunOutcome, origin: string): object {
   const { storyboardId, editionId } = ask;
-  const more = outcome.kind === 'kept' ? { ...basedOnNote(view, request), link: studioLink(origin, storyboardId, 4, linkEdition(view, editionId)) } : {};
+  const more = outcome.kind === 'kept' ? { ...basedOnNote(view, outcome.basedOn), link: studioLink(origin, storyboardId, 4, linkEdition(view, editionId)) } : {};
   return { storyboardId, ...outcomeAnswer(outcome), ...more };
 }
 

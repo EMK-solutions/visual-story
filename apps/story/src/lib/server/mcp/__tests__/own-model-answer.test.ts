@@ -14,7 +14,7 @@ vi.mock('@/lib/server/storyboards', async (importOriginal) => {
   return { ...actual, addVersion: vi.fn(actual.addVersion), openEdition: vi.fn(actual.openEdition) };
 });
 
-const CHANGED = 'The storyboard has changed since you read the request. Call get_own_model_request again from part 1 and write a new answer.';
+const CHANGED = 'The storyboard has changed since you read the request. Call get_own_model_request again from part 1, with the same fields, and write a new answer.';
 const NOT_JSON = ['Here is your storyboard.', 'Here it is again.', 'And once more.'];
 /** The answer without the hint of p2, as another text each time. */
 const FAULTY = [NO_HINT_ANSWER, `${NO_HINT_ANSWER} `, `${NO_HINT_ANSWER}  `];
@@ -142,6 +142,14 @@ describe('the last answer sent again, because its reply got lost', () => {
     expect(await versions()).toHaveLength(2);
   });
 
+  it('gets the same reply also after a later part was read again', async () => {
+    await request();
+    const reply = await submit(PARCEL_ANSWER);
+    await request({ part: 2 });
+    expect(await submit(PARCEL_ANSWER)).toEqual(reply);
+    expect(await versions()).toHaveLength(1);
+  });
+
   it('starts a new run when part 1 was read again', async () => {
     await request();
     await submit(PARCEL_ANSWER);
@@ -227,9 +235,19 @@ describe('the answer for chosen scenes', () => {
       versionId: 'v3',
       answers: 2,
       basedOn: 'v1',
-      note: 'Built on v1, not on v2, which was current. The changes of v2 are not in it.',
+      note: 'Built on v1, not on v2, which was current. What only v2 holds is not in it.',
     });
     expect((await versions())[2]).toMatchObject({ basedOn: 'v1' });
+  });
+
+  it('names no base when all scenes were made', async () => {
+    await keepParcel(id);
+    const all = { sceneIds: ['scene-1', 'scene-2'] };
+    await request(all);
+    await keepParcel(id);
+    const { data } = await submit(PARCEL_ANSWER, all);
+    expect(data).toMatchObject({ state: 'done', versionId: 'v3' });
+    expect(data).not.toHaveProperty('basedOn');
   });
 
   it('is kept for an animated draft too', async () => {

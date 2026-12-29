@@ -338,7 +338,7 @@ Answers by `state`:
 | `state` | With |
 |---|---|
 | `correct it` | Which answer it was, the most there can be (3), how many faults, and `next`: the faults in words and what to send. Nothing is kept yet |
-| `done` | The kept version: its id, the number of answers, the faults left, the warnings and the link to *Review*. When it was built on another version than the current one, also `basedOn` and a `note`: "Built on v1, not on v2, which was current. The changes of v2 are not in it." For an update (P3) also the notes that were not carried out |
+| `done` | The kept version: its id, the number of answers, the faults left, the warnings and the link to *Review*. When it was built on another version than the current one, also `basedOn` and a `note`: "Built on v1, not on v2, which was current. What only v2 holds is not in it." For an update (P3) also the notes that were not carried out |
 | `nothing kept` | The third answer could not be built either: the faults |
 
 Errors: those of [a run](#errors-of-a-run), except the model key and the credits; the storyboard changed since the request; "The storyboard version could not be saved.". After the last one the same answer can be sent again.
@@ -469,12 +469,12 @@ What the server remembers between the calls:
 
 - **The earlier answers of the run**, so the model sends only the new one. They are kept in the memory of the server for 6 hours after the last use, for at most 100 runs. They belong to the storyboard, variant, mode, scenes and base version of the request.
 - **The base version.** A run of chosen scenes stays on the version it was asked for, also when another one is current by then. The answer then says so with `basedOn` and `note`.
-- **What the request was made from.** When the script, the brief or something else in the request changed since, the answer and every later part are refused: "The storyboard has changed since you read the request. Call get_own_model_request again from part 1 and write a new answer." The same is said when the base version was deleted, and when a first run of chosen scenes finds that there is a version by now. Sending the same call again does not help: only part 1 takes the new request. So no pictures for old words are kept.
+- **What the request was made from.** When the script, the brief or something else in the request changed since, the answer and every later part are refused: "The storyboard has changed since you read the request. Call get_own_model_request again from part 1, with the same fields, and write a new answer." The same is said when the base version was deleted, and when a first run of chosen scenes finds that there is a version by now. Sending the same call again does not help: only part 1 takes the new request. So no pictures for old words are kept.
 - **The end of the run.** The last answer, sent again with the same fields, gets the same reply, and no second version is kept. This is for a harness whose reply got lost.
 
 Part 1 of `get_own_model_request` with the same fields starts again. An answer that is sent twice in a row counts once.
 
-**Nothing is compared when no request is stored**: after a restart of the dev server, after the 6 hours, or when a run has ended and another answer comes without a new request. That answer counts as the first one, on the storyboard as it is now. Then a changed script is not noticed, and an answer that was already kept is kept a second time after a restart.
+**Nothing is compared when no request is stored**: after a restart of the dev server, after the 6 hours, when the fields are not those of the request, or when a run has ended and another answer comes without a new request. That answer counts as the first one, on the storyboard as it is now. Then a changed script is not noticed, and an answer that was already kept is kept a second time after a restart.
 
 Two sessions that work on the same storyboard with the same fields share the three answers.
 
