@@ -383,3 +383,19 @@ Differences from the spec, written into it in P3.5: `add_notes` takes `block` in
 ## Review
 
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+### Check by hand (2026-12-29)
+
+A blind agent with only the tools, on the dev server, with the studio open in *Review*. Wishes: a larger bar on the second key frame, the first one stays, and shorter words in scene 2. Meanwhile scene 1 got a new title in the studio.
+
+- 1 answer of 3, no faults, no errors. The first frame is unchanged and approved, the bar is larger, both changes of the script stayed, and the bar *A new version was made outside this page* came by itself.
+- Also seen in the browser: a scene changed outside appears by itself; the conflict bar; *Reload* keeps the sentence typed in another scene; *Another version was made the current one*; the bars at 900 px. Console errors only from the interrupted saves of the trial and from the reload socket of the dev server.
+
+For P5 (texts and answers):
+
+1. An update that carried out all notes says nothing about them. Say it: "all notes carried out".
+2. An update keeps the old words of a scene whose script changed. Its answer and `get_version` do not say so, only `get_storyboard` does. A harness could tell the person that the new words are in the version.
+3. No tool text says how new words get into a version (`sceneIds` draws anew).
+4. The guide asks for the whole corrected JSON, the end of an update request for the changes only.
+5. Parts break in the middle of a JSON object.
+6. `approve_frames`: say whether "keep it as it is" counts as approval.

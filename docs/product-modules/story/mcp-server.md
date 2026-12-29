@@ -558,14 +558,14 @@ As a user, I see the estimate, agree, and let our server's model do the work (P2
 - The run is started, then asked about, and works with a tool timeout of 60 seconds.
 - It happens only when I ask for it.
 
-### US-MCP-004: Steer the storyboard from my harness — `InProgress`
+### US-MCP-004: Steer the storyboard from my harness — `Done`
 
 As an author, I write notes, approve frames, update and go back to an earlier version (P3).
 
 - An update never changes an approved frame.
 - The answer names the notes that were not carried out.
 
-### US-MCP-005: Work in the studio and the harness side by side — `InProgress`
+### US-MCP-005: Work in the studio and the harness side by side — `Done`
 
 As an author, I keep the studio open while the harness changes the storyboard, and lose nothing (P3).
 
