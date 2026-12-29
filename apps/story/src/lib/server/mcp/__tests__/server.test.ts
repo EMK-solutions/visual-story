@@ -22,6 +22,8 @@ describe('the MCP server', () => {
     expect(mcp.client.getServerVersion()).toMatchObject({ name: 'animastory', version: '0.1.0' });
     expect(mcp.client.getInstructions()).toBe(INSTRUCTIONS);
     expect(INSTRUCTIONS.split('\n\n')[0]?.length).toBeLessThanOrEqual(FIRST_PARAGRAPH_LIMIT);
+    expect(INSTRUCTIONS).not.toMatch(/made on the studio page/);
+    expect(INSTRUCTIONS).toContain('submit_own_model_answer');
   });
 
   it('describes every tool and takes no unknown fields', async () => {

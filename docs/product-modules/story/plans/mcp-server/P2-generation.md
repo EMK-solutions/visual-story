@@ -201,7 +201,7 @@ export const roundsKey: (ask: RunAsk, editionId: string) => string;
 - **When the storyboard changed meanwhile:** at every later part and at every answer the request text is made again and its hash compared. Another hash means that the script, the brief, the notes, the voice or the guide changed. Then the entry is removed and the tool says: "The storyboard has changed since you read the request. Call get_own_model_request again and write a new answer." Without this check pictures for old words could be kept as pictures for the new ones, and no page would show it.
 - **When nothing is stored** (the server started again, or it is too long ago): the answer counts as the first one.
 - **An answer sent twice** in a row counts once: a harness repeats a call whose answer got lost.
-- Changes of one key go through `createQueue('visualstory.own-model-rounds')`.
+- Changes of one key go through `createQueue('visualstory.own-model-round-queues')`.
 
 **The request text** (`own-request.ts`, pure):
 
@@ -371,7 +371,7 @@ lib/server/mcp/own-model-tools.ts     get_own_model_request, submit_own_model_an
 - Acceptance: `pnpm check` passes.
 - Parallel: no
 
-### [ ] P2.6 `submit_own_model_answer`, and the instructions
+### [x] P2.6 `submit_own_model_answer`, and the instructions
 - Files:
   - `lib/server/mcp/own-model-tools.ts` (change): `submit_own_model_answer`, access `change`: the fields of the request without `part`, `answer` (string, 2 to 400,000 characters), `model` (string, trimmed, 1 to 80 characters). In the queue of the key:
     1. Read the entry. Make the request again, on the pinned base when there is one. Another hash: remove the entry and answer as in *Design 5*.
