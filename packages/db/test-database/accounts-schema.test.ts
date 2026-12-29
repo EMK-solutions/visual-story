@@ -34,9 +34,11 @@ describe('the account tables', () => {
       select to_regclass('public.tenant_memberships') as memberships,
         to_regproc('public.handle_new_user') as sign_up_function,
         to_regtype('public.member_role') as roles,
-        (select count(*)::int from pg_trigger where tgrelid = 'auth.users'::regclass and not tgisinternal) as sign_up_triggers
+        (select array_agg(tgname::text order by tgname) from pg_trigger where tgrelid = 'auth.users'::regclass and not tgisinternal) as triggers
     `);
-    expect(rows).toEqual([{ memberships: null, sign_up_function: null, roles: null, sign_up_triggers: 0 }]);
+    // The two of the migration no_passwords, and none that makes accounts at a sign-up.
+    const triggers = ['no_password_at_sign_up', 'no_password_later'];
+    expect(rows).toEqual([{ memberships: null, sign_up_function: null, roles: null, triggers }]);
   });
 
   // A rule of this product on an account table could stop everybody after the first person.
