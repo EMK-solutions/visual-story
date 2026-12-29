@@ -492,3 +492,11 @@ Open question, before the commit of P4.4a:
 - **May the database refuse every password?** (a) Yes, by the trigger of *Design 7*. Recommended: the product has no passwords, and the rule is tested in `pnpm test:db`. (b) The setting "require the current password" in the dashboard: no code, but it is not in this repository, the pinned CLI cannot push it, and it protects only accounts that have a password. (c) Accept it and write it into ADR-027: a stolen token can then become a lasting log-in.
 
 ## Review
+
+**Round 1** (whole phase, with the uncommitted page `/connect`):
+
+- Blocking: with a second factor an app's token could lose its mark, and with it all limits. The trial server had the factor off, hosted projects have it on by default. Fixed in three places: settings, session in the database, cookie. Tried on the trial instance with the factor on and off (row m).
+- Nits, all fixed: parts of a request read at once, a hanging write of a run, a made-up `X-Forwarded-Proto`, links behind a proxy, a run under way after *Disconnect* (docs), three hosted steps. The deck app keeps its rule (ADR-027): parked and not hosted.
+- The full check found one outdated test (`request-meter.test.ts`).
+
+**Round 2** (only the fixes): nothing blocking. Four nits, all fixed: a voice run ends when the person logs out, a state of a run that was overtaken is left out, two sentences in the hosted steps.

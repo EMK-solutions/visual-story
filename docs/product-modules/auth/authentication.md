@@ -147,7 +147,9 @@ sb db push --project-ref kxonplratpgfkmibwmlh
 
 When it asks for the password of the database, type it at the question, not in the command.
 
-*Way back:* not needed. The policies count only for apps, and the released app does not know the new tables. Do not remove the policies while an app can connect: it would then reach everything the person reaches.
+Then open a story with a voice on the site and play it. The new policies take rights only from apps, but the database asks for each request whether it comes from one. If the voice does not play any more, stop here and look into it first.
+
+*Way back:* not needed when the voice plays, and the released app does not know the new tables. Do not remove the policies while an app can connect: it would then reach everything the person reaches.
 
 ### 3. Settings of the log-in
 
@@ -172,7 +174,7 @@ The command shows each difference and asks. A setting that already has our value
 - `auth.sms`: `enable_signup` to `false`;
 - `auth.web3.solana` and `auth.web3.ethereum`: `enabled` to `false`.
 
-With any other difference answer `n` and stop. It switches the OAuth server on, and no app is entered yet. The site offers no second factor and no log-in by phone, passkey or wallet, and while apps can connect it must stay so ([ADR-027](../../technical-architecture/adr-027-mcp-server.md)).
+The command can also say that some settings of the project "are not declared" and stay as they are. That is a note and no difference. With any other difference answer `n` and stop. It switches the OAuth server on, and no app is entered yet. The site offers no second factor and no log-in by phone, passkey or wallet, and while apps can connect it must stay so ([ADR-027](../../technical-architecture/adr-027-mcp-server.md)).
 
 Passkeys are not in the list: this version of the CLI does not send that setting. Step 7 looks at it.
 

@@ -253,6 +253,18 @@ describe('a write that gets no answer', () => {
     expect(await stateOf(request)).toEqual(last);
   });
 
+  it('leaves out what a newer state has overtaken, so the end does not wait for it', async () => {
+    // A sign of life that hangs. Behind it wait an answer and the end.
+    const { request, work, ended, late } = await runWithHangingWrites(4);
+    await vi.advanceTimersByTimeAsync(RUN_TIMES.beatMs);
+    await work.say(answer(1, 1));
+    await work.say(KEPT);
+    await vi.advanceTimersByTimeAsync(RUN_TIMES.silentMs - RUN_TIMES.beatMs);
+    await ended;
+    expect(late.map(({ outcome }) => outcome?.kind)).toEqual([undefined, 'kept', 'kept', 'kept']);
+    expect(await stateOf(request)).toMatchObject({ answers: [{ number: 1 }], outcome: { kind: 'kept' } });
+  });
+
   it('does not lose the outcome, which is written within the silence', async () => {
     // A sign of life and the first three tries of the end.
     const { request, work, ended, late } = await runWithHangingWrites(4);

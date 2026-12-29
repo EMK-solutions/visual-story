@@ -151,11 +151,12 @@ function reportRun(store: RunStore, first: GenerationRun): RunReport {
   let run = first;
   let written = Promise.resolve();
   const writeState = (next: GenerationRun): Promise<void> => writeInTime(store, next);
-  // One after the other. A write that fails or takes too long is made up for by the next one.
+  // One after the other. A write that fails or takes too long is made up for by the next one. A state that a newer one has
+  // overtaken while it waited is left out: each state holds all answers, and the last one must be written within the silence.
   const report = (change: Partial<Pick<GenerationRun, 'answers' | 'outcome'>>, write: (next: GenerationRun) => Promise<void>): void => {
     const next: GenerationRun = { ...run, ...change, seenAt: Math.max(Date.now(), run.seenAt + 1) };
     run = next;
-    written = written.then(() => write(next)).catch((error: unknown) => console.error('mcp: the state of a run was not written', error));
+    written = written.then(() => (next === run ? write(next) : undefined)).catch((error: unknown) => console.error('mcp: the state of a run was not written', error));
   };
   const beat = setInterval(() => report({}, writeState), RUN_TIMES.beatMs);
   const stop = (): void => clearInterval(beat);
