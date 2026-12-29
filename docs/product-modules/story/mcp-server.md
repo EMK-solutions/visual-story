@@ -370,7 +370,7 @@ Errors: those of [a run](#errors-of-a-run), and:
 
 Fields: `storyboardId`, `runId` (string, from `start_generation`).
 
-Waits at most 40 seconds, so that a harness with a 60 second timeout does not stop it. A run takes about 3 minutes, so the harness asks again.
+Waits at most 40 seconds, so that a harness with a 60 second timeout does not stop it. A run takes about 3 minutes, so the harness asks again. When the token of the app ends sooner, the wait ends 5 seconds before it and the answer is `working` as usual.
 
 Answers by `state`:
 

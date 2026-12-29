@@ -265,6 +265,16 @@ describe('get_generation', () => {
     expect((await call('get_generation', { runId: 'seven' })).text).toContain('Not a run id. Take it from start_generation.');
   });
 
+  it('answers "working" before the token of the app ends', async () => {
+    const held = heldAnswer();
+    mocks.chat.mockReturnValueOnce(held.reply);
+    const { runId } = await run('start_generation', { mode: 'key-frames' });
+    const person = { token: 'token', clientId: 'app', userId: 'ann', account: 'ann@example.test', endsAt: Date.now() + RUN_TIMES.beforeTokenEndMs };
+    expect(await withAppPerson(person, () => run('get_generation', { runId }))).toMatchObject({ state: 'working', next: expect.stringContaining('get_generation') });
+    held.release();
+    expect(await run('get_generation', { runId })).toMatchObject({ state: 'done' });
+  });
+
   it('answers after 40 seconds although the run still works', async () => {
     const held = heldAnswer();
     mocks.chat.mockReturnValueOnce(held.reply);

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { withAppPerson } from '@/lib/auth/client-token';
 import type { RunLine } from '@/lib/run-lines';
 import type { AgentRequest } from '../agent-call';
 import { RUN_TIMES, generationRunSchema, runStore, startRun, waitForRun, type GenerationRun, type StartedRun } from '../generation-runs';
@@ -361,6 +362,53 @@ describe('waitForRun', () => {
     const state = watched(asked);
     await vi.advanceTimersByTimeAsync(10_500);
     expect(state.isDone).toBe(false);
+    await work.say(KEPT);
+    await ended;
+    await vi.advanceTimersByTimeAsync(RUN_TIMES.lookMs);
+    expect(state.isDone).toBe(true);
+    expect(await asked).toMatchObject({ outcome: { kind: 'kept' } });
+  });
+
+  /** The question of an app whose token ends in so many milliseconds. */
+  const askedByApp = (request: AgentRequest, run: GenerationRun, tokenMs: number) =>
+    withAppPerson({ token: 'token', clientId: 'app', userId: 'ann', account: 'ann@example.test', endsAt: Date.now() + tokenMs }, () => waitForRun(request.storyboardId, run.id));
+
+  it.each([
+    ['5 seconds before the token of the app ends', 20_500, 15_500],
+    ['after the usual 40 seconds when the token lasts longer', 3_600_000, 40_000],
+  ])('gives a run that still works %s', async (_, tokenMs, waitedMs) => {
+    const request = newRequest();
+    const work = madeUpRun();
+    const { run, ended } = started(await startRun(request, work.begin));
+    const asked = askedByApp(request, run, tokenMs);
+    const state = watched(asked);
+    await vi.advanceTimersByTimeAsync(waitedMs - 1);
+    expect(state.isDone).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(state.isDone).toBe(true);
+    expect(await asked).toMatchObject({ id: run.id, outcome: null });
+    await work.say(KEPT);
+    await ended;
+  });
+
+  it.each([RUN_TIMES.beforeTokenEndMs, 1_000])('reads once and does not wait when the token of the app ends in %i ms', async (tokenMs) => {
+    const request = newRequest();
+    const work = madeUpRun();
+    const { run, ended } = started(await startRun(request, work.begin));
+    expect(await askedByApp(request, run, tokenMs)).toMatchObject({ id: run.id, outcome: null });
+    expect(Date.now()).toBe(START);
+    await work.say(KEPT);
+    await ended;
+    expect(await askedByApp(request, run, tokenMs)).toMatchObject({ outcome: { kind: 'kept' } });
+  });
+
+  it('gives a run as soon as it ends, also when the token of the app ends soon', async () => {
+    const request = newRequest();
+    const work = madeUpRun();
+    const { run, ended } = started(await startRun(request, work.begin));
+    const asked = askedByApp(request, run, 20_000);
+    const state = watched(asked);
+    await vi.advanceTimersByTimeAsync(3_500);
     await work.say(KEPT);
     await ended;
     await vi.advanceTimersByTimeAsync(RUN_TIMES.lookMs);

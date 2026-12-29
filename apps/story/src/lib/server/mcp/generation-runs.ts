@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
+import { appPerson } from '@/lib/auth/client-token';
 import type { RunAnswer, RunLine } from '@/lib/run-lines';
 import { AGENT_MODES, type AgentMode } from '@/lib/storyboard-doc';
 import { storiesInDatabase } from '../story-store';
@@ -19,6 +20,8 @@ export const RUN_TIMES = {
   /** How long one question waits for the end, and how often it looks. */
   waitMs: 40_000,
   lookMs: 1_000,
+  /** The wait ends this long before the token of the app does: time for one more read and the answer. */
+  beforeTokenEndMs: 5_000,
   /** How long one write may take. Shorter than a beat, and short enough for all tries of the last state within the silence. */
   writeMs: 3_000,
   /** The pauses before the last state is written again when that failed: no later write makes up for it. */
@@ -203,18 +206,25 @@ export async function startRun(request: AgentRequest, begin: typeof beginModelRu
   }
 }
 
+/** Until when one question waits. Every look needs the token of the app; without an app only the usual wait counts. */
+function waitEnd(): number {
+  const usual = Date.now() + RUN_TIMES.waitMs;
+  const app = appPerson();
+  return app === null ? usual : Math.min(usual, app.endsAt - RUN_TIMES.beforeTokenEndMs);
+}
+
 /**
  * The run as soon as it has ended, or as it is after the wait. Null: no such run.
  * It asks the store and does not listen to the run: on a hosted site another server may do the work.
  */
 export async function waitForRun(storyboardId: string, runId: string): Promise<GenerationRun | null> {
   const store = runStore();
-  const until = Date.now() + RUN_TIMES.waitMs;
+  const until = waitEnd();
   for (;;) {
     const run = await store.read(storyboardId);
     if (run === null || run.id !== runId) return null;
     if (isDead(run)) return { ...run, outcome: { kind: 'failed', error: DIED, costUsd: null } };
     if (run.outcome !== null || Date.now() >= until) return run;
-    await pause(RUN_TIMES.lookMs);
+    await pause(Math.min(RUN_TIMES.lookMs, until - Date.now()));
   }
 }

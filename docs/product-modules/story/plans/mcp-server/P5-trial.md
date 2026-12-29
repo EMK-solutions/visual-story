@@ -52,6 +52,7 @@ Not taken: `answer` as an object (Codex wrote the JSON text without an error); a
 
 - The program may use other tools that the user has set up. It is told to use only this server.
 - A story made in the trial is visible in the studio of this computer.
+- `submit_own_model_answer`: when the token ends in the moment between the save of the version and the write of the end, and the reply is lost too, the same answer sent again can be kept twice. Left as it is: the moment is very short.
 
 ## Deviations from the master plan
 
@@ -64,6 +65,8 @@ Not taken: `answer` as an object (Codex wrote the JSON text without an error); a
 **Found:** Codex starts without any tool when its token has less than 360 seconds left. It got the 401, read the metadata and gave up. 6 minutes later, with the token run out, it renewed by itself. So it renews by the end time it knows, not after a 401. P4 had assumed the 401 for every client.
 
 **Change:** `/api/mcp` takes a token until it ends. Only what needs the time asks for it: `start_generation` refuses in words when less than `LEAST_TOKEN_SECONDS` are left, before it reserves credits or makes a run, and says in how many minutes to call again (the token has then run out and the app renews it). No 401 there.
+
+**Found while building it:** `get_generation` reads with the token for up to 40 seconds, so a token that ended meanwhile would have made it fail. Its wait now ends 5 seconds before the token does, and it answers `working`.
 
 - Files: `apps/story/src/lib/auth/client-token.ts` (the end of the token stays known to the request; the least time is no longer part of who may enter), `apps/story/src/lib/server/mcp/generation-tools.ts`, and what else reads the rule. The browser session and the dev server without a log-in have no such limit.
 - Tests: a token with 5 minutes left opens the tools; one that has ended gets 401; `start_generation` with 5 minutes left is refused in words and calls neither the route nor the meter; with more it starts.
