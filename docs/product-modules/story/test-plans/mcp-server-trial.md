@@ -48,8 +48,13 @@ On the local trial instance, with a test account:
 | Callback address | As worked out in P4: `http://127.0.0.1:21419/callback/<id>` |
 | Page *Connect Codex to Animastory?*, *Allow* | Works, Codex says it is logged in |
 | Sees only the storyboards of its person | Yes: one, its own |
-| Renewal after about an hour | open |
-| *Disconnect* | open |
+| Use in the last 6 minutes of the hour | **No tools at all**, before the fix of step P5.4. Our server gave a 401 so that the app renews early; Codex read the log-in data and gave up. After the fix it works: tried with 5 minutes left |
+| Renewal when the access has run out | Yes, by itself, at the next start. Seen after an hour, and again with access of 7 minutes |
+| *Disconnect* | Counts at once: the next start has no tools, and Codex cannot renew. It only says that it has no Animastory tools, not why |
+
+So Codex renews by the end time it knows, not after a refusal. Others report the same: [openai/codex 14991](https://github.com/openai/codex/issues/14991), [39054](https://github.com/openai/codex/issues/39054). For the checks after the fix the access of the trial instance lasted 7 minutes.
+
+Not tried: access that runs out in the middle of a conversation of Codex, and a run of our server's model near the end (only in tests).
 
 ## Claude Code
 
