@@ -14,7 +14,7 @@ The tools are in the [spec](../product-modules/story/mcp-server.md). The work is
 ## Decision
 
 1. **A remote server over HTTP, inside `apps/story`.** One endpoint, `/api/mcp`, on the dev server and on `app.animastory.app`. Claude Code and Codex both take a URL, so there is no package to install or release. It is built with `mcp-handler` 2 and `@modelcontextprotocol/server` 2.
-2. **One code path with the studio.** Tools for documents call `lib/server/storyboards.ts`. Tools for runs call the handler of `/api/storyboard-agent` inside the same process, so its checks, credits and saving stay the only ones. That route file is not changed.
+2. **One code path with the studio.** Tools for documents call `lib/server/storyboards.ts`. Tools for runs call the handler of `/api/storyboard-agent` inside the same process, so its checks, credits and saving stay the only ones. That route gets one read-only field: the answer of run `prompt` holds the whole request as our own model gets it, with the pictures that an update builds on.
 3. **The person comes from the token, not from a tool.** `createServerAuthClient()` and `currentPerson()` get a second source beside the cookie: the bearer token of the request, held in an `AsyncLocalStorage`. The code behind them stays as it is, and the row rules hold.
 4. **A run is started, then asked about.** A run takes about 3 minutes, and Codex stops a tool after 60 seconds by default. `start_generation` answers at once with a run id. `get_generation` waits at most 40 seconds and says how far the run is.
 5. **Sign-in is the OAuth 2.1 server of Supabase Auth.** The harness opens the browser, the person logs in as usual and allows access. The token is a normal token of that person.

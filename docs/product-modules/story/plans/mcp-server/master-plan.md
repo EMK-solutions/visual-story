@@ -21,7 +21,7 @@ The studio already has what the server needs: documents, checks, runs, credits, 
 ## Main decisions (go into ADR-027)
 
 1. **Remote server over HTTP, inside `apps/story`.** Claude Code and Codex both take a URL. No package to install or release. Built with `mcp-handler` 2 and `@modelcontextprotocol/server` 2 (both need Node 20 or later, zod 4 is already here).
-2. **One code path with the studio.** Tools for documents call `lib/server/storyboards.ts`. Tools for runs call the handler of `/api/storyboard-agent` inside the same process, so its checks, credits (ADR-021) and saving stay the only ones. That route file is not changed.
+2. **One code path with the studio.** Tools for documents call `lib/server/storyboards.ts`. Tools for runs call the handler of `/api/storyboard-agent` inside the same process, so its checks, credits (ADR-021) and saving stay the only ones. One read-only field is added to that route (approved 2026-12-28): the answer of run `prompt` holds the whole request as our own model gets it, with the pictures an update builds on.
 3. **The person comes from the token, not from the tool.** `createServerAuthClient()` and `currentPerson()` get a second source beside the cookie: the bearer token of the request, held in an `AsyncLocalStorage`. All code behind them (`storyOwner`, `refusedStudio`, `usageMeter`) stays as it is, and the row rules hold.
 4. **A run is started, then asked about.** A run takes about 3 minutes and Codex stops a tool after 60 seconds by default. `start_generation` answers at once with a run id, `get_generation` waits at most 40 seconds and says how far it is. The hosted voice runs already work this way (`voice-run-hosted.ts`).
 5. **Sign-in: the OAuth 2.1 server of Supabase Auth.** The harness opens the browser, the person logs in as usual and allows access. The token is a normal token of that person. This server is in beta, so P4 starts with a trial.
@@ -72,7 +72,7 @@ Steps:
 
 ### P1 — Server on the dev machine: brief and script
 
-- Status: in review
+- Status: done
 - Phase file: `P1-brief-and-script.md`
 - Delivery: branch `feat/mcp-server-p1`, plan worktree, PR "feat(story): MCP server with brief and script tools"
 - Detail: needed · Review: opus · Implementer: sonnet
@@ -88,7 +88,7 @@ Steps:
 
 ### P2 — Generation
 
-- Status: todo
+- Status: in progress
 - Phase file: `P2-generation.md`
 - Delivery: branch `feat/mcp-server-p2`, plan worktree, PR "feat(story): key frames and animated drafts through MCP"
 - Detail: needed · Review: opus · Implementer: opus
@@ -96,12 +96,13 @@ Steps:
   1. Who writes the pictures when the person does not say? **Answered 2026-12-28: the harness's own model, always.** Our server's model runs only when the person asks for it. `instructions` and the tool texts say so.
 
 Steps:
-- P2.1 `lib/server/mcp/agent-call.ts`: calls the handler of `/api/storyboard-agent` and reads its lines (`runLineSchema`): checked answers, result, error with cost.
-- P2.2 `generation-runs.ts`: a run per storyboard with state, sign of life and end; a second start is refused while one works. Kept in memory on the dev server, behind an interface that P4 fills with the database.
-- P2.3 `estimate_generation`, `start_generation` (all or chosen scenes, base version), `get_generation` (waits up to 40 seconds).
-- P2.4 `get_version`: the sheet in words, with key frames, key visuals, hints and contrast warnings; a cap on its length.
-- P2.5 `get_own_model_request`: run `prompt` in parts of at most 40,000 characters (requests are 64,000 to 96,000 characters, more than Claude Code shows at once), with the base answer for updates and single scenes. `submit_own_model_answer`: run `answers` with the earlier rounds, returns the faults or the kept version. The model's name is kept with the version.
-- P2.6 Tests with recorded answers (`KEY_FRAMES_FIXTURES`), no real model calls; `paid-calls.test.ts` stays green without a new exception.
+- P2.1 The field `messages` in the answer of run `prompt`; `agent-call.ts` calls the handler of `/api/storyboard-agent` and reads its lines; faults in words for a harness.
+- P2.2 `generation-runs.ts`: a run per storyboard with state, sign of life and end, behind an interface that P4 fills with the database.
+- P2.3 `get_version` in words and in parts.
+- P2.4 `estimate_generation`, `start_generation`, `get_generation` (waits up to 40 seconds).
+- P2.5 `get_own_model_request`: the request in parts of at most 30,000 characters, because Codex seems to cut a longer answer.
+- P2.6 `submit_own_model_answer`: faults to correct or the kept version, at most three rounds; new `instructions`.
+- P2.7 Test of the whole way with recorded answers, docs, check by hand. No paid run before P5.
 
 ### P3 — Review steps, and the studio beside the harness
 
@@ -131,7 +132,7 @@ Steps:
 - P4.1 Trial with local Supabase, before anything is built: a client entered by hand with a fixed callback port, log-in and renewal with Claude Code and Codex (whether each takes a client id and a port); whether RLS holds; what else the token opens (change of the account, account tables); revoking. Stop and ask when it does not hold.
 - P4.2 The bearer token as a second source in `lib/auth/server.ts`. Only tokens with a `client_id` are taken at `/api/mcp`, and only there. A token with less than 6 minutes left is refused before a run, so the client renews it. `proxy.ts` lets `/api/mcp` and `/.well-known/oauth-protected-resource` through, and the route checks the token itself.
 - P4.3 Page `/oauth/consent` (log-in first, then who asks, for what, *Allow* and *Deny*) and the metadata route. `config.toml`: `[auth.oauth_server]` without dynamic registration, and a script or written steps that enter the two clients.
-- P4.4 Migration: table `story_generation_runs` with the rules of `story_voice_runs`; the work goes on with `after()`, within the 300 seconds of the host. Restrictive policies so that a token of an outside client reaches only stories and what they need. Tests in `packages/db/test-database/`.
+- P4.4 Migration: table `story_generation_runs` with the rules of `story_voice_runs`, and a place for the earlier answers of the harness's own model; the work goes on with `after()`, within the 300 seconds of the host. Restrictive policies so that a token of an outside client reaches only stories and what they need. Tests in `packages/db/test-database/`.
 - P4.5 Page `/connect` in the left panel: commands for Claude Code and Codex to copy, with client id and port, connected apps with *Disconnect* (`listGrants`, `revokeGrant`). Preview for the user before the commit.
 - P4.6 Hosted settings, by the user in their own terminal (`supabase config push` needs their secrets), then the deploy on request.
 
@@ -161,7 +162,7 @@ Steps:
 - **Supabase's OAuth server is in beta.** P4.1 tries it first. P1 to P3 are useful without it.
 - **A revoked token works until it runs out**, at most one hour.
 - **Quality of the harness's own model** is unknown. The same checks as in the studio apply, and P5 measures it.
-- **`feat/freestyle` and `feat/variant-types` are not in `dev`.** They change the agent route, the styles and the retry notes. The server reads styles from the shared list and does not touch that route, so either order of merging works. When they come in, the own-model rounds need a second look, because corrections then send changes only.
+- **`feat/freestyle` and `feat/variant-types` are not in `dev`.** They change the agent route, the styles and the retry notes. The server reads styles from the shared list and adds one field to that route (a trial merge gave no conflict), so either order of merging works. When they come in, the own-model rounds need a second look, because corrections then send changes only.
 - **Runs over 300 seconds** are cut off on the hosted site, as in the studio today.
 
 ## Open questions
@@ -173,3 +174,5 @@ None that block the whole plan.
 <!-- one line per phase event: date, phase, status, commits, PR, review result -->
 - 2026-12-28: plan approved; merges automatic; the questions of P2, P4 and P5 answered. P0 in progress.
 - 2026-12-28: P0 done, #126 merged. P1 in progress; its steps were cut again with the same scope (six instead of five).
+- 2026-12-28: P1 done, #127 merged; review by Opus without blocking findings, 6 nits fixed. The check with the real Claude Code client is open: it has no log-in on this computer outside the desktop app.
+- 2026-12-28: P2 in progress. The user approved one read-only field in the agent route.

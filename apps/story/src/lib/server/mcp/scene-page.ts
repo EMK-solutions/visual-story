@@ -3,8 +3,8 @@ import { keyFramesVersion } from '@/lib/story-editions';
 import { sceneStates, scenesOfVersion, type SceneStatus } from '@/lib/version-scenes';
 import { readVersion } from '@/lib/server/storyboards';
 
-/** The characters of `shows` and `speech` that one answer holds: harnesses cut long answers off. */
-export const SCENE_PAGE_CHARS = 40_000;
+/** The characters of `shows` and `speech` that one answer holds: harnesses cut long answers off. With the ids and the JSON around the texts an answer stays near 30,000. */
+export const SCENE_PAGE_CHARS = 24_000;
 
 /** The scenes from position `from` (counts from 1) that fit in one answer, at least one; `next`: the position to go on with, null at the end. */
 export function scenePage(scenes: readonly StoryboardScene[], from: number): { scenes: StoryboardScene[]; next: number | null } {

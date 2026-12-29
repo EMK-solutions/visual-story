@@ -5,8 +5,23 @@ import type { StoryboardDoc, StoryboardScene } from '@/lib/storyboard-doc';
 import { briefAnswer, type BriefAnswer } from '../answers';
 import { connectMcp, useTempStudio, type McpTestClient } from './mcp-client';
 
-/** The tools of the spec that P1 builds. */
-const P1_TOOLS = ['list_options', 'list_storyboards', 'get_storyboard', 'create_storyboard', 'set_brief', 'add_scenes', 'update_scene', 'delete_scenes'];
+/** The tools of the spec that are built so far. */
+const BUILT_TOOLS = [
+  'list_options',
+  'list_storyboards',
+  'get_storyboard',
+  'get_version',
+  'create_storyboard',
+  'set_brief',
+  'add_scenes',
+  'update_scene',
+  'delete_scenes',
+  'get_own_model_request',
+  'submit_own_model_answer',
+  'estimate_generation',
+  'start_generation',
+  'get_generation',
+];
 
 useTempStudio();
 
@@ -72,7 +87,7 @@ it('makes and changes a storyboard that the studio shows the same', async () => 
   expect(doc.scenes.map(words)).toEqual(scenes.map(words));
 });
 
-it('has exactly the tools of P1', async () => {
+it('has exactly the tools that are built', async () => {
   const { tools } = await mcp.client.listTools();
-  expect(tools.map(({ name }) => name).sort()).toEqual([...P1_TOOLS].sort());
+  expect(tools.map(({ name }) => name).sort()).toEqual([...BUILT_TOOLS].sort());
 });

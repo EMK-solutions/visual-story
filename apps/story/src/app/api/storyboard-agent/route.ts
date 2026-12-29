@@ -47,6 +47,7 @@ export const maxDuration = 300;
  * `key-frames` with `sceneIds` makes only these scenes and keeps the others of version `basedOn` (SS P5, ADR-014);
  * `animated` with `sceneIds` does it for an animated draft (ADR-022).
  * An answer whose check breaks is a faulty answer, and an error after a paid answer comes with `costUsd` and `seconds`.
+ * A run `prompt` also gives `messages`: the turns as our own model gets them, the base storyboard too.
  * With `stream`, a run `model` answers in lines (`lib/run-lines.ts`): each checked answer as it comes, then the result.
  */
 
@@ -259,20 +260,23 @@ function runRounds<T extends StoryboardResult>(data: Body, spec: RunSpec<T>) {
   return askModel(spec, data.stream);
 }
 
+/** The turns of a create. */
+const createMessages = (prompt: StoryboardPrompt): ChatMessage[] => [
+  { role: 'system', content: prompt.system },
+  { role: 'user', content: prompt.user },
+];
+
 /** A create (`key-frames`, `animated`); `open`: where it is kept, null: nowhere. */
 async function runCreate(data: Body, run: StoryboardRun, open: Open | null) {
   const { mode } = run;
   const prompt = await promptOf(run, open);
   if (prompt === null) return fail(GUIDE_ERROR, 500);
-  if (data.run === 'prompt') return NextResponse.json({ ok: true, mode, system: prompt.system, user: prompt.user, guideVersion: prompt.version });
+  if (data.run === 'prompt') return NextResponse.json({ ok: true, mode, system: prompt.system, user: prompt.user, messages: createMessages(prompt), guideVersion: prompt.version });
   const spec: RunSpec<StoryboardResult> = {
     mode,
     prompt,
     model: run.model,
-    messages: [
-      { role: 'system', content: prompt.system },
-      { role: 'user', content: prompt.user },
-    ],
+    messages: createMessages(prompt),
     schema: mode,
     check: (answer) => checkStoryboardAnswer(run, answer),
     keep: open === null ? null : { ...keptIn(open), version: (built, attempts, call, at) => newVersionOf({ run, prompt, built, attempts, ...call, at }) },
@@ -299,7 +303,7 @@ async function runUpdate(data: Body, open: Open, basedOn: string) {
   if (plan instanceof NextResponse) return plan;
   const prompt = await promptOf(plan.run, open, spokenScenes(open.doc, plan));
   if (prompt === null) return fail(GUIDE_ERROR, 500);
-  if (data.run === 'prompt') return NextResponse.json({ ok: true, mode: 'update', system: prompt.system, user: prompt.user, update: updateText(plan), guideVersion: prompt.version });
+  if (data.run === 'prompt') return NextResponse.json({ ok: true, mode: 'update', system: prompt.system, user: prompt.user, update: updateText(plan), messages: updateMessages(plan, prompt), guideVersion: prompt.version });
   const isDraft = plan.run.mode === 'animated';
   const spec: RunSpec<UpdateResult> = {
     mode: 'update',
@@ -351,7 +355,7 @@ async function runScenes(data: Body, open: Open, sceneIds: readonly string[], ba
   const { plan } = planned;
   const prompt = await promptOf(plan.run, open, plan.scenes);
   if (prompt === null) return fail(GUIDE_ERROR, 500);
-  if (data.run === 'prompt') return NextResponse.json({ ok: true, mode: plan.run.mode, system: prompt.system, user: prompt.user, request: scenesText(plan), guideVersion: prompt.version });
+  if (data.run === 'prompt') return NextResponse.json({ ok: true, mode: plan.run.mode, system: prompt.system, user: prompt.user, request: scenesText(plan), messages: scenesMessages(plan, prompt), guideVersion: prompt.version });
   const isDraft = plan.draft !== null;
   const spec: RunSpec<ScenesResult> = {
     mode: plan.run.mode,

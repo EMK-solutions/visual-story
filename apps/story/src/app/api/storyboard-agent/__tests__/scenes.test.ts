@@ -238,9 +238,17 @@ describe('a run of scenes', () => {
 
   it('shows the prompt, with the request beside it', async () => {
     const { data } = await json({ ...BODY, run: 'prompt' });
-    expect(Object.keys(data).sort()).toEqual(['guideVersion', 'mode', 'ok', 'request', 'system', 'user']);
+    expect(Object.keys(data).sort()).toEqual(['guideVersion', 'messages', 'mode', 'ok', 'request', 'system', 'user']);
     expect(data.request).toContain('Make key frames for these, and for no others:');
     expect(mocks.createChat).not.toHaveBeenCalled();
+  });
+
+  it('gives the four turns that the model gets', async () => {
+    mocks.chat.mockResolvedValueOnce(CHANGES);
+    const { data } = await json({ ...BODY, run: 'prompt' });
+    await json(BODY);
+    expect(data.messages).toHaveLength(4);
+    expect(mocks.chat.mock.calls[0]?.[0]).toEqual(data.messages);
   });
 
   it('checks the answers of an agent and keeps the version', async () => {

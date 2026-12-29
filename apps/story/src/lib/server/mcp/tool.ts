@@ -6,6 +6,11 @@ import { refusedStudio } from '@/lib/server/story-store';
 /** A fault in words the model can act on; its message is what the tool answers. */
 export class ToolError extends Error {}
 
+/** An answer that is sent as it is, not as JSON. */
+export class TextAnswer {
+  constructor(readonly text: string) {}
+}
+
 export interface ToolContext {
   /** Address of the app, `http://localhost:3001`; '' when not known: links are then paths. */
   origin: string;
@@ -20,6 +25,8 @@ interface ToolDefinition<Input extends z.ZodObject> {
   description: string;
   access: ToolAccess;
   isDestructive?: boolean;
+  /** Reaches outside of the studio, like a run of a paid model: gets `openWorldHint`. */
+  isOpenWorld?: boolean;
   input: Input;
   run(args: z.output<Input>, context: ToolContext): Promise<object>;
 }
@@ -31,18 +38,20 @@ export interface StudioTool {
   description: string;
   access: ToolAccess;
   isDestructive: boolean;
+  isOpenWorld: boolean;
   input: z.ZodObject;
   run(args: unknown, context: ToolContext): Promise<object>;
 }
 
 export function studioTool<Input extends z.ZodObject>(definition: ToolDefinition<Input>): StudioTool {
-  const { name, title, description, access, isDestructive = false, input } = definition;
+  const { name, title, description, access, isDestructive = false, isOpenWorld = false, input } = definition;
   return {
     name,
     title,
     description,
     access,
     isDestructive,
+    isOpenWorld,
     input,
     run: async (args, context) => definition.run(definition.input.parse(args), context),
   };
@@ -61,7 +70,8 @@ export async function runStudioTool(tool: StudioTool, args: unknown, context: To
   try {
     const refused = await refusedStudio(tool.access);
     if (refused) return errorResult(((await refused.json()) as { error: string }).error);
-    return textResult(JSON.stringify(await tool.run(args, context)));
+    const result = await tool.run(args, context);
+    return textResult(result instanceof TextAnswer ? result.text : JSON.stringify(result));
   } catch (error) {
     if (error instanceof ToolError || error instanceof EditionError) return errorResult(error.message);
     console.error(`mcp: ${tool.name} failed`, error);
@@ -70,10 +80,10 @@ export async function runStudioTool(tool: StudioTool, args: unknown, context: To
 }
 
 export function registerStudioTool(server: McpServer, tool: StudioTool): void {
-  const { name, title, description, input, access, isDestructive } = tool;
+  const { name, title, description, input, access, isDestructive, isOpenWorld } = tool;
   server.registerTool(
     name,
-    { title, description, inputSchema: input, annotations: { readOnlyHint: access === 'read', destructiveHint: isDestructive, openWorldHint: false } },
+    { title, description, inputSchema: input, annotations: { readOnlyHint: access === 'read', destructiveHint: isDestructive, openWorldHint: isOpenWorld } },
     (args, context) => {
       const request = context.http?.req;
       return runStudioTool(tool, args, { origin: request ? new URL(request.url).origin : '' });

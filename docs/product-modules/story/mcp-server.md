@@ -11,7 +11,12 @@ A person can make a storyboard from Claude Code, Codex or another harness, witho
 
 A storyboard made through MCP is the same one the studio shows. The documents, checks, runs, credits and row rules are those of the studio.
 
-Built so far (P1), on the dev server: the endpoint and the tools for the brief and the script (`list_options`, `list_storyboards`, `get_storyboard`, `create_storyboard`, `set_brief`, `add_scenes`, `update_scene`, `delete_scenes`). Not built yet: making key frames and animated drafts (P2), notes, approvals and updates (P3), the log-in on the hosted site (P4). Each tool below is marked with the phase that builds it. Plan: [master plan](./plans/mcp-server/master-plan.md). Decision record: [ADR-027](../../technical-architecture/adr-027-mcp-server.md).
+Built so far, on the dev server:
+
+- the endpoint and the tools for the brief and the script (P1): `list_options`, `list_storyboards`, `get_storyboard`, `create_storyboard`, `set_brief`, `add_scenes`, `update_scene`, `delete_scenes`;
+- key frames and animated drafts, for the whole script or for chosen scenes (P2): `get_own_model_request` and `submit_own_model_answer` for the harness's own model, `estimate_generation`, `start_generation` and `get_generation` for our server's model, and `get_version` to read the result in words.
+
+Not built yet: notes, approvals and updates (P3), the log-in on the hosted site (P4). Each tool below is marked with the phase that builds it. Plan: [master plan](./plans/mcp-server/master-plan.md). Decision record: [ADR-027](../../technical-architecture/adr-027-mcp-server.md).
 
 ## Problem statement
 
@@ -59,8 +64,8 @@ An open studio page saves its own copy of the storyboard, so it can write over a
 | Field | Type and limit | Notes |
 |---|---|---|
 | `storyboardId` | string: a slug of up to 40 characters, a dash, 6 hex digits, like `q3-review-1a2b3c` | From `list_storyboards` or `create_storyboard` |
-| `editionId` | string: `e1` to `e9999`, optional | The [variant](./story-variants.md). Needed when the storyboard has more than one, archived ones counted. Without it the tool names the variants |
-| `versionId` | string: `v1` to `v9999` | From `get_storyboard` |
+| `editionId` | string: `e1` to `e9999`, optional | The [variant](./story-variants.md). Needed when the storyboard has more than one, archived ones counted, and no version is named. Without it the tool names the variants |
+| `versionId` | string: `v1` to `v9999` | From `get_storyboard`. It also says which variant is meant |
 | `sceneId` | string: `scene-` and 1 to 32 lower case letters or digits | A scene of the script, from `get_storyboard` |
 
 A scene of the script and a scene of a version have different ids. Notes use the ids of the version, from `get_version`.
@@ -69,7 +74,7 @@ A scene of the script and a scene of a version have different ids. Notes use the
 
 - Every tool that changes something answers with the new state in short and the studio link.
 - The studio link is `/create?id=<storyboardId>&step=<1 to 4>`, with `&edition=<editionId>` when a variant was chosen, on the address of the app. Step 4 is *Review* and opens once a version exists.
-- Read tools carry `readOnlyHint`. `delete_scenes` and `delete_notes` carry `destructiveHint`.
+- Read tools carry `readOnlyHint`. `delete_scenes` and `delete_notes` carry `destructiveHint`. `start_generation` alone carries `openWorldHint`: it asks a model outside of the studio, which is paid.
 
 ### Errors every tool can have
 
@@ -117,7 +122,7 @@ No fields. Answers newest change first: id, name, date of the last change, numbe
 
 Answers: name, brief, scenes (id, position, title, what it shows, spoken words, own layout, warnings), state per scene, versions (id, how it was made, date), the current version, the variants when there are several, the date of the last change and the studio link.
 
-A very long script comes in parts: one answer holds the scenes whose "shows" and spoken words together stay within 40,000 characters, at least one scene. When scenes are left, `nextScene` says where to go on: call again with `fromScene` set to it.
+A very long script comes in parts: one answer holds the scenes whose "shows" and spoken words together stay within 24,000 characters, at least one scene. When scenes are left, `nextScene` says where to go on: call again with `fromScene` set to it.
 
 Of the versions the answer lists the 10 newest, the last one first, and `total` says how many there are.
 
@@ -229,61 +234,94 @@ The scenes go from the script of all variants. Versions made before keep their p
 |---|---|
 | `storyboardId`, `editionId` | see above |
 | `sceneIds` | array of 1 to 40 different scene ids, optional: a run of these scenes only |
-| `baseVersionId` | a version id, optional, with `sceneIds`: the version the run builds on. Left out: the current one |
+| `baseVersionId` | a version id, optional, only with `sceneIds`: see [The base version](#the-base-version) |
 
-Answers per action (`key-frames` and `animated`; with `sceneIds` the one that fits the base version): the model of our server, about how long one answer takes and at most, about how many credits and at most, and where the numbers come from. One credit is 0.001 US dollars of model cost. Numbers that were never measured are left out. A run of the harness's own model costs no credits. The studio has no estimate for an update, and neither has this tool.
+Answers:
 
-It never calls a model.
+- the number of speech segments of the run;
+- `estimates` per mode (`key-frames` and `animated`; with `sceneIds` only the one that fits the base version): the model of our server, `time` and `credits` for one answer and at most, and where the numbers come from. Numbers that were never measured are left out;
+- `problem`: why a run cannot be made, in the words of [Errors of a run](#errors-of-a-run). When only the key of the provider is missing, the numbers are there too;
+- `note`: what a credit is. One credit is 0.001 US dollars of model cost. A server without a log-in says: "This server counts no credits, but the provider of the model is paid: 1 credit stands for 0.001 US dollars.";
+- that a run of the harness's own model costs no credits.
 
-Errors: it answers with why a run cannot be made: the errors of [a run](#errors-of-a-run), and a model whose provider has no key.
+The credits are an estimate. The credits of a finished run (`get_generation`, `get_version`) are "about" too: they are rounded up once for the whole run, but the bill rounds each answer up by itself, so it can be a few credits higher.
+
+It never calls a model. The studio has no estimate for an update, and neither has this tool.
+
+Errors: "No such version."; "baseVersionId goes with sceneIds."; "The guide could not be loaded.".
+
+#### The base version
+
+A run of chosen scenes builds on a version: the scenes that are not chosen are kept from it. `baseVersionId` names it.
+
+| `baseVersionId` | Meaning |
+|---|---|
+| left out | The current version. A first run when there is none yet |
+| a version id | This version |
+
+A run of the whole script has no base: a version id is refused there.
 
 ### start_generation (P2; mode `update` P3)
 
-Asks our server's model. It costs credits on the hosted site.
+Asks our server's model. It costs credits on the hosted site. On the dev server the provider of the model is paid.
 
-The text of the tool says: by default the harness's own model writes the pictures (`get_own_model_request`); use this tool only when the person asks for our server's model; show the estimate and ask the person first.
+The text of the tool says: by default the harness's own model writes the pictures (`get_own_model_request`); use this tool only when the person asks for our server's model; show the estimate and get a yes first.
 
 | Field | Type and limit |
 |---|---|
 | `storyboardId`, `editionId` | see above |
-| `mode` | `key-frames`, `animated`, or `update` (P3: carries out the notes of a version) |
-| `sceneIds` | array of 1 to 40 different scene ids, optional, not with `update`: the scenes to make; the others of the base version are kept. One run makes at most 12 scenes |
-| `baseVersionId` | a version id, optional. With `sceneIds`: the version shown. With `update`: the version whose notes are carried out. Left out: the current one. Without `sceneIds` a create takes none |
+| `mode` | `key-frames` or `animated`. To come (P3): `update`, which carries out the notes of a version |
+| `sceneIds` | array of 1 to 40 different scene ids, optional: the scenes to make; the others of the base version are kept. One run makes at most 12 scenes |
+| `baseVersionId` | a version id, optional, only with `sceneIds`: see [The base version](#the-base-version). With `update` (P3): the version whose notes are carried out |
 
-It answers at once with a run id. Only one run works on a storyboard at a time.
+It answers at once with a `runId` and the state `working`. Only one run works on a storyboard at a time, all variants together. A run that was started on the studio page is not known here: both are then kept, one after the other.
 
 The model is the one of the storyboard (*Advanced* in *Brief*), else the server's default.
 
-Errors: those of [a run](#errors-of-a-run); a second start while a run works.
+Errors: those of [a run](#errors-of-a-run), and:
+
+| When | In words |
+|---|---|
+| A run works | "A run works on this storyboard already: run-… Ask get_generation how far it is." |
+| Another start at the same moment | "Another run was just starting on this storyboard. Call start_generation again." |
 
 ### get_generation (P2)
 
 Fields: `storyboardId`, `runId` (string, from `start_generation`).
 
-Waits at most 40 seconds, so that a harness with a 60 second timeout does not stop it. A run takes about 3 minutes.
+Waits at most 40 seconds, so that a harness with a 60 second timeout does not stop it. A run takes about 3 minutes, so the harness asks again.
 
-Answers:
+Answers by `state`:
 
-- while it works: how far it is (each checked answer: its number, the most there can be, how many faults);
-- when done: the new version id, what it cost, the seconds, the notes that were not carried out (update), and the link to *Review*. A run can end with faults left after the third answer; a version is kept when something could be built;
-- when failed: why, and what the run cost before it failed.
+| `state` | With |
+|---|---|
+| `working` | The seconds so far, and each checked answer: its number, the most there can be, how many faults |
+| `done` | The new version id, the number of answers, the faults left (how many, and the first 10), the warnings (at most 20), about how many credits it cost, seconds and the link to *Review*. For an update (P3) also the notes that were not carried out |
+| `nothing kept` | The same without a version and a link: no answer could be built |
+| `failed` | Why, about how many credits it cost before, and the seconds |
 
-Errors: no run with this id.
+A run can end with faults left after the third answer. The credits are left out when the cost is not known.
 
-A run can fail because the model has no key, is busy, refuses or cannot be reached, or because the credits do not allow the next answer. On the hosted site a run is cut off after 300 seconds.
+Only the last run of a storyboard is known, and it is kept in the memory of the server. **When the dev server restarts, a run that works is lost**, with the answers that were paid for, and `get_generation` does not know it any more. A run without a sign of life for 30 seconds is answered as `failed`: "The run stopped before its end. Look at the versions in get_storyboard. Ask the person before you start again."
+
+Errors: "No such run. Only the last run of a storyboard is known, and none after the server started again. get_storyboard lists the versions."
+
+A run can fail because the model is busy, refuses or cannot be reached, or because the credits do not allow the next answer. On the hosted site (P4) a run is cut off after 300 seconds.
 
 ### get_own_model_request (P2; mode `update` P3)
 
-The request that the harness's own model answers. It costs no credits.
+The request that the harness's own model answers. It costs no credits and needs no model key.
 
 | Field | Type and limit |
 |---|---|
 | `storyboardId`, `editionId`, `mode`, `sceneIds`, `baseVersionId` | as in `start_generation` |
-| `part` | integer from 1, optional. Default 1 |
+| `part` | integer from 1, optional. Default 1, which starts again without the earlier answers |
 
-Answers: the text of this part and how many parts there are. A part is at most 40,000 characters. Read all parts before answering. Together they hold the guide, the request, and for an update or a run of chosen scenes the base answer that is changed or kept.
+Answers with plain text, not JSON: the part, between two marks that say which part it is of how many, and what to call next. Read all parts in order before writing. Joined they hold the guide, the request, for a run of chosen scenes the scenes that are kept, and how to send the answer.
 
-Errors: those of [a run](#errors-of-a-run), except the model and credit ones; a `part` that does not exist.
+A part has at most 30,000 characters, about 10,000 tokens at worst: Codex keeps only that much of a tool answer by default. A request has about 2 to 4 parts, with a large base version up to 6.
+
+Errors: those of [a run](#errors-of-a-run), except the model key and the credits; "The request has 3 parts."; the storyboard changed since the part before, see [below](#generation-by-the-harnesss-own-model).
 
 ### submit_own_model_answer (P2; mode `update` P3)
 
@@ -295,51 +333,76 @@ Errors: those of [a run](#errors-of-a-run), except the model and credit ones; a 
 
 The server checks the answer as it checks its own model's. See [Generation by the harness's own model](#generation-by-the-harnesss-own-model).
 
-Answers: either the faults to correct, or the kept version with its id, the warnings, the notes that were not carried out (update) and the link to *Review*.
+Answers by `state`:
 
-Errors: those of [a run](#errors-of-a-run); "The storyboard version could not be saved.".
+| `state` | With |
+|---|---|
+| `correct it` | Which answer it was, the most there can be (3), how many faults, and `next`: the faults in words and what to send. Nothing is kept yet |
+| `done` | The kept version: its id, the number of answers, the faults left, the warnings and the link to *Review*. When it was built on another version than the current one, also `basedOn` and a `note`: "Built on v1, not on v2, which was current. What only v2 holds is not in it." For an update (P3) also the notes that were not carried out |
+| `nothing kept` | The third answer could not be built either: the faults |
+
+Errors: those of [a run](#errors-of-a-run), except the model key and the credits; the storyboard changed since the request; "The storyboard version could not be saved.". After the last one the same answer can be sent again.
 
 ### Errors of a run
 
-These stop `estimate_generation` (as its reason), `start_generation` and the own-model tools before anything is paid.
+These stop `start_generation` and the own-model tools before anything is paid. `estimate_generation` answers with most of them as its `problem`.
 
 | When | In words |
 |---|---|
 | No spoken words | "The storyboard has no words yet." |
-| More than 12 scenes, 80 speech segments, or a segment over 600 characters in one run | The run is too long: choose fewer scenes with `sceneIds` |
-| The story would hold more than 40 scenes or 200 speech segments | The story would be too large for a storyboard |
+| More than 12 scenes, 80 speech segments, or a segment over 600 characters in one run | The run is too long, with the limits: choose scenes with `sceneIds`, or fewer |
+| The story would hold more than 40 scenes or 200 speech segments | "The story would have 41 scenes; a storyboard holds at most 40." |
 | A spoken line starts with `#` or `>` | The line and its scene are named |
-| The speaker fills every scene of the run | "The speaker fills every scene of this run, so there is nothing to draw. Give a scene another layout, or tick one that has pictures." |
+| The speaker fills every scene of the run | "The speaker fills every scene of this run, so there is nothing to draw. Give a scene another layout, or choose one that has pictures." |
 | A scene id that the script does not have | "One of the scenes is not in the script any more." |
-| The variant has 200 versions | It can keep no more: start a new storyboard |
-| `sceneIds` with `animated` and no animated draft to build on | An animated draft of chosen scenes needs an animated draft as its base |
-| The base version holds the other kind of pictures than `mode` | "This version holds another kind of pictures." |
-| A kept scene takes parts of its picture from a scene that is made again | The scenes to choose too are named |
-| The kept scenes leave no room for their notes and approvals | Delete notes or take approvals back first |
+| The variant has 200 versions | "This storyboard has 200 versions, the most it can keep, so no new one can be made. Start a new storyboard." |
+| `baseVersionId` without `sceneIds` | "baseVersionId goes with sceneIds." |
+| `animated` with `sceneIds`, and no version to build on | "An animated draft of chosen scenes needs an animated draft as its base, and there is none yet." |
+| `animated` with `sceneIds` on key frames | "An animated draft of chosen scenes needs an animated draft as its base, and v1 holds key frames." |
+| `key-frames` with `sceneIds` on an animated draft | "Version v2 is an animated draft: use mode animated, or give the baseVersionId of a version with key frames." |
+| A kept scene takes parts of its picture from a scene that is made again | The scenes are named: add them to `sceneIds` |
+| The kept scenes leave no room for their notes and approvals (`start_generation`, and the `problem` of `estimate_generation`) | Delete notes or take approvals back first |
 | The base version can no longer be read | "Version v2 can no longer be read as a storyboard, so it cannot be updated." |
-| Update: the version has no notes | "Version v2 has no notes: write a note first." |
-| Update: more than 200 notes on the version | One update takes at most 200: delete some |
-| Update: every frame the notes reach is approved | No frame may change: take an approval back |
+| Update (P3): the version has no notes | "Version v2 has no notes: write a note first." |
+| Update (P3): more than 200 notes on the version | One update takes at most 200: delete some |
+| Update (P3): every frame the notes reach is approved | No frame may change: take an approval back |
 | The model named in the storyboard is not known | "The model of this storyboard is not known." |
 | Our server's model has no key (`start_generation`) | The provider has no key |
-| The credits do not allow an answer (`start_generation`) | "This can take up to N credits, and you have M left. New credits come on …", or that the credits could not be checked |
+| The credits do not allow an answer (`start_generation`) | "This can take up to N credits, and you have M left. New credits come on …", or that the credits could not be checked. Said by `get_generation`, when the run has begun |
+
+The room for notes and approvals is not checked for the harness's own model. There the first notes that fit are copied to the new version, and all stay on the base version.
 
 ### get_version (P2)
 
-Fields: `storyboardId`, `versionId` (optional; left out: the current one).
+| Field | Type and limit |
+|---|---|
+| `storyboardId`, `editionId` | see above |
+| `versionId` | a version id, optional. Left out: the current one |
+| `fromScene` | integer from 1, optional: the number of the first scene to answer with. Default 1 |
 
-Answers in words:
+Answers in words. Lists that are empty are left out.
 
-- how it was made, from which version, what it cost;
-- per scene, with the version's scene id: its key frames (id, title, the words they cover, the hint into the frame);
-- the key visuals (id, name, role, the frames they are seen in) and the building blocks (id, name). An animated draft has no hints and no key visuals;
+- `versionId`, and `isCurrent`: whether it is the current version;
+- how it was made and from which version, whether it holds key frames or an animated draft, the model, the date, and where known the credits, the number of answers and the faults left;
+- the key visuals (id, name, role) and the building blocks (id, name), each with the places it is seen in, like `1.2`: scene 1, second key frame. An animated draft has no key visuals;
 - the warnings (words that hardly show), and for an update the notes not carried out and the notes to check;
-- the notes (id, scope, target, text) and the approved frames of the version;
+- `notes: { total, newest }`: how many notes the version has, and the newest ones first (id, scope, target, text);
+- per scene its id in the version, `scriptSceneId` (the scene of the script, where known), number, title and key frames: id, place, title, the words they cover, and the hint into the frame. The first key frame and an animated draft have no hints. An approved key frame has `isApproved: true`;
 - the link to *Review*.
 
-The answer has a cap on its length; P2 sets it. There are no pictures: the link to *Review* shows them.
+There are no pictures: the link to *Review* shows them.
 
-Errors: the storyboard has no version yet.
+An answer stays within about 30,000 characters. A long version comes in parts: when scenes are left, `nextScene` says where to go on, so call again with `fromScene` set to it. A part holds at least one scene. Only the part from scene 1 has what is said once of the version: how it was made, key visuals, blocks, warnings and notes.
+
+| Cut to | What |
+|---|---|
+| 20 | Notes, notes not carried out, notes to check, warnings |
+| 30 | Building blocks, and the places of one key visual or block |
+| 300 characters | A note, a warning, the words of a key frame. A cut text ends with `…` |
+
+Beside a list that was cut a field with `Total` in its name says how many there are, like `blocksTotal` or `warningsTotal`. Notes always have their `total`.
+
+Errors: "The storyboard has no version yet. Make key frames first."; "No such version."; "Version v2 has no pictures."; a `fromScene` past the last scene ("The version has 2 scenes.").
 
 ### add_notes (P3)
 
@@ -393,18 +456,29 @@ Errors: "No such version.".
 
 ## Generation by the harness's own model
 
-This is the default. The harness's model writes the pictures, and our server checks and keeps them. It costs no credits, and it works on the hosted site without any model keys.
+This is the default. The harness's model writes the pictures, and our server checks and keeps them. It costs no credits and needs no model keys. It will also work on the hosted site (P4).
 
 1. `get_own_model_request`: read every part.
 2. The model writes one JSON object, as the guide says.
 3. `submit_own_model_answer` with that answer and the model's name.
-4. The server checks it. When there are faults and fewer than three answers were given, it answers with the faults and a note that says what to send next. Nothing is kept yet.
-5. The model corrects and submits again. A create asks for the whole corrected object. An update or a run of chosen scenes asks for all its changes again.
+4. The server checks it. When there are faults and fewer than three answers were given, it answers with the faults. Nothing is kept yet.
+5. The model corrects and submits again. The note of the server (`next`) says what to send: the whole object, or the changes only.
 6. The run ends when an answer has no faults, or with the third answer. A version is kept when an answer built a storyboard or draft; faults that are left are said.
 
-The server keeps the earlier answers of a run, so the model sends only the new one. A new `get_own_model_request` for the same storyboard, mode and scenes starts again. The answer is checked against the storyboard as it is when it is submitted.
+What the server remembers between the calls:
 
-An update whose answer changes nothing and says why for every note ends at once. No version is kept, and the reasons are answered.
+- **The earlier answers of the run**, so the model sends only the new one. They are kept in the memory of the server for 6 hours after the last use, for at most 100 runs. They belong to the storyboard, variant, mode, scenes and base version of the request.
+- **The base version.** A run of chosen scenes stays on the version it was asked for, also when another one is current by then. The answer then says so with `basedOn` and `note`.
+- **What the request was made from.** When the script, the brief or something else in the request changed since, the answer and every later part are refused: "The storyboard has changed since you read the request. Call get_own_model_request again from part 1, with the same fields, and write a new answer." The same is said when the base version was deleted, and when a first run of chosen scenes finds that there is a version by now. Sending the same call again does not help: only part 1 takes the new request. So no pictures for old words are kept.
+- **The end of the run.** The last answer, sent again with the same fields, gets the same reply, and no second version is kept. This is for a harness whose reply got lost.
+
+Part 1 of `get_own_model_request` with the same fields starts again. An answer that is sent twice in a row counts once.
+
+**Nothing is compared when no request is stored**: after a restart of the dev server, after the 6 hours, when the fields are not those of the request, or when a run has ended and another answer comes without a new request. That answer counts as the first one, on the storyboard as it is now. Then a changed script is not noticed, and an answer that was already kept is kept a second time after a restart.
+
+Two sessions that work on the same storyboard with the same fields share the three answers.
+
+To come with updates (P3): an update whose answer changes nothing and says why for every note ends at once. No version is kept, and the reasons are answered.
 
 ## When the studio is open too (P3)
 
@@ -424,14 +498,14 @@ As a business user, I connect my harness and ask for a storyboard with a brief a
 - Changing one field leaves the others as they were.
 - A wrong input is answered in words the model can act on.
 
-### US-MCP-002: Get key frames from my own model — `ToDo`
+### US-MCP-002: Get key frames from my own model — `InProgress`
 
 As a user of a harness, I get key frames or an animated draft written by its model, without credits (P2).
 
 - A faulty answer comes back with its faults, at most three rounds.
 - The version opens in *Review* by the link.
 
-### US-MCP-003: Get key frames from the server's model — `ToDo`
+### US-MCP-003: Get key frames from the server's model — `InProgress`
 
 As a user, I see the estimate, agree, and let our server's model do the work (P2).
 
@@ -471,11 +545,13 @@ Paths are under `apps/story/src/`.
 | Who may ask at all (`Host`, `Origin`, 401 while a log-in is required) | `lib/server/mcp/request-guard.ts` |
 | Name, instructions, list of tools | `lib/server/mcp/server.ts` |
 | Form of a tool, errors in words | `lib/server/mcp/tool.ts`, `fields.ts` |
-| Tools | `lib/server/mcp/option-tools.ts`, `storyboard-tools.ts`, `brief-tools.ts`, `scene-tools.ts` |
+| Tools | `lib/server/mcp/option-tools.ts`, `storyboard-tools.ts`, `brief-tools.ts`, `scene-tools.ts`, `version-tools.ts`, `own-model-tools.ts`, `generation-tools.ts` |
 | Behind the tools | `lib/server/mcp/open-storyboard.ts`, `answers.ts`, `scene-page.ts`, `brief-change.ts`, `script-change.ts`; `lib/server/storyboards.ts` (`editStoryboard`) |
-| Tests | `lib/server/mcp/__tests__/` (`whole-way.test.ts`: from a new storyboard to what the studio loads; `mcp-client.ts`: a real MCP client on the route), `lib/server/__tests__/storyboards-edit.test.ts` |
-
-Making pictures (P2) will use `app/api/storyboard-agent/`.
+| A version in words, in pages | `lib/server/mcp/version-page.ts` |
+| What a run works on (variant, base version), its call and its errors in words | `lib/server/mcp/run-target.ts`, `agent-call.ts` (calls `app/api/storyboard-agent/` in the same process), `run-words.ts` |
+| Runs of our server's model | `lib/server/mcp/generation-runs.ts`, `generation-answers.ts`, `credits.ts` |
+| Request and answers of the harness's own model | `lib/server/mcp/own-request.ts`, `own-rounds.ts` |
+| Tests | `lib/server/mcp/__tests__/` (`whole-way.test.ts`: brief and script, from a new storyboard to what the studio loads; `generation-way.test.ts`: key frames, one more scene and an animated draft; `mcp-client.ts`: a real MCP client on the route; `parcel-story.ts`: a storyboard and answers for it), `lib/server/__tests__/storyboards-edit.test.ts` |
 
 ## Dependencies
 

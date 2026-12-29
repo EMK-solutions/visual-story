@@ -26,7 +26,7 @@ export function useTempStudio(): void {
 export interface McpAnswer {
   isError: boolean;
   text: string;
-  /** The parsed answer; `{}` for an error. */
+  /** The parsed answer; `{}` for an error and for a text that is not JSON. */
   data: Record<string, unknown>;
 }
 
@@ -34,6 +34,14 @@ export interface McpTestClient {
   client: Client;
   call(name: string, args?: Record<string, unknown>): Promise<McpAnswer>;
   close(): Promise<void>;
+}
+
+function dataOf(text: string): Record<string, unknown> {
+  try {
+    return JSON.parse(text) as Record<string, unknown>;
+  } catch {
+    return {};
+  }
 }
 
 async function routeFetch(url: string | URL, init?: RequestInit): Promise<Response> {
@@ -56,7 +64,7 @@ export async function connectMcp(): Promise<McpTestClient> {
       const [first] = result.content;
       const text = first?.type === 'text' ? first.text : '';
       const isError = result.isError === true;
-      return { isError, text, data: isError ? {} : (JSON.parse(text) as Record<string, unknown>) };
+      return { isError, text, data: isError ? {} : dataOf(text) };
     },
     close: () => client.close(),
   };

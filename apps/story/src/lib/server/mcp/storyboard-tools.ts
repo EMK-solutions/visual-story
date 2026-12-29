@@ -97,7 +97,7 @@ export const STORYBOARD_TOOLS: readonly StudioTool[] = [
     name: 'get_storyboard',
     title: 'Read a storyboard',
     description:
-      'One storyboard: brief, scenes with their full texts, how each scene stands, versions, and the link to the studio. A very long script comes in parts: call again with fromScene set to nextScene.',
+      'One storyboard: brief, scenes with their full texts, how each scene stands, versions, and the link to the studio. "needs review" means that a scene has pictures that are not approved yet, "script changed" that its script is newer than its pictures. A very long script comes in parts: call again with fromScene set to nextScene.',
     access: 'read',
     input: z.strictObject({
       storyboardId,
