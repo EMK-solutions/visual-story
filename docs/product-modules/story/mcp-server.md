@@ -312,7 +312,7 @@ A run can end with faults left after the third answer. The credits are left out 
 
 Only the last run of a storyboard is known, and it is kept in the memory of the server. **When the dev server restarts, a run that works is lost**, with the answers that were paid for, and `get_generation` does not know it any more. A run without a sign of life for 30 seconds is answered as `failed`: "The run stopped before its end. Look at the versions in get_storyboard. Ask the person before you start again."
 
-Errors: "No such run. Only the last run of a storyboard is known, and none after the server started again. get_storyboard lists the versions."
+Errors: "No such run. Only the last run of a storyboard is known. get_storyboard lists the versions."
 
 A run can fail because the model is busy, refuses or cannot be reached, or because the credits do not allow the next answer. On the hosted site (P4) a run is cut off after 300 seconds.
 

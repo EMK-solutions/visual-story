@@ -9,13 +9,14 @@ import { RUN_FIELDS, runMode } from './fields';
 import { outcomeAnswer } from './generation-answers';
 import { openForTool } from './open-storyboard';
 import { requestParts, requestText, textHash } from './own-request';
-import { ownRoundStore, roundsKey, type OpenRounds, type OwnRounds } from './own-rounds';
+import { ownRoundStore, roundsKey, type HeldRounds, type OpenRounds, type OwnRoundKey, type OwnRounds, type OwnRoundStore } from './own-rounds';
 import { runTarget, type RunAsk } from './run-target';
 import { studioTool, TextAnswer, ToolError, type StudioTool } from './tool';
 
 /** Pictures by the harness's own model: our server gives the request and calls no model (ADR-027). */
 
 const CHANGED = 'The storyboard has changed since you read the request. Call get_own_model_request again from part 1, with the same fields, and write a new answer.';
+const OVERTAKEN = 'Another call with the same fields was just being handled. Send it again.';
 
 const ANSWER_CHARS = { min: 2, max: 400_000 } as const;
 const MODEL_NAME_CHARS = 80;
@@ -62,6 +63,21 @@ async function requestOfRun(ask: RunAsk, editionId: string, before: OpenRounds |
   return made;
 }
 
+/** Writes rounds that go on. Throws when another server was faster: its entry may hold an answer that this call has not seen. */
+async function writeOpen(store: OwnRoundStore, key: OwnRoundKey, rounds: OpenRounds, held: HeldRounds | null): Promise<void> {
+  if (!(await store.write(key, rounds, held))) throw new ToolError(OVERTAKEN);
+}
+
+/** Writes the end of a run. Never throws: a version may be kept by now, and after an error the harness would send the answer again. */
+async function writeEnd(store: OwnRoundStore, key: OwnRoundKey, reply: object, answerHash: string, held: HeldRounds | null): Promise<void> {
+  try {
+    const isWritten = await store.write(key, { state: 'ended', answerHash, reply, usedAt: Date.now() }, held);
+    if (!isWritten) console.error('mcp: the end of the rounds was not written, another server was faster');
+  } catch (error) {
+    console.error('mcp: the end of the rounds was not written', error);
+  }
+}
+
 function partAnswer(parts: readonly string[], part: number): TextAnswer {
   const place = `part ${part} of ${parts.length}`;
   return new TextAnswer(
@@ -79,17 +95,18 @@ function partAnswer(parts: readonly string[], part: number): TextAnswer {
 async function getOwnModelRequest(ask: RunAsk, part: number): Promise<TextAnswer> {
   const { editionId } = await openForTool(ask.storyboardId, ask.editionId, ask.baseVersionId ?? undefined);
   const key = roundsKey(ask, editionId);
-  return queue(key, async () => {
+  return queue(key.text, async () => {
     const store = ownRoundStore();
-    // Part 1 starts again, on the version that is current now.
-    const stored = part === 1 ? null : await store.read(key);
+    const held = await store.read(key);
+    // Part 1 starts again, on the version that is current now, and replaces what is there.
+    const stored = part === 1 ? null : (held?.rounds ?? null);
     const before = openRounds(stored);
     const { request, text, hash } = await requestOfRun(ask, editionId, before);
     const parts = requestParts(text);
     if (part > parts.length) throw new ToolError(`The request has ${parts.length} ${parts.length === 1 ? 'part' : 'parts'}.`);
     // After the end only part 1 starts again: the reply to the last answer is kept for a harness that lost it.
     if (stored?.state !== 'ended') {
-      await store.write(key, { state: 'open', requestHash: hash, basedOn: request.basedOn, answers: before?.answers ?? [], usedAt: Date.now() });
+      await writeOpen(store, key, { state: 'open', requestHash: hash, basedOn: request.basedOn, answers: before?.answers ?? [], usedAt: Date.now() }, held);
     }
     return partAnswer(parts, part);
   });
@@ -116,9 +133,10 @@ async function submitOwnModelAnswer(ask: RunAsk, answer: string, model: string, 
   const { storyboardId } = ask;
   const { editionId } = await openForTool(storyboardId, ask.editionId, ask.baseVersionId ?? undefined);
   const key = roundsKey(ask, editionId);
-  return queue(key, async () => {
+  return queue(key.text, async () => {
     const store = ownRoundStore();
-    const stored = await store.read(key);
+    const held = await store.read(key);
+    const stored = held?.rounds ?? null;
     const answerHash = textHash(answer);
     // The reply got lost: checked again, the answer would be kept twice or be faulty on the version it made.
     if (stored?.state === 'ended' && stored.answerHash === answerHash) return stored.reply;
@@ -129,11 +147,11 @@ async function submitOwnModelAnswer(ask: RunAsk, answer: string, model: string, 
     // When this throws, the entry stays as it was, so the same answer can be sent again.
     const round = await checkOwnAnswers(request, answers, model);
     if (!round.isDone) {
-      await store.write(key, { state: 'open', requestHash: hash, basedOn: request.basedOn, answers, usedAt: Date.now() });
+      await writeOpen(store, key, { state: 'open', requestHash: hash, basedOn: request.basedOn, answers, usedAt: Date.now() }, held);
       return { storyboardId, state: 'correct it', answer: round.number, most: MAX_ROUNDS, faults: round.faults, next: round.next };
     }
     const reply = endReply(ask, made, round.outcome, origin);
-    await store.write(key, { state: 'ended', answerHash, reply, usedAt: Date.now() });
+    await writeEnd(store, key, reply, answerHash, held);
     return reply;
   });
 }

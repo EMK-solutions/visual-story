@@ -129,6 +129,30 @@ describe('startRun', () => {
     await ended;
   });
 
+  it('gives signs of life while the run begins', async () => {
+    const request = newRequest();
+    const work = madeUpRun();
+    const beginMs = 40_000;
+    const starting = startRun(request, async () => {
+      await new Promise((resolve) => setTimeout(resolve, beginMs));
+      return work.begin();
+    });
+    await vi.advanceTimersByTimeAsync(beginMs - 1);
+    expect(await startRun(request, madeUpRun().begin)).toMatchObject({ kind: 'taken' });
+    await vi.advanceTimersByTimeAsync(1);
+    const { ended } = started(await starting);
+    await work.say(KEPT);
+    await ended;
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('gives the refusal also when its place could not be given back', async () => {
+    vi.spyOn(runStore(), 'drop').mockRejectedValueOnce(new Error('No connection'));
+    const refused = startRun(newRequest(), async () => Promise.reject(new ToolError('The model has no key.')));
+    await expect(refused).rejects.toThrow(new ToolError('The model has no key.'));
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it('keeps the error of a run with what it cost', async () => {
     const request = newRequest();
     const work = madeUpRun();
@@ -184,6 +208,40 @@ describe('startRun', () => {
     expect((await stateOf(request)).answers).toHaveLength(2);
     await work.say(KEPT);
     await ended;
+  });
+});
+
+describe('the last write of a run', () => {
+  /** A run at its end, whose next `times` writes fail. */
+  async function endWithFaults(times: number) {
+    const request = newRequest();
+    const work = madeUpRun();
+    const { ended } = started(await startRun(request, work.begin));
+    const write = vi.spyOn(runStore(), 'write');
+    for (let time = 1; time <= times; time += 1) write.mockRejectedValueOnce(new Error('No connection'));
+    await work.say(KEPT);
+    return { request, ended, write };
+  }
+
+  it('arrives after three that failed', async () => {
+    const { request, ended, write } = await endWithFaults(3);
+    await vi.advanceTimersByTimeAsync(6_999);
+    expect(write).toHaveBeenCalledTimes(3);
+    expect((await stateOf(request)).outcome).toBeNull();
+    await vi.advanceTimersByTimeAsync(1);
+    await ended;
+    expect((await stateOf(request)).outcome).toMatchObject({ kind: 'kept' });
+    expect(console.error).not.toHaveBeenCalled();
+  });
+
+  it('is given up and logged after four', async () => {
+    const { request, ended, write } = await endWithFaults(4);
+    await vi.advanceTimersByTimeAsync(7_000);
+    await expect(ended).resolves.toBeUndefined();
+    expect(write).toHaveBeenCalledTimes(4);
+    expect(console.error).toHaveBeenCalledTimes(1);
+    expect((await stateOf(request)).outcome).toBeNull();
+    expect(vi.getTimerCount()).toBe(0);
   });
 });
 

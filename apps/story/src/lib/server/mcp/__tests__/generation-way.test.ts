@@ -8,8 +8,10 @@ import { HALL_ANSWER, NO_HINT_ANSWER, PARCEL_ANSWER } from './parcel-story';
 
 /** The whole way of the pictures through the tools (P2): by the harness's own model, then by our server's. */
 
-const mocks = vi.hoisted(() => ({ createChat: vi.fn(), chat: vi.fn() }));
+const mocks = vi.hoisted(() => ({ createChat: vi.fn(), chat: vi.fn(), after: vi.fn() }));
 vi.mock('@/lib/server/models', async (importOriginal) => ({ ...(await importOriginal<typeof import('@/lib/server/models')>()), createChat: mocks.createChat }));
+/** Outside of a request of Next.js the real one throws. */
+vi.mock('next/server', async (importOriginal) => ({ ...(await importOriginal<typeof import('next/server')>()), after: mocks.after }));
 
 const { parcel } = KEY_FRAMES_FIXTURES;
 const { segments: SIX, answer: WHOLE } = KEY_FRAMES_SCENES_FIXTURE;
@@ -37,6 +39,7 @@ beforeEach(async () => {
   vi.stubEnv('OPENAI_API_KEY', 'test-key');
   vi.stubEnv('STORY_MODEL_PROVIDER', 'openai');
   mocks.chat.mockReset();
+  mocks.after.mockReset();
   mocks.createChat.mockReset().mockReturnValue({ chat: mocks.chat, usage: { calls: 1, inputTokens: 1000, outputTokens: 1000, cachedInputTokens: 0 } });
   mcp = await connectMcp();
 });
@@ -97,6 +100,7 @@ it('makes key frames, one more scene and an animated draft that the studio reads
   expect(mocks.createChat).not.toHaveBeenCalled();
   mocks.chat.mockResolvedValue(DRAFT_ANSWER);
   const { runId } = await dataOf('start_generation', { ...story, mode: 'animated' });
+  expect(mocks.after.mock.calls).toEqual([[expect.any(Promise)]]);
   expect(await dataOf('get_generation', { ...story, runId })).toMatchObject({ state: 'done', versionId: 'v3', faultsLeft: 0, link: `http://localhost:3001/create?id=${storyboardId}&step=4` });
   expect(await dataOf('get_version', story)).toMatchObject({ versionId: 'v3', isCurrent: true, holds: 'animated draft' });
 

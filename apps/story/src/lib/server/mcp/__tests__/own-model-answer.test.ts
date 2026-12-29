@@ -4,6 +4,7 @@ import { PARCEL_V1 } from '@/components/create/__tests__/parcel-versions';
 import * as store from '@/lib/server/storyboards';
 import { MAX_VERSIONS } from '@/lib/storyboard-doc';
 import { versionKind } from '@/lib/version-kind';
+import { ownRoundStore } from '../own-rounds';
 import { connectMcp, useTempStudio, type McpAnswer, type McpTestClient } from './mcp-client';
 import { addHallScene, HALL_ANSWER, HALL_SCENE, keepParcel, makeParcelStory, NO_HINT_ANSWER, PARCEL_ANSWER } from './parcel-story';
 
@@ -274,6 +275,28 @@ describe('an answer that cannot be taken', () => {
     expect(await submit(PARCEL_ANSWER)).toMatchObject({ isError: true, text: 'The storyboard version could not be saved.' });
     expect(await versions()).toEqual([]);
     expect((await submit(PARCEL_ANSWER)).data).toMatchObject({ state: 'done', versionId: 'v1', answers: 2 });
+  });
+
+  it('can be sent again as the same round when another server was faster', async () => {
+    await request();
+    const write = vi.spyOn(ownRoundStore(), 'write').mockResolvedValueOnce(false);
+    expect(await submit(NO_HINT_ANSWER)).toMatchObject({ isError: true, text: 'Another call with the same fields was just being handled. Send it again.' });
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    write.mockRejectedValueOnce(new Error('no answer'));
+    expect((await submit(NO_HINT_ANSWER)).isError).toBe(true);
+    expect((await submit(NO_HINT_ANSWER)).data).toMatchObject({ state: 'correct it', answer: 1 });
+  });
+
+  it.each([
+    ['fails', () => Promise.reject(new Error('no answer'))],
+    ['comes too late', () => Promise.resolve(false)],
+  ])('is no fault when the version is kept and the write after it %s', async (_name, write) => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    await request();
+    vi.spyOn(ownRoundStore(), 'write').mockImplementationOnce(write);
+    expect(await submit(PARCEL_ANSWER)).toMatchObject({ isError: false, data: { state: 'done', versionId: 'v1' } });
+    expect(log).toHaveBeenCalledTimes(1);
+    expect(await versions()).toHaveLength(1);
   });
 
   it('is refused when the storyboard can keep no more versions', async () => {

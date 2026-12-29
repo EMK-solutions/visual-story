@@ -2,7 +2,9 @@ import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import type { RunAnswer, RunLine } from '@/lib/run-lines';
 import { AGENT_MODES, type AgentMode } from '@/lib/storyboard-doc';
+import { storiesInDatabase } from '../story-store';
 import { beginModelRun, outcomeOfLine, runOutcomeSchema, type AgentRequest, type RunOutcome } from './agent-call';
+import { hostedRunStore } from './hosted-runs';
 
 /**
  * Runs of our server's model that go on after the answer of the tool that started them: a harness stops a tool long
@@ -17,6 +19,8 @@ export const RUN_TIMES = {
   /** How long one question waits for the end, and how often it looks. */
   waitMs: 40_000,
   lookMs: 1_000,
+  /** The pauses before the last state is written again when that failed: no later write makes up for it. */
+  lastWriteMs: [1_000, 2_000, 4_000],
 } as const;
 
 const DIED = 'The run stopped before its end. Look at the versions in get_storyboard. Ask the person before you start again.';
@@ -93,8 +97,8 @@ const MEMORY_STORE: RunStore = {
   read: async (storyboardId) => runs().get(storyboardId) ?? null,
 };
 
-/** The store of this server: its memory. */
-export const runStore = (): RunStore => MEMORY_STORE;
+/** The store of one call of a tool, or of one run: the memory of this server, or the database where the stories are there. */
+export const runStore = (): RunStore => (storiesInDatabase() ? hostedRunStore() : MEMORY_STORE);
 
 /** The outcome of a run, read to its last line. */
 async function readOutcome(lines: AsyncIterable<RunLine>, onAnswer: (answer: RunAnswer) => void): Promise<RunOutcome> {
@@ -105,24 +109,57 @@ async function readOutcome(lines: AsyncIterable<RunLine>, onAnswer: (answer: Run
   throw new Error('The lines of the run ended without a result.');
 }
 
-/** Follows a run to its end and writes how far it is. Never rejects. */
-async function follow(store: RunStore, first: GenerationRun, lines: AsyncIterable<RunLine>): Promise<void> {
+const pause = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function writeLast(store: RunStore, run: GenerationRun): Promise<void> {
+  for (const ms of RUN_TIMES.lastWriteMs) {
+    try {
+      return await store.write(run);
+    } catch {
+      await pause(ms);
+    }
+  }
+  await store.write(run);
+}
+
+/** Writes how far a run is, from now on also every few seconds, until it is ended or stopped. */
+interface RunReport {
+  answer(answer: RunAnswer): void;
+  /** Writes the last state. Never rejects. */
+  end(outcome: RunOutcome): Promise<void>;
+  /** Only ends the signs of life. */
+  stop(): void;
+}
+
+function reportRun(store: RunStore, first: GenerationRun): RunReport {
   let run = first;
   let written = Promise.resolve();
   // One after the other, so that an old state never lands on a newer one. A write that fails is made up for by the next one.
-  const report = (change: Partial<Pick<GenerationRun, 'answers' | 'outcome'>> = {}): void => {
+  const report = (change: Partial<Pick<GenerationRun, 'answers' | 'outcome'>>, write: (next: GenerationRun) => Promise<void>): void => {
     const next: GenerationRun = { ...run, ...change, seenAt: Date.now() };
     run = next;
-    written = written.then(() => store.write(next)).catch((error: unknown) => console.error('mcp: the state of a run was not written', error));
+    written = written.then(() => write(next)).catch((error: unknown) => console.error('mcp: the state of a run was not written', error));
   };
-  const beat = setInterval(() => report(), RUN_TIMES.beatMs);
-  const outcome = await readOutcome(lines, (answer) => report({ answers: [...run.answers, answer] })).catch((error: unknown): RunOutcome => {
+  const beat = setInterval(() => report({}, store.write), RUN_TIMES.beatMs);
+  const stop = (): void => clearInterval(beat);
+  return {
+    answer: (answer) => report({ answers: [...run.answers, answer] }, store.write),
+    end: async (outcome) => {
+      stop();
+      report({ outcome }, (last) => writeLast(store, last));
+      await written;
+    },
+    stop,
+  };
+}
+
+/** Follows a run to its end. Never rejects. */
+async function follow(report: RunReport, lines: AsyncIterable<RunLine>): Promise<void> {
+  const outcome = await readOutcome(lines, report.answer).catch((error: unknown): RunOutcome => {
     console.error('mcp: a run failed', error);
     return { kind: 'failed', error: NOT_MADE, costUsd: null };
   });
-  clearInterval(beat);
-  report({ outcome });
-  await written;
+  await report.end(outcome);
 }
 
 /** `ended`: the server must live until then; it never rejects. `taken`: another run works on this storyboard. */
@@ -135,11 +172,15 @@ export async function startRun(request: AgentRequest, begin: typeof beginModelRu
   const now = Date.now();
   const run: GenerationRun = { id: newRunId(), storyboardId, editionId, mode, startedAt: now, seenAt: now, answers: [], outcome: null };
   if (!(await store.claim(run))) return { kind: 'taken', run: await store.read(storyboardId) };
+  // Before the first question: until the run begins the storyboard is read, and a silent run would lose its place.
+  const report = reportRun(store, run);
   try {
     const lines = await begin(request);
-    return { kind: 'started', run, ended: follow(store, run, lines) };
+    return { kind: 'started', run, ended: follow(report, lines) };
   } catch (error) {
-    await store.drop(run);
+    report.stop();
+    // A place that is not given back is free after the silence. The refusal is what the harness must read.
+    await store.drop(run).catch((fault: unknown) => console.error('mcp: a refused run kept its place', fault));
     throw error;
   }
 }
@@ -156,6 +197,6 @@ export async function waitForRun(storyboardId: string, runId: string): Promise<G
     if (run === null || run.id !== runId) return null;
     if (isDead(run)) return { ...run, outcome: { kind: 'failed', error: DIED, costUsd: null } };
     if (run.outcome !== null || Date.now() >= until) return run;
-    await new Promise((resolve) => setTimeout(resolve, RUN_TIMES.lookMs));
+    await pause(RUN_TIMES.lookMs);
   }
 }

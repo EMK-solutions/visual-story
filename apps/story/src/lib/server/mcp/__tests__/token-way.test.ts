@@ -17,6 +17,8 @@ useTempStudio();
 let document: { id: string };
 /** Path and person of each request to the project. */
 let asked: string[];
+/** What other tables hold. */
+let rows: Record<string, unknown[]>;
 
 /** The person whose token a request to the project carries. */
 function personOf(init?: RequestInit): (typeof PEOPLE)[number] | undefined {
@@ -39,13 +41,14 @@ const answer: typeof fetch = async (input, init) => {
     const isAnn = person === ANN && url.searchParams.get('workspace_id') === `eq.${ANN.id}`;
     return Response.json(isAnn ? [{ id: document.id, document, revision: 1 }] : []);
   }
-  return Response.json([]);
+  return Response.json(rows[url.pathname.replace('/rest/v1/', '')] ?? []);
 };
 
 beforeEach(async () => {
   // Written as a file, before the lock is on.
   document = await makeParcelStory();
   asked = [];
+  rows = {};
   vi.stubEnv('STORY_REQUIRE_LOGIN', 'on');
   vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', PROJECT_URL);
   vi.stubEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', 'public-key');
@@ -72,6 +75,18 @@ describe('a client with the token of an app', () => {
     const answers = await Promise.all([ann.call('list_storyboards'), ben.call('list_storyboards'), ann.call('list_storyboards'), ben.call('get_storyboard', { storyboardId: document.id })]);
     expect(answers.slice(0, 3).map(({ data }) => data.total)).toEqual([1, 0, 1]);
     expect(answers[3]).toMatchObject({ isError: true, text: 'No such storyboard.' });
+    await Promise.all([ann.close(), ben.close()]);
+  });
+
+  it('knows no run of a storyboard that its person cannot open', async () => {
+    const run = { id: 'run-0123456789ab', storyboardId: document.id, editionId: 'e1', mode: 'key-frames', startedAt: 1, seenAt: 1, answers: [], outcome: { kind: 'failed', error: 'No answer.', costUsd: null } };
+    rows = { story_generation_runs: [{ state: run, updated_at: new Date().toISOString() }] };
+    const [ann, ben] = await Promise.all([connect(ANN.id), connect(BEN.id)]);
+    const ask = { storyboardId: document.id, runId: run.id };
+    expect((await ann.call('get_generation', ask)).data).toMatchObject({ state: 'failed', error: 'No answer.' });
+    asked = [];
+    expect(await ben.call('get_generation', ask)).toMatchObject({ isError: true, text: expect.stringMatching(/^No such run\./) });
+    expect(asked.some((line) => line.startsWith('/rest/v1/story_generation_runs'))).toBe(false);
     await Promise.all([ann.close(), ben.close()]);
   });
 

@@ -162,7 +162,7 @@ The metadata, at `/.well-known/oauth-protected-resource` and at `/.well-known/oa
 | Allowed before (row 11) | Goes on to the app at once |
 | A new request | The question below |
 
-The question: heading "Connect <name of the client> to Animastory?". Then "You are logged in as <email>." A list, *It may*: "See the storyboards of your workspace", "Create and change storyboards, scenes and notes", "Start runs that use your credits". *It may not*: "Delete storyboards", "See your presentations or your bill". Then "Allow this only if you started it yourself, a moment ago, in <name>. You can disconnect it at any time under Connect." Buttons *Allow* and *Don't allow*, and a link *Use another account* to the log-in page with the way back.
+The question: heading "Connect <name of the client> to Animastory?". Then "You are logged in as <email>." A list, *It may*: "See the storyboards of your workspace", "Create and change storyboards, scenes and notes", "Start runs that use your credits, and see how many are left". *It may not*: "Delete storyboards", "See your presentations or your sound files". Then "Allow this only if you started it yourself, a moment ago, in <name>. You can disconnect it at any time under Connect." Buttons *Allow* and *Don't allow*, and a link *Use another account* to the log-in page with the way back.
 
 Both buttons are server actions with the id as their only input. They call `approveAuthorization(id, { skipBrowserRedirect: true })` or `denyAuthorization(…)` with the client of the cookie, and redirect to the address they get. Before every redirect, also in the case "allowed before", the address is checked: protocol `http:`, host `localhost` or `127.0.0.1`, else the error text. We enter no other clients.
 
@@ -379,7 +379,7 @@ Order: P4.1 alone. Then P4.2, P4.4a and P4.4c beside each other. Then P4.3 and P
 - Acceptance: `pnpm test:db` and `pnpm check`. Then on the trial instance only: copy the two files into its folder, `… supabase@2.122.1 --workdir <folder> migration up --local`, and `mcp-oauth-trial` holds rows g, h and i with them. The user's `visual-story` is not migrated.
 - Parallel: yes (with P4.2 and P4.4c)
 
-### [ ] P4.4b Runs and rounds on several servers
+### [x] P4.4b Runs and rounds on several servers
 - Implementer: opus
 - Files:
   - `lib/server/mcp/hosted-runs.ts` (create): `hostedRunStore(): RunStore`. `claim` as in `voice-run-hosted.ts` (insert; on `23505` an update where `is_running` is false or `updated_at` is older than `RUN_TIMES.silentMs`). `write` and `drop` only where `run_id` is that of the run; `write` throws on an error. `read` takes `seenAt` from `updated_at`, and checks the state with `generationRunSchema`. No row of the story: `claim` throws, `read` is null.
