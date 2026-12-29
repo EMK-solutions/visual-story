@@ -83,3 +83,5 @@ All fixed in the commit `fix(story): findings of the review of the MCP texts and
 4. The table of fields did not say that a note on a scene takes the id of the script scene.
 5. `fold-faults.ts` and `script-behind.ts` were missing in the Code table and the Feature map; the guide now says how Codex looks after *Disconnect*.
 6. The test of a draft of chosen scenes could pass its 5 seconds on a busy computer: it has 20.
+
+Round 2, only the fix: nothing blocking. One nit, fixed: `notesToCheck` also gives the words of the note.

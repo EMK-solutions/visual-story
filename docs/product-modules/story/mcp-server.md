@@ -338,7 +338,7 @@ A run of the whole script has no base: a version id is refused there. It draws f
 An update carries out the notes of one version and keeps the result as a new version. It takes `baseVersionId`, left out: the current version. The base can hold key frames or an animated draft, and the new version holds the same kind. `sceneIds` is refused: the notes say what changes. There is no estimate, so the harness says this when it asks the person before `start_generation`.
 
 - An approved key frame does not change. The approvals go on to the new version, the notes stay on the base version.
-- The answer names each note that was not carried out, with its reason. A note that was to be carried out but whose part came back unchanged is named in `notesToCheck` (ids, as in `get_version`), with `check`: look at these notes with the person. The answer says `carriedOut`, "All notes were carried out.", only when a version was kept and there is no note of either kind.
+- The answer names each note that was not carried out, with its reason. A note that was to be carried out but whose part came back unchanged is named in `notesToCheck` (its id and its words), with `check`: look at these notes with the person. The answer says `carriedOut`, "All notes were carried out.", only when a version was kept and there is no note of either kind.
 - The scenes keep the script that the base version was made from. When a scene's words, what it shows or its layout changed since, the answer and `get_version` name it: see [A changed script](#a-changed-script).
 - When an answer changes nothing and gives a reason for every note, the run ends at once: no version is kept, and the reasons are answered.
 

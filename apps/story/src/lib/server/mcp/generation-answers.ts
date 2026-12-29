@@ -27,17 +27,17 @@ export function estimateLine({ model, seconds, costUsd, basisNote }: ModeEstimat
   };
 }
 
-/** The most characters of a note that was not carried out: enough to know which one it is. */
+/** The most characters of a note in an answer: enough to know which one it is. */
 const NOTE_CHARS = 120;
 
-/** What a run came to, whoever wrote the answers; without its cost. `notes`: those of the storyboard, for the words of the ones not carried out. */
+/** What a run came to, whoever wrote the answers; without its cost. `notes`: those of the storyboard, for the words of the ones not carried out or to check. */
 export function outcomeAnswer(outcome: RunOutcome, notes: readonly StoryboardNote[] = [], mode?: AgentMode): Fields {
   if (outcome.kind === 'failed') return { state: 'failed', error: harnessWords(outcome.error) };
   const { answers, faultsLeft, faults, notApplied } = outcome;
-  const withWords = notApplied.map((entry) => {
+  const withNote = <T extends { noteId: string }>(entry: T): T & { note?: string } => {
     const note = notes.find(({ id }) => id === entry.noteId);
     return note === undefined ? entry : { ...entry, note: cutText(note.text, NOTE_CHARS) };
-  });
+  };
   const toCheck = outcome.kind === 'kept' ? (outcome.toCheck ?? []) : [];
   const isAllDone = mode === 'update' && outcome.kind === 'kept' && notApplied.length === 0 && toCheck.length === 0;
   return {
@@ -46,8 +46,8 @@ export function outcomeAnswer(outcome: RunOutcome, notes: readonly StoryboardNot
     faultsLeft,
     ...listField('faults', faults),
     ...(outcome.kind === 'kept' ? listField('warnings', outcome.warnings) : {}),
-    ...listField('notApplied', withWords),
-    ...listField('notesToCheck', toCheck, VERSION_LIMITS.notApplied),
+    ...listField('notApplied', notApplied.map(withNote)),
+    ...listField('notesToCheck', toCheck.map((noteId) => withNote({ noteId })), VERSION_LIMITS.notApplied),
     ...(toCheck.length > 0 ? { check: CHECK_NOTES } : {}),
     ...(isAllDone ? { carriedOut: ALL_CARRIED_OUT } : {}),
   };

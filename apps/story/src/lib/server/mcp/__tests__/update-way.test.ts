@@ -102,7 +102,7 @@ async function notesOnParts(): Promise<void> {
   await store.editStoryboard(id, ({ notes }) => ({ notes: onPart(onPart(notes, 'n-house', 'house'), 'n-parcel', 'parcel') }));
 }
 const ALL_LISTED_DONE = JSON.stringify({ ...KEY_FRAMES_UPDATE_FIXTURE.changes, notApplied: [] });
-const TO_CHECK = { state: 'done', notesToCheck: ['n-parcel'], check: expect.stringContaining('with the person') };
+const TO_CHECK = { state: 'done', notesToCheck: [{ noteId: 'n-parcel', note: TRUCK }], check: expect.stringContaining('with the person') };
 
 describe('an update by the own model', () => {
   afterEach(() => expect(mocks.createChat).not.toHaveBeenCalled());
