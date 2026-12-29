@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { EditionError } from '@/lib/server/edition-error';
-import { runStudioTool, studioTool, ToolError } from '../tool';
+import { runStudioTool, studioTool, TextAnswer, ToolError } from '../tool';
 
 const context = { origin: '' };
 const made = (run: () => Promise<object>, access: 'read' | 'change' = 'read') =>
@@ -21,6 +21,10 @@ afterEach(() => {
 describe('a studio tool', () => {
   it('answers with its result as one JSON text', async () => {
     expect(await runStudioTool(made(async () => ({ total: 2 })), {}, context)).toEqual(answer('{"total":2}'));
+  });
+
+  it('sends a text answer as it is', async () => {
+    expect(await runStudioTool(made(async () => new TextAnswer('Say "hi"\nagain')), {}, context)).toEqual(answer('Say "hi"\nagain'));
   });
 
   it.each([new ToolError('No such storyboard.'), new EditionError('No such variant.', 404)])('answers with the words of "$message"', async (error) => {

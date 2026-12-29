@@ -2,12 +2,22 @@ import { createMcpHandler } from 'mcp-handler';
 import { BRIEF_TOOLS } from './brief-tools';
 import { GENERATION_TOOLS } from './generation-tools';
 import { OPTION_TOOLS } from './option-tools';
+import { OWN_MODEL_TOOLS } from './own-model-tools';
 import { SCENE_TOOLS } from './scene-tools';
 import { STORYBOARD_TOOLS } from './storyboard-tools';
 import { registerStudioTool, type StudioTool } from './tool';
 import { VERSION_TOOLS } from './version-tools';
 
-export const STUDIO_TOOLS: readonly StudioTool[] = [...OPTION_TOOLS, ...STORYBOARD_TOOLS, ...VERSION_TOOLS, ...BRIEF_TOOLS, ...SCENE_TOOLS, ...GENERATION_TOOLS];
+export const STUDIO_TOOLS: readonly StudioTool[] = [
+  ...OPTION_TOOLS,
+  ...STORYBOARD_TOOLS,
+  ...VERSION_TOOLS,
+  ...BRIEF_TOOLS,
+  ...SCENE_TOOLS,
+  // Before the runs of our server's model, because it is the default.
+  ...OWN_MODEL_TOOLS,
+  ...GENERATION_TOOLS,
+];
 
 /** What a client gives its model. The first paragraph is complete in itself: some clients cut the rest. */
 export const INSTRUCTIONS = [

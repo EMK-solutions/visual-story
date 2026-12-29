@@ -350,7 +350,7 @@ lib/server/mcp/own-model-tools.ts     get_own_model_request, submit_own_model_an
 - Acceptance: `pnpm check` passes, `paid-calls.test.ts` and `paid-routes.ts` unchanged.
 - Parallel: no
 
-### [ ] P2.5 `get_own_model_request`
+### [x] P2.5 `get_own_model_request`
 - Files:
   - `lib/server/mcp/tool.ts` (change): `TextAnswer`, as in *Design 5*.
   - `lib/server/mcp/own-request.ts`, `lib/server/mcp/own-rounds.ts` (create): as in *Design 5*.
@@ -435,6 +435,8 @@ lib/server/mcp/own-model-tools.ts     get_own_model_request, submit_own_model_an
   - `ownRoundStore()` needs a table too, which the master plan does not name yet: key, hash, base, at most two answers of up to 400,000 characters each, and the time of the last use. Without it an answer that lands on another server would count as the first one.
   - `start_generation` calls `after(started.ended)`, and `app/api/mcp/route.ts` gets `maxDuration = 300`.
   - The run goes on after the answer, so the token must be good to its end, and saving needs `withStoryOwner` or the token's context. Both are set around `beginModelRun` and the reading of its lines, in `startRun`.
+  - The database store repeats the last write of a run when it fails: else the run reads as stopped although its version is kept.
+  - The signs of life start when the lines are read. A `begin` that takes over 30 seconds would count as dead, so the hosted start is kept short or gives signs of its own.
 - **P5:** whether a harness writes a long JSON object well as one text field; whether `answer` should also take an object.
 - **When `feat/freestyle` comes in:** run the tests of P2.6. The texts of the tools need no change; the limit of 6 hours and the pinned base become more important, because a correction then holds changes only.
 

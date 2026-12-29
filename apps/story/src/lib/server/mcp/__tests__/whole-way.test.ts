@@ -16,6 +16,7 @@ const BUILT_TOOLS = [
   'add_scenes',
   'update_scene',
   'delete_scenes',
+  'get_own_model_request',
   'estimate_generation',
   'start_generation',
   'get_generation',
