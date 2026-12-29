@@ -68,7 +68,7 @@ async function restore(args: { storyboardId: string; versionId: string }, origin
 
 const wantedNote = z.strictObject({
   scope: z.enum(['story', 'scene', 'frame', 'block']),
-  target: z.string().min(1).max(NOTE_TARGET_LIMIT).optional().describe('The id of the scene, key frame or building block, from get_version'),
+  target: z.string().min(1).max(NOTE_TARGET_LIMIT).optional().describe('The id of the scene, key frame or building block, from get_version. A scene also takes its id from get_storyboard'),
   text: z
     .string()
     .max(NOTE_TEXT_LIMIT)
@@ -106,7 +106,7 @@ export const REVIEW_TOOLS: readonly StudioTool[] = [
     name: 'approve_frames',
     title: 'Approve key frames',
     description:
-      'Approves key frames of a version, or takes the approval back with approved false. An update never changes an approved key frame. Approve only what the person approved.',
+      'Approves key frames of a version, or takes the approval back with approved false. An update never changes an approved key frame. Approve only when the person says that a frame is approved or finished: "leave it as it is" is no approval.',
     access: 'change',
     input: z.strictObject({ storyboardId, versionId, frameIds, approved: z.boolean().default(true) }),
     run: (args, { origin }) => approveFrames(args, origin),

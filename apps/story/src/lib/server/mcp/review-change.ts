@@ -47,6 +47,13 @@ function checkTarget(view: StoryboardView, versionId: string, scope: TargetScope
   throw new ToolError(`"${target}" is no ${one} of version ${versionId}. Its ${many}: ${listed}. Take the ids from get_version.`);
 }
 
+/** The id of a scene in the version. A note on a scene also takes the id of the script scene, which `get_storyboard` gives. */
+function sceneTarget(doc: StoryboardDoc, versionId: string, view: StoryboardView, target: string): string {
+  if (idsOf(view, 'scene').includes(target)) return target;
+  const made = doc.versions.find(({ id }) => id === versionId)?.scenes?.find(({ sceneId }) => sceneId === target);
+  return made?.answerSceneId ?? target;
+}
+
 function checkNoteRoom(notes: readonly StoryboardNote[], versionId: string, added: number): void {
   const own = notesOf(notes, versionId).length;
   if (own + added > MAX_UPDATE_ITEMS) {
@@ -70,7 +77,8 @@ export function withNewNotes(
   checkNoteRoom(doc.notes, versionId, wanted.length);
   let notes: StoryboardNote[] = doc.notes;
   const added: string[] = [];
-  for (const { scope, target, text } of wanted) {
+  for (const { scope, target: named, text } of wanted) {
+    const target = scope === 'scene' && named !== undefined ? sceneTarget(doc, versionId, view, named) : named;
     if (scope === 'story') {
       if (target !== undefined) throw new ToolError('A note on the story has no target.');
       const id = newId();

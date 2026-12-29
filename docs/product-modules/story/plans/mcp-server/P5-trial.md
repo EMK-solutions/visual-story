@@ -23,7 +23,7 @@ Decided: up to USD 3 for runs of our server's model. The two programs use the ac
 - Also: the log-in of both with a client id and a port, the callback address of Codex, the renewal, *Disconnect*.
 - Acceptance: the studio shows each result; the sum of the paid runs is under USD 3.
 
-### [ ] P5.2 Better texts of the tools
+### [x] P5.2 Better texts of the tools
 
 From the trial with the real Codex (2026-12-29), `A`, and from P2 and P3, `B`. All of it is in `apps/story/src/lib/server/mcp/` unless a file is named.
 

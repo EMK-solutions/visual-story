@@ -166,7 +166,7 @@ describe('a request that cannot be made', () => {
     expect((await ask({ mode: 'animated', sceneIds: ['scene-1'] })).text).toContain('needs an animated draft as its base, and there is none yet.');
     await keepParcel(id);
     expect((await ask({ mode: 'animated', sceneIds: ['scene-1'] })).text).toContain('and v1 holds key frames.');
-    expect((await ask({ baseVersionId: 'v1' })).text).toBe('baseVersionId goes with sceneIds.');
+    expect((await ask({ baseVersionId: 'v1' })).text).toContain('baseVersionId goes with sceneIds.');
     expect((await ask({ mode: 'update' })).isError).toBe(true);
 
     const setSpeech = (speech: string) => store.editStoryboard(id, ({ scenes }) => ({ scenes: scenes.map((scene) => ({ ...scene, speech })) }));

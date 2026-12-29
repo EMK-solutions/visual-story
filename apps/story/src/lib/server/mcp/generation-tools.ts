@@ -7,15 +7,15 @@ import { readAllVersions, readEdition, readVersion } from '@/lib/server/storyboa
 import type { StoryboardDoc } from '@/lib/storyboard-doc';
 import { linkEdition, studioLink } from './answers';
 import { creditNote } from './credits';
-import { RUN_FIELDS, runMode, storyboardId } from './fields';
-import { estimateLine, runAnswer } from './generation-answers';
+import { RUN_FIELDS, runInput, runMode, storyboardId } from './fields';
+import { estimateLine, OWN_MODEL, runAnswer } from './generation-answers';
 import { RUN_ID, startRun, waitForRun } from './generation-runs';
 import { openForTool } from './open-storyboard';
-import { basedOnOf, runTarget, type RunAsk } from './run-target';
+import { basedOnOf, checkKind, runTarget, type RunAsk } from './run-target';
 import { harnessWords } from './run-words';
+import { scriptBehindOf } from './script-behind';
 import { studioTool, ToolError, type StudioTool } from './tool';
 
-const OWN_MODEL = 'With your own model (get_own_model_request) it costs no credits.';
 const NO_RUN = 'No such run. Only the last run of a storyboard is known. get_storyboard lists the versions.';
 
 interface Estimated {
@@ -47,10 +47,13 @@ async function scenesEstimate(doc: StoryboardDoc, sceneIds: readonly string[], b
   return { problem, segments, estimates: estimate === null ? [] : [estimate] };
 }
 
-async function estimateGeneration(ask: Omit<RunAsk, 'mode'>): Promise<object> {
+async function estimateGeneration({ mode, ...ask }: Omit<RunAsk, 'mode'> & { mode?: ModeEstimate['mode'] }): Promise<object> {
   const { doc } = await openForTool(ask.storyboardId, ask.editionId, ask.baseVersionId ?? undefined);
   const basedOn = basedOnOf(doc, ask);
-  const { problem, segments, estimates } = await (ask.sceneIds === undefined ? wholeEstimate(doc) : scenesEstimate(doc, ask.sceneIds, basedOn ?? null));
+  // A mode that the base of the chosen scenes does not fit is refused as its run would be.
+  if (mode !== undefined && ask.sceneIds !== undefined) checkKind(doc, mode, basedOn ?? null);
+  const { problem, segments, estimates: all } = await (ask.sceneIds === undefined ? wholeEstimate(doc) : scenesEstimate(doc, ask.sceneIds, basedOn ?? null));
+  const estimates = mode === undefined ? all : all.filter((estimate) => estimate.mode === mode);
   return {
     storyboardId: doc.id,
     segments,
@@ -79,9 +82,11 @@ async function getGeneration(args: { storyboardId: string; runId: string }, orig
   if (run === null) throw new ToolError(NO_RUN);
   const isChecked = run.outcome !== null && run.outcome.kind !== 'failed';
   const view = isChecked ? await readEdition(args.storyboardId, { editionId: run.editionId }) : null;
+  const updated = run.mode === 'update' && run.outcome?.kind === 'kept' ? run.outcome.versionId : null;
   return {
     ...args,
     ...runAnswer(run, Date.now(), view?.doc.notes),
+    ...(view === null || updated === null ? {} : await scriptBehindOf(view.doc, updated)),
     ...(view === null || run.outcome?.kind !== 'kept' ? {} : { link: studioLink(origin, args.storyboardId, 4, linkEdition(view)) }),
   };
 }
@@ -92,17 +97,17 @@ export const GENERATION_TOOLS: readonly StudioTool[] = [
     title: 'Estimate a run',
     description: "What a run of our server's model would about cost and take, or why none can be made. With sceneIds only the mode of the base version can be made, so only that one is there. It calls no model. Show it to the person before start_generation.",
     access: 'read',
-    input: z.strictObject(RUN_FIELDS),
+    input: runInput({ ...RUN_FIELDS, mode: z.enum(['key-frames', 'animated']).optional().describe('Only the estimate of this mode. An update has none') }),
     run: (args) => estimateGeneration(args),
   }),
   studioTool({
     name: 'start_generation',
     title: "Start a run of our server's model",
     description:
-      "Asks our server's model for the pictures. It costs credits. Use it only when the person asks for our server's model; by default you write the pictures yourself, see get_own_model_request. Before you call it, show the person the numbers of estimate_generation and get a yes. mode key-frames makes a storyboard of key frames, animated a draft with all moves. sceneIds makes only these scenes and keeps the others of the base version. mode update carries out the notes of a version (see add_notes); baseVersionId says which, left out: the current one. There is no estimate for an update: say so when you ask the person. It answers at once with a runId.",
+      "Asks our server's model for the pictures. It costs credits. Use it only when the person asks for our server's model; by default you write the pictures yourself, see get_own_model_request. Before you call it, show the person the numbers of estimate_generation and get a yes. mode key-frames makes a storyboard of key frames, animated a draft with all moves, drawn anew from the script and not from the key frames of a version. sceneIds makes only these scenes and keeps the others of the base version. mode update carries out the notes of a version (see add_notes); baseVersionId says which, left out: the current one. There is no estimate for an update: say so when you ask the person. It answers at once with a runId.",
     access: 'change',
     isOpenWorld: true,
-    input: z.strictObject({ ...RUN_FIELDS, mode: runMode }),
+    input: runInput({ ...RUN_FIELDS, mode: runMode }),
     run: (args) => startGeneration(args),
   }),
   studioTool({

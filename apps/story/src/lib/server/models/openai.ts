@@ -8,13 +8,16 @@ import { JSON_ONLY, MAX_ANSWER_TOKENS, ModelError, type ChatFactory } from './ty
 /** A reply without text is rare, and the same request again gets one. */
 const EMPTY_REPLY_TRIES = 2;
 
+const NO_QUOTA = 'The OpenAI account has no quota left. Check its plan and billing.';
+const RATE_LIMIT = 'OpenAI rate limit reached. Try again in a moment.';
+
 /** Maps SDK errors to `ModelError`, most specific first. */
 export function openAiError(error: unknown): ModelError {
   if (error instanceof ModelError) return error;
   if (error instanceof OpenAI.AuthenticationError || error instanceof OpenAI.PermissionDeniedError) {
     return new ModelError('no-key', 'OpenAI rejected the key. Check OPENAI_API_KEY.');
   }
-  if (error instanceof OpenAI.RateLimitError) return new ModelError('rate-limit', 'OpenAI rate limit or quota reached.');
+  if (error instanceof OpenAI.RateLimitError) return new ModelError('rate-limit', error.code === 'insufficient_quota' ? NO_QUOTA : RATE_LIMIT);
   if (error instanceof OpenAI.APIConnectionTimeoutError) return new ModelError('unreachable', NO_ANSWER_IN_TIME);
   if (error instanceof OpenAI.APIConnectionError) return new ModelError('unreachable', 'Could not reach the OpenAI API.');
   if (error instanceof OpenAI.APIError) return new ModelError('failed', `OpenAI answered ${error.status ?? 'an error'}.`);

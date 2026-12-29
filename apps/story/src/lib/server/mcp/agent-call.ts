@@ -5,6 +5,7 @@ import { POST } from '@/app/api/storyboard-agent/route';
 import { runLines } from '@/components/create/read-run';
 import type { RunLine } from '@/lib/run-lines';
 import type { AgentMode } from '@/lib/storyboard-doc';
+import { foldFaults } from './fold-faults';
 import { harnessWords } from './run-words';
 import { ToolError } from './tool';
 
@@ -90,7 +91,7 @@ function faultsOf({ attempts, projectAttempt, saved }: RunResult): string[] {
 function outcomeOf(result: RunResult): RunOutcome {
   const { attempts, notApplied, costUsd, seconds, saved } = result;
   const faults = faultsOf(result);
-  const checked = { answers: attempts.length, faultsLeft: faults.length, faults: faults.slice(0, OUTCOME_LIMITS.faults), notApplied, costUsd, seconds };
+  const checked = { answers: attempts.length, faultsLeft: faults.length, faults: foldFaults(faults).slice(0, OUTCOME_LIMITS.faults), notApplied, costUsd, seconds };
   if (saved === null) return { kind: 'not-kept', ...checked };
   const { id, basedOn, input } = saved.version;
   return { kind: 'kept', versionId: id, ...(basedOn === undefined ? {} : { basedOn }), ...checked, warnings: (input.run?.warnings ?? []).slice(0, OUTCOME_LIMITS.warnings) };
@@ -107,7 +108,10 @@ export async function checkOwnAnswers(request: AgentRequest, answers: readonly s
   const response = await callAgent(request, { run: 'answers', answers, source });
   const result = readAs(resultSchema, await response.json());
   if (result.done) return { isDone: true, outcome: outcomeOf(result) };
-  return { isDone: false, number: result.attempts.length, faults: faultsOf(result).length, next: readAs(z.string(), result.next) };
+  const faults = faultsOf(result);
+  // The retry note holds the faults one per line: the harness reads them folded.
+  const next = readAs(z.string(), result.next).replace(faults.join('\n'), () => foldFaults(faults).join('\n'));
+  return { isDone: false, number: result.attempts.length, faults: faults.length, next };
 }
 
 /** Starts a run of our server's model. Throws a `ToolError` when it is refused before the first question. */

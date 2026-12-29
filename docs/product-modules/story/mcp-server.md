@@ -237,6 +237,7 @@ The scenes go from the script of all variants. Versions made before keep their p
 | `storyboardId`, `editionId` | see above |
 | `sceneIds` | array of 1 to 40 different scene ids, optional: a run of these scenes only |
 | `baseVersionId` | a version id, optional, only with `sceneIds`: see [The base version](#the-base-version) |
+| `mode` | `key-frames` or `animated`, optional: only the estimate of this mode. With `sceneIds`, a mode that the base version does not fit is refused as its run would be |
 
 Answers:
 
@@ -250,7 +251,7 @@ The credits are an estimate. The credits of a finished run (`get_generation`, `g
 
 It never calls a model. The studio has no estimate for an update, and neither has this tool.
 
-Errors: "No such version."; "baseVersionId goes with sceneIds."; "The guide could not be loaded.".
+Errors: "No such version."; "baseVersionId goes with sceneIds." with the rest of the sentence in [Errors of a run](#errors-of-a-run); "The guide could not be loaded.".
 
 #### The base version
 
@@ -261,14 +262,15 @@ A run of chosen scenes builds on a version: the scenes that are not chosen are k
 | left out | The current version. A first run when there is none yet |
 | a version id | This version |
 
-A run of the whole script has no base: a version id is refused there.
+A run of the whole script has no base: a version id is refused there. It draws from the script anew, an animated draft too: it does not start from the key frames of a version. The texts of `start_generation` and `get_own_model_request` say so.
 
 #### Mode update
 
 An update carries out the notes of one version and keeps the result as a new version. It takes `baseVersionId`, left out: the current version. The base can hold key frames or an animated draft, and the new version holds the same kind. `sceneIds` is refused: the notes say what changes. There is no estimate, so the harness says this when it asks the person before `start_generation`.
 
 - An approved key frame does not change. The approvals go on to the new version, the notes stay on the base version.
-- The answer names each note that was not carried out, with its reason.
+- The answer names each note that was not carried out, with its reason. When there is none and a version was kept, it says `carriedOut`: "All notes were carried out."
+- The scenes keep the script that the base version was made from. When a scene's words, what it shows or its layout changed since, the answer and `get_version` name it: see [A changed script](#a-changed-script).
 - When an answer changes nothing and gives a reason for every note, the run ends at once: no version is kept, and the reasons are answered.
 
 ### start_generation (P2, P3)
@@ -308,7 +310,9 @@ Answers by `state`:
 | `working` | The seconds so far, and each checked answer: its number, the most there can be, how many faults |
 | `done` | The new version id, the number of answers, the faults left (how many, and the first 10), the warnings (at most 20), about how many credits it cost, seconds and the link to *Review*. For an update also `notApplied`: the notes that were not carried out, see [below](#notes-that-were-not-carried-out) |
 | `nothing kept` | The same without a version and a link: no answer could be built, or an update changed nothing and said why |
-| `failed` | Why, about how many credits it cost before, and the seconds |
+| `failed` | Why, about how many credits it cost before, the seconds, and `ownModel`: that a run of the harness's own model costs no credits |
+
+Faults that differ only in the ids they name are one line, with the ids behind it: `…states.<id>.opacity: Invalid input (<id>: title, parcel)`. The same holds for `next` of `submit_own_model_answer`. `faultsLeft` counts each fault.
 
 A run can end with faults left after the third answer. The credits are left out when the cost is not known.
 
@@ -335,7 +339,7 @@ With mode `update` the request holds the notes and the storyboard so far.
 
 Answers with plain text, not JSON: the part, between two marks that say which part it is of how many, and what to call next. Read all parts in order before writing. Joined they hold the guide, the request, for a run of chosen scenes the scenes that are kept, and how to send the answer.
 
-A part has at most 30,000 characters, about 10,000 tokens at worst: Codex keeps only that much of a tool answer by default. A request has about 2 to 4 parts, with a large base version up to 6.
+A part has at most 30,000 characters, about 10,000 tokens at worst: Codex keeps only that much of a tool answer by default. In its last 2,000 characters a part ends after a paragraph, an entry of the JSON, a line or a word, where there is one. A request has about 2 to 4 parts, with a large base version up to 6.
 
 Errors: those of [a run](#errors-of-a-run), except the model key and the credits; "The request has 3 parts."; the storyboard changed since the part before, see [below](#generation-by-the-harnesss-own-model).
 
@@ -372,7 +376,8 @@ These stop `start_generation` and the own-model tools before anything is paid. `
 | The speaker fills every scene of the run | "The speaker fills every scene of this run, so there is nothing to draw. Give a scene another layout, or choose one that has pictures." |
 | A scene id that the script does not have | "One of the scenes is not in the script any more." |
 | The variant has 200 versions | "This storyboard has 200 versions, the most it can keep, so no new one can be made. Start a new storyboard." |
-| `baseVersionId` without `sceneIds`, in a mode other than `update` | "baseVersionId goes with sceneIds." |
+| `baseVersionId` without `sceneIds`, in a mode other than `update` | "baseVersionId goes with sceneIds. Without them the whole script is drawn anew, an animated draft too: it does not start from the key frames of a version." |
+| `versionId` given to `estimate_generation`, `start_generation`, `get_own_model_request` or `submit_own_model_answer` | "There is no field versionId here: the version a run starts from is baseVersionId, which goes with sceneIds or with mode update." |
 | `update` with `sceneIds` | "sceneIds does not go with mode update: the notes say what changes." |
 | `update`, and there is no version | "The storyboard has no version to update yet. Make key frames first." |
 | `animated` with `sceneIds`, and no version to build on | "An animated draft of chosen scenes needs an animated draft as its base, and there is none yet." |
@@ -404,6 +409,7 @@ Answers in words. Lists that are empty are left out.
 - how it was made and from which version, whether it holds key frames or an animated draft, the model, the date, and where known the credits, the number of answers and the faults left;
 - the key visuals (id, name, role) and the building blocks (id, name), each with the places it is seen in, like `1.2`: scene 1, second key frame. An animated draft has no key visuals;
 - the warnings (words that hardly show), and for an update the notes not carried out and the notes to check;
+- `scriptChanged`, when the script of a scene changed since the version was made: see [A changed script](#a-changed-script);
 - `notes: { total, newest }`: how many notes the version has, and the newest ones first (id, scope, target, text);
 - per scene its id in the version, `scriptSceneId` (the scene of the script, where known), number, title and key frames: id, place, title, the words they cover, and the hint into the frame. The first key frame and an animated draft have no hints. An approved key frame has `isApproved: true`;
 - the link to *Review*.
@@ -422,6 +428,10 @@ Beside a list that was cut a field with `Total` in its name says how many there 
 
 Errors: "The storyboard has no version yet. Make key frames first."; "No such version."; "Version v2 has no pictures."; a `fromScene` past the last scene ("The version has 2 scenes.").
 
+#### A changed script
+
+`scriptChanged` has `scenes` (each with `sceneId`, `title` and `changed`: `words`, `shows`, `layout`, `shape`) and `next`: the version holds the earlier script of these scenes, an update keeps it, and the new one gets in by drawing them anew with their ids as `sceneIds` and this version as `baseVersionId`. `get_version` answers it with the first part, and the answer to a kept update does too.
+
 ### add_notes (P3)
 
 | Field | Type and limit |
@@ -429,7 +439,7 @@ Errors: "The storyboard has no version yet. Make key frames first."; "No such ve
 | `storyboardId`, `versionId` | see above. A note belongs to a version, and the version says which variant |
 | `notes` | array of 1 to 200 |
 | `notes[].scope` | `story`, `scene`, `frame` (a key frame), `block` (a building block) |
-| `notes[].target` | string, 1 to 200 characters: the id of the scene, key frame or building block in this version, from `get_version`. Left out for `story` |
+| `notes[].target` | string, 1 to 200 characters: the id of the scene, key frame or building block in this version, from `get_version`. A scene also takes the id of the script scene, from `get_storyboard`; the note keeps the id of the version. Left out for `story` |
 | `notes[].text` | string, 1 to 2,000 characters, not blank |
 
 The rules are those of the studio page:
@@ -473,6 +483,8 @@ Errors: "Version v2 has no note n-….". Then nothing is deleted.
 | `storyboardId`, `versionId` | see above |
 | `frameIds` | array of 1 to 200 different key frame ids of this version, from `get_version` |
 | `approved` | boolean, optional. Default `true`; `false` takes the approval back |
+
+The text of the tool says to approve only when the person says that a frame is approved or finished: "leave it as it is" is no approval.
 
 A variant holds at most 4,000 approvals. An update never changes an approved frame. A frame that is in the wanted state already is fine.
 

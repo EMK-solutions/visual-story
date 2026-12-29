@@ -58,6 +58,13 @@ describe('outcomeAnswer', () => {
     expect(outcomeAnswer({ kind: 'not-kept', ...CHECKED, ...FAULTY }, note('Warmer.')).notApplied).toEqual([{ ...entry, note: 'Warmer.' }]);
   });
 
+  it('says that an update carried out all notes, and only an update that was kept', () => {
+    expect(outcomeAnswer(KEPT, [], 'update')).toMatchObject({ carriedOut: 'All notes were carried out.' });
+    expect(outcomeAnswer(KEPT, [], 'key-frames')).not.toHaveProperty('carriedOut');
+    expect(outcomeAnswer({ ...KEPT, ...FAULTY, warnings: [] }, [], 'update')).not.toHaveProperty('carriedOut');
+    expect(outcomeAnswer({ kind: 'not-kept', ...CHECKED }, [], 'update')).not.toHaveProperty('carriedOut');
+  });
+
   it('says that nothing was kept', () => {
     expect(outcomeAnswer({ kind: 'not-kept', ...CHECKED, ...FAULTY })).toEqual({ state: 'nothing kept', answers: 2, ...FAULTY });
   });
@@ -81,6 +88,12 @@ describe('runAnswer', () => {
   });
 
   it('counts the seconds of a failed run to its end', () => {
-    expect(runAnswer({ ...RUN, outcome: { kind: 'failed', error: 'Busy.', costUsd: 0.02 } }, NOW)).toEqual({ state: 'failed', error: 'Busy.', credits: 20, seconds: 20 });
+    expect(runAnswer({ ...RUN, outcome: { kind: 'failed', error: 'Busy.', costUsd: 0.02 } }, NOW)).toEqual({
+      state: 'failed',
+      error: 'Busy.',
+      ownModel: 'With your own model (get_own_model_request) it costs no credits.',
+      credits: 20,
+      seconds: 20,
+    });
   });
 });

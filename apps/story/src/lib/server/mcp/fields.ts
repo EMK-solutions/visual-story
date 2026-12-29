@@ -38,6 +38,12 @@ export const runMode = z
   .enum(AGENT_MODES)
   .describe('key-frames: still pictures of each scene; animated: a draft with all moves; update: changes the pictures of a version by its notes');
 
+const VERSION_ID_MEANT = 'There is no field versionId here: the version a run starts from is baseVersionId, which goes with sceneIds or with mode update.';
+
+/** The input of a tool of a run: a `versionId`, which other tools take, is answered with the field that is meant. */
+export const runInput = <Shape extends z.ZodRawShape>(shape: Shape) =>
+  z.strictObject(shape, { error: (issue) => (issue.code === 'unrecognized_keys' && issue.keys.includes('versionId') ? VERSION_ID_MEANT : undefined) });
+
 /** What every run and its estimate take; `RunAsk` says what they mean. */
 export const RUN_FIELDS = {
   storyboardId,

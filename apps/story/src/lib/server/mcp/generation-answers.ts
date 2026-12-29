@@ -1,4 +1,4 @@
-import type { StoryboardNote } from '@/lib/storyboard-doc';
+import type { AgentMode, StoryboardNote } from '@/lib/storyboard-doc';
 import { aboutSeconds, type ModeEstimate } from '@/lib/storyboard-estimate';
 import type { RunOutcome } from './agent-call';
 import { creditsOf } from './credits';
@@ -9,6 +9,9 @@ import { cutText } from './version-page';
 /** Estimates and runs as tools answer with them. Pure. */
 
 type Fields = Readonly<Record<string, unknown>>;
+
+export const OWN_MODEL = 'With your own model (get_own_model_request) it costs no credits.';
+const ALL_CARRIED_OUT = 'All notes were carried out.';
 
 const MS_PER_SECOND = 1000;
 const secondsBetween = (from: number, to: number): number => Math.round((to - from) / MS_PER_SECOND);
@@ -29,7 +32,7 @@ export function estimateLine({ model, seconds, costUsd, basisNote }: ModeEstimat
 const NOTE_CHARS = 120;
 
 /** What a run came to, whoever wrote the answers; without its cost. `notes`: those of the storyboard, for the words of the ones not carried out. */
-export function outcomeAnswer(outcome: RunOutcome, notes: readonly StoryboardNote[] = []): Fields {
+export function outcomeAnswer(outcome: RunOutcome, notes: readonly StoryboardNote[] = [], mode?: AgentMode): Fields {
   if (outcome.kind === 'failed') return { state: 'failed', error: harnessWords(outcome.error) };
   const { answers, faultsLeft, faults, notApplied } = outcome;
   const withWords = notApplied.map((entry) => {
@@ -43,17 +46,19 @@ export function outcomeAnswer(outcome: RunOutcome, notes: readonly StoryboardNot
     ...listField('faults', faults),
     ...(outcome.kind === 'kept' ? listField('warnings', outcome.warnings) : {}),
     ...listField('notApplied', withWords),
+    ...(mode === 'update' && outcome.kind === 'kept' && notApplied.length === 0 ? { carriedOut: ALL_CARRIED_OUT } : {}),
   };
 }
 
 /** How far a run of our server's model is, or what it came to. `now` in milliseconds, `notes` as in `outcomeAnswer`. */
-export function runAnswer({ startedAt, seenAt, answers, outcome }: GenerationRun, now: number, notes: readonly StoryboardNote[] = []): Fields {
+export function runAnswer({ mode, startedAt, seenAt, answers, outcome }: GenerationRun, now: number, notes: readonly StoryboardNote[] = []): Fields {
   if (outcome === null) {
     return { state: 'working', seconds: secondsBetween(startedAt, now), answers, next: 'Call get_generation again with the same runId.' };
   }
   const credits = creditsOf(outcome.costUsd);
   return {
-    ...outcomeAnswer(outcome, notes),
+    ...outcomeAnswer(outcome, notes, mode),
+    ...(outcome.kind === 'failed' ? { ownModel: OWN_MODEL } : {}),
     ...(credits === null ? {} : { credits }),
     // Of a run that has ended, `seenAt` is its end.
     seconds: outcome.kind === 'failed' ? secondsBetween(startedAt, seenAt) : Math.round(outcome.seconds),

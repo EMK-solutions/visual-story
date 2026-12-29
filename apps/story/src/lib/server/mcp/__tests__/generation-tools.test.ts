@@ -68,7 +68,15 @@ describe('estimate_generation', () => {
     expect(data.segments).toBe(2);
     expect(Object.keys(data.estimates as object)).toEqual(['key-frames']);
     expect((await call('estimate_generation', { sceneIds: ['scene-2'], baseVersionId: 'v7' })).text).toBe('No such version.');
-    expect((await call('estimate_generation', { baseVersionId: 'v1' })).text).toBe('baseVersionId goes with sceneIds.');
+    expect((await call('estimate_generation', { baseVersionId: 'v1' })).text).toContain('baseVersionId goes with sceneIds.');
+  });
+
+  it('gives only the estimate of a named mode', async () => {
+    expect(Object.keys((await call('estimate_generation', { mode: 'animated' })).data.estimates as object)).toEqual(['animated']);
+    await keepParcel(id);
+    expect(Object.keys((await call('estimate_generation', { mode: 'key-frames', sceneIds: ['scene-2'] })).data.estimates as object)).toEqual(['key-frames']);
+    expect((await call('estimate_generation', { mode: 'animated', sceneIds: ['scene-2'] })).text).toContain('and v1 holds key frames.');
+    expect((await call('estimate_generation', { mode: 'update' })).text).toContain('mode');
   });
 
   it('says why no run can be made', async () => {
@@ -141,7 +149,7 @@ describe('a run of our model', () => {
   it('says what a failed run cost', async () => {
     mocks.chat.mockResolvedValueOnce(NO_HINT_ANSWER).mockRejectedValueOnce(new ModelError('failed', 'The model did not answer.'));
     const { data } = await ended(await start());
-    expect(data).toMatchObject({ state: 'failed', error: 'The model did not answer.', credits: expect.any(Number) });
+    expect(data).toMatchObject({ state: 'failed', error: 'The model did not answer.', credits: expect.any(Number), ownModel: expect.stringContaining('no credits') });
     expect(data.credits).toBeGreaterThan(0);
     expect(await versions()).toEqual([]);
   });
@@ -170,6 +178,25 @@ describe('a run that is refused before the first question', () => {
     vi.stubEnv('OPENAI_API_KEY', 'test-key');
     mocks.chat.mockResolvedValueOnce(PARCEL_ANSWER);
     expect((await ended(await start())).data).toMatchObject({ state: 'done' });
+  });
+
+  it('names baseVersionId to a caller that gives versionId', async () => {
+    const meant = expect.stringContaining('the version a run starts from is baseVersionId');
+    expect(await start({ versionId: 'v1' })).toMatchObject({ isError: true, text: meant });
+    expect(await call('estimate_generation', { versionId: 'v1' })).toMatchObject({ isError: true, text: meant });
+    for (const name of ['get_own_model_request', 'submit_own_model_answer']) {
+      const more = name === 'submit_own_model_answer' ? { answer: PARCEL_ANSWER, model: 'x' } : {};
+      expect(await call(name, { mode: 'update', versionId: 'v1', ...more })).toMatchObject({ isError: true, text: meant });
+    }
+    expect((await start({ colour: 'red' })).text).not.toContain('baseVersionId');
+  });
+
+  it('says in its texts that a draft does not start from the key frames', async () => {
+    const { tools } = await mcp.client.listTools();
+    for (const name of ['start_generation', 'get_own_model_request']) {
+      expect(tools.find((tool) => tool.name === name)?.description).toContain('not from the key frames of a version');
+    }
+    expect((await start({ mode: 'animated', baseVersionId: 'v1' })).isError).toBe(true);
   });
 
   it('needs a version for an update', async () => {

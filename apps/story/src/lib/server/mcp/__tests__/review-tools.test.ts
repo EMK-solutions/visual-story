@@ -42,6 +42,14 @@ describe('add_notes', () => {
     expect(answer.data.link).toBe(`${ORIGIN}/create?id=${id}&${link}`);
   });
 
+  it('takes the id of the script scene for a note on a scene, and keeps the id of the version', async () => {
+    const answer = await call('add_notes', { notes: [{ scope: 'scene', target: 'scene-2', text: 'Calmer' }] });
+    expect(answer.data.notes).toMatchObject({ newest: [{ scope: 'scene', target: 'delivery' }] });
+    expect((await read()).notes).toMatchObject([{ scope: 'scene', target: 'delivery' }]);
+    expect((await call('add_notes', { notes: [{ scope: 'scene', target: 'scene-9', text: 'x' }] })).text).toContain('"scene-9" is no scene of version v1.');
+    expect((await call('add_notes', { notes: [{ scope: 'frame', target: 'scene-2', text: 'x' }] })).isError).toBe(true);
+  });
+
   it('writes the note of a block where the page looks for it, one only', async () => {
     const { blocks } = (await mcp.call('get_version', { storyboardId: id })).data as { blocks: { id: string }[] };
     const target = blocks[0]!.id;
@@ -142,6 +150,11 @@ describe('restore_version', () => {
     expect(await call('restore_version', { versionId: 'v9' })).toMatchObject({ isError: true, text: 'No such version.' });
     expect(await call('restore_version', { storyboardId: 'none-abcdef' })).toMatchObject({ isError: true, text: 'No such storyboard.' });
   });
+});
+
+it('says that "leave it as it is" approves nothing', async () => {
+  const { tools } = await mcp.client.listTools();
+  expect(tools.find(({ name }) => name === 'approve_frames')?.description).toContain('"leave it as it is" is no approval');
 });
 
 it('marks only delete_notes as destructive', async () => {

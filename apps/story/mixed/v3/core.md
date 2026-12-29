@@ -169,7 +169,7 @@ In a picture with areas, `reveal` is the word `"one by one"`, and `slots` and th
 
 - Every snapshot has an `id`, a short `title` and a `kind`.
 - **A key snapshot** is a picture the viewer stops on, with its beat. **An interim snapshot** (`"kind": "interim"`) has no beat; a move passes through it (`via`).
-- `states` holds what you set per element: a box (free pictures, or one that wins over areas), `opacity`, `draw` (a drawing, line or path: how much is drawn), `value` (a figure), `counting: true` (a figure counts to its `value` while its line is spoken: from 0, or from `countFrom`), `typing: true` (a text is typed).
+- `states` holds what you set per element: a box (free pictures, or one that wins over areas), `opacity`, `draw` (a drawing, line or path: how much is drawn), `value` (a figure), `counting: true` (a figure counts to its `value` while its line is spoken: from 0, or from `countFrom`), `typing: true` (a text is typed). In a free picture, write `opacity` in every state that has a box (1: seen).
 - `variants`: the look this picture picks for some elements, `{ "<element id>": "<variant>" }`: [Variants](#variants-one-look-per-picture).
 
 ## Building blocks
@@ -522,7 +522,7 @@ A free picture, the camera close on a drawing:
 
 {{LAYOUTS}}{{AUTHOR}}## Checks
 
-Your answer is checked; if it fails, you get the faults back and answer again with the whole corrected JSON. The checks: it is valid; every segment is used once, in order; no two seen elements overlap in a key snapshot; nothing seen is cut off (a text cut with "…", a two-line text that needs a third line, a `body` longer than its box); moves don't make things cross badly; no long silence; text, icons and figures are large enough; the frame is not mostly empty; not too many words at once. Drawings, shapes and backdrops may lie behind other elements. And for areas:
+Your answer is checked; if it fails, you get the faults back and answer again with the corrected JSON, in the form the request asks for. The checks: it is valid; every segment is used once, in order; no two seen elements overlap in a key snapshot; nothing seen is cut off (a text cut with "…", a two-line text that needs a third line, a `body` longer than its box); moves don't make things cross badly; no long silence; text, icons and figures are large enough; the frame is not mostly empty; not too many words at once. Drawings, shapes and backdrops may lie behind other elements. And for areas:
 
 - a leaf of a key picture with nothing seen in it;
 - an element more than 2% outside its leaf;

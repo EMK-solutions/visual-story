@@ -119,6 +119,17 @@ describe('an update by the own model', () => {
     expect(doc.approvals.filter(({ versionId }) => versionId === 'v2').map(({ frameId }) => frameId)).toEqual(['p1', 'p2']);
   });
 
+  it('says that all notes were carried out, and names the scenes whose script changed', async () => {
+    await keepParcel(id);
+    await addNote(TRUCK, { scope: 'frame', target: 'p3' });
+    await store.editStoryboard(id, ({ scenes }) => ({ scenes: scenes.map((scene, index) => (index === 1 ? { ...scene, speech: scene.speech.replace('It travels', 'It drives') } : scene)) }));
+    await request();
+    const { data } = await submit(JSON.stringify({ ...KEY_FRAMES_UPDATE_FIXTURE.changes, notApplied: [] }));
+    const changed = { scenes: [{ sceneId: 'scene-2', changed: ['words'] }], next: expect.stringContaining('mode key-frames, their ids as sceneIds, baseVersionId v2') };
+    expect(data).toMatchObject({ state: 'done', versionId: 'v2', carriedOut: 'All notes were carried out.', scriptChanged: changed });
+    expect((await done('get_version')).scriptChanged).toMatchObject(changed);
+  });
+
   it('asks for a correction when an approved frame changed, then keeps the good answer', async () => {
     await reviewedParcel();
     await request();
@@ -213,6 +224,8 @@ describe("an update by our server's model", () => {
     expect(data).toMatchObject({ state: 'done', versionId: 'v2', faultsLeft: 0, link: expect.stringContaining('step=4') });
     expect(data.notApplied).toEqual([{ noteId: green, partly: false, reason: REASON, note: GREEN }]);
     expect((await readDoc()).versions[1]).toMatchObject({ mode: 'update', basedOn: 'v1', input: { made: 'model' } });
+    expect(data).not.toHaveProperty('carriedOut');
+    expect(data).not.toHaveProperty('scriptChanged');
   });
 
   it('gives the words of the notes also when nothing was kept', async () => {

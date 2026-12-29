@@ -42,7 +42,7 @@ describe('a run of the whole script', () => {
 
   it('takes no base version', async () => {
     await keep('key frames');
-    expect(await refusal({ baseVersionId: 'v1' })).toBe('baseVersionId goes with sceneIds.');
+    expect(await refusal({ baseVersionId: 'v1' })).toContain('baseVersionId goes with sceneIds.');
   });
 });
 
