@@ -1,6 +1,6 @@
 # P4 — Hosted, with sign-in
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in review
+Master plan: [master-plan.md](./master-plan.md) · Status: done
 
 ## Context
 
