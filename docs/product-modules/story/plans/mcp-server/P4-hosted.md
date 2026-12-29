@@ -195,7 +195,7 @@ Functions that run with the rights of their owner are not covered by policies. `
 
 ### 7. No password can be set
 
-> **Decided by the user on 2026-12-29, after the trial:** the database refuses every password, and this goes into `dev` as a fix of its own before this phase (branch `fix/no-passwords`). It covers more than the text below: an insert with a password is emptied too, because `/auth/v1/signup` stores the password that a stranger chose, and passwords that are already stored are emptied. P4.4a therefore has no password part. The page `/connect` and ADR-027 may say that no password can be set.
+> **Decided by the user on 2026-12-29, after the trial:** the database refuses every password, and this goes into `dev` as a fix of its own before this phase. It covers more than the text below: an insert with a password is emptied too, because `/auth/v1/signup` stores the password that a stranger chose, and passwords that are already stored are emptied. P4.4a therefore has no password part. The page `/connect` and ADR-027 may say that no password can be set.
 
 Animastory has no passwords (ADR-019), but every account can get one through the auth server (row 9). A trigger in the same migration closes this, for apps and for browsers alike:
 
@@ -306,7 +306,7 @@ Order: P4.1 alone. Then P4.2, P4.4a and P4.4c beside each other. Then P4.3 and P
 | f | Renewal | A new token for the same person with `client_id`; the old renewal token fails after 10 seconds; with the other client's id it fails. Two renewals at the same time within 10 seconds both work. *stop* | Holds. Two renewals at once both work. Old token after 10 seconds: 400 `refresh_token_already_used`; the newest one goes on. Other client: 400. The address for browser sessions refuses the renewal token (400), so no token without `client_id` comes out |
 | g | Row rules | Ann's token reads Ann's story, not Ben's, and cannot write into Ben's workspace. *stop* | Holds. One story, Ann's. Adding to Ben's workspace: `42501`. Changing Ben's story: 0 rows |
 | h | The policies of *Design 6* | With the token `presentations`, `profiles` and a file of `story-sounds` give nothing; the same with Ann's browser session works; the four account tables can be read, only for the own workspace, and every way to write there is refused; `ensure_personal_access` and `save_story` work with the token. *stop* | Holds. Without the policies the token saw 7 tables and could read and add sounds. With the migration: nothing in the 9 closed tables and in the sounds, the browser session as before. The four account tables: only the own workspace, each insert, update and delete refused with `42501`. Both functions work. Deleting a story or version: 0 rows. (The first trial closed the account tables too, see *Deviations* 10) |
-| i | The account | Seen before the trigger: `PUT /user` with a new password, a new email, a new name; `/factors`; `/logout`; `/user/oauth/grants`. With the trigger: no password can be set, also not with a browser session, and log-in by code still works for a new and a known address. An email change does nothing without the old mailbox. *stop* for the password and the email | **Does not hold.** Without the trigger: the token sets a password (200), this ends the browser session, and the log-in with it still works after *Disconnect*. New name: 200. `/logout` ends all sessions. It can list the grants and allow Codex. `/factors`, passkeys and linking are off. Email: does not change without the old mailbox. With the trigger: password 500, with the token and in the browser; log-in by code works. **But a password sent to `/signup` for an address before its first log-in stays and works after the person logged in by code. The trigger does not see it, because it is an insert** |
+| i | The account | Seen before the trigger: `PUT /user` with a new password, a new email, a new name; `/factors`; `/logout`; `/user/oauth/grants`. With the trigger: no password can be set, also not with a browser session, and log-in by code still works for a new and a known address. An email change does nothing without the old mailbox. *stop* for the password and the email | Holds, with `20261229120000_no_passwords.sql`. A password with the token or in the browser: 500. A password sent to `/signup` before the first log-in does not work after it, and no account has a stored one. Log-in by code works for a new and a known address. Email: does not change without the old mailbox. Seen without the rule: the token sets a password (200), this ends the browser session, and the log-in with it still works after *Disconnect*; the first trigger of *Design 7* left the password from `/signup`. Still open with a token: a new name (200), `/logout` ends all sessions, it can list the grants and allow Codex. `/factors`, passkeys and linking are off |
 | j | Revoke | After `revokeGrant`: `getUser()` refuses the old token at once, the renewal fails, the browser session of the person goes on. The data API takes the token until it ends: note it. *stop* for the first two | Holds. `getUser()` refuses at once (403 `session_not_found`; supabase-js makes `AuthSessionMissingError` of it). Renewal: 400. The browser session and the other app go on. The data API still took the token |
 | k | Allowed before | A second connect of the same client gives a code without a question | Holds. With one more scope it asks again, and after a revoke too |
 | l | A token in the place of a browser session | Whether `getClaims()` accepts it in the cookie. If so, *Design 3* is needed as written | `getClaims()` and `getUser()` both accept it, and the claims show `client_id`. *Design 3* is needed. A renewal from the cookie is refused |
@@ -428,7 +428,7 @@ Order: P4.1 alone. Then P4.2, P4.4a and P4.4c beside each other. Then P4.3 and P
 - Acceptance: `pnpm check`. By hand on the trial instance: connect with the script, see it in the list, *Disconnect*, and the next call of the script gives 401 and the renewal fails. At 375 px the commands scroll inside their box and the page does not. Preview for the user, light and dark if the app has both.
 - Parallel: no
 
-### [ ] P4.6a The whole way, the docs, the steps for the hosted site
+### [x] P4.6a The whole way, the docs, the steps for the hosted site
 - Implementer: opus
 - Files:
   - `apps/story/scripts/mcp-oauth/trial.ts` (change): option `--way`: the whole way against an app: Ann and Ben log in by code, allow, both clients in turn; Ann makes a storyboard with three scenes, writes a note, reads a request, sends a stored answer; Ben reads none of it by id, neither with `get_storyboard` nor `get_generation`; a renewal in between; revoke; refused. It says per line what it saw.
@@ -444,23 +444,11 @@ Order: P4.1 alone. Then P4.2, P4.4a and P4.4c beside each other. Then P4.3 and P
 
 ### [ ] P4.6b Hosted settings, by the user
 - **Checkpoint.** After the merge into `dev` and after the user asked for the release. The lead gives the steps one by one; the user types them in their own terminal. No secret is pasted into the chat.
-- Steps, in this order:
-  1. Check that the project signs with asymmetric keys: open `https://kxonplratpgfkmibwmlh.supabase.co/auth/v1/.well-known/jwks.json`. `keys` holds an entry with `"alg":"ES256"` or `RS256`. If it is empty, stop: the lead looks at it first. Nothing asks for `openid`, so it should work without, but that was not tried.
-  2. Migrations: `pnpm --allow-build=supabase dlx supabase@2.122.1 db push --dry-run` on the linked project shows exactly the two new files, then the same without `--dry-run`.
-  3. The release of the app to Vercel, as in `ship-to-dev` and the release steps of the user. `https://app.animastory.app/oauth/consent` now sends a visitor to the log-in page.
-  4. `supabase config push` as in *Change the hosted settings*. The shown difference must be only `oauth_server_enabled`, `oauth_server_authorization_path` and `oauth_server_allow_dynamic_registration`, which stays false. Anything else: answer no and tell the lead.
-  5. The two clients, in PowerShell:
-     ```powershell
-     $env:SUPABASE_URL = "https://kxonplratpgfkmibwmlh.supabase.co"
-     $env:SUPABASE_SECRET_KEY = Read-Host "Supabase secret key"
-     pnpm --filter @visual-flow/story mcp-clients --server https://app.animastory.app/api/mcp
-     Remove-Item Env:SUPABASE_SECRET_KEY
-     ```
-     The callback of Codex must end in `7y9S-hOFD4bU`.
-  6. The two printed lines `MCP_…_CLIENT_ID` into the environment variables of the story project in Vercel (Production), then a new deployment.
+- The steps stand word for word in [authentication.md](../../../auth/authentication.md#connect-claude-code-and-codex-hosted-settings), with what each one changes and its way back. In this order: signing keys, migrations, settings of the log-in, the two clients, their ids in Vercel, the release, checks. The release comes after the ids, so that one deployment is enough. Until then nobody can connect, because the released app has no page for the consent.
+- What to look at: the dry run lists only the new files (with the one against passwords, if it is not there yet); the difference of `config push` is only the OAuth server; the callback of Codex ends in `7y9S-hOFD4bU`.
 - Check by hand, by the lead without an account: `POST /api/mcp` gives 401 with the header; the metadata names the project; registering a client is refused; `/connect` leads to the log-in page.
 - With the user's account, in P5: verification 4 of the master plan.
-- Way back: `enabled = false` in `[auth.oauth_server]` and `config push` again switches all app log-ins off. The site works on.
+- Way back: at each step in authentication.md. The fastest one is the rollback of the deployment in Vercel. Deleting the two clients stops new log-ins and renewals; a token that is out works for up to an hour (tried).
 - Parallel: no
 
 ## What later phases take from here

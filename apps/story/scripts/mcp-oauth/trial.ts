@@ -5,7 +5,9 @@
  *   pnpm --filter @visual-flow/story mcp-oauth-trial
  *   pnpm --filter @visual-flow/story mcp-oauth-trial --server http://localhost:3101/api/mcp
  *   pnpm --filter @visual-flow/story mcp-oauth-trial --server http://localhost:3101/api/mcp --open
+ *   pnpm --filter @visual-flow/story mcp-oauth-trial --way
  *
+ * With `--way` two people walk the whole way against a running app (`way-check.ts`).
  * With `--open` a person plays the consent in a browser (`open-connect.ts`).
  * With `--server` it checks a running app instead (`app-check.ts`), and changes no rule and no other client.
  *
@@ -33,6 +35,7 @@ import {
 import { openConnect } from './open-connect';
 import { BETWEEN_EMAILS_MS, emailCausedBy, logInByCode, pause } from './people';
 import { ACCOUNT_TABLES, isClosed, MAKE_RULES, REMOVE_RULES } from './trial-rules';
+import { checkWay, type WayApp, type WayPerson } from './way-check';
 
 const TRIAL_PROJECT = 'http://127.0.0.1:57321';
 const TRIAL_DATABASE = 'supabase_db_visual-story-oauth';
@@ -43,7 +46,7 @@ const AFTER_REUSE_MS = 11_500;
 const TOKEN_SECONDS = 3600;
 
 type ClientKey = 'claude' | 'codex';
-const NAMES: Record<ClientKey, string> = { claude: 'Claude Code', codex: 'Codex' };
+const NAMES: Record<ClientKey, WayApp> = { claude: 'Claude Code', codex: 'Codex' };
 const CALLBACKS: Record<ClientKey, string> = {
   claude: callbackAddress('claude-code', MCP_SERVER),
   codex: callbackAddress('codex', MCP_SERVER),
@@ -206,13 +209,13 @@ async function addContent({ browser, id, workspaceId, storyId }: Person): Promis
   if (failed) throw new Error(`The content of Ann was not added: ${failed.error?.message}`);
 }
 
-/** The client Claude Code as it was entered before, or a new one. */
-async function claudeClient(): Promise<string> {
+/** The client as it was entered before, or a new one. */
+async function knownClient(key: ClientKey): Promise<string> {
   const { oauth } = admin().auth.admin;
   const listed = await oauth.listClients();
   if (listed.error) throw new Error(`The clients were not listed: ${listed.error.code}`);
-  const known = (listed.data.clients ?? []).find(({ client_name, redirect_uris }) => client_name === NAMES.claude && redirect_uris.includes(CALLBACKS.claude));
-  return known?.client_id ?? enterClient('claude');
+  const known = (listed.data.clients ?? []).find(({ client_name, redirect_uris }) => client_name === NAMES[key] && redirect_uris.includes(CALLBACKS[key]));
+  return known?.client_id ?? enterClient(key);
 }
 
 async function enterClient(key: ClientKey): Promise<string> {
@@ -654,7 +657,7 @@ async function askApp(serverUrl: string, stamp: string): Promise<void> {
   if (!['localhost', '127.0.0.1'].includes(new URL(serverUrl).hostname)) throw new Error('The trial asks only an app on this computer.');
   const server = await discover(serverUrl);
   if (server.resource !== serverUrl) throw new Error('The 401 of the app names no log-in, or that of another address.');
-  const claude = await claudeClient();
+  const claude = await knownClient('claude');
   if (process.argv.includes('--open')) return openConnect(server, serverUrl, claude);
   const [ann, ben] = [await makePerson('ann', stamp), await makePerson('ben', stamp)];
   const trial: Trial = { server, clients: { claude, codex: '' }, ann, ben, canTryWithoutRules: false };
@@ -678,11 +681,43 @@ async function askApp(serverUrl: string, stamp: string): Promise<void> {
   if (facts.some(({ ok }) => !ok)) process.exitCode = 1;
 }
 
+/** A person of the way, whose part is played with supabase-js. */
+function wayPerson(trial: Trial, person: Person): WayPerson {
+  const keyOf = (app: WayApp): ClientKey => (app === NAMES.claude ? 'claude' : 'codex');
+  const tokensOf = ({ accessToken, refreshToken }: Tokens) => ({ token: accessToken, renewalToken: refreshToken ?? '' });
+  const resource = trial.server.resource ?? undefined;
+  return {
+    connect: async (app) => {
+      const started = await start(trial, person, keyOf(app), 'email', resource);
+      return { ...tokensOf(await finish(trial, started, resource)), wasAsked: started.wasAsked };
+    },
+    renew: async (app, { renewalToken }) =>
+      tokensOf(await renew({ server: trial.server, clientId: trial.clients[keyOf(app)], refreshToken: renewalToken })),
+    disconnect: async (app) => {
+      const { error } = await person.browser.auth.oauth.revokeGrant({ clientId: trial.clients[keyOf(app)] });
+      if (error) throw new Error(`Not disconnected: ${error.code ?? error.message}`);
+    },
+  };
+}
+
+/** `--way`: the whole way, line by line. */
+async function walk(stamp: string): Promise<void> {
+  const server = await discover(MCP_SERVER);
+  if (server.resource !== MCP_SERVER) throw new Error('The 401 of the app names no log-in, or that of another address.');
+  const clients = { claude: await knownClient('claude'), codex: await knownClient('codex') };
+  const trial: Trial = { server, clients, ann: await makePerson('ann', stamp), ben: await makePerson('ben', stamp), canTryWithoutRules: false };
+  await checkWay({ serverUrl: MCP_SERVER, ann: wayPerson(trial, trial.ann), ben: wayPerson(trial, trial.ben) }, ({ ok, seen }) => {
+    console.info(`${ok ? 'holds         ' : 'does not hold '} ${seen}`);
+    if (!ok) process.exitCode = 1;
+  });
+}
+
 async function main(): Promise<void> {
   if (process.env.NEXT_PUBLIC_SUPABASE_URL !== TRIAL_PROJECT) {
     throw new Error(`The trial runs only against ${TRIAL_PROJECT} (NEXT_PUBLIC_SUPABASE_URL).`);
   }
   const stamp = randomBytes(4).toString('hex');
+  if (process.argv.includes('--way')) return walk(stamp);
   const at = process.argv.indexOf('--server');
   if (at !== -1 || process.argv.includes('--open')) return askApp((at === -1 ? undefined : process.argv[at + 1]) ?? MCP_SERVER, stamp);
   const canTryWithoutRules = sql(`select to_regprocedure('public.is_app_request()') is null`) === 't';

@@ -33,12 +33,18 @@ export interface AppCheck {
 const APP = path.resolve(__dirname, '../../src/app');
 const MCP_PATH = '/api/mcp';
 
-interface ToolReply {
+export interface ToolReply {
   isError: boolean;
   text: string;
 }
 
-async function connect(serverUrl: string, token: string) {
+export interface ToolCaller {
+  call(name: string, args?: Record<string, unknown>): Promise<ToolReply>;
+  close(): Promise<void>;
+}
+
+/** An MCP client that works with this token. */
+export async function callTools(serverUrl: string, token: string): Promise<ToolCaller> {
   const client = new Client({ name: 'trial', version: '1.0.0' });
   await client.connect(new StreamableHTTPClientTransport(new URL(serverUrl), { requestInit: { headers: { authorization: `Bearer ${token}` } } }));
   const call = async (name: string, args: Record<string, unknown> = {}): Promise<ToolReply> => {
@@ -90,7 +96,7 @@ async function openedBy(origin: string, headers: Record<string, string>): Promis
 }
 
 async function toolFacts({ serverUrl, ann, ben }: AppCheck): Promise<AppFact[]> {
-  const [mine, other] = [await connect(serverUrl, ann.token), await connect(serverUrl, ben.token)];
+  const [mine, other] = [await callTools(serverUrl, ann.token), await callTools(serverUrl, ben.token)];
   const options = await mine.call('list_options');
   const scenes = [{ title: 'Waiting', shows: 'A queue', speech: 'Customers wait too long.' }];
   const created = await mine.call('create_storyboard', { name: 'Trial of the sign-in', scenes });
@@ -108,7 +114,8 @@ async function toolFacts({ serverUrl, ann, ben }: AppCheck): Promise<AppFact[]> 
   ];
 }
 
-async function statusOfMcp(serverUrl: string, headers: Record<string, string>): Promise<{ status: number; challenge: string }> {
+/** What the endpoint answers to a plain request with these headers. */
+export async function statusOfMcp(serverUrl: string, headers: Record<string, string>): Promise<{ status: number; challenge: string }> {
   const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' });
   const accept = { 'content-type': 'application/json', accept: 'application/json, text/event-stream' };
   const response = await fetch(serverUrl, { method: 'POST', headers: { ...accept, ...headers }, body });
