@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import { SCENE_LIMITS, storyboardSaveSchema, type StoryboardDoc, type StoryboardEdit, type StoryboardSave } from '@/lib/storyboard-doc';
+import { MAX_APPROVALS, MAX_NOTES, SCENE_LIMITS, storyboardSaveSchema, type StoryboardDoc, type StoryboardEdit, type StoryboardSave } from '@/lib/storyboard-doc';
 import type { SaveResult } from './studio-api';
 
 /** One debounced, one-at-a-time saver of a storyboard's edit. Pure TypeScript, no React. */
@@ -32,13 +32,20 @@ function saveOf(edit: StoryboardSave): StoryboardSave {
   };
 }
 
+/** Lists that are too long together when each side added to them. All is on the page then, and the person chooses what goes. */
+const TOO_MANY: Readonly<Record<string, string>> = {
+  scenes: `Not saved: a storyboard can have ${SCENE_LIMITS.scenes} scenes. Delete one.`,
+  notes: `Not saved: a storyboard can have ${MAX_NOTES.toLocaleString('en-US')} notes in all its versions. Delete some.`,
+  approvals: `Not saved: a storyboard can have ${MAX_APPROVALS.toLocaleString('en-US')} approved frames in all its versions. Take some approvals back.`,
+};
+
 /** A plain sentence for the first issue of a refused edit. */
 export function refusalOf(error: z.ZodError): string {
   const issue = error.issues[0];
   const path = issue?.path ?? [];
   if (path.length === 1 && path[0] === 'name') return 'Give the storyboard a name to save it.';
-  // Each side added one: both are on the page, and the person chooses which scene goes.
-  if (path.length === 1 && path[0] === 'scenes' && issue?.code === 'too_big') return `Not saved: a storyboard can have ${SCENE_LIMITS.scenes} scenes. Delete one.`;
+  const tooMany = path.length === 1 && issue?.code === 'too_big' ? TOO_MANY[String(path[0])] : undefined;
+  if (tooMany !== undefined) return tooMany;
   return `Not saved: ${path.join('.') || 'the storyboard'} is not valid.`;
 }
 

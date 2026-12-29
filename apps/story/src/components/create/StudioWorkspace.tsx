@@ -5,6 +5,7 @@ import type { StoryboardDoc } from '@/lib/storyboard-doc';
 import type { ScriptNow } from '@/lib/version-scenes';
 import { EditionMenu } from './EditionMenu';
 import { hasSeveral } from './edition-words';
+import { mayLeaveStoryboard } from './leave-storyboard';
 import { LiveTextStepsContext, useDocTextSteps } from './live-text-steps';
 import { OutsideNotice } from './OutsideNotice';
 import { conflictWords } from './part-words';
@@ -155,7 +156,7 @@ export function StudioWorkspace(props: StudioWorkspaceProps) {
 
   const menu = <EditionMenu {...variants} editionId={editionId} takesFocus={isSwitched} />;
   const close = () => {
-    if (mayLeave()) void flush().then(onClose);
+    void mayLeaveStoryboard(state, mayLeave).then((isFree) => isFree && onClose());
   };
   const head = <StudioHead doc={doc} shownVersionId={shownVersionId} step={step} editions={menu} save={save} onRetry={retry} onRename={(name) => change((edit) => ({ ...edit, name }))} onClose={close} onStep={ways.go} />;
 

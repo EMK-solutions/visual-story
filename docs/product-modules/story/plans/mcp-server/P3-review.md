@@ -4,7 +4,7 @@ Master plan: [master-plan.md](./master-plan.md) · Status: in progress
 
 ## Context
 
-After this phase a harness can do the *Review* step: write and delete notes, approve key frames, go back to an earlier version, and have the notes carried out (mode `update`). A person can keep the studio page open meanwhile: neither side writes over the other.
+After this phase a harness can do the *Review* step: write and delete notes, approve key frames, go back to an earlier version, and have the notes carried out (mode `update`). A person can keep the studio page open meanwhile: a save of the page never writes over a change of the harness.
 
 Follow these:
 
@@ -357,6 +357,8 @@ P3.1 and P3.2 can run beside P3.3: they touch only `lib/server/mcp/`. P3.1 needs
 
 ## Risks and edge cases
 
+- **A harness rewrites a scene from an older reading.** Words that the person saved there since are replaced without a message; only `INSTRUCTIONS` ask it to read again. The user decided on 2026-12-29 to leave it so. Options not taken: refuse a change from an old reading; answer with the text that was replaced.
+
 - **A lost save that arrives after the retry** (saves have no timeout of their own): usually it gets a 409 and writes nothing. When the person changed the part back to its old value meanwhile, it is accepted, and the changed text returns without a word. Accepted: it needs a broken connection, a late arrival and a change back in the same part.
 
 - **A person closes the page within 0.8 seconds of typing in a scene that the harness has just changed.** The browser asks before it closes. When the person leaves anyway, their last words in this scene are lost and the harness's stay.
@@ -378,11 +380,27 @@ The user approved 1 (merge by part) and 3 (Review stays, with a bar) on 2026-12-
 4. **P3.3 also holds the page's side of the save**, and P3.4 only what is seen. So P3.4 is still the step with the preview.
 5. **P3.3 and P3.4 are for Opus**, the rest for Sonnet.
 
+Differences of the code from the steps above:
+
+6. **The conflict bar names every part**, not at most three and "and more": *Reload* gives all of them up, so the person has to know them. The part `scenes` is called "the list of scenes", because it also stands for too many scenes, not only for their order.
+7. **The texts of `get_own_model_request` and of `INSTRUCTIONS` say more than P3.2 gives**: when to use `sceneIds` (scenes without pictures, or drawn anew) and when mode `update` (pictures that are there, as in "draw scene 2 larger").
+8. **The arrow *All storyboards* does not leave over unsaved changes** (found in the review): it stays the first time, then tries once more and asks. See `leave-storyboard.ts` and *Leaving for the list* in [storyboard-studio.md](../../storyboard-studio.md).
+
+The user accepted the preview of both bars (P3.4) on 2026-12-29.
+
 Differences from the spec, written into it in P3.5: `add_notes` takes `block` instead of `key-visual`; a block takes one note, an approved frame none, and a frame with a note cannot be approved; the answers list the 20 newest notes with their number.
 
 ## Review
 
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+### Round 1 (Opus, `26188d03..dbcb35c6`)
+
+- Blocking, fixed in P3.fix: the back arrow left the storyboard and dropped unsaved words without a question when the last save was a conflict. It now stays, and asks when it is pressed again.
+- Plan: the tools write without comparing. The user leaves it as it is (see *Risks*).
+- Nits fixed: the differences from the design are recorded; clear sentences for too many notes or approvals; a test that could fail under load.
+- Nit left: `useStoryboard` is one function of about 225 lines (the rule is 50; it was too long before). The marks and the look could be hooks of their own.
+- The reviewer also ran the page and the server merge against a second writer in about 17,000 random runs: no words of either side were lost unseen.
 
 ### Check by hand (2026-12-29)
 

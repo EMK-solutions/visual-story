@@ -516,7 +516,7 @@ An update whose answer changes nothing and says why for every note ends at once:
 
 ## When the studio is open too
 
-A person can keep the studio page open while the harness works. Neither side writes over the other. A page that was opened before this was built must be reloaded once: its saves still replace everything.
+A person can keep the studio page open while the harness works. A save of the page never writes over a change of the harness. The other way round there is no check: a harness that rewrites a scene from an older reading replaces what the person wrote there since. The instructions ask it to read the scene again first. A page that was opened before this was built must be reloaded once: its saves still replace everything.
 
 **A save is merged part by part.** The parts are the name, each setting, the order of the scenes, each scene, each note, each approval and the text edits of each version. A save says for every part the page changed what the part was before. A part that only one side changed is taken from that side. When both changed the same part, the whole save is refused and nothing is written. Both sides can add and delete scenes; the order is a conflict only when both moved scenes that were there before. New versions, restores, voice and variants never refuse a save.
 
@@ -528,7 +528,7 @@ When the answer to a save is lost (no connection, an error of the server), the s
 
 **A new current version** while *Review* is open does not move the page. A bar says "A new version was made outside this page." or "Another version was made the current one outside this page." with *Show it*. In the other steps the page follows the current version by itself.
 
-A conflict also comes when both sides together add more than 40 scenes. After *Reload* the page then holds more than 40 and says "Not saved: a storyboard can have 40 scenes. Delete one.".
+A conflict also comes when both sides together add more than 40 scenes. After *Reload* the page then holds more than 40 and says "Not saved: a storyboard can have 40 scenes. Delete one.". The same goes for 2,000 notes and 4,000 approvals.
 
 ## Signing in (P4)
 
