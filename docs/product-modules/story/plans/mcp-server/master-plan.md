@@ -88,7 +88,7 @@ Steps:
 
 ### P2 — Generation
 
-- Status: in progress
+- Status: in review
 - Phase file: `P2-generation.md`
 - Delivery: branch `feat/mcp-server-p2`, plan worktree, PR "feat(story): key frames and animated drafts through MCP"
 - Detail: needed · Review: opus · Implementer: opus
@@ -106,18 +106,19 @@ Steps:
 
 ### P3 — Review steps, and the studio beside the harness
 
-- Status: todo
+- Status: in progress
 - Phase file: `P3-review.md`
 - Delivery: branch `feat/mcp-server-p3`, plan worktree, PR "feat(story): notes, updates and approvals through MCP"
-- Detail: needed · Review: opus · Implementer: sonnet
+- Detail: ready · Review: opus · Implementer: sonnet (P3.3 and P3.4: opus)
 - Blocking questions: none
+- Decided 2026-12-29: an outdated save is merged part by part, and refused only when both sides changed the same part. Review stays on its version when a new one is made outside, and a bar offers it.
 
 Steps:
-- P3.1 `add_notes` and `delete_notes` (story, scene, key frame, key visual), `approve_frames`, `restore_version`.
+- P3.1 `add_notes` and `delete_notes` (story, scene, key frame, building block), `approve_frames`, `restore_version`.
 - P3.2 Mode `update` in `start_generation` and in the own-model tools; the answer names the notes that were not carried out.
-- P3.3 Two writers: an open studio page saves its whole copy today, so it could write over a change from the harness. The save names the document it started from. One that is out of date is refused, and nothing is lost silently.
-- P3.4 The studio page takes over outside changes when it has nothing unsaved (on focus and while a run works), and otherwise shows a short notice with *Reload*. Preview for the user before the commit.
-- P3.5 Tests for both orders of writing, in `use-storyboard`, `autosave` and the store.
+- P3.3 Two writers: an open studio page saves its whole copy today, so it could write over a change from the harness. The save names, for each part it changed, the value it started from. The server merges it. When both sides changed the same part it is refused, and nothing is lost silently.
+- P3.4 The studio page takes over outside changes when it has nothing unsaved (on focus, and every 15 seconds while it is visible). A refused save shows a notice with *Reload*, a new version one with *Show it*. Preview for the user before the commit.
+- P3.5 Tests for both orders of writing against the real routes, the instructions, the docs, a check by hand.
 
 ### P4 — Hosted, with sign-in
 
@@ -176,3 +177,5 @@ None that block the whole plan.
 - 2026-12-28: P0 done, #126 merged. P1 in progress; its steps were cut again with the same scope (six instead of five).
 - 2026-12-28: P1 done, #127 merged; review by Opus without blocking findings, 6 nits fixed. The check with the real Claude Code client is open: it has no log-in on this computer outside the desktop app.
 - 2026-12-28: P2 in progress. The user approved one read-only field in the agent route.
+- 2026-12-29 · P2 · in review · #128 · two Opus rounds: one blocking and twelve nits, all fixed · full run green on 8b6f0b27
+- 2026-12-29 · P3 · in progress · detail plan done, the user chose the merge of saves by part and the bar for a new version
