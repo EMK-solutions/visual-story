@@ -1,11 +1,12 @@
 import type { AppPanelIcon, AppPanelProfile } from '@emk/app-nav';
-import { Clapperboard, FlaskConical, Images, LayoutGrid, Play, Table2 } from 'lucide-react';
+import { Clapperboard, FlaskConical, Images, LayoutGrid, Play, Plug, Table2 } from 'lucide-react';
 import { siteAreas } from './site-areas';
 
 /** An icon per page: with icons only, the panel shows nothing else. A test checks that none is missing. */
 const PAGE_ICONS: Readonly<Record<string, AppPanelIcon>> = {
   '/': Play,
   '/create': Clapperboard,
+  '/connect': Plug,
   '/lab': FlaskConical,
   '/lab/storyboard': Table2,
   '/review/frames': Images,

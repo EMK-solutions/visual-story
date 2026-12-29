@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { OWN_ROUND_LIMITS, ownRoundStore, roundsKey, type OpenRounds } from '../own-rounds';
+import { OWN_ROUND_LIMITS, ownRoundsSchema, ownRoundStore, roundsKey, type OpenRounds, type OwnRoundKey } from '../own-rounds';
 import type { RunAsk } from '../run-target';
 
 const ASK: RunAsk = { storyboardId: 'sb-1', mode: 'key-frames', sceneIds: ['scene-1', 'scene-2'] };
@@ -7,7 +7,8 @@ const ASK: RunAsk = { storyboardId: 'sb-1', mode: 'key-frames', sceneIds: ['scen
 describe('roundsKey', () => {
   it('does not depend on the order of the scenes', () => {
     const sceneIds = ['scene-2', 'scene-1'];
-    expect(roundsKey({ ...ASK, sceneIds }, 'e1')).toBe(roundsKey(ASK, 'e1'));
+    expect(roundsKey({ ...ASK, sceneIds }, 'e1')).toEqual(roundsKey(ASK, 'e1'));
+    expect(roundsKey(ASK, 'e1').storyboardId).toBe('sb-1');
     expect(sceneIds).toEqual(['scene-2', 'scene-1']);
   });
 
@@ -22,14 +23,18 @@ describe('roundsKey', () => {
       roundsKey({ ...ASK, baseVersionId: null }, 'e1'),
       roundsKey({ ...ASK, baseVersionId: 'v1' }, 'e1'),
     ];
-    expect(new Set(keys).size).toBe(keys.length);
+    expect(new Set(keys.map(({ text }) => text)).size).toBe(keys.length);
   });
 });
 
 describe('the store of rounds', () => {
   const store = ownRoundStore();
   const rounds = (more: Partial<OpenRounds> = {}): OpenRounds => ({ state: 'open', requestHash: 'hash', basedOn: null, answers: [], usedAt: Date.now(), ...more });
-  const write = (key: string, more?: Partial<OpenRounds>): Promise<void> => store.write(key, rounds(more));
+  const keyOf = (text: string): OwnRoundKey => ({ storyboardId: 'sb-1', text });
+  const read = async (text: string) => (await store.read(keyOf(text)))?.rounds ?? null;
+  const write = async (text: string, more?: Partial<OpenRounds>): Promise<void> => {
+    expect(await store.write(keyOf(text), rounds(more), await store.read(keyOf(text)))).toBe(true);
+  };
 
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
@@ -42,9 +47,20 @@ describe('the store of rounds', () => {
   it('keeps the answers of each key apart', async () => {
     await write('a', { answers: ['one'] });
     await write('b', { answers: ['two'] });
-    expect(await store.read('a')).toMatchObject({ answers: ['one'] });
-    expect(await store.read('b')).toMatchObject({ answers: ['two'] });
-    expect(await store.read('c')).toBeNull();
+    expect(await read('a')).toMatchObject({ answers: ['one'] });
+    expect(await read('b')).toMatchObject({ answers: ['two'] });
+    expect(await read('c')).toBeNull();
+  });
+
+  it('refuses a write on an entry that has changed since it was read', async () => {
+    const key = keyOf('a');
+    expect(await store.write(key, rounds(), null)).toBe(true);
+    expect(await store.write(key, rounds({ answers: ['late'] }), null)).toBe(false);
+    const held = await store.read(key);
+    expect(held?.revision).toBe(1);
+    expect(await store.write(key, rounds({ answers: ['one'] }), held)).toBe(true);
+    expect(await store.write(key, rounds({ answers: ['late'] }), held)).toBe(false);
+    expect(await store.read(key)).toMatchObject({ rounds: { answers: ['one'] }, revision: 2 });
   });
 
   it('lets go of an entry 6 hours after its last use', async () => {
@@ -52,11 +68,11 @@ describe('the store of rounds', () => {
     await write('used');
     vi.advanceTimersByTime(OWN_ROUND_LIMITS.keptMs);
     await write('used');
-    expect(await store.read('old')).not.toBeNull();
+    expect(await read('old')).not.toBeNull();
     vi.advanceTimersByTime(1);
     // Nothing was written since: the time counts on its own.
-    expect(await store.read('old')).toBeNull();
-    expect(await store.read('used')).not.toBeNull();
+    expect(await read('old')).toBeNull();
+    expect(await read('used')).not.toBeNull();
   });
 
   it('lets go of the oldest one for the 101st', async () => {
@@ -67,9 +83,19 @@ describe('the store of rounds', () => {
     await write('key-1');
     vi.advanceTimersByTime(1);
     await write('key-101');
-    expect(await store.read('key-2')).toBeNull();
-    expect(await store.read('key-1')).not.toBeNull();
-    expect(await store.read('key-3')).not.toBeNull();
-    expect(await store.read('key-101')).not.toBeNull();
+    expect(await read('key-2')).toBeNull();
+    expect(await read('key-1')).not.toBeNull();
+    expect(await read('key-3')).not.toBeNull();
+    expect(await read('key-101')).not.toBeNull();
+  });
+});
+
+describe('stored rounds', () => {
+  it('tell a run without a base from one that has none to build on', () => {
+    const open = { state: 'open', requestHash: 'hash', answers: [], usedAt: 1 } as const;
+    const stored = (value: object): unknown => JSON.parse(JSON.stringify(ownRoundsSchema.parse(JSON.parse(JSON.stringify(value)))));
+    expect(stored({ ...open, basedOn: undefined })).toEqual(open);
+    expect(stored({ ...open, basedOn: null })).toEqual({ ...open, basedOn: null });
+    expect(ownRoundsSchema.safeParse({ ...open, state: 'half' }).success).toBe(false);
   });
 });

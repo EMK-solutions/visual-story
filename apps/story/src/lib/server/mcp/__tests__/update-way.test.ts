@@ -9,8 +9,10 @@ import { keepParcel, makeParcelStory } from './parcel-story';
 
 /** Notes written, frames approved and the notes carried out, all through the tools (P3): by the harness's own model and by our server's. */
 
-const mocks = vi.hoisted(() => ({ createChat: vi.fn(), chat: vi.fn() }));
+const mocks = vi.hoisted(() => ({ createChat: vi.fn(), chat: vi.fn(), after: vi.fn() }));
 vi.mock('@/lib/server/models', async (importOriginal) => ({ ...(await importOriginal<typeof import('@/lib/server/models')>()), createChat: mocks.createChat }));
+/** Outside of a request of Next.js the real one throws. */
+vi.mock('next/server', async (importOriginal) => ({ ...(await importOriginal<typeof import('next/server')>()), after: mocks.after }));
 
 type Fields = Record<string, unknown>;
 
@@ -38,6 +40,7 @@ beforeEach(async () => {
   vi.stubEnv('OPENAI_API_KEY', 'test-key');
   vi.stubEnv('STORY_MODEL_PROVIDER', 'openai');
   mocks.chat.mockReset();
+  mocks.after.mockReset();
   mocks.createChat.mockReset().mockReturnValue({ chat: mocks.chat, usage: { calls: 1, inputTokens: 1000, outputTokens: 1000, cachedInputTokens: 0 } });
   mcp = await connectMcp();
   id = (await makeParcelStory()).id;
@@ -205,6 +208,7 @@ describe("an update by our server's model", () => {
     const { green } = await reviewedParcel();
     mocks.chat.mockResolvedValueOnce(CHANGES);
     const { runId } = await done('start_generation', UPDATE);
+    expect(mocks.after.mock.calls).toEqual([[expect.any(Promise)]]);
     const data = await ended(runId);
     expect(data).toMatchObject({ state: 'done', versionId: 'v2', faultsLeft: 0, link: expect.stringContaining('step=4') });
     expect(data.notApplied).toEqual([{ noteId: green, partly: false, reason: REASON, note: GREEN }]);

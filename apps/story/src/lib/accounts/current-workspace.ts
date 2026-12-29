@@ -1,5 +1,5 @@
 import { ensurePersonalAccess, type WorkspaceAnswer } from '@visual-flow/db';
-import { createServerAuthClient } from '@/lib/auth/server';
+import { createServerAuthClient, hasPerson } from '@/lib/auth/server';
 import { withinWait } from '@/lib/auth/within-wait';
 
 const NO_ANSWER: WorkspaceAnswer = { kind: 'failed', reason: 'no answer' };
@@ -12,7 +12,7 @@ export async function currentWorkspace(): Promise<WorkspaceAnswer> {
   // Outside `withinWait`, because Next.js reads from its error that a page needs the request.
   const client = await createServerAuthClient();
   if (client === null) return { kind: 'signed-out' };
-  const answer = await withinWait(() => ensurePersonalAccess(client), NO_ANSWER);
+  const answer = await withinWait<WorkspaceAnswer>(async () => ((await hasPerson(client)) ? ensurePersonalAccess(client) : { kind: 'signed-out' }), NO_ANSWER);
   if (answer.kind === 'failed') console.error('accounts: the workspace was not opened', answer.reason);
   return answer;
 }

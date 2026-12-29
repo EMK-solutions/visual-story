@@ -2,6 +2,7 @@ import type { CallToolResult, McpServer } from '@modelcontextprotocol/server';
 import type { z } from 'zod';
 import { EditionError } from '@/lib/server/edition-error';
 import { refusedStudio } from '@/lib/server/story-store';
+import { publicOrigin } from './resource-metadata';
 
 /** A fault in words the model can act on; its message is what the tool answers. */
 export class ToolError extends Error {}
@@ -86,7 +87,7 @@ export function registerStudioTool(server: McpServer, tool: StudioTool): void {
     { title, description, inputSchema: input, annotations: { readOnlyHint: access === 'read', destructiveHint: isDestructive, openWorldHint: isOpenWorld } },
     (args, context) => {
       const request = context.http?.req;
-      return runStudioTool(tool, args, { origin: request ? new URL(request.url).origin : '' });
+      return runStudioTool(tool, args, { origin: request ? publicOrigin(request) : '' });
     },
   );
 }

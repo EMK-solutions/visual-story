@@ -106,7 +106,7 @@ Steps:
 
 ### P3 — Review steps, and the studio beside the harness
 
-- Status: in progress
+- Status: done
 - Phase file: `P3-review.md`
 - Delivery: branch `feat/mcp-server-p3`, plan worktree, PR "feat(story): notes, updates and approvals through MCP"
 - Detail: ready · Review: opus · Implementer: sonnet (P3.3 and P3.4: opus)
@@ -122,7 +122,7 @@ Steps:
 
 ### P4 — Hosted, with sign-in
 
-- Status: todo
+- Status: in review
 - Phase file: `P4-hosted.md`
 - Delivery: branch `feat/mcp-server-p4`, plan worktree, PR "feat(auth): connect Claude Code and Codex to Animastory"
 - Detail: needed · Review: opus · Implementer: opus
@@ -180,3 +180,7 @@ None that block the whole plan.
 - 2026-12-29 · P2 · in review · #128 · two Opus rounds: one blocking and twelve nits, all fixed · full run green on 8b6f0b27
 - 2026-12-29 · P3 · in progress · detail plan done, the user chose the merge of saves by part and the bar for a new version
 - 2026-12-29 · P2 · done · #128 merged (26188d03), CI green on the first run
+- 2026-12-29 · P3 · done · #129 merged (7bbe4c33), CI green on the first run; one blocking finding of the review fixed (unsaved words on the way back to the list)
+- 2026-12-29 · P4 · in progress · phase file written; the trial P4.1 runs
+- 2026-12-29 · P4.1 · done · the sign-in for outside apps holds in all points but the password (row i). The user decided: the database refuses all passwords, as a fix of its own first; the other deviations of the phase file are technical
+- 2026-12-29 · P4 · in review · two Opus rounds: one blocking finding (a second factor gave an app a token without its mark) and the nits, all fixed; the user approved the page *Connect*. P4.6b (hosted settings) stays with the user

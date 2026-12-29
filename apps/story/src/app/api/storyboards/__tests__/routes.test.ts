@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { beyondSlidesStory } from '@visual-flow/story-core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { EditionError } from '@/lib/server/edition-error';
 import { SaveConflict } from '@/lib/server/save-conflict';
 import { DEFAULT_STORYBOARD_SETTINGS } from '@/lib/storyboard-doc';
 import { GET as getList, POST as postCreate } from '../route';
@@ -13,6 +14,7 @@ const store = vi.hoisted(() => ({
   listStoryboards: vi.fn(),
   createStoryboard: vi.fn(),
   openEdition: vi.fn(),
+  storyboardTime: vi.fn(),
   updateStoryboard: vi.fn(),
   addVersion: vi.fn(),
   restoreVersion: vi.fn(),
@@ -31,6 +33,7 @@ const ctx = (params: Record<string, string>) => ({ params: Promise.resolve(param
 beforeEach(() => {
   vi.stubEnv('NODE_ENV', 'development');
   Object.values(store).forEach((fn) => fn.mockReset());
+  store.storyboardTime.mockResolvedValue(null);
 });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -78,6 +81,39 @@ describe('/api/storyboards/[id]', () => {
     expect(await since('')).toEqual(view);
     store.openEdition.mockResolvedValue(null);
     expect((await getOne(new NextRequest(`http://localhost/api/storyboards/${ID}?since=x`), ctx({ id: ID }))).status).toBe(404);
+  });
+
+  it('GET with since: an equal time answers without the document', async () => {
+    const at = '2026-12-02T10:00:00.000Z';
+    store.storyboardTime.mockResolvedValue(at);
+    const response = await getOne(new NextRequest(`http://localhost/api/storyboards/${ID}?since=${at}`), ctx({ id: ID }));
+    expect(await response.json()).toEqual({ unchanged: true });
+    expect(store.openEdition).not.toHaveBeenCalled();
+  });
+
+  it('GET with since: another time, or none that can be read, goes on to the document', async () => {
+    const view = { doc: { id: ID, updatedAt: '2026-12-02T10:00:00.000Z' }, editionId: 'e1', editions: [] };
+    store.openEdition.mockResolvedValue(view);
+    const get = async () => (await getOne(new NextRequest(`http://localhost/api/storyboards/${ID}?since=2026-12-01T10:00:00.000Z`), ctx({ id: ID }))).json();
+    store.storyboardTime.mockResolvedValueOnce(view.doc.updatedAt);
+    expect(await get()).toEqual(view);
+    store.storyboardTime.mockRejectedValueOnce(new Error('not read'));
+    expect(await get()).toEqual(view);
+    expect(store.openEdition).toHaveBeenCalledTimes(2);
+  });
+
+  it('GET without since: the time is not read', async () => {
+    store.openEdition.mockResolvedValue({ doc: { id: ID }, editionId: 'e1', editions: [] });
+    await getOne(request(), ctx({ id: ID }));
+    expect(store.storyboardTime).not.toHaveBeenCalled();
+  });
+
+  it('GET with since: a wrong variant is refused when the time differs', async () => {
+    store.storyboardTime.mockResolvedValue('2026-12-02T10:00:00.000Z');
+    store.openEdition.mockRejectedValue(new EditionError('No such variant.', 404));
+    const response = await getOne(new NextRequest(`http://localhost/api/storyboards/${ID}?edition=e9&since=x`), ctx({ id: ID }));
+    expect(response.status).toBe(404);
+    expect(await response.json()).toEqual({ error: 'No such variant.' });
   });
 
   it('PUT: 400 for a body with versions or a current version, 404 from the store, 200', async () => {

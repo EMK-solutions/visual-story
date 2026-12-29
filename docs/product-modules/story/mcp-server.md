@@ -11,14 +11,15 @@ A person can make a storyboard from Claude Code, Codex or another harness, witho
 
 A storyboard made through MCP is the same one the studio shows. The documents, checks, runs, credits and row rules are those of the studio.
 
-Built so far, on the dev server:
+Built so far:
 
 - the endpoint and the tools for the brief and the script (P1): `list_options`, `list_storyboards`, `get_storyboard`, `create_storyboard`, `set_brief`, `add_scenes`, `update_scene`, `delete_scenes`;
 - key frames and animated drafts, for the whole script or for chosen scenes (P2): `get_own_model_request` and `submit_own_model_answer` for the harness's own model, `estimate_generation`, `start_generation` and `get_generation` for our server's model, and `get_version` to read the result in words;
 - the *Review* step (P3): `add_notes`, `delete_notes`, `approve_frames`, `restore_version`, and mode `update`, which carries out the notes;
-- an open studio page and the harness can work on one storyboard at the same time (P3): see [When the studio is open too](#when-the-studio-is-open-too).
+- an open studio page and the harness can work on one storyboard at the same time (P3): see [When the studio is open too](#when-the-studio-is-open-too);
+- the log-in for the hosted site, with the pages `/oauth/consent` and `/connect` (P4): see [Signing in](#signing-in-p4).
 
-Not built yet: the log-in on the hosted site (P4). Each tool below is marked with the phase that builds it. Plan: [master plan](./plans/mcp-server/master-plan.md). Decision record: [ADR-027](../../technical-architecture/adr-027-mcp-server.md).
+Not done yet: the settings of the hosted site ([steps](../auth/authentication.md#connect-claude-code-and-codex-hosted-settings)) and a trial with the real Claude Code and Codex (P5). Each tool below is marked with the phase that built it. Plan: [master plan](./plans/mcp-server/master-plan.md). Decision record: [ADR-027](../../technical-architecture/adr-027-mcp-server.md).
 
 ## Problem statement
 
@@ -45,7 +46,7 @@ The server says this order in its `instructions`, as far as the tools are built.
 ### Connecting
 
 - On the dev server: `http://localhost:3001/api/mcp`, no log-in. It refuses a foreign `Origin` or `Host`, so a web page cannot reach it.
-- On the hosted site: `https://app.animastory.app/api/mcp`, with a log-in through OAuth (P4). Until P4 it answers 401.
+- On the hosted site: `https://app.animastory.app/api/mcp`, with a log-in through OAuth: see [Signing in](#signing-in-p4). The page `/connect` shows what to type. It works once the [hosted settings](../auth/authentication.md#connect-claude-code-and-codex-hosted-settings) are made. Until then it answers 401 and nobody can connect.
 
 ### Connect on the dev server
 
@@ -55,7 +56,7 @@ Start the story app (`pnpm dev:story`) and add the server to Claude Code:
 claude mcp add --transport http animastory http://localhost:3001/api/mcp
 ```
 
-When the app runs on another port, use that port.
+When the app runs on another port, use that port. The page `/connect` of the app shows the command with the right address, and the lines for Codex.
 
 ## Common rules of the tools
 
@@ -86,7 +87,8 @@ A scene of the script and a scene of a version have different ids. Notes use the
 | Several variants and no `editionId` | The storyboard has several variants: give `editionId`. The variants are listed with id and name |
 | No version with this id | "No such version." |
 | The stored storyboard cannot be read or saved | "The storyboard could not be read." or "The storyboard could not be saved." |
-| Hosted, not logged in (P4) | The request is refused with 401, and the harness starts the log-in |
+| Hosted, no token, or one that was refused or ends in less than 6 minutes | The request is refused with 401: the harness logs in or renews its token, and sends the request again |
+| Hosted, the account cannot be checked | The request is refused with 503: "Your account could not be checked. Try again in a moment." The log-in stays |
 | Hosted, a guest changes something | "Guests cannot make anything here." |
 | Hosted, the workspace cannot be opened | "Your workspace could not be opened. Try again in a moment." |
 
@@ -310,11 +312,11 @@ Answers by `state`:
 
 A run can end with faults left after the third answer. The credits are left out when the cost is not known.
 
-Only the last run of a storyboard is known, and it is kept in the memory of the server. **When the dev server restarts, a run that works is lost**, with the answers that were paid for, and `get_generation` does not know it any more. A run without a sign of life for 30 seconds is answered as `failed`: "The run stopped before its end. Look at the versions in get_storyboard. Ask the person before you start again."
+Only the last run of a storyboard is known. On the hosted site it is kept in the database, so any server can answer. On the dev server it is kept in memory: **when the dev server restarts, a run that works is lost**, with the answers that were paid for, and `get_generation` does not know it any more. A run without a sign of life for 30 seconds is answered as `failed`: "The run stopped before its end. Look at the versions in get_storyboard. Ask the person before you start again."
 
-Errors: "No such run. Only the last run of a storyboard is known, and none after the server started again. get_storyboard lists the versions."
+Errors: "No such run. Only the last run of a storyboard is known. get_storyboard lists the versions."
 
-A run can fail because the model is busy, refuses or cannot be reached, or because the credits do not allow the next answer. On the hosted site (P4) a run is cut off after 300 seconds.
+A run can fail because the model is busy, refuses or cannot be reached, or because the credits do not allow the next answer. On the hosted site a run is cut off after 300 seconds. `get_generation` then says that it stopped before its end.
 
 #### Notes that were not carried out
 
@@ -490,7 +492,7 @@ Errors: "No such version.".
 
 ## Generation by the harness's own model
 
-This is the default. The harness's model writes the pictures, and our server checks and keeps them. It costs no credits and needs no model keys. It will also work on the hosted site (P4).
+This is the default. The harness's model writes the pictures, and our server checks and keeps them. It costs no credits and needs no model keys. It also works on the hosted site, where no model keys are set.
 
 1. `get_own_model_request`: read every part.
 2. The model writes one JSON object, as the guide says.
@@ -501,7 +503,7 @@ This is the default. The harness's model writes the pictures, and our server che
 
 What the server remembers between the calls:
 
-- **The earlier answers of the run**, so the model sends only the new one. They are kept in the memory of the server for 6 hours after the last use, for at most 100 runs. They belong to the storyboard, variant, mode, scenes and base version of the request.
+- **The earlier answers of the run**, so the model sends only the new one. They are kept for 6 hours after the last use: on the hosted site in the database, for each person apart, and on the dev server in memory, for at most 100 runs. They belong to the storyboard, variant, mode, scenes and base version of the request.
 - **The base version.** A run of chosen scenes stays on the version it was asked for, also when another one is current by then. The answer then says so with `basedOn` and `note`.
 - **What the request was made from.** When the script, the brief or something else in the request changed since, the answer and every later part are refused: "The storyboard has changed since you read the request. Call get_own_model_request again from part 1, with the same fields, and write a new answer." The same is said when the base version was deleted, and when a first run of chosen scenes finds that there is a version by now. Sending the same call again does not help: only part 1 takes the new request. So no pictures for old words are kept.
 - **The end of the run.** The last answer, sent again with the same fields, gets the same reply, and no second version is kept. This is for a harness whose reply got lost.
@@ -510,7 +512,7 @@ Part 1 of `get_own_model_request` with the same fields starts again. An answer t
 
 **Nothing is compared when no request is stored**: after a restart of the dev server, after the 6 hours, when the fields are not those of the request, or when a run has ended and another answer comes without a new request. That answer counts as the first one, on the storyboard as it is now. Then a changed script is not noticed, and an answer that was already kept is kept a second time after a restart.
 
-Two sessions that work on the same storyboard with the same fields share the three answers.
+Two sessions of one person that work on the same storyboard with the same fields share the three answers. On the hosted site two calls can reach two servers at the same moment. The second one is then answered "Another call with the same fields was just being handled. Send it again." The later parts of a request can be read at the same time without this answer. When both send an answer that is good enough, two versions can be kept.
 
 An update whose answer changes nothing and says why for every note ends at once: see [Mode update](#mode-update).
 
@@ -532,7 +534,54 @@ A conflict also comes when both sides together add more than 40 scenes. After *R
 
 ## Signing in (P4)
 
-The OAuth 2.1 server of Supabase Auth. The harness opens the browser, the person logs in and allows access. Only clients that we enter by hand can connect: Claude Code and Codex, each with a client id and a fixed callback port. The page `/connect` shows the commands to copy and the connected apps, with *Disconnect*. After *Disconnect* a token works until it runs out, at most one hour.
+Only where the log-in is required: always on the hosted site, on the dev server with `STORY_REQUIRE_LOGIN=on`. Without it the dev server takes every request from its own computer.
+
+The log-in is the OAuth 2.1 server of Supabase Auth. What the person sees:
+
+1. **The page `/connect`**, in the left panel under *Make*, shows what to type for Claude Code (one command) and for Codex (lines for `~/.codex/config.toml` and one command), each with *Copy*. An app without a client id on this site says "Not set up on this site yet."
+2. The harness opens the browser. The person logs in with an email code, or is logged in already.
+3. **The page `/oauth/consent`** names the app and the account, says what the app may and may not do, and has *Allow* and *Don't allow*. The app then goes on in the harness. The next time it is let in without a question, until it is disconnected.
+4. `/connect` lists the connected apps with the day and *Disconnect*.
+
+### Who may connect
+
+Only the apps that we enter by hand in the Supabase project. No app can register itself.
+
+| App | Port | Where it waits for the answer |
+|---|---|---|
+| Claude Code | 21418 | `http://localhost:21418/callback` |
+| Codex | 21419 | `http://127.0.0.1:21419/callback/<id>`; the id comes from the address of the MCP server |
+
+Supabase compares the whole address, so the ports are fixed and Codex is entered for each site. The script `mcp-clients` works the addresses out. The client ids are public. The consent page sends an answer only to an address on the person's own computer.
+
+### How a harness finds the log-in
+
+A request without a good token gets 401 with `WWW-Authenticate: Bearer … scope="email", resource_metadata="<site>/.well-known/oauth-protected-resource/api/mcp"`. That address is open. It names the MCP endpoint and the Supabase project, where the harness asks for its token.
+
+The endpoint takes only the token of an app, in the `Authorization` header. A session of the browser does not open it. The token of an app opens nothing else of the site, also not in the place of the session cookie. A request from a page of another site is refused with 403.
+
+**The token must be good for 6 more minutes** (360 seconds), for every request. A run goes on for up to 300 seconds after the answer and saves with the same token. An earlier 401 lets the harness renew the token and send the request again. A token lasts one hour.
+
+### What an app reaches
+
+The app works as the person, and the rules of the database take some of the rights away:
+
+| What | An app may |
+|---|---|
+| Storyboards and their versions | read, add and change; not delete |
+| Recorded voice: the times and the words | read; not the sound files |
+| Its runs and the answers of its model | everything the tools need |
+| Organization and workspace: names, ids and roles of the members | read |
+| The person's own credits | read |
+| Everything else: presentations, profile, sound files | nothing |
+
+Deleting scenes and notes is a change of a storyboard, so it works. No password can be set with a token ([ADR-019](../../technical-architecture/adr-019-shared-sign-in.md)). What stays open: [ADR-027](../../technical-architecture/adr-027-mcp-server.md#the-sign-in-as-built-2026-12-29).
+
+### Disconnect
+
+It counts at once for our server: the next call gets 401, and the renewal fails. Our server asks Supabase about the token at each request. Only the data API of Supabase, asked directly, takes the old token until it ends, at most one hour. The other app and the browser stay logged in.
+
+A run of our server's model that is under way when the app is disconnected goes on to its end, at most 300 seconds: it uses its credits and saves its version.
 
 ## User stories
 
@@ -569,9 +618,9 @@ As an author, I write notes, approve frames, update and go back to an earlier ve
 
 As an author, I keep the studio open while the harness changes the storyboard, and lose nothing (P3).
 
-### US-MCP-006: Connect to Animastory — `ToDo`
+### US-MCP-006: Connect to Animastory — `InProgress`
 
-As a user of the hosted site, I connect Claude Code or Codex with my log-in (P4).
+As a user of the hosted site, I connect Claude Code or Codex with my log-in (P4). Built, and tried with a script that plays the harness. The real ones come in P5.
 
 - I allow access on a page that says who asks and for what.
 - Another account cannot read my storyboards.
@@ -588,7 +637,15 @@ Paths are under `apps/story/src/`.
 | Kind | Path |
 |------|------|
 | Endpoint | `app/api/mcp/route.ts` |
-| Who may ask at all (`Host`, `Origin`, 401 while a log-in is required) | `lib/server/mcp/request-guard.ts` |
+| Who may ask at all (`Host`, `Origin`, 401 and 503) | `lib/server/mcp/request-guard.ts` |
+| The token of an app, and the person behind it | `lib/auth/client-token.ts`, `lib/auth/server.ts` |
+| Where a harness finds the log-in | `lib/server/mcp/resource-metadata.ts`, `app/.well-known/oauth-protected-resource/` |
+| The two apps, and the script that enters them | `lib/server/mcp-clients.ts`, `apps/story/scripts/mcp-oauth/enter-clients.ts` |
+| The page `/oauth/consent` | `app/oauth/consent/`, `components/auth/ConsentView.tsx`, `ConsentFailed.tsx`, `lib/server/oauth-consent.ts` |
+| The page `/connect` | `app/connect/`, `components/connect/`, `lib/connect-commands.ts`, `lib/server/connected-apps.ts` |
+| Runs and rounds in the database | `lib/server/mcp/hosted-runs.ts`, `hosted-rounds.ts`, `story-row.ts`; `supabase/migrations/20261229130100_generation_runs.sql` |
+| What an app reaches in the database | `supabase/migrations/20261229130000_app_access.sql` |
+| The trial with a script in the place of the harness | `apps/story/scripts/mcp-oauth/` (`trial.ts`: the auth server and the database, `--server`: what a token opens in the app, `--way`: the whole way of two people, `--open`: with a person in the browser) |
 | Name, instructions, list of tools | `lib/server/mcp/server.ts` |
 | Form of a tool, errors in words | `lib/server/mcp/tool.ts`, `fields.ts` |
 | Tools | `lib/server/mcp/option-tools.ts`, `storyboard-tools.ts`, `brief-tools.ts`, `scene-tools.ts`, `version-tools.ts`, `own-model-tools.ts`, `generation-tools.ts`, `review-tools.ts` |
@@ -600,12 +657,13 @@ Paths are under `apps/story/src/`.
 | What a run works on (variant, base version), its call and its errors in words | `lib/server/mcp/run-target.ts`, `agent-call.ts` (calls `app/api/storyboard-agent/` in the same process), `run-words.ts` |
 | Runs of our server's model | `lib/server/mcp/generation-runs.ts`, `generation-answers.ts`, `credits.ts` |
 | Request and answers of the harness's own model | `lib/server/mcp/own-request.ts`, `own-rounds.ts` |
-| Tests | `lib/server/mcp/__tests__/` (`whole-way.test.ts`: brief and script, from a new storyboard to what the studio loads; `generation-way.test.ts`: key frames, one more scene and an animated draft; `review-tools.test.ts`, `review-change.test.ts`, `update-way.test.ts`: from notes to a new version; `mcp-client.ts`: a real MCP client on the route; `parcel-story.ts`: a storyboard and answers for it), `lib/server/__tests__/storyboards-edit.test.ts`, `storyboards-merge.test.ts`, `lib/__tests__/storyboard-merge.test.ts`, `components/create/__tests__/` (`two-writers.test.ts`: the page and the tools on one storyboard; `use-storyboard.test.ts`, `use-outside-look.test.ts`, `outside-notice.test.ts`, `part-words.test.ts`) |
+| Tests | `lib/server/mcp/__tests__/` (`whole-way.test.ts`: brief and script, from a new storyboard to what the studio loads; `generation-way.test.ts`: key frames, one more scene and an animated draft; `review-tools.test.ts`, `review-change.test.ts`, `update-way.test.ts`: from notes to a new version; `mcp-client.ts`: a real MCP client on the route; `parcel-story.ts`: a storyboard and answers for it), `lib/server/__tests__/storyboards-edit.test.ts`, `storyboards-merge.test.ts`, `lib/__tests__/storyboard-merge.test.ts`, `components/create/__tests__/` (`two-writers.test.ts`: the page and the tools on one storyboard; `use-storyboard.test.ts`, `use-outside-look.test.ts`, `outside-notice.test.ts`, `part-words.test.ts`); the log-in: `lib/auth/__tests__/client-token.test.ts`, `src/__tests__/app-token.test.ts`, `lib/server/mcp/__tests__/` (`request-guard.test.ts`, `resource-metadata.test.ts`, `token-way.test.ts`, `hosted-runs.test.ts`, `hosted-rounds.test.ts`), `lib/server/__tests__/` (`mcp-clients.test.ts`, `oauth-consent.test.ts`, `connected-apps.test.ts`), `lib/__tests__/connect-commands.test.ts`, `app/oauth/consent/__tests__/`, `app/connect/__tests__/`, `components/auth/__tests__/consent-view.test.ts`, `components/connect/__tests__/`, and in `packages/db/test-database/` `app-access.test.ts` and `generation-runs.test.ts` |
 
 ## Dependencies
 
 - [Storyboard studio](./storyboard-studio.md) and its [review page](./storyboard-review.md): documents, runs, notes and versions.
 - [Variants of a story](./story-variants.md).
+- [Authentication](../auth/authentication.md): the log-in, the workspace and the hosted settings.
 - Usage limits ([ADR-021](../../technical-architecture/adr-021-usage-limits.md)) and hosted stories ([ADR-023](../../technical-architecture/adr-023-hosted-stories.md)).
 
 ## Out of scope

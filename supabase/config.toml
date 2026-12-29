@@ -50,6 +50,8 @@ refresh_token_reuse_interval = 10
 # Must say the same as SIGN_UP_ENABLED in the apps.
 enable_signup = true
 enable_anonymous_sign_ins = false
+# What is off below, here and in the parts for `mfa`, `passkey`, `sms` and `web3`, must stay off while outside apps can
+# connect: each of them could give an app a session that no longer says that it is one (ADR-027).
 enable_manual_linking = false
 
 [auth.rate_limit]
@@ -61,10 +63,47 @@ token_verifications = 60
 [auth.email]
 enable_signup = true
 enable_confirmations = true
+# A new address needs a yes in the old mailbox too.
+double_confirm_changes = true
 max_frequency = "1s"
 # The log-in form says 10 minutes, and takes 6 to 10 digits.
 otp_length = 8
 otp_expiry = 600
+
+# Outside apps like Claude Code log a person in through this project (ADR-027). The person says yes on the page
+# `/oauth/consent` of the story app. Only the apps that we enter may ask: `pnpm --filter @visual-flow/story mcp-clients`.
+# The hosted project below takes these values over.
+[auth.oauth_server]
+enabled = true
+authorization_url_path = "/oauth/consent"
+allow_dynamic_registration = false
+
+# A hosted project has the second factor by app (`totp`) on, unless this says no.
+[auth.mfa.totp]
+enroll_enabled = false
+verify_enabled = false
+
+[auth.mfa.phone]
+enroll_enabled = false
+verify_enabled = false
+
+[auth.mfa.web_authn]
+enroll_enabled = false
+verify_enabled = false
+
+# Only for the local project: `config push` of CLI 2.122.1 does not know this key. Hosted: see authentication.md, step 7.
+[auth.passkey]
+enabled = false
+
+# No log-in by phone. Do not set `enable_confirmations` here: `config push` of CLI 2.122.1 sends its opposite.
+[auth.sms]
+enable_signup = false
+
+[auth.web3.solana]
+enabled = false
+
+[auth.web3.ethereum]
+enabled = false
 
 # A new address gets this one, a known address the next one. Both hold only a code, no link.
 [auth.email.template.confirmation]

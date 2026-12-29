@@ -63,6 +63,12 @@ export const fileStore: StoryStore & { exists(id: string): Promise<boolean> } = 
     return text === null ? null : { document: JSON.parse(text), revision: 0 };
   },
 
+  async readTime(id) {
+    const found = await fileStore.read(id);
+    const { updatedAt } = (found?.document ?? {}) as { updatedAt?: unknown };
+    return typeof updatedAt === 'string' ? updatedAt : null;
+  },
+
   async readAll() {
     const found = await Promise.all(
       (await idsOnDisk()).map(async (id) => {

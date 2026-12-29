@@ -132,7 +132,7 @@ Camera words and `count` add no window: the camera eases over the whole move, an
 
 Lines and connectors never take part in that one-after-another: a line that comes in is timed from its two ends, so it never shows while either end is still unseen. Without a window from the engine it draws once both ends are there (from the later end of their windows, at 0.9 at the latest, and never before either end starts); with `build`, a line the engine timed keeps its end and starts no earlier than either end starts.
 
-The same steps are open to Claude Code, Codex and other harnesses through the [MCP server](./mcp-server.md). Built so far, on the dev server: brief, script, key frames and animated drafts. Notes, approvals and updates are to come:
+The same steps are open to Claude Code, Codex and other harnesses through the [MCP server](./mcp-server.md). Built: brief, script, key frames, animated drafts, notes, approvals, updates and the log-in. The page `/connect`, *Connect* in the left panel under *Make*, shows what to type and which apps are connected ([Signing in](./mcp-server.md#signing-in-p4)). On the hosted site its settings are still to be made:
 
 | Also through | Status |
 |---|---|

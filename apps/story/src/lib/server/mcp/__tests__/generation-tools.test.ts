@@ -4,13 +4,15 @@ import { ModelError } from '@/lib/server/models/types';
 import { UsageError } from '@/lib/server/usage/usage-meter';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import { GENERATION_TOOLS } from '../generation-tools';
-import { RUN_TIMES } from '../generation-runs';
+import { RUN_TIMES, runStore } from '../generation-runs';
 import { runStudioTool } from '../tool';
 import { connectMcp, useTempStudio, type McpAnswer, type McpTestClient } from './mcp-client';
 import { addHallScene, HALL_ANSWER, HALL_SCENE, keepParcel, makeParcelStory, NO_HINT_ANSWER, PARCEL_ANSWER } from './parcel-story';
 
-const mocks = vi.hoisted(() => ({ createChat: vi.fn(), chat: vi.fn() }));
+const mocks = vi.hoisted(() => ({ createChat: vi.fn(), chat: vi.fn(), after: vi.fn() }));
 vi.mock('@/lib/server/models', async (importOriginal) => ({ ...(await importOriginal<typeof import('@/lib/server/models')>()), createChat: mocks.createChat }));
+/** Outside of a request of Next.js the real one throws. */
+vi.mock('next/server', async (importOriginal) => ({ ...(await importOriginal<typeof import('next/server')>()), after: mocks.after }));
 
 const ORIGIN = 'http://localhost:3001';
 const MODEL = { provider: 'openai', model: 'gpt-6.2-sol' } as const;
@@ -22,6 +24,7 @@ let id = '';
 beforeEach(async () => {
   vi.stubEnv('OPENAI_API_KEY', 'test-key');
   mocks.chat.mockReset();
+  mocks.after.mockReset();
   mocks.createChat.mockReset().mockReturnValue({ chat: mocks.chat, usage: { calls: 1, inputTokens: 1000, outputTokens: 1000, cachedInputTokens: 0 } });
   mcp = await connectMcp();
   id = (await makeParcelStory()).id;
@@ -102,6 +105,18 @@ describe('a run of our model', () => {
     expect((await ended(await start())).data).toMatchObject({ state: 'done', versionId: 'v2' });
   });
 
+  it('keeps the server alive until the outcome is written', async () => {
+    const held = heldAnswer();
+    mocks.chat.mockReturnValueOnce(held.reply);
+    const { data } = await start();
+    expect(mocks.after).toHaveBeenCalledTimes(1);
+    const write = vi.spyOn(runStore(), 'write');
+    held.release();
+    await expect(mocks.after.mock.calls[0]?.[0]).resolves.toBeUndefined();
+    expect(write.mock.lastCall?.[0]).toMatchObject({ id: data.runId, outcome: { kind: 'kept', versionId: 'v1' } });
+    expect(await runStore().read(id)).toMatchObject({ id: data.runId, outcome: { kind: 'kept' } });
+  });
+
   it('makes a chosen scene and keeps the others', async () => {
     await keepParcel(id);
     await addHallScene(id);
@@ -150,6 +165,7 @@ describe('a run that is refused before the first question', () => {
     vi.stubEnv('OPENAI_API_KEY', '');
     expect(await start()).toMatchObject({ isError: true, text: expect.stringContaining('has no key') });
     expect(mocks.chat).not.toHaveBeenCalled();
+    expect(mocks.after).not.toHaveBeenCalled();
 
     vi.stubEnv('OPENAI_API_KEY', 'test-key');
     mocks.chat.mockResolvedValueOnce(PARCEL_ANSWER);
@@ -173,6 +189,10 @@ describe('get_generation', () => {
 
   it('knows only the last run', async () => {
     expect(await call('get_generation', { runId: 'run-000000000000' })).toMatchObject({ isError: true, text: expect.stringMatching(/^No such run\. Only the last run/) });
+    mocks.chat.mockResolvedValueOnce(PARCEL_ANSWER);
+    const { runId } = (await start()).data;
+    expect(await mcp.call('get_generation', { storyboardId: 'other-000000', runId })).toMatchObject({ isError: true, text: expect.stringMatching(/^No such run\./) });
+    await call('get_generation', { runId });
     expect((await call('get_generation', { runId: 'seven' })).text).toContain('Not a run id. Take it from start_generation.');
   });
 

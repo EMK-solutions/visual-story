@@ -1,3 +1,4 @@
+import { after } from 'next/server';
 import { z } from 'zod';
 import type { ModeEstimate } from '@/lib/storyboard-estimate';
 import { estimateScenes, estimateStoryboard } from '@/lib/server/storyboard-estimate';
@@ -15,7 +16,7 @@ import { harnessWords } from './run-words';
 import { studioTool, ToolError, type StudioTool } from './tool';
 
 const OWN_MODEL = 'With your own model (get_own_model_request) it costs no credits.';
-const NO_RUN = 'No such run. Only the last run of a storyboard is known, and none after the server started again. get_storyboard lists the versions.';
+const NO_RUN = 'No such run. Only the last run of a storyboard is known. get_storyboard lists the versions.';
 
 interface Estimated {
   problem: string | null;
@@ -68,8 +69,8 @@ async function startGeneration(ask: RunAsk): Promise<object> {
     if (started.run === null) throw new ToolError('Another run was just starting on this storyboard. Call start_generation again.');
     throw new ToolError(`A run works on this storyboard already: ${started.run.id}. Ask get_generation how far it is.`);
   }
-  // The process of the dev server lives on. On the hosted site (P4) this goes to `after()`, or the server stops with the answer.
-  void started.ended;
+  // The server stays alive after the answer until the run has ended.
+  after(started.ended);
   return { storyboardId: ask.storyboardId, runId: started.run.id, state: 'working', next: 'Call get_generation with this runId. A run takes about 3 minutes.' };
 }
 

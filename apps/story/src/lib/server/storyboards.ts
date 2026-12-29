@@ -115,6 +115,11 @@ function editionOf({ editions }: StoredStoryboard, editionId?: string): StoryEdi
   return only;
 }
 
+/** When the storyboard was last changed, without reading all of it; null for a bad id or none. */
+export async function storyboardTime(id: string): Promise<string | null> {
+  return STORYBOARD_ID.test(id) ? (await storyStore()).readTime(id) : null;
+}
+
 /** Newest change first. A document that does not read is left out. */
 export async function listStoryboards(): Promise<StoryboardSummary[]> {
   const summaries: StoryboardSummary[] = [];

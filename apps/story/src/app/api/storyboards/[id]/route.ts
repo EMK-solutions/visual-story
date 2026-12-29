@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { refusedStudio } from '@/lib/server/story-store';
 import { badEdition, editionFailure, editionParam } from '@/lib/server/edition-request';
 import { SaveConflict } from '@/lib/server/save-conflict';
-import { openEdition, updateStoryboard } from '@/lib/server/storyboards';
+import { openEdition, storyboardTime, updateStoryboard } from '@/lib/server/storyboards';
 import { STORYBOARD_ID, storyboardSaveSchema } from '@/lib/storyboard-doc';
 
 type Context = { params: Promise<{ id: string }> };
@@ -18,10 +18,13 @@ export async function GET(request: NextRequest, { params }: Context) {
   if (!STORYBOARD_ID.test(id)) return badId();
   const editionId = editionParam(request);
   if (editionId === null) return badEdition();
+  const since = request.nextUrl.searchParams.get('since');
   try {
+    // A page asks every few seconds: the time alone answers most of these. When it cannot be read, the document says why.
+    if (since !== null && (await storyboardTime(id).catch(() => null)) === since) return NextResponse.json({ unchanged: true });
     const view = await openEdition(id, editionId);
     if (view === null) return notFound();
-    return NextResponse.json(view.doc.updatedAt === request.nextUrl.searchParams.get('since') ? { unchanged: true } : view);
+    return NextResponse.json(view.doc.updatedAt === since ? { unchanged: true } : view);
   } catch (error) {
     return editionFailure(error, 'The storyboard could not be read.');
   }
