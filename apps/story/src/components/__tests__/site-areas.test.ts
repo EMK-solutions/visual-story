@@ -5,11 +5,12 @@ describe('site areas', () => {
   it('opens Make with the Storyboard studio', () => {
     const make = SITE_AREAS.find((area) => area.label === 'Make');
     expect(make?.pages[0]).toEqual({ href: '/create', label: 'Storyboard studio' });
+    expect(make?.pages[1]).toEqual({ href: '/connect', label: 'Connect' });
   });
 
   it('leaves the pages of the lab and the review out on a hosted site', () => {
     const hrefs = siteAreas(false).flatMap((area) => area.pages.map((page) => page.href));
-    expect(hrefs).toEqual(['/', '/create']);
+    expect(hrefs).toEqual(['/', '/create', '/connect']);
     expect(siteAreas(true)).toEqual(SITE_AREAS);
   });
 

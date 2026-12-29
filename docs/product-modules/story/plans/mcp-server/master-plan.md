@@ -122,7 +122,7 @@ Steps:
 
 ### P4 — Hosted, with sign-in
 
-- Status: in progress
+- Status: in review
 - Phase file: `P4-hosted.md`
 - Delivery: branch `feat/mcp-server-p4`, plan worktree, PR "feat(auth): connect Claude Code and Codex to Animastory"
 - Detail: needed · Review: opus · Implementer: opus
@@ -183,3 +183,4 @@ None that block the whole plan.
 - 2026-12-29 · P3 · done · #129 merged (7bbe4c33), CI green on the first run; one blocking finding of the review fixed (unsaved words on the way back to the list)
 - 2026-12-29 · P4 · in progress · phase file written; the trial P4.1 runs
 - 2026-12-29 · P4.1 · done · the sign-in for outside apps holds in all points but the password (row i). The user decided: the database refuses all passwords, as a fix of its own first; the other deviations of the phase file are technical
+- 2026-12-29 · P4 · in review · two Opus rounds: one blocking finding (a second factor gave an app a token without its mark) and the nits, all fixed; the user approved the page *Connect*. P4.6b (hosted settings) stays with the user

@@ -411,7 +411,7 @@ Order: P4.1 alone. Then P4.2, P4.4a and P4.4c beside each other. Then P4.3 and P
 - Acceptance: `pnpm check`. On the trial instance: the network list of an open studio page shows `unchanged` answers, and a change through a tool still appears within 15 seconds.
 - Parallel: yes (with P4.2 and P4.4a)
 
-### [ ] P4.5 The page `/connect`
+### [x] P4.5 The page `/connect`
 - Implementer: opus. **Preview for the user before the commit.** The step ends uncommitted; the lead shows it, then commits.
 - Files:
   - `lib/server/connected-apps.ts` (create): `connectedApps(): Promise<{ kind: 'ready'; apps: ConnectedApp[] } | { kind: 'failed' }>` with `ConnectedApp { clientId: string; name: string; connectedAt: string }`, newest first; `disconnectApp(clientId: unknown): Promise<boolean>` (a uuid, else false). `listGrants` and `revokeGrant` with the client of the cookie.

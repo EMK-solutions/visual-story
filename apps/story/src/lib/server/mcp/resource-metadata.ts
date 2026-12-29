@@ -9,14 +9,18 @@ const METADATA_PATH = '/.well-known/oauth-protected-resource';
 /** Without `openid`, which fails on a project without asymmetric keys. */
 const SCOPE = 'email';
 
-/** The address of this site as the app sees it, also behind a proxy. */
+const WEB_ORIGIN = /^https?:\/\/[^/]+$/i;
+
+/** The address of this site as the app sees it, also behind a proxy. The request's own one when the forwarded one is broken. */
 export function publicOrigin(request: Request): string {
-  try {
-    return new URL(getPublicOrigin(request)).origin;
-  } catch {
-    // A broken `X-Forwarded-Host`.
-    return new URL(request.url).origin;
-  }
+  const forwarded = getPublicOrigin(request);
+  const isWeb = WEB_ORIGIN.test(forwarded) && URL.canParse(forwarded);
+  return new URL(isWeb ? forwarded : request.url).origin;
+}
+
+/** The address of the MCP endpoint, for a page, which has the headers of its request and no `Request`. */
+export function mcpAddress(headers: Headers): string {
+  return `${publicOrigin(new Request(`http://${headers.get('host') ?? 'localhost'}`, { headers }))}${MCP_PATH}`;
 }
 
 export function resourceMetadata(request: Request): Response {
@@ -29,7 +33,8 @@ export function resourceMetadata(request: Request): Response {
     bearer_methods_supported: ['header'],
     resource_name: 'Animastory',
   };
-  return Response.json(metadata, { headers: { 'Cache-Control': 'max-age=3600' } });
+  // Not for a shared cache: the address comes from the headers of this request.
+  return Response.json(metadata, { headers: { 'Cache-Control': 'private, max-age=3600' } });
 }
 
 /** The 401 after which an app logs in, or renews the token it sent. */
