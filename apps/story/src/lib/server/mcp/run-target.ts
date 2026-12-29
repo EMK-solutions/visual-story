@@ -12,7 +12,7 @@ export interface RunAsk {
   editionId?: string;
   mode: AgentMode;
   sceneIds?: readonly string[];
-  /** Null: a first run, whatever the storyboard has now. Left out: the current version. */
+  /** Left out: the current version. Null: none, when an earlier request was made without a base (own-model-tools); the tools do not take it. */
   baseVersionId?: string | null;
 }
 

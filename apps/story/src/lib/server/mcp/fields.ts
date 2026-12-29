@@ -32,8 +32,5 @@ export const RUN_FIELDS = {
   storyboardId,
   editionId,
   sceneIds: sceneIds.optional().describe('Makes only these scenes, from get_storyboard. Left out: the whole script'),
-  baseVersionId: versionId
-    .nullable()
-    .optional()
-    .describe('Only with sceneIds: the version whose other scenes are kept. Left out: the current one; null: none is kept'),
+  baseVersionId: versionId.optional().describe('Only with sceneIds: the version whose other scenes are kept. Left out: the current one'),
 };

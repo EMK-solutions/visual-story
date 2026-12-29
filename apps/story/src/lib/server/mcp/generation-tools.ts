@@ -88,7 +88,7 @@ export const GENERATION_TOOLS: readonly StudioTool[] = [
   studioTool({
     name: 'estimate_generation',
     title: 'Estimate a run',
-    description: "What a run of our server's model would about cost and take, or why none can be made. It calls no model. Show it to the person before start_generation.",
+    description: "What a run of our server's model would about cost and take, or why none can be made. With sceneIds only the mode of the base version can be made, so only that one is there. It calls no model. Show it to the person before start_generation.",
     access: 'read',
     input: z.strictObject(RUN_FIELDS),
     run: (args) => estimateGeneration(args),

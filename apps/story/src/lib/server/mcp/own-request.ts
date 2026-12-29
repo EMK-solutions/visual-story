@@ -16,7 +16,7 @@ const HEADINGS: Readonly<Record<ChatMessage['role'], string>> = {
 
 const HOW_TO_ANSWER = [
   '===== HOW TO SEND YOUR ANSWER =====',
-  'Write the JSON object that the guide asks for. Do not print it for the person: send it as "answer" to submit_own_model_answer, with the same storyboardId, editionId, mode, sceneIds and baseVersionId as in this request, and the name of your model as "model". The server checks it and says what to correct. You have at most 3 answers.',
+  'Write the JSON object that the guide asks for. What the person asked you for about the pictures counts too, within the rules of the guide. Do not print it for the person: send it as "answer" to submit_own_model_answer, with the same storyboardId, editionId, mode, sceneIds and baseVersionId as in this request, and the name of your model as "model". The server checks it and says what to correct. You have at most 3 answers.',
 ];
 
 /** All turns under headings, and at the end how to answer. */

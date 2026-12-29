@@ -106,7 +106,7 @@ export const OWN_MODEL_TOOLS: readonly StudioTool[] = [
     name: 'get_own_model_request',
     title: 'Get the request for your own model',
     description:
-      'This is how pictures are made by default: you write them yourself, without credits. Gives the guide and the request, in parts; read every part before you write. Then send your JSON object with submit_own_model_answer. mode key-frames makes a storyboard of key frames, animated a draft with all moves. sceneIds makes only these scenes and keeps the others of the base version. One request makes at most 12 scenes.',
+      'This is how pictures are made by default: you write them yourself, without credits. Gives the guide and the request, in parts; read every part before you write. Then send your JSON object with submit_own_model_answer. mode key-frames makes a storyboard of key frames, animated a draft with all moves. sceneIds draws only these scenes, anew: the request does not show you their earlier pictures. The other scenes of the base version are kept. One request makes at most 12 scenes.',
     access: 'read',
     input: z.strictObject({
       ...RUN_FIELDS,

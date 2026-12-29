@@ -234,7 +234,7 @@ The scenes go from the script of all variants. Versions made before keep their p
 |---|---|
 | `storyboardId`, `editionId` | see above |
 | `sceneIds` | array of 1 to 40 different scene ids, optional: a run of these scenes only |
-| `baseVersionId` | a version id or `null`, optional, only with `sceneIds`: see [The base version](#the-base-version) |
+| `baseVersionId` | a version id, optional, only with `sceneIds`: see [The base version](#the-base-version) |
 
 Answers:
 
@@ -256,9 +256,8 @@ A run of chosen scenes builds on a version: the scenes that are not chosen are k
 |---|---|
 | left out | The current version. A first run when there is none yet |
 | a version id | This version |
-| `null` | A first run, without a base. Refused once the variant has a version |
 
-A run of the whole script has no base: a version id is refused there, `null` is allowed.
+A run of the whole script has no base: a version id is refused there.
 
 ### start_generation (P2; mode `update` P3)
 
@@ -271,7 +270,7 @@ The text of the tool says: by default the harness's own model writes the picture
 | `storyboardId`, `editionId` | see above |
 | `mode` | `key-frames` or `animated`. To come (P3): `update`, which carries out the notes of a version |
 | `sceneIds` | array of 1 to 40 different scene ids, optional: the scenes to make; the others of the base version are kept. One run makes at most 12 scenes |
-| `baseVersionId` | a version id or `null`, optional, only with `sceneIds`: see [The base version](#the-base-version). With `update` (P3): the version whose notes are carried out |
+| `baseVersionId` | a version id, optional, only with `sceneIds`: see [The base version](#the-base-version). With `update` (P3): the version whose notes are carried out |
 
 It answers at once with a `runId` and the state `working`. Only one run works on a storyboard at a time, all variants together. A run that was started on the studio page is not known here: both are then kept, one after the other.
 
@@ -355,9 +354,8 @@ These stop `start_generation` and the own-model tools before anything is paid. `
 | The speaker fills every scene of the run | "The speaker fills every scene of this run, so there is nothing to draw. Give a scene another layout, or choose one that has pictures." |
 | A scene id that the script does not have | "One of the scenes is not in the script any more." |
 | The variant has 200 versions | "This storyboard has 200 versions, the most it can keep, so no new one can be made. Start a new storyboard." |
-| `baseVersionId` with a version id, without `sceneIds` | "baseVersionId goes with sceneIds." |
-| `key-frames` with `baseVersionId` `null`, and the variant has a version | "This storyboard has key frames by now." |
-| `animated` with `sceneIds`, and no version to build on, or `baseVersionId` is `null` | "An animated draft of chosen scenes needs an animated draft as its base, and there is none yet." |
+| `baseVersionId` without `sceneIds` | "baseVersionId goes with sceneIds." |
+| `animated` with `sceneIds`, and no version to build on | "An animated draft of chosen scenes needs an animated draft as its base, and there is none yet." |
 | `animated` with `sceneIds` on key frames | "An animated draft of chosen scenes needs an animated draft as its base, and v1 holds key frames." |
 | `key-frames` with `sceneIds` on an animated draft | "Version v2 is an animated draft: use mode animated, or give the baseVersionId of a version with key frames." |
 | A kept scene takes parts of its picture from a scene that is made again | The scenes are named: add them to `sceneIds` |

@@ -408,7 +408,7 @@ lib/server/mcp/own-model-tools.ts     get_own_model_request, submit_own_model_an
 - Acceptance: `pnpm check` passes.
 - Parallel: no
 
-### [ ] P2.7 The whole way, and the docs
+### [x] P2.7 The whole way, and the docs
 - Files:
   - `lib/server/mcp/__tests__/generation-way.test.ts` (create), through `connectMcp`: a storyboard with the parcel words; key frames by the own model with one correction; `get_version`; a third scene added and made alone through the own model; `get_storyboard` shows no scene without key frames; an animated draft by our server's model (mocked) with estimate, start and get; the versions are v1, v2 and v3, and the last is current. Then `GET` of `app/api/storyboards/[id]/versions/[versionId]/route.ts` reads each.
   - `lib/server/mcp/__tests__/whole-way.test.ts` (change): the tool names are the eight of P1 and the six of P2 in the spec.
@@ -464,6 +464,18 @@ Differences from the spec, written into it in P2.7:
 - `submit_own_model_answer` refuses an answer when the storyboard changed since the request was read. The spec only says that the answer is checked against the storyboard as it is.
 - "The kept scenes leave no room for their notes and approvals" is not refused for the own model: the route checks it only before a paid run. The first notes that fit are copied, and all stay on the base version.
 - `get_generation` knows only the last run of a storyboard.
+
+## Check by hand (2026-12-29)
+
+An agent that knew only the address of the dev server made `answer-in-one-hour-437d92` over JSON-RPC (`claude -p` is not logged in here): three scenes, key frames by itself with one correction (v1), scene 2 drawn anew (v2), and the estimate. 18 calls, no errors, no paid run. *Review* shows all nine frames, *Compare* shows scenes 1 and 3 as the same. The real Claude Code and Codex are still to be tried (P5).
+
+Changed after it: `baseVersionId` does not take `null` any more (it never gave another result), and five texts: what the person asked for counts, chosen scenes are drawn anew and their earlier pictures are not shown, the states of a scene, the one mode of an estimate with `sceneIds`.
+
+Left for later:
+
+- **P3:** "larger" is a change of a picture that is there. The way for it is a note and mode `update`; the texts must send the model there and not to `sceneIds`.
+- **P5, the guide that the studio's model gets too:** the box of a connector in `states` is not explained; `countFrom` has no example; the label of a `shape` is stretched when its form changes; the sizes that are advice and the ones that are checked look alike; an element whose words change is left out of `keeps` without a word; three ids for one scene in a request for chosen scenes.
+- **P5, to weigh:** the guide is sent again for each request of chosen scenes (57,000 of 69,000 characters); a picture of the result for the model; a link that names the version; dollars beside credits.
 
 ## Review
 
