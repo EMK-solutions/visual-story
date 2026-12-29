@@ -156,8 +156,8 @@ describe('a run that is refused before the first question', () => {
     expect((await ended(await start())).data).toMatchObject({ state: 'done' });
   });
 
-  it('offers no update', async () => {
-    expect((await start({ mode: 'update' })).isError).toBe(true);
+  it('needs a version for an update', async () => {
+    expect(await start({ mode: 'update' })).toMatchObject({ isError: true, text: 'The storyboard has no version to update yet. Make key frames first.' });
     expect(mocks.createChat).not.toHaveBeenCalled();
   });
 });
@@ -186,11 +186,11 @@ describe('get_generation', () => {
       const asked = run('get_generation', { runId });
       await vi.advanceTimersByTimeAsync(RUN_TIMES.waitMs);
       expect(await asked).toMatchObject({ state: 'working', seconds: RUN_TIMES.waitMs / 1000, answers: [], next: expect.stringContaining('get_generation') });
+      // The end takes file work, which no faked clock can wait for: under load it would run past the wait of the tool.
+      vi.useRealTimers();
       held.release();
-      const end = run('get_generation', { runId });
-      await vi.waitFor(async () => expect(await versions()).toHaveLength(1));
-      await vi.advanceTimersByTimeAsync(RUN_TIMES.lookMs);
-      expect((await end).state).toBe('done');
+      expect(await run('get_generation', { runId })).toMatchObject({ state: 'done' });
+      expect(await versions()).toHaveLength(1);
     } finally {
       vi.useRealTimers();
     }

@@ -1,12 +1,11 @@
 import { z } from 'zod';
-import { sheetOfVersion, storyboardView } from '@/components/create/storyboard-view';
-import { readVersion } from '@/lib/server/storyboards';
 import { keyFramesVersion } from '@/lib/story-editions';
 import { linkEdition, studioLink } from './answers';
 import { editionId, storyboardId, versionId } from './fields';
 import { openForTool } from './open-storyboard';
 import { studioTool, ToolError, type StudioTool } from './tool';
 import { versionHead, versionPage, versionScenes } from './version-page';
+import { readVersionView } from './version-view';
 
 interface WhichVersion {
   storyboardId: string;
@@ -20,11 +19,7 @@ async function getVersion(args: WhichVersion, origin: string): Promise<object> {
   const { doc } = opened;
   const wanted = keyFramesVersion(doc.versions, args.versionId ?? doc.currentVersionId);
   if (wanted === null) throw new ToolError('The storyboard has no version yet. Make key frames first.');
-  const read = await readVersion(doc.id, wanted.id);
-  // Deleted since the storyboard was read.
-  if (read === null) throw new ToolError('No such version.');
-  const view = read.project === null ? null : storyboardView(read.project, sheetOfVersion(read.project, read.answer));
-  if (view === null || view.scenes.length === 0) throw new ToolError(`Version ${wanted.id} has no pictures.`);
+  const { read, view } = await readVersionView(doc.id, wanted.id);
   const from = args.fromScene ?? 1;
   const total = view.scenes.length;
   if (from > total) throw new ToolError(`The version has ${total} ${total === 1 ? 'scene' : 'scenes'}.`);

@@ -40,7 +40,7 @@ const checkedFields = {
   seconds: z.number(),
 };
 export const runOutcomeSchema = z.discriminatedUnion('kind', [
-  /** `basedOn`: the version whose other scenes are in it; left out when there is none. */
+  /** `basedOn`: the version it was built on (its other scenes are kept, or its notes carried out); left out when there is none. */
   z.object({ kind: z.literal('kept'), versionId: z.string(), basedOn: z.string().optional(), ...checkedFields, warnings: z.array(z.string()).max(OUTCOME_LIMITS.warnings) }),
   z.object({ kind: z.literal('not-kept'), ...checkedFields }),
   z.object({ kind: z.literal('failed'), error: z.string(), costUsd: z.number().nullable() }),

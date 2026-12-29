@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DEFAULT_STORYBOARD_SETTINGS, type StoryboardEdit } from '@/lib/storyboard-doc';
+import { DEFAULT_STORYBOARD_SETTINGS, MAX_APPROVALS, MAX_NOTES, type StoryboardEdit } from '@/lib/storyboard-doc';
 import { createAutosave, editOf, AUTOSAVE_DELAY_MS, type SaveState } from '../autosave';
 import type { SaveResult } from '../studio-api';
 import { storedDoc } from './fake-api';
 
+const AT = '2026-12-01T12:00:00.000Z';
 const edit = (name: string, extra: Record<string, unknown> = {}): StoryboardEdit =>
   ({ name, settings: DEFAULT_STORYBOARD_SETTINGS, scenes: [], notes: [], approvals: [], ...extra }) as StoryboardEdit;
 
@@ -103,6 +104,17 @@ describe('autosave', () => {
     expect(last?.kind === 'refused' && last.message).toContain('scenes.0.title');
   });
 
+  it.each([
+    ['notes', { notes: Array.from({ length: MAX_NOTES + 1 }, (_, n) => ({ id: `n-${n}`, scope: 'story', versionId: 'v1', text: 'Calmer', at: AT })) }, 'Not saved: a storyboard can have 2,000 notes in all its versions. Delete some.'],
+    ['approvals', { approvals: Array.from({ length: MAX_APPROVALS + 1 }, (_, n) => ({ versionId: 'v1', frameId: `p${n}`, at: AT })) }, 'Not saved: a storyboard can have 4,000 approved frames in all its versions. Take some approvals back.'],
+  ])('says what to do when both sides together have too many %s', async (_what, lists, message) => {
+    const { autosave, save, states } = setup();
+    autosave.push(edit('A', lists));
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS);
+    expect(save).not.toHaveBeenCalled();
+    expect(states.at(-1)).toEqual({ kind: 'refused', message });
+  });
+
   it('keeps a failed edit until retry or a new push', async () => {
     const { autosave, save, states } = setup([{ kind: 'failed', message: 'Down.' }]);
     autosave.push(edit('A'));
@@ -186,5 +198,51 @@ describe('autosave', () => {
     expect(save).toHaveBeenCalledTimes(1);
     expect(states).toHaveLength(before);
     expect(onSaved).not.toHaveBeenCalled();
+  });
+
+  it('asks for the edit when it is sent: after the delay, on retry and on dispose', async () => {
+    let name = 'Typed';
+    const save = vi
+      .fn<(edit: StoryboardEdit, options: { keepalive: boolean }) => Promise<SaveResult>>()
+      .mockResolvedValueOnce({ kind: 'failed', message: 'Down.' })
+      .mockResolvedValue({ kind: 'ok', doc: storedDoc() });
+    const prepare = vi.fn((pushed: StoryboardEdit) => ({ ...pushed, name, base: { name: 'Before' } }));
+    const autosave = createAutosave({ save, prepare, onState: () => undefined, onSaved: () => undefined });
+    autosave.push(edit('A'));
+    expect(prepare).not.toHaveBeenCalled();
+    name = 'After the delay';
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS);
+    name = 'On retry';
+    autosave.retry();
+    await vi.advanceTimersByTimeAsync(0);
+    autosave.push(edit('B'));
+    name = 'On dispose';
+    autosave.dispose();
+    expect(save.mock.calls.map(([sent]) => sent.name)).toEqual(['After the delay', 'On retry', 'On dispose']);
+    expect(save.mock.calls[0]?.[0]).toMatchObject({ base: { name: 'Before' } });
+  });
+
+  it('checks the edit it was given, not the one pushed', async () => {
+    const save = vi.fn(async (): Promise<SaveResult> => ({ kind: 'ok', doc: storedDoc() }));
+    const states: SaveState[] = [];
+    const autosave = createAutosave({ save, prepare: (pushed) => ({ ...pushed, name: ' ' }), onState: (state) => states.push(state), onSaved: () => undefined });
+    autosave.push(edit('A'));
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS);
+    expect(save).not.toHaveBeenCalled();
+    expect(states.at(-1)?.kind).toBe('refused');
+  });
+
+  it('counts a conflict as unsaved, and tries again with the next push', async () => {
+    const { autosave, save, states } = setup([{ kind: 'conflict', parts: ['name'] }]);
+    autosave.push(edit('A'));
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS);
+    expect(states.at(-1)).toEqual({ kind: 'conflict', parts: ['name'] });
+    expect([autosave.hasUnsaved(), autosave.isSaved()]).toEqual([true, false]);
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS * 5);
+    expect(save).toHaveBeenCalledTimes(1);
+    autosave.push(edit('B'));
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS);
+    expect(save).toHaveBeenCalledTimes(2);
+    expect([autosave.hasUnsaved(), autosave.isSaved()]).toEqual([false, true]);
   });
 });

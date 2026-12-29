@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { beyondSlidesStory } from '@visual-flow/story-core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { SaveConflict } from '@/lib/server/save-conflict';
 import { DEFAULT_STORYBOARD_SETTINGS } from '@/lib/storyboard-doc';
 import { GET as getList, POST as postCreate } from '../route';
 import { GET as getOne, PUT as putOne } from '../[id]/route';
@@ -68,6 +69,17 @@ describe('/api/storyboards/[id]', () => {
     expect(await response.json()).toEqual({ doc: { id: ID }, editionId: 'e1', editions: [] });
   });
 
+  it('GET with since: says only whether the storyboard changed', async () => {
+    const view = { doc: { id: ID, updatedAt: '2026-12-02T10:00:00.000Z' }, editionId: 'e1', editions: [] };
+    store.openEdition.mockResolvedValue(view);
+    const since = async (time: string) => (await getOne(new NextRequest(`http://localhost/api/storyboards/${ID}?edition=e1&since=${encodeURIComponent(time)}`), ctx({ id: ID }))).json();
+    expect(await since('2026-12-02T10:00:00.000Z')).toEqual({ unchanged: true });
+    expect(await since('2026-12-01T10:00:00.000Z')).toEqual(view);
+    expect(await since('')).toEqual(view);
+    store.openEdition.mockResolvedValue(null);
+    expect((await getOne(new NextRequest(`http://localhost/api/storyboards/${ID}?since=x`), ctx({ id: ID }))).status).toBe(404);
+  });
+
   it('PUT: 400 for a body with versions or a current version, 404 from the store, 200', async () => {
     expect((await putOne(request({ ...edit, versions: [] }), ctx({ id: ID }))).status).toBe(400);
     expect((await putOne(request({ ...edit, currentVersionId: 'v1' }), ctx({ id: ID }))).status).toBe(400);
@@ -91,6 +103,29 @@ describe('/api/storyboards/[id]', () => {
     expect(refused.status).toBe(400);
     expect(await refused.json()).toEqual({ error: 'The storyboard is not valid.' });
     expect(store.updateStoryboard).toHaveBeenCalledTimes(1);
+  });
+
+  it('PUT: passes the base to the store, and answers a conflict with 409 and its parts only', async () => {
+    const base = { name: 'Before', 'settings.model': null };
+    store.updateStoryboard.mockRejectedValueOnce(new SaveConflict(['name', 'scene:scene-1']));
+    const response = await putOne(request({ ...edit, base }), ctx({ id: ID }));
+    expect(store.updateStoryboard).toHaveBeenCalledWith(ID, expect.objectContaining({ base }), expect.any(Date), undefined);
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({ error: 'The storyboard was changed outside this page.', parts: ['name', 'scene:scene-1'] });
+  });
+
+  it('PUT: passes unsure values to the store, and refuses more than five of a part or no lists', async () => {
+    const unsure = { name: ['1', '2', null, '4', '5'] };
+    store.updateStoryboard.mockResolvedValueOnce({ kind: 'ok', value: { id: ID } });
+    expect((await putOne(request({ ...edit, base: {}, unsure }), ctx({ id: ID }))).status).toBe(200);
+    expect(store.updateStoryboard).toHaveBeenCalledWith(ID, expect.objectContaining({ unsure }), expect.any(Date), undefined);
+    for (const wrong of [{ name: [...unsure.name, '6'] }, { name: 'x' }, []]) expect((await putOne(request({ ...edit, base: {}, unsure: wrong }), ctx({ id: ID }))).status).toBe(400);
+    expect(store.updateStoryboard).toHaveBeenCalledTimes(1);
+  });
+
+  it('PUT: refuses a base that is no object', async () => {
+    for (const base of [null, 'name', ['name']]) expect((await putOne(request({ ...edit, base }), ctx({ id: ID }))).status).toBe(400);
+    expect(store.updateStoryboard).not.toHaveBeenCalled();
   });
 });
 

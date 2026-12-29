@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ModeEstimate } from '@/lib/storyboard-estimate';
+import type { StoryboardNote } from '@/lib/storyboard-doc';
 import type { RunOutcome } from '../agent-call';
 import { estimateLine, outcomeAnswer, runAnswer } from '../generation-answers';
 import type { GenerationRun } from '../generation-runs';
@@ -45,6 +46,16 @@ describe('outcomeAnswer', () => {
   it('gives a kept version, its lists only when they hold something', () => {
     expect(outcomeAnswer(KEPT)).toEqual({ state: 'done', versionId: 'v3', answers: 2, faultsLeft: 0 });
     expect(outcomeAnswer({ ...KEPT, ...FAULTY, warnings: ['Pale words'] })).toEqual({ state: 'done', versionId: 'v3', answers: 2, ...FAULTY, warnings: ['Pale words'] });
+  });
+
+  it('names a note that was not carried out by its words, cut, and without them when it is gone', () => {
+    const [entry] = FAULTY.notApplied;
+    const note = (text: string): StoryboardNote[] => [{ id: 'n-1', versionId: 'v1', scope: 'story', text, at: '2026-12-01T12:00:00.000Z' }];
+    const notAppliedWith = (notes: StoryboardNote[]) => outcomeAnswer({ ...KEPT, ...FAULTY }, notes).notApplied;
+    expect(notAppliedWith(note('Warmer.'))).toEqual([{ ...entry, note: 'Warmer.' }]);
+    expect(notAppliedWith(note('x'.repeat(121)))).toEqual([{ ...entry, note: `${'x'.repeat(119)}…` }]);
+    expect(notAppliedWith([])).toEqual([entry]);
+    expect(outcomeAnswer({ kind: 'not-kept', ...CHECKED, ...FAULTY }, note('Warmer.')).notApplied).toEqual([{ ...entry, note: 'Warmer.' }]);
   });
 
   it('says that nothing was kept', () => {

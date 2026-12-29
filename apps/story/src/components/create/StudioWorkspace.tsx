@@ -5,7 +5,10 @@ import type { StoryboardDoc } from '@/lib/storyboard-doc';
 import type { ScriptNow } from '@/lib/version-scenes';
 import { EditionMenu } from './EditionMenu';
 import { hasSeveral } from './edition-words';
+import { mayLeaveStoryboard } from './leave-storyboard';
 import { LiveTextStepsContext, useDocTextSteps } from './live-text-steps';
+import { OutsideNotice } from './OutsideNotice';
+import { conflictWords } from './part-words';
 import { ReviewStep } from './ReviewStep';
 import type { ReviewScript } from './review-scenes';
 import { openIndex } from './scene-list';
@@ -151,9 +154,15 @@ export function StudioWorkspace(props: StudioWorkspaceProps) {
   const { shownVersionId, run, newLook } = versions;
   const liveTextSteps = useDocTextSteps(doc);
 
+  /** One question at a time, also after a double click. */
+  const isLeaving = useRef(false);
   const menu = <EditionMenu {...variants} editionId={editionId} takesFocus={isSwitched} />;
   const close = () => {
-    if (mayLeave()) void flush().then(onClose);
+    if (isLeaving.current) return;
+    isLeaving.current = true;
+    void mayLeaveStoryboard(state, mayLeave)
+      .then((isFree) => isFree && onClose())
+      .finally(() => (isLeaving.current = false));
   };
   const head = <StudioHead doc={doc} shownVersionId={shownVersionId} step={step} editions={menu} save={save} onRetry={retry} onRename={(name) => change((edit) => ({ ...edit, name }))} onClose={close} onStep={ways.go} />;
 
@@ -161,6 +170,7 @@ export function StudioWorkspace(props: StudioWorkspaceProps) {
     <SeveralVariants value={hasSeveral(variants.editions)}>
     <LiveTextStepsContext value={liveTextSteps}>
       <div className="review-page mx-auto flex w-full max-w-[120rem] flex-col gap-3 px-4 py-3 review-wide:min-h-0 review-wide:flex-1">
+        <OutsideNotice conflict={state.conflict && conflictWords(state.conflict, doc.scenes)} onReload={state.takeOver} version={versions.outside} onShow={versions.showCurrent} />
         {step === 4 && shownVersionId !== null ? (
           <ReviewStep
             storyboardId={doc.id}

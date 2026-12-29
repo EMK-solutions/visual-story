@@ -109,7 +109,7 @@ function basedOnNote({ doc }: EditionView, basedOn: string | undefined): object 
 function endReply(ask: RunAsk, { view }: OwnRequest, outcome: RunOutcome, origin: string): object {
   const { storyboardId, editionId } = ask;
   const more = outcome.kind === 'kept' ? { ...basedOnNote(view, outcome.basedOn), link: studioLink(origin, storyboardId, 4, linkEdition(view, editionId)) } : {};
-  return { storyboardId, ...outcomeAnswer(outcome), ...more };
+  return { storyboardId, ...outcomeAnswer(outcome, view.doc.notes), ...more };
 }
 
 async function submitOwnModelAnswer(ask: RunAsk, answer: string, model: string, origin: string): Promise<object> {
@@ -143,7 +143,7 @@ export const OWN_MODEL_TOOLS: readonly StudioTool[] = [
     name: 'get_own_model_request',
     title: 'Get the request for your own model',
     description:
-      'This is how pictures are made by default: you write them yourself, without credits. Gives the guide and the request, in parts; read every part before you write. Then send your JSON object with submit_own_model_answer. mode key-frames makes a storyboard of key frames, animated a draft with all moves. sceneIds draws only these scenes, anew: the request does not show you their earlier pictures. The other scenes of the base version are kept. One request makes at most 12 scenes.',
+      `This is how pictures are made by default: you write them yourself, without credits. Gives the guide and the request, in parts; read every part before you write. Then send your JSON object with submit_own_model_answer. mode key-frames makes a storyboard of key frames, animated a draft with all moves. sceneIds draws only these scenes, anew: the request does not show you their earlier pictures. Use it only for scenes that have no pictures yet or should be drawn anew. The other scenes of the base version are kept. One request makes at most 12 scenes. mode update carries out the notes of a version (see add_notes): the request then holds the storyboard so far. Use it to change pictures that are there, as in "draw scene 2 larger": write that with add_notes first.`,
     access: 'read',
     input: z.strictObject({
       ...RUN_FIELDS,
