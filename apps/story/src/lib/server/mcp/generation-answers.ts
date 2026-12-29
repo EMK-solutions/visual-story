@@ -4,7 +4,7 @@ import type { RunOutcome } from './agent-call';
 import { creditsOf } from './credits';
 import type { GenerationRun } from './generation-runs';
 import { harnessWords } from './run-words';
-import { cutText } from './version-page';
+import { cutText, listField, VERSION_LIMITS } from './version-page';
 
 /** Estimates and runs as tools answer with them. Pure. */
 
@@ -12,11 +12,10 @@ type Fields = Readonly<Record<string, unknown>>;
 
 export const OWN_MODEL = 'With your own model (get_own_model_request) it costs no credits.';
 const ALL_CARRIED_OUT = 'All notes were carried out.';
+const CHECK_NOTES = 'The parts that the notes of notesToCheck are about came back unchanged: look at these notes with the person.';
 
 const MS_PER_SECOND = 1000;
 const secondsBetween = (from: number, to: number): number => Math.round((to - from) / MS_PER_SECOND);
-
-const listField = (name: string, items: readonly unknown[]): Fields => (items.length === 0 ? {} : { [name]: items });
 
 /** One answer of the model, and the most answers a run asks for. */
 export function estimateLine({ model, seconds, costUsd, basisNote }: ModeEstimate): Fields {
@@ -39,6 +38,8 @@ export function outcomeAnswer(outcome: RunOutcome, notes: readonly StoryboardNot
     const note = notes.find(({ id }) => id === entry.noteId);
     return note === undefined ? entry : { ...entry, note: cutText(note.text, NOTE_CHARS) };
   });
+  const toCheck = outcome.kind === 'kept' ? (outcome.toCheck ?? []) : [];
+  const isAllDone = mode === 'update' && outcome.kind === 'kept' && notApplied.length === 0 && toCheck.length === 0;
   return {
     ...(outcome.kind === 'kept' ? { state: 'done', versionId: outcome.versionId } : { state: 'nothing kept' }),
     answers,
@@ -46,7 +47,9 @@ export function outcomeAnswer(outcome: RunOutcome, notes: readonly StoryboardNot
     ...listField('faults', faults),
     ...(outcome.kind === 'kept' ? listField('warnings', outcome.warnings) : {}),
     ...listField('notApplied', withWords),
-    ...(mode === 'update' && outcome.kind === 'kept' && notApplied.length === 0 ? { carriedOut: ALL_CARRIED_OUT } : {}),
+    ...listField('notesToCheck', toCheck, VERSION_LIMITS.notApplied),
+    ...(toCheck.length > 0 ? { check: CHECK_NOTES } : {}),
+    ...(isAllDone ? { carriedOut: ALL_CARRIED_OUT } : {}),
   };
 }
 

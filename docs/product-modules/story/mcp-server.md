@@ -83,6 +83,7 @@ You can also write the notes on the page *Review* yourself, and then ask for the
 
 - **Your harness's model does the drawing.** This is the default, and it takes no credits.
 - **Our server's model works only when you ask for it.** It takes credits. The harness shows the estimate first and waits for your yes. An update has no estimate, so the harness says that.
+- **On the hosted site no key of a model is set now,** so runs of our server's model are refused there. Your harness's own model works.
 - **An animated draft is drawn from the script.** It does not start from the key frames.
 - **On the hosted site a run of our server's model is cut off after 300 seconds.** Ask for fewer scenes when a run is too long.
 - **One request gets at most three answers.** Faults that are left after the third one are named.
@@ -137,7 +138,7 @@ When the app runs on another port, use that port. The page `/connect` of the app
 | `versionId` | string: `v1` to `v9999` | From `get_storyboard`. It also says which variant is meant |
 | `sceneId` | string: `scene-` and 1 to 32 lower case letters or digits | A scene of the script, from `get_storyboard` |
 
-A scene of the script and a scene of a version have different ids. Notes use the ids of the version, from `get_version`.
+A scene of the script and a scene of a version have different ids. Notes use the ids of the version, from `get_version`. A note on a scene also takes the id of the script scene.
 
 ### What a tool answers
 
@@ -337,7 +338,7 @@ A run of the whole script has no base: a version id is refused there. It draws f
 An update carries out the notes of one version and keeps the result as a new version. It takes `baseVersionId`, left out: the current version. The base can hold key frames or an animated draft, and the new version holds the same kind. `sceneIds` is refused: the notes say what changes. There is no estimate, so the harness says this when it asks the person before `start_generation`.
 
 - An approved key frame does not change. The approvals go on to the new version, the notes stay on the base version.
-- The answer names each note that was not carried out, with its reason. When there is none and a version was kept, it says `carriedOut`: "All notes were carried out."
+- The answer names each note that was not carried out, with its reason. A note that was to be carried out but whose part came back unchanged is named in `notesToCheck` (ids, as in `get_version`), with `check`: look at these notes with the person. The answer says `carriedOut`, "All notes were carried out.", only when a version was kept and there is no note of either kind.
 - The scenes keep the script that the base version was made from. When a scene's words, what it shows or its layout changed since, the answer and `get_version` name it: see [A changed script](#a-changed-script).
 - When an answer changes nothing and gives a reason for every note, the run ends at once: no version is kept, and the reasons are answered.
 
@@ -664,6 +665,8 @@ Deleting scenes and notes is a change of a storyboard, so it works. No password 
 
 It counts at once for our server: the next call gets 401, and the renewal fails. Our server asks Supabase about the token at each request. Only the data API of Supabase, asked directly, takes the old token until it ends, at most one hour. The other app and the browser stay logged in.
 
+After it Codex only says that it has no Animastory tools. Log in again with `codex mcp login animastory`.
+
 A run of our server's model that is under way when the app is disconnected goes on to its end, at most 300 seconds: it uses its credits and saves its version.
 
 ## User stories
@@ -732,7 +735,7 @@ Paths are under `apps/story/src/`.
 | Name, instructions, list of tools | `lib/server/mcp/server.ts` |
 | Form of a tool, errors in words | `lib/server/mcp/tool.ts`, `fields.ts` |
 | Tools | `lib/server/mcp/option-tools.ts`, `storyboard-tools.ts`, `brief-tools.ts`, `scene-tools.ts`, `version-tools.ts`, `own-model-tools.ts`, `generation-tools.ts`, `review-tools.ts` |
-| Behind the tools | `lib/server/mcp/open-storyboard.ts`, `answers.ts`, `scene-page.ts`, `brief-change.ts`, `script-change.ts`; `lib/server/storyboards.ts` (`editStoryboard`) |
+| Behind the tools | `lib/server/mcp/open-storyboard.ts`, `answers.ts`, `scene-page.ts`, `brief-change.ts`, `script-change.ts`, `fold-faults.ts` (faults that differ only in ids as one line), `script-behind.ts` (scenes whose script changed after a version); `lib/server/storyboards.ts` (`editStoryboard`) |
 | A version in words, in pages | `lib/server/mcp/version-page.ts`, `version-view.ts` |
 | Notes and approvals by the tools, with the rules of the page | `lib/server/mcp/review-change.ts` |
 | Saves merged part by part | `lib/storyboard-merge.ts` (pure), `lib/server/save-conflict.ts`, `lib/server/storyboards.ts` (`updateStoryboard`), `app/api/storyboards/[id]/route.ts` (`since`, 409) |

@@ -278,7 +278,8 @@ describe('the answer for chosen scenes', () => {
     expect(versionKind(made)).toBe('animated');
     const kept = ['p1', 'p2', 'p4'];
     expect(await framesOf('v2', kept)).toEqual(await framesOf('v1', kept));
-  });
+    // Four tool calls on a draft take longer than 5 seconds on a busy computer.
+  }, 20_000);
 });
 
 describe('an answer that cannot be taken', () => {

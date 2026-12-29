@@ -72,3 +72,14 @@ Not taken: `answer` as an object (Codex wrote the JSON text without an error); a
 - Tests: a token with 5 minutes left opens the tools; one that has ended gets 401; `start_generation` with 5 minutes left is refused in words and calls neither the route nor the meter; with more it starts.
 - Docs: `mcp-server.md` (*Signing in*, *Errors*), ADR-027, `authentication.md` where they name the 360 seconds. P4-hosted.md stays as the record, with one line that points here.
 - Acceptance: typecheck, the tests of `lib/auth`, `lib/server/mcp`, `app/api/mcp`. The lead tries it with the real Codex.
+
+### Review round (after P5.2)
+
+All fixed in the commit `fix(story): findings of the review of the MCP texts and answers`.
+
+1. Blocking: an update said "All notes were carried out." while notes were to check. The run now carries `toCheck`; the answers name `notesToCheck` and leave `carriedOut` out.
+2. Blocking: the instructions of the server still told to approve frames that must stay. Now only what the person says is approved or finished; they also say that a draft is drawn from the script.
+3. The guide did not say that the hosted site has no model key now.
+4. The table of fields did not say that a note on a scene takes the id of the script scene.
+5. `fold-faults.ts` and `script-behind.ts` were missing in the Code table and the Feature map; the guide now says how Codex looks after *Disconnect*.
+6. The test of a draft of chosen scenes could pass its 5 seconds on a busy computer: it has 20.

@@ -33,7 +33,7 @@ export function cutText(text: string, limit: number): string {
 }
 
 /** The field with the first `limit` items; none for an empty list. `<name>Total` beside a list that was cut. */
-function listField(name: string, items: readonly unknown[], limit = Infinity): Fields {
+export function listField(name: string, items: readonly unknown[], limit = Infinity): Fields {
   if (items.length === 0) return {};
   return { [name]: items.slice(0, limit), ...(items.length > limit ? { [`${name}Total`]: items.length } : {}) };
 }

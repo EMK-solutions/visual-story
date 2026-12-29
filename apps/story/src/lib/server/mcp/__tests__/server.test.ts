@@ -28,6 +28,12 @@ describe('the MCP server', () => {
     expect(INSTRUCTIONS).toContain('submit_own_model_answer');
   });
 
+  it('approves only what the person says, and says that a draft does not start from the key frames', () => {
+    expect(INSTRUCTIONS).toContain('Use approve_frames only when the person says that a key frame is approved or finished');
+    expect(INSTRUCTIONS).not.toContain('must stay as they are');
+    expect(INSTRUCTIONS).toContain('not from the key frames');
+  });
+
   it('describes every tool and takes no unknown fields', async () => {
     const { tools } = await mcp.client.listTools();
     expect(tools.map((tool) => tool.name)).toEqual(STUDIO_TOOLS.map((tool) => tool.name));
