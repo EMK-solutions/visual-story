@@ -60,9 +60,9 @@ beforeEach(() => {
     return record;
   });
   vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
-  const providers = [{ id: 'openai', label: 'OpenAI', hasKey: true, defaultModel: 'gpt-6-luna', models: [{ id: 'gpt-6-luna', label: 'GPT-6 Luna' }, { id: 'gpt-6.2-sol', label: 'GPT-6.2 Sol' }] }];
+  const providers = [{ id: 'openai', label: 'OpenAI', hasKey: true, defaultModel: 'gpt-6.2-sol', models: [{ id: 'gpt-6.2-sol', label: 'GPT-6.2 Sol' }] }];
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
-    if (url === '/api/models') return new Response(JSON.stringify({ providers, defaultChoice: { provider: 'openai', model: 'gpt-6-luna' } }));
+    if (url === '/api/models') return new Response(JSON.stringify({ providers, defaultChoice: { provider: 'openai', model: 'gpt-6.2-sol' } }));
     if (!url.startsWith('/api/test-runs')) throw new Error('No server in this test.');
     if (init?.method !== 'POST') return new Response(JSON.stringify({ runs: [] }));
     const { run } = JSON.parse(String(init.body)) as { run: TestRun };
@@ -88,7 +88,7 @@ async function press() {
   render(createElement(ScriptLab, { initialName: null }));
   fireEvent.click(screen.getByRole('radio', { name: 'Use my script' }));
   fireEvent.change(screen.getByRole('textbox', { name: 'Script text' }), { target: { value: SCRIPT } });
-  expect(await screen.findByText('Pictures by GPT-6 Luna. GPT-6.2 Sol groups a script better; choose it under Test runs.')).not.toBeNull();
+  expect(await screen.findByText('Pictures by GPT-6.2 Sol')).not.toBeNull();
   fireEvent.click(draftButton());
 }
 

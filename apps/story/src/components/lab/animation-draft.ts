@@ -35,13 +35,9 @@ export function draftProblem(result: DraftOutlineResponse, hasVoice = true): str
 /** A reason as part of a longer message. */
 export const withoutPeriod = (text: string): string => text.trim().replace(/\.$/, '');
 
-const WEAK_MODEL: ModelChoice = { provider: 'openai', model: 'gpt-6-luna' };
-
 /** Which model makes the pictures, or null while that is not known. */
 export function modelLine(providers: readonly ProviderStatus[], choice: ModelChoice | null): string | null {
   if (!choice) return null;
   const known = providers.find((provider) => provider.id === choice.provider)?.models.find((model) => model.id === choice.model);
-  const line = `Pictures by ${known?.label ?? choice.model}`;
-  const isWeak = choice.provider === WEAK_MODEL.provider && choice.model === WEAK_MODEL.model;
-  return isWeak ? `${line}. GPT-6.2 Sol groups a script better; choose it under Test runs.` : line;
+  return `Pictures by ${known?.label ?? choice.model}`;
 }

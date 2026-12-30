@@ -93,10 +93,3 @@ export const anthropicChat: ChatFactory = ({ model, schema, usage }) => {
     }
   };
 };
-
-/** Live Claude model ids, for the picker. */
-export async function listAnthropicModels(): Promise<string[]> {
-  const ids: string[] = [];
-  for await (const model of new Anthropic().models.list()) ids.push(model.id);
-  return ids;
-}

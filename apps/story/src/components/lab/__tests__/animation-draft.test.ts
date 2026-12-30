@@ -49,16 +49,12 @@ it('names three of five issues, and what is saved', () => {
 });
 
 describe('modelLine', () => {
-  const models = [{ id: 'gpt-6.2-sol', label: 'GPT-6.2 Sol' }, { id: 'gpt-6-luna', label: 'GPT-6 Luna' }];
-  const providers: ProviderStatus[] = [{ id: 'openai', label: 'OpenAI', hasKey: true, defaultModel: 'gpt-6-luna', models }];
+  const models = [{ id: 'gpt-6.2-sol', label: 'GPT-6.2 Sol' }];
+  const providers: ProviderStatus[] = [{ id: 'openai', label: 'OpenAI', hasKey: true, defaultModel: 'gpt-6.2-sol', models }];
 
   it('names the model, by its id when it has no label', () => {
     expect(modelLine(providers, { provider: 'openai', model: 'gpt-6.2-sol' })).toBe('Pictures by GPT-6.2 Sol');
-    expect(modelLine(providers, { provider: 'ollama', model: 'gpt-6-luna' })).toBe('Pictures by gpt-6-luna');
+    expect(modelLine(providers, { provider: 'ollama', model: 'qwen' })).toBe('Pictures by qwen');
     expect(modelLine([], null)).toBeNull();
-  });
-
-  it('recommends the better one only for Luna of OpenAI', () => {
-    expect(modelLine(providers, { provider: 'openai', model: 'gpt-6-luna' })).toBe('Pictures by GPT-6 Luna. GPT-6.2 Sol groups a script better; choose it under Test runs.');
   });
 });

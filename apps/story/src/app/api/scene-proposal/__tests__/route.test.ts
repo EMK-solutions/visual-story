@@ -58,8 +58,15 @@ describe('POST /api/scene-proposal', () => {
   });
 
   it('asks the model that is named', async () => {
+    vi.stubEnv('STORY_MODEL_PROVIDER', 'ollama');
     await post({ ...REQUEST, model: { provider: 'ollama', model: 'small' } });
     expect(mocks.createChat.mock.calls[0][0]).toEqual({ provider: 'ollama', model: 'small' });
+  });
+
+  it('asks the default for a storyboard that names a small model', async () => {
+    await post({ ...REQUEST, model: { provider: 'openai', model: 'gpt-6-luna' } });
+    expect(mocks.createChat.mock.calls[0][0]).toEqual({ provider: 'openai', model: 'gpt-6.2-sol' });
+    expect(await estimateOf('chars=400&sentences=5&provider=openai&model=gpt-6-luna')).toMatchObject({ model: 'OpenAI · GPT-6.2 Sol' });
   });
 
   it('has no scenes after two answers that cannot be used', async () => {
@@ -135,7 +142,7 @@ describe('GET /api/scene-proposal', () => {
   });
 
   it('estimates a named model, also one without a known price', async () => {
-    expect(await estimateOf('chars=400&sentences=5&provider=openai&model=gpt-6-luna')).toMatchObject({ model: 'OpenAI · GPT-6 Luna' });
+    expect(await estimateOf('chars=400&sentences=5&provider=openai&model=gpt-6.1-terra')).toMatchObject({ model: 'OpenAI · GPT-6.1 Terra' });
     expect(await estimateOf('chars=400&sentences=5&provider=openai&model=new-one')).toEqual({ model: 'OpenAI · new-one', isLocal: false, usd: null, problem: null });
   });
 
@@ -147,11 +154,13 @@ describe('GET /api/scene-proposal', () => {
     ['a cloud tag', 'http://localhost:11434', 'glm-4.6:cloud'],
   ])('names an Ollama model that is not on this computer, without a cost: %s', async (_case, url, model) => {
     vi.stubEnv('OLLAMA_URL', url);
+    vi.stubEnv('STORY_MODEL_PROVIDER', 'ollama');
     expect(await estimateOf(`chars=400&sentences=5&provider=ollama&model=${model}`)).toEqual({ model: expect.stringMatching(/^Ollama · /), isLocal: false, usd: null, problem: null });
   });
 
   it.each([undefined, 'http://127.0.0.1:11434', 'http://127.8.0.1:11434/', 'http://[::1]:11434'])('a model on this computer costs nothing (%s)', async (url) => {
     vi.stubEnv('OLLAMA_URL', url);
+    vi.stubEnv('STORY_MODEL_PROVIDER', 'ollama');
     expect(await estimateOf('chars=400&sentences=5&provider=ollama&model=qwen')).toEqual({ model: 'Ollama · qwen', isLocal: true, usd: { from: 0, to: 0 }, problem: null });
   });
 

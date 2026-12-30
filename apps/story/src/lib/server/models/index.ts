@@ -1,12 +1,12 @@
 import type { ChatFn } from '@visual-flow/story-core';
-import { anthropicChat, listAnthropicModels } from './anthropic';
+import { anthropicChat } from './anthropic';
 import type { UsageMeter } from '../usage/usage-meter';
-import { CATALOG, defaultChoice, defaultModel, isConfigured } from './catalog';
-import { googleChat, listGoogleModels } from './google';
+import { CATALOG, defaultChoice, defaultModel, isConfigured, isOffered } from './catalog';
+import { googleChat } from './google';
 import { meteredCall } from './metered-call';
 import { exactMicrosOf, mostMicrosOf } from './model-cost';
 import { listOllamaModels, ollamaChat } from './ollama';
-import { listOpenAiModels, openAiChat } from './openai';
+import { openAiChat } from './openai';
 import { emptyUsage, PROVIDERS, type ChatFactory, type ModelChoice, type ModelUsage, type ProviderId } from './types';
 
 export { resolveChoice, defaultChoice } from './catalog';
@@ -36,31 +36,24 @@ export function costOf(choice: ModelChoice, usage: ModelUsage): number | null {
   return micros === null ? null : Math.round((micros / 1_000_000) * 10_000) / 10_000;
 }
 
-const LISTERS: Record<ProviderId, () => Promise<string[]>> = {
-  anthropic: listAnthropicModels,
-  openai: listOpenAiModels,
-  google: listGoogleModels,
-  ollama: listOllamaModels,
-};
-
 export interface ProviderStatus {
   id: ProviderId;
   label: string;
   hasKey: boolean;
   defaultModel: string;
-  /** Catalog models first, then live ids the provider reports that the catalog lacks. */
+  /** The models that may be used: see `isOffered`. */
   models: { id: string; label: string }[];
 }
 
-async function liveIds(provider: ProviderId): Promise<string[]> {
+async function localIds(): Promise<string[]> {
   try {
-    return await LISTERS[provider]();
+    return await listOllamaModels();
   } catch {
     return [];
   }
 }
 
-/** Every provider, whether it has a key, and its models. Never includes the keys themselves. */
+/** Every provider with models to offer, whether it has a key, and those models. Never includes the keys themselves. */
 export async function providerStatus(env: Record<string, string | undefined> = process.env): Promise<{
   providers: ProviderStatus[];
   defaultChoice: ModelChoice;
@@ -69,12 +62,11 @@ export async function providerStatus(env: Record<string, string | undefined> = p
     PROVIDERS.map(async (id): Promise<ProviderStatus> => {
       const entry = CATALOG[id];
       const hasKey = isConfigured(id, env);
-      const known = entry.models.map((model) => ({ id: model.id, label: model.label }));
-      const live = hasKey ? await liveIds(id) : [];
-      const extra = live.filter((model) => !known.some((item) => item.id === model)).map((model) => ({ id: model, label: model }));
-      const models = id === 'ollama' && live.length > 0 ? live.map((model) => ({ id: model, label: model })) : [...known, ...extra];
+      const known = entry.models.filter((model) => isOffered({ provider: id, model: model.id }, env)).map((model) => ({ id: model.id, label: model.label }));
+      const live = id === 'ollama' && hasKey ? await localIds() : [];
+      const models = live.length > 0 ? live.map((model) => ({ id: model, label: model })) : known;
       return { id, label: entry.label, hasKey, defaultModel: defaultModel(id, env), models };
     }),
   );
-  return { providers, defaultChoice: defaultChoice(env) };
+  return { providers: providers.filter((provider) => provider.models.length > 0), defaultChoice: defaultChoice(env) };
 }

@@ -8,6 +8,8 @@ Most pictures are built with **areas**: you split the view into named areas (a h
 
 {{PACE}}
 
+The pace is that of the finished story. You draw its key frames and write the hints, so a pace shows here in what changes from one frame to the next and in the words of the hint. The fields for motion that a pace may name (`reveal`, `timing`, `arc`, `arrive`, `depart`, `via`) are not part of a storyboard: for things that arrive one after another write `build`, and for a move in two stages draw a key frame between.
+
 ## What you answer
 
 One JSON object, nothing else:

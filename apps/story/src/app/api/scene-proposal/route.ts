@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { PROPOSAL_LIMITS, proposalProblem, proposalRequestSchema, type ProposalAnswer } from '@/lib/scene-proposal';
-import { chooseModel, modelErrorResponse, modelField, modelReport } from '@/lib/server/agent-model';
+import { chooseModel, modelErrorResponse, modelField, modelReport, storedModel } from '@/lib/server/agent-model';
 import { refusedStudio } from '@/lib/server/story-store';
 import { createChat, type ModelUsage } from '@/lib/server/models';
 import { usageMeter } from '@/lib/server/usage/request-meter';
@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
   if (problem !== null) return badRequest(problem);
   const parsed = requestSchema.safeParse(body);
   if (!parsed.success) return badRequest('The sentences could not be read.');
-  const choice = chooseModel(parsed.data.model);
+  const choice = chooseModel(storedModel(parsed.data.model));
   if (choice instanceof NextResponse) return choice;
   const meter = await usageMeter();
   if (meter instanceof NextResponse) return meter;

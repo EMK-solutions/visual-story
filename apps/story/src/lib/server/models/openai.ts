@@ -24,6 +24,15 @@ export function openAiError(error: unknown): ModelError {
   return new ModelError('failed', 'The OpenAI request failed.');
 }
 
+/** The SDK throws an error of its own without a key; OpenAI is the default also then, so it is told in words. */
+function openAiClient(): OpenAI {
+  try {
+    return new OpenAI(MODEL_CLIENT);
+  } catch {
+    throw new ModelError('no-key', 'OpenAI has no key. Set OPENAI_API_KEY and restart the app.');
+  }
+}
+
 /**
  * Chat Completions with a strict JSON Schema response format when the schema
  * is closed. Strict mode needs every property required, so optional ones are
@@ -32,7 +41,7 @@ export function openAiError(error: unknown): ModelError {
  * reply is asked for once more, unless it ran out of tokens.
  */
 export const openAiChat: ChatFactory = ({ model, schema, usage }) => {
-  const client = new OpenAI(MODEL_CLIENT);
+  const client = openAiClient();
   const strict = toOpenAiSchema(schema);
   const ask = async (messages: ChatMessage[]): Promise<OpenAI.Chat.Completions.ChatCompletion.Choice | undefined> => {
     const withJsonNote = strict ? messages : [...messages, { role: 'system' as const, content: JSON_ONLY }];
@@ -68,15 +77,3 @@ export const openAiChat: ChatFactory = ({ model, schema, usage }) => {
     }
   };
 };
-
-const NOT_CHAT = /(audio|realtime|transcribe|tts|image|embedding|moderation|search|whisper|dall-e|davinci|babbage|instruct)/;
-
-/** Live chat model ids for the picker. */
-export async function listOpenAiModels(): Promise<string[]> {
-  const client = new OpenAI();
-  const ids: string[] = [];
-  for await (const model of client.models.list()) {
-    if (/^(gpt-|o\d)/.test(model.id) && !NOT_CHAT.test(model.id)) ids.push(model.id);
-  }
-  return ids.sort();
-}

@@ -208,3 +208,13 @@ main .review-picture .stage-frame {
     print-color-adjust: exact;
   }
 }
+
+/*
+ * A one-line title or caption may run a hair past its box before "…": a browser's letters can be a pixel or two wider
+ * than the engine's widths, which cut a text its checks had passed. 0.04em is no more than the blank edge of a letter,
+ * so nothing of the last one is clipped. Not a label that slides along its box (`max-width`), nor two lines, which wrap.
+ */
+.stage-frame span[data-text-kind='title'][style*='nowrap']:not([style*='max-width']),
+.stage-frame span[data-text-kind='caption'][style*='nowrap']:not([style*='max-width']) {
+  min-width: calc(100% + 0.04em);
+}

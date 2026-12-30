@@ -8,7 +8,7 @@ import type { StoryboardSettings } from '@/lib/storyboard-doc';
 export interface StudioModelState extends ModelChoiceState {
   /** The doc names no model: the route's default is used. */
   isDefault: boolean;
-  /** The doc's model is not offered (unknown provider or no key): 'openai · gpt-x'; the picker shows the default. */
+  /** The doc's model is not offered (unknown provider or model, or no key): 'openai · gpt-x'; the picker shows the default. */
   unavailable: string | null;
   useDefault: () => void;
 }
@@ -35,7 +35,7 @@ export function useStudioModel(model: DocModel, onChange: (next: DocModel) => vo
     };
   }, []);
 
-  const offered = model !== null && providers.some((provider) => provider.id === model.provider && provider.hasKey);
+  const offered = model !== null && providers.some((provider) => provider.hasKey && provider.id === model.provider && provider.models.some(({ id }) => id === model.model));
   const loaded = defaultChoice !== null;
   const choice: ModelChoice | null = model !== null && offered ? { provider: model.provider as ProviderId, model: model.model } : defaultChoice;
   const setChoice = useCallback((next: ModelChoice) => onChange({ provider: next.provider, model: next.model }), [onChange]);

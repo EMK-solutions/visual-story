@@ -119,7 +119,7 @@ describe('beginModelRun', () => {
   it('refuses without a key of a provider, and never asks', async () => {
     vi.stubEnv('OPENAI_API_KEY', '');
     const request = await parcelRun();
-    await store.editStoryboard(request.storyboardId, ({ settings }) => ({ settings: { ...settings, model: { provider: 'openai', model: 'gpt-test' } } }));
+    await store.editStoryboard(request.storyboardId, ({ settings }) => ({ settings: { ...settings, model: { provider: 'openai', model: 'gpt-6.1-terra' } } }));
     const error = await refusal(beginModelRun(request));
     expect(error).toBeInstanceOf(ToolError);
     expect(error).toMatchObject({ message: expect.stringContaining('has no key') });
