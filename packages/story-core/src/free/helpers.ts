@@ -17,7 +17,7 @@ import { joinedRoom, roomToGrow, storedRoom, type PanelRoom, type StoredRoom } f
 import { readPictureTypes, type PanelType } from './panel-types';
 import { readRenamedField } from './aliases';
 import { readReveal, splitBeats } from './reveal';
-import { helperElements, readHelpers, withHelpers } from './moves';
+import { helperElements, readHelpers, withFullSlots, withHelpers } from './moves';
 import { countOnce, stepPictures } from './steps';
 import { hasHelpers, timedStepMoves, timedTransitions, type ExpandedSnapshot } from './timing';
 import { expandTemplates } from './templates';
@@ -117,10 +117,11 @@ function expandedElements(scene: Json, measuring: Measuring, requirePanelTypes: 
  * TM P8.9); the ones it hides wait unseen at their own. A label
  * whose words do not fit its place shrinks, alone or with the other copies of its template part (`fit`, TT P3), down to 70%
  * of it but never below 56 as seen at `seenScale`, its key frame's (`shrunkLabels`, TM P6.4, P6.fix, P6.fix2); the children
- * of compact panels are grouped apart.
+ * of compact panels are grouped apart. `full`: the same states with the waiting elements of `slots` at their full places: the
+ * labels are fitted there, so a small waiting copy never lowers the copies that are seen, and its own words have their size when it arrives.
  */
-function placed(states: Record<string, ElementState>, panels: { places: ReadonlyMap<string, Box>; sizes: KnownSizes }, elements: readonly Element[], options: { compact?: ReadonlySet<string>; capped?: ReadonlySet<string>; measuring: Measuring; seenScale: number }): Record<string, ElementState> {
-  const { compact = new Set<string>(), capped = new Set<string>(), measuring, seenScale } = options;
+function placed(states: Record<string, ElementState>, panels: { places: ReadonlyMap<string, Box>; sizes: KnownSizes }, elements: readonly Element[], options: { full: Record<string, ElementState>; compact?: ReadonlySet<string>; capped?: ReadonlySet<string>; measuring: Measuring; seenScale: number }): Record<string, ElementState> {
+  const { full, compact = new Set<string>(), capped = new Set<string>(), measuring, seenScale } = options;
   const { places } = panels;
   const next = { ...states };
   const ids = new Set<string>();
@@ -140,7 +141,7 @@ function placed(states: Record<string, ElementState>, panels: { places: Readonly
     ids.add(element.id);
   }
   const compactIds = new Set(compactLook ? [...compactLook.places.keys(), ...compactLook.hidden] : []);
-  return ids.size === 0 ? next : shrunkLabels(next, elements, ids, measuring, seenScale, compactIds);
+  return ids.size === 0 ? next : shrunkLabels(next, elements, ids, measuring, seenScale, compactIds, full);
 }
 
 /** The view of a written snapshot, or of a step of its reveal: its viewport and camera, or those of a neighbour (`speaker`). */
@@ -239,10 +240,14 @@ function expandSnapshot(written: Json, expanded: Expanded, known: ReadonlySet<st
   const hugHeights = { ...hugHeightsOf(wholeArranged.cells), ...area?.hugHeights };
   const stepPlans = decidedPlans(plans, hugHeights);
   const room = joinedRoom(area?.room, roomToGrow(wholeArranged.cells, wholeArranged.states, stepPlans));
-  const picture = (shown?: ReadonlySet<string>): Record<string, ElementState> => ({
-    ...withChildren(elements, placed(withHelpers(helpers, states, (shown === undefined ? wholeArranged : arrangedAt(shown, stepPlans)).states), { places, sizes }, elements, { ...(area ? { compact: area.compact, capped: area.cappedCompact } : {}), measuring, seenScale }), undefined, undefined, undefined, measuring),
-    ...area?.drawn.states,
-  });
+  const picture = (shown?: ReadonlySet<string>): Record<string, ElementState> => {
+    const arrangedStates = (shown === undefined ? wholeArranged : arrangedAt(shown, stepPlans)).states;
+    const full = withFullSlots(helpers, states, arrangedStates);
+    return {
+      ...withChildren(elements, placed(withHelpers(helpers, states, arrangedStates), { places, sizes }, elements, { full, ...(area ? { compact: area.compact, capped: area.cappedCompact } : {}), measuring, seenScale }), undefined, undefined, undefined, measuring),
+      ...area?.drawn.states,
+    };
+  };
   const whole = picture();
   // F6: dim and lit fade the whole picture and every step of it.
   const fadeWith = (each: Record<string, ElementState>) => fadedStates(each, { dim: dim.dim, lit: lit.lit, written: states, picture: area, where });

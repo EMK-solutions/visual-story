@@ -8,7 +8,7 @@ frame-areas/fa-now-next-later.project.json play=d9305103223c1e23 pose=28d5bce98b
 frame-areas/fa-old-new.project.json play=b1fde150967ab48f pose=4763a603d1c534b7
 frame-areas/fa-org-chart.project.json play=665d89035228851e pose=bc89d6456a9c780f
 frame-areas/fa-place-route.project.json play=16599888c637994c pose=4007bb2aadb466c5
-frame-areas/fa-planning-board.project.json play=25bbf15556e36c32 pose=2dbaba486a113a7b
+frame-areas/fa-planning-board.project.json play=80cef0ae713859ca pose=2dbaba486a113a7b
 frame-areas/fa-quarterly-results.project.json play=5e289195a89d8e19 pose=4158de4d74c75398
 scripts/map-cantons-value.script.json play=f36d5c0f53224a71 pose=178c8c57ac6bb4ce
 scripts/map-corner.script.json play=ad148b6f5ee229c1 pose=5dfc9f614f387aeb

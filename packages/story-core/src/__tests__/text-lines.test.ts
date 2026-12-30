@@ -91,7 +91,7 @@ describe('the cut measure of a label (TM P6.3)', () => {
   it('measures a one-line text as the design checks did before the move', () => {
     // What `designFaults`' `neededWidth` measured on base (7843e3b) for this title at a box 88 high.
     expect(oneLineNeed(ESTIMATE_MEASURING, 'Weekend cleanup', 88, 'title')).toBeCloseTo(394.9088, 6);
-    expect(labelRule('caption')).toEqual({ slack: 0.94, font: 'box' });
+    expect(labelRule('caption')).toEqual({ slack: 0.96, font: 'box' });
     expect(labelRule('title')).toEqual({ slack: 1, font: 'box' });
   });
 

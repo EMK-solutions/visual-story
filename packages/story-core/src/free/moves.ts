@@ -203,6 +203,11 @@ export function withHelpers(helpers: Helpers, model: States, arrangedStates: Sta
   return next;
 }
 
+/** The states with each slot's waiting element at its full place instead of the small box it grows from: what its words are fitted at. */
+export function withFullSlots(helpers: Helpers, model: States, arrangedStates: States): States {
+  return withHelpers({ ...helpers, slots: helpers.slots.map((spec) => ({ ...spec, enter: 'fade' as const })) }, model, arrangedStates);
+}
+
 /** One window per element, one after another inside [from, to]. */
 export function stagger(list: readonly string[], from: number, to: number): Timing {
   if (list.length === 0) return {};
