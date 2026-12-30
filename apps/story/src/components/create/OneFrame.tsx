@@ -16,6 +16,9 @@ import type { ReviewTab } from './review-view';
 import { SCENE_CHANGE_HEADING } from './SceneChangePart';
 import { ScriptChangedBar } from './ScriptChangedBar';
 import { SelectionLayer } from './SelectionLayer';
+import { TextOnPicture } from './TextOnPicture';
+import { TextToolbar, TextTools, type TextToolsProps } from './TextToolbar';
+import { layerTexts } from './text-layer';
 import type { FrameView, SceneView, StoryboardView } from './storyboard-view';
 import type { UpdateTabInfo } from './update-report';
 import type { BaseVersion } from './use-base-version';
@@ -24,6 +27,7 @@ import type { OpenNote } from './use-open-note';
 import type { ReviewPlayback } from './use-review-playback';
 import type { ScriptChange } from './use-script-change';
 import type { SelectionState } from './use-selection';
+import type { TextEditing } from './use-text-editing';
 
 export interface OneFrameProps {
   project: Project;
@@ -37,6 +41,8 @@ export interface OneFrameProps {
   selection: SelectionState;
   /** The note in the field; null without a review. */
   note: OpenNote | null;
+  /** Texts changed by hand; null: this page only shows the version. */
+  texts: TextEditing | null;
   /** The notes that reach the frame shown. */
   groups: readonly NoteGroup[];
   /** Absent: view only. */
@@ -62,8 +68,15 @@ export interface OneFrameProps {
   voiceNotice?: ReactNode;
 }
 
+/** The tools of the selected text, on a frame at rest; null: none is selected. */
+function textTools({ project, view, texts, review, playback, onOpen }: OneFrameProps): TextToolsProps | null {
+  if (!texts?.selected || !review || playback.status !== 'still') return null;
+  const { selected, lock } = texts;
+  return { project, view, selected, isLocked: lock !== null, isApproved: review.isApproved, onOpen };
+}
+
 /** Enlarged, the note is in a pop-up beside the part. Nothing selected shows none; the button in the head is for a note on the frame. */
-function enlargedNote({ view, scene, frame, selection, note, review, playback, isEnlarged }: OneFrameProps, onLeave: () => void): Pick<ReviewFrameProps, 'headAction' | 'popup'> {
+function enlargedNote({ view, scene, frame, selection, note, review, playback, isEnlarged }: OneFrameProps, tools: TextToolsProps | null, onLeave: () => void): Pick<ReviewFrameProps, 'headAction' | 'popup'> {
   if (!isEnlarged || playback.status !== 'still' || !review || !note) return {};
   const { selection: selected, path, select } = selection;
   const onFrameNote = () => {
@@ -81,7 +94,7 @@ function enlargedNote({ view, scene, frame, selection, note, review, playback, i
       </button>
     ),
     popup: selected.isChosen && (
-      <NotePopup view={view} scene={scene} frame={frame} selection={selection} note={note} review={review} onLeave={onLeave} box={path.at(-1)?.box ?? null} onDone={onDone} />
+      <NotePopup view={view} scene={scene} frame={frame} selection={selection} note={note} review={review} onLeave={onLeave} box={path.at(-1)?.box ?? null} onDone={onDone} tools={tools && <TextTools key={tools.selected.text.element.id} {...tools} />} />
     ),
   };
 }
@@ -89,7 +102,13 @@ function enlargedNote({ view, scene, frame, selection, note, review, playback, i
 /** *Hold to see before* on an update, enlarged too, then what the enlarged note puts in the head. */
 function frameExtras(props: OneFrameProps, onLeave: () => void): Pick<ReviewFrameProps, 'headAction' | 'popup'> {
   const { base, hold, playback } = props;
-  const note = enlargedNote(props, onLeave);
+  const tools = textTools(props);
+  const box = props.selection.path.at(-1)?.box;
+  const enlarged = enlargedNote(props, tools, onLeave);
+  // Enlarged, the tools are in the pop-up of the note.
+  // With the *Text* tab open they are there, and the picture stays free.
+  const isInPanel = props.tab === 'text' && !props.isEnlarged;
+  const note = enlarged.popup || !tools || !box || isInPanel ? enlarged : { ...enlarged, popup: <TextToolbar key={tools.selected.text.element.id} box={box} {...tools} /> };
   if (!base) return note;
   const button = <HoldBeforeButton base={base} isStill={playback.status === 'still'} hold={hold} />;
   return {
@@ -128,7 +147,7 @@ function useLayerFocus() {
 /** *One frame*: the frame that plays, whose parts can be selected while it rests, and its panel. */
 export function OneFrame(props: OneFrameProps) {
   const { frames, parts, playback, isEnlarged, onEnlarge, onTab, base, hold, scriptChange, versionId, voiceNotice, isAnimated = false, ...shown } = props;
-  const { project, frame, selection, note, groups, review } = shown;
+  const { project, frame, selection, note, groups, review, texts } = shown;
   const place = useMemo(() => picturePlace(project, frame.snapshotId), [project, frame.snapshotId]);
   const pins = useMemo(() => notePins(groups, frame.snapshotId, parts), [groups, frame.snapshotId, parts]);
   const { layer, onLeave } = useLayerFocus();
@@ -137,6 +156,8 @@ export function OneFrame(props: OneFrameProps) {
     onTab('notes');
     note?.askField();
   };
+  const isTextFirst = props.tab === 'text' && !isEnlarged;
+  const textKeys = useMemo(() => (texts ? layerTexts(texts, project, isTextFirst) : undefined), [texts, project, isTextFirst]);
   const onSelect = (part: FramePartRef | null) => selection.select(part && { kind: 'part', part });
   return (
     <>
@@ -151,7 +172,9 @@ export function OneFrame(props: OneFrameProps) {
             selected={target.kind === 'part' ? target.part : null}
             onSelect={onSelect}
             onWriteNote={onWriteNote}
+            texts={textKeys}
           >
+            {texts && <TextOnPicture project={project} editing={texts} box={selection.path.at(-1)?.box ?? null} parentBox={selection.path.at(-2)?.box ?? null} viewWidth={place.viewport.width * project.frame.designWidth} onLeave={onLeave} />}
             {note && <NotePins pins={pins} note={note} />}
           </SelectionLayer>
         )}

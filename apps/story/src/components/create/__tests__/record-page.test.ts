@@ -278,7 +278,7 @@ describe('the recording', () => {
     await user.click(button('Record again')!);
     expect((await screen.findByRole('alert')).textContent).toMatch(/^The microphone is used/);
     expect(button('Use this recording')).not.toBeNull();
-    expect(screen.getByLabelText('Your recording')).toBeTruthy();
+    expect(await screen.findByLabelText('Your recording')).toBeTruthy();
   });
 
   it('that cannot be prepared can be tried again or saved as a file, also after going elsewhere', async () => {

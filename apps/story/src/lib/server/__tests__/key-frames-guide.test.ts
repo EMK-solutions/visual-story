@@ -55,6 +55,13 @@ describe('the key-frames guide', () => {
     expect(KEY_FRAMES_GUIDE_PATH.split(path.sep).slice(-3)).toEqual(['mixed', 'v3', 'key-frames.md']);
   });
 
+  it('asks for opacity with a box, and leaves the form of a correction to the request', async () => {
+    for (const text of [await guide(), await loadV3Guide(DEFAULT_GUIDE_SETTINGS)]) {
+      expect(text).toContain('write `opacity` in every state that has a box');
+      expect(text).not.toContain('whole corrected JSON');
+    }
+  });
+
   it('starts as a storyboard guide and teaches the hint, its words and their rules', async () => {
     const text = await guide();
     expect(text.startsWith('# Drawing a storyboard')).toBe(true);

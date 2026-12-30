@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { DEMO_FRAME, type Project } from '@visual-flow/story-core';
+import { editedVersion } from '@/components/create/edited-version';
 import { readVersion } from '@/components/create/studio-api';
 import { Stage } from '../../Stage';
 import { fetchVersion } from './gallery-api';
@@ -26,8 +27,9 @@ interface Props {
 async function loadProject(kind: StillSource['kind'], ownerId: string, versionId: string): Promise<Project> {
   if (kind === 'gallery') return (await fetchVersion(ownerId, versionId)).project;
   const read = await readVersion(ownerId, versionId);
-  if (!read.project) throw new Error('This version has no project.');
-  return read.project;
+  const { project } = editedVersion(read.project, read.answer, read.textSteps);
+  if (!project) throw new Error('This version has no project.');
+  return project;
 }
 
 /** One still of a version at the size of its output (1920 x 1080 until it is loaded) and nothing else; `data-ready="true"` appears once it is drawn. */

@@ -74,6 +74,24 @@ describe('createStoryboard and readStoryboard', () => {
   });
 });
 
+describe('storyboardTime', () => {
+  it('gives the time of a stored storyboard, from the file store too', async () => {
+    const doc = await store.createStoryboard('Timed', NOW, randoms('abcabc'));
+    expect(await store.storyboardTime(doc.id)).toBe(NOW.toISOString());
+    const { fileStore } = await import('../story-store/file-store');
+    expect(await fileStore.readTime(doc.id)).toBe(NOW.toISOString());
+  });
+
+  it.each(['nobody-123abc', '../x'])('gives none for %j', async (id) => {
+    expect(await store.storyboardTime(id)).toBeNull();
+  });
+
+  it('the file store gives none for a storyboard nobody made', async () => {
+    const { fileStore } = await import('../story-store/file-store');
+    expect(await fileStore.readTime('nobody-123abc')).toBeNull();
+  });
+});
+
 describe('a folder that holds another storyboard', () => {
   it('is damaged: nothing reads or writes through it, the original stays, the list shows it once', async () => {
     const doc = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));

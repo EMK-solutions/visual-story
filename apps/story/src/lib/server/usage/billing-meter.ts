@@ -18,7 +18,7 @@ interface Operation {
 }
 
 /** One credit is 0.001 US dollars of model cost. */
-const MICROS_PER_CREDIT = 1000;
+export const MICROS_PER_CREDIT = 1000;
 /** Longer than any request: the longest is an OpenAI answer that is asked for twice (`MODEL_WAIT_MS`). */
 export const VALID_SECONDS = 1800;
 /** The waits before each try to settle. The money is spent, so one failure is not the end. */

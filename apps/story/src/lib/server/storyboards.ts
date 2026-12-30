@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { validateProject, type Project } from '@visual-flow/story-core';
+import { carriedTextSteps, parseAnswer, validateProject, type Project, type TextStep } from '@visual-flow/story-core';
 import { promptRecordSchema, type PromptRecord } from '@/lib/generation-input';
 import { layoutOfVersion } from '@/lib/story-format';
 import { approvalsOf, carriedApprovals, newNoteId, notesOf } from '@/lib/storyboard-notes';
@@ -12,6 +12,7 @@ import {
   newStoryboard,
   type NewVersion,
   type StoryboardDoc,
+  type StoryboardEdit,
   type StoryboardSave,
   type StoryboardSummary,
   type StoryboardVersion,
@@ -41,9 +42,12 @@ import {
   type StoredVersion,
   type StoryEdition,
 } from '@/lib/story-editions';
+import { textStepsOf, withTextStepsOf } from '@/lib/version-text-edits';
+import { withAuthorWords } from './author-words';
 import { EditionError } from './edition-error';
 import { jsonText } from './files';
 import { createQueue } from './queue';
+import { mergedSave } from './save-conflict';
 import { retryStale, storyStore, type NewVersionContent, type StoryStore } from './story-store';
 
 /**
@@ -109,6 +113,11 @@ function editionOf({ editions }: StoredStoryboard, editionId?: string): StoryEdi
   const [only, ...others] = editions;
   if (only === undefined || others.length > 0) throw new EditionError('This storyboard has several variants, and the request does not say which one. Reload the page.', 400);
   return only;
+}
+
+/** When the storyboard was last changed, without reading all of it; null for a bad id or none. */
+export async function storyboardTime(id: string): Promise<string | null> {
+  return STORYBOARD_ID.test(id) ? (await storyStore()).readTime(id) : null;
 }
 
 /** Newest change first. A document that does not read is left out. */
@@ -186,33 +195,59 @@ function slugOf(name: string): string {
 
 const defaultRandom = (): string => randomUUID().replace(/-/g, '');
 
-export async function createStoryboard(name: string, now: Date = new Date(), random: () => string = defaultRandom): Promise<StoryboardDoc> {
+/** `content`: what the storyboard starts with instead of the default settings and no scenes. Wrong content throws before anything is made. */
+export async function createStoryboard(
+  name: string,
+  now: Date = new Date(),
+  random: () => string = defaultRandom,
+  content: Partial<Pick<StoryboardDoc, 'settings' | 'scenes'>> = {},
+): Promise<StoryboardDoc> {
   const store = await storyStore();
   const slug = slugOf(name);
   for (let attempt = 0; attempt < MAX_ID_TRIES; attempt += 1) {
     const id = `${slug}-${random().slice(0, SUFFIX_LENGTH)}`;
     if (!STORYBOARD_ID.test(id)) continue;
-    const doc = newStoryboard(id, name, now);
+    const doc: StoryboardDoc = { ...newStoryboard(id, name, now), ...content };
     if (await store.create(storedStoryboardSchema.parse(storedFromDoc(doc)))) return doc;
   }
   throw new Error('No free storyboard id');
 }
 
-/**
- * Autosave: never touches the versions or which one is current, so a late save cannot undo a new version. The next
- * document takes the edit's five fields only (`withEditionEdit`), so a caller that passes more cannot overwrite `versions`, `id` or `createdAt`.
- * With `knownVersionId` the notes and approvals of later versions stay: the page that saves has not seen them.
- */
-export function updateStoryboard(id: string, edit: StoryboardSave, now: Date = new Date(), editionId?: string): Promise<UpdateResult> {
+/** Reads one variant, saves what `saveOf` makes of it (`hasOwnLook`: its look is its own) and hands it out again, all in the queue of the storyboard. */
+function saveEdit(id: string, saveOf: (doc: StoryboardDoc, hasOwnLook: boolean) => StoryboardSave, now: Date, editionId: string | undefined): Promise<UpdateResult> {
   if (!STORYBOARD_ID.test(id)) return Promise.resolve({ kind: 'missing' });
   return inQueue(id, async (store): Promise<UpdateResult> => {
     const held = await readDoc(id, store);
     if (!held) return { kind: 'missing' };
-    const edition = editionOf(held.stored, editionId).id;
-    const next: StoredStoryboard = { ...withEditionEdit(held.stored, edition, edit), updatedAt: now.toISOString() };
+    const { id: edition, look } = editionOf(held.stored, editionId);
+    const next: StoredStoryboard = { ...withEditionEdit(held.stored, edition, saveOf(editionDoc(held.stored, edition), look !== undefined)), updatedAt: now.toISOString() };
     await writeDoc(store, id, next, held);
     return { kind: 'ok', value: editionDoc(next, edition) };
   });
+}
+
+/**
+ * Autosave: never touches the versions or which one is current, so a late save cannot undo a new version. The next
+ * document takes the edit's five fields only (`withEditionEdit`), so a caller that passes more cannot overwrite `versions`, `id` or `createdAt`.
+ * With `base` only what the page changed is saved, merged with the document of its turn; a `SaveConflict` is thrown, and
+ * nothing saved, when somebody else changed the same part. Without it the edit replaces everything, but with
+ * `knownVersionId` the notes and approvals of later versions stay: the page that saves has not seen them.
+ */
+export function updateStoryboard(id: string, edit: StoryboardSave, now: Date = new Date(), editionId?: string): Promise<UpdateResult> {
+  return saveEdit(id, (doc, hasOwnLook) => mergedSave(edit, doc, hasOwnLook), now, editionId);
+}
+
+/**
+ * Changes only what `change` gives back, made from the document as it is when its turn comes, so a change of one field never
+ * writes back old values of the others. `change` is pure: it runs again when another server was faster. What it throws comes out, and nothing is saved.
+ * The stored text edits stay unless `change` gives some.
+ */
+export function editStoryboard(id: string, change: (doc: StoryboardDoc) => Partial<StoryboardEdit>, now: Date = new Date(), editionId?: string): Promise<UpdateResult> {
+  const saveOf = (doc: StoryboardDoc): StoryboardSave => {
+    const { name, settings, scenes, notes, approvals } = doc;
+    return { name, settings, scenes, notes, approvals, ...change(doc) };
+  };
+  return saveEdit(id, saveOf, now, editionId);
 }
 
 /** *Restore*: makes an earlier version the current one of its variant. Unknown version: `unknown-version`. */
@@ -281,6 +316,12 @@ function approvalsAfter(doc: StoryboardDoc, version: NewVersion, versionId: stri
   return [...doc.approvals, ...carriedApprovals(doc.approvals, version.basedOn, versionId, version.update.fixed.frames, now)];
 }
 
+/** The text edits of the base version that still fit the new one, as the document has them now: also those made during the run. */
+function carriedSteps({ textEdits }: StoryboardDoc, { basedOn, answer }: NewVersion, project: Project | null): TextStep[] {
+  if (basedOn === undefined || project === null) return [];
+  return carriedTextSteps({ project, answer: parseAnswer(answer) }, textStepsOf(textEdits, basedOn));
+}
+
 /**
  * Keeps a version's files and makes it the current one. A project that is not a story is refused before any file is
  * written. An update keeps its `update` record and starts with the base version's approvals on the frames that stayed fixed.
@@ -323,7 +364,9 @@ export function addVersion(
       ...(version.kept !== undefined ? { kept: version.kept } : {}),
     };
     const withVersion: StoredStoryboard = { ...withEdition(stored, edition, { currentVersionId: versionId }), versions: [...stored.versions, { ...record, editionId: edition }], updatedAt: now.toISOString() };
-    const next = withEditionMarks(withVersion, edition, marksAfter(doc, version, versionId, now, carry));
+    const steps = carriedSteps(doc, version, checked.project);
+    const marks = marksAfter(doc, version, versionId, now, carry);
+    const next = withEditionMarks(withVersion, edition, { ...marks, ...(steps.length > 0 ? { textEdits: withTextStepsOf(doc.textEdits, versionId, steps) } : {}) });
     const content = {
       answer: version.answer,
       project: checked.project === null ? null : jsonText(checked.project),
@@ -364,7 +407,7 @@ function copySource(stored: StoredStoryboard, from: StoryEdition, shape: NewEdit
   return source;
 }
 
-/** The storyboard with a new variant: the settings and layouts of another in a shape, the shared look or a copy of the other's as its own, and with `copy` its key frames with their notes and approvals. */
+/** The storyboard with a new variant: the settings and layouts of another in a shape, the shared look or a copy of the other's as its own, and with `copy` its key frames with their notes, approvals and text edits. */
 export function createEdition(id: string, { name, from, shape, start, look }: NewEdition, now: Date = new Date()): Promise<EditionView | null> {
   if (!STORYBOARD_ID.test(id)) return Promise.resolve(null);
   return inQueue(id, async (store) => {
@@ -389,6 +432,7 @@ export function createEdition(id: string, { name, from, shape, start, look }: Ne
       next = withEditionMarks(withVersion, editionId, {
         notes: notesOf(stored.notes, source.id).map((note) => ({ ...note, id: newNoteId(), versionId })),
         approvals: approvalsOf(stored.approvals, source.id).map((approval) => ({ ...approval, versionId })),
+        textEdits: withTextStepsOf([], versionId, textStepsOf(stored.textEdits, source.id)),
       });
     }
     await writeDoc(store, id, next, held, added);
@@ -427,15 +471,20 @@ function readProject(text: string): Project {
   return checked.project;
 }
 
-/** A version with the files it points to; null for a bad id or none. */
-export async function readVersion(
-  id: string,
-  versionId: string,
-): Promise<{ version: StoryboardVersion; answer: string | null; project: Project | null; prompt: PromptRecord | null } | null> {
+export interface VersionRead {
+  version: StoryboardVersion;
+  answer: string | null;
+  project: Project | null;
+  prompt: PromptRecord | null;
+}
+
+/** A version as a run made it, with the text edits of the author beside it; null for a bad id or none. */
+export async function readStoredVersion(id: string, versionId: string): Promise<(VersionRead & { textSteps: readonly TextStep[] }) | null> {
   if (!STORYBOARD_ID.test(id) || !VERSION_ID.test(versionId)) return null;
   const store = await storyStore();
-  const found = (await readDoc(id, store))?.stored.versions.find((candidate) => candidate.id === versionId);
-  if (!found) return null;
+  const stored = (await readDoc(id, store))?.stored;
+  const found = stored?.versions.find((candidate) => candidate.id === versionId);
+  if (!stored || !found) return null;
   const version = plainVersion(found);
   const { answer, project: projectText, prompt: promptText } = await store.readVersion(id, version);
   return {
@@ -443,5 +492,20 @@ export async function readVersion(
     answer,
     project: projectText === null ? null : readProject(projectText),
     prompt: promptText === null ? null : promptRecordSchema.parse(JSON.parse(promptText)),
+    textSteps: textStepsOf(stored.textEdits, versionId),
   };
+}
+
+/**
+ * A version as runs work with it: the project and the answer have the words the author wrote by hand (TE), as far as the
+ * answer can hold them and they pass its checks (`withAuthorWords`). Looks and places stay steps, which `addVersion` copies to the new version.
+ */
+export async function readVersion(id: string, versionId: string): Promise<VersionRead | null> {
+  const read = await readStoredVersion(id, versionId);
+  if (read === null) return null;
+  const { textSteps, ...version } = read;
+  if (version.project === null || version.answer === null || textSteps.length === 0) return version;
+  const original = parseAnswer(version.answer);
+  const { project, answer } = withAuthorWords(version.version, version.project, original, textSteps);
+  return { ...version, project, answer: answer === original ? version.answer : JSON.stringify(answer, null, 2) };
 }

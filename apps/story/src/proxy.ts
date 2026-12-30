@@ -1,6 +1,6 @@
 import { withNext } from '@emk/auth/core/auth-urls';
 import { NextResponse, type NextRequest } from 'next/server';
-import { isApiPath, isOpen, loginRequired, NEEDS_ACCOUNT } from '@/lib/auth/access';
+import { checksItself, isApiPath, isOpen, loginRequired, NEEDS_ACCOUNT } from '@/lib/auth/access';
 import { refreshSession } from '@/lib/auth/refresh-session';
 import { authSettings } from '@/lib/auth/settings';
 import { LOGIN_PATH } from '@/lib/auth/site-config';
@@ -15,6 +15,8 @@ function refuse(request: NextRequest): NextResponse {
 
 /** Keeps a session alive, and locks what needs an account (`lib/auth/access.ts`). Without a Supabase project nobody has one. */
 export async function proxy(request: NextRequest): Promise<NextResponse> {
+  // Before the session: a cookie neither opens this route nor is renewed there.
+  if (checksItself(request.nextUrl.pathname)) return NextResponse.next();
   const locked = loginRequired() && !isOpen(request.nextUrl.pathname, request.method);
   const settings = authSettings();
   if (settings === null) return locked ? refuse(request) : NextResponse.next();

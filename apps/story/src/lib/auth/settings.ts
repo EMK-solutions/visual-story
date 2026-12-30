@@ -1,4 +1,4 @@
-import type { AuthProvider } from '@emk/auth/core/auth-site-config';
+import type { AuthProvider, BotCheckConfig } from '@emk/auth/core/auth-site-config';
 
 /** The Supabase project of the accounts. Both values are public: the browser gets them. */
 export interface AuthSettings {
@@ -18,6 +18,14 @@ export function authSettings(): AuthSettings | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   return url && publishableKey ? { url, publishableKey } : null;
+}
+
+/**
+ * The check of Cloudflare Turnstile before a code goes out. The value is public. Without it there is no check, as in
+ * development. The hosted Supabase project refuses a code without one, so the hosted site needs the value.
+ */
+export function botCheck(siteKey: string | undefined = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY): BotCheckConfig | undefined {
+  return siteKey ? { provider: 'turnstile', siteKey } : undefined;
 }
 
 const KNOWN_PROVIDERS: readonly AuthProvider[] = ['google', 'github'];

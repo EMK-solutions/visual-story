@@ -229,7 +229,7 @@ All `ToDo` and not planned yet, except *Updates that send only what changed* and
 | **Directions** | Two or three looks, one hero frame each, before the storyboard ([ADR-010](../../technical-architecture/adr-010-key-frames-first.md) option C) | When the look is the open question |
 | **Variants of a story** | Wide and tall, or several looks, of one script | `Done`: [story-variants.md](./story-variants.md) |
 | **Alternatives of a frame or scene** | Two or three alternatives to choose from instead of one update | After *Animate approved scenes*; [sketch](./plans/story-variants/master-plan.md#alternatives-of-one-key-frame) |
-| **Direct edits** | Small changes on a frame without the model: a word, an icon, a colour, a key visual swapped | Overlaps the fine-tuning topics of [From script to draft](#left-for-the-fine-tuning-plan). The selection of the [review page](./storyboard-review.md) will carry them |
+| **Direct edits** (texts done 2026-12-27, [TE](./plans/text-edits/master-plan.md)) | Small changes on a frame without the model: a word, an icon, a colour, a key visual swapped | Overlaps the fine-tuning topics of [From script to draft](#left-for-the-fine-tuning-plan). The selection of the [review page](./storyboard-review.md) will carry them |
 | **Updates that send only what changed** | The model answers an update with the changed frames and elements instead of the whole storyboard, and code merges them into the base answer | Meant to make updates cheaper and quicker: the update of a seven-frame story took 195 s and USD 0.33 on 2026-12-21. `Done`: [plan](./plans/storyboard-updates/master-plan.md) (product owner, 2026-12-22), with earlier notes going along and progress shown; in the [trial](./test-plans/storyboard-updates-trial.md) the repeated updates wrote 38% fewer output tokens per answer, took 28% less time and cost 30% less, and AC-SR-003-4 of the [review page](./storyboard-review.md) was met |
 | **Long storyboards do not fit one answer** | Create a storyboard that is longer than one answer of the model can hold | One answer may have 16,000 tokens. 13 segments took 9,759, so creating a storyboard should stop fitting somewhere above 20 segments |
 | **Copy notes that were not applied** | Notes an update did not apply are copied to the new version, so the author need not write them again | A new update version starts with no notes |
@@ -352,6 +352,24 @@ Not in the [templates and text plan](./plans/templates-and-text/master-plan.md):
 | Per-frame stage colour | A scene or key frame sets its own `background` from the theme's colours (or a gradient of them): words on the stage and the contrast check follow it, and the player blends from one background to the next. For colourful decks (a yellow section slide, then a blue one) | `ToDo` |
 | Gradient paper | `look.fill` of a card or panel takes a gradient of theme colours, as drawings already can | `ToDo` |
 | Drop `keyVisuals` from the guide | Measure whether the storyboard guide loses anything without it, since building blocks come from code | `ToDo` |
+
+## MCP server, later
+
+Not in the [MCP server plan](./plans/mcp-server/master-plan.md). Product doc: [Animastory MCP server](./mcp-server.md).
+
+| Item | What | Status |
+|---|---|---|
+| Trial with Claude Code | The tasks of the [trial](./test-plans/mcp-server-trial.md) and the log-in, before the hosted site offers it | `ToDo` |
+| A run of our server's model through the tools | Needs an OpenAI account that accepts runs. Never seen on the hosted site either | `ToDo` |
+| Voice and recordings | Generated voice and own recordings through the tools, as in [studio voice](./studio-voice.md) | `ToDo` |
+| Creating variants | A tool that makes a [variant](./story-variants.md). Today the tools work only on variants that exist | `ToDo` |
+| Video export | A video of the story, asked for in the chat. Waits for video export itself (see [Notes on order](#notes-on-order)) | `ToDo` |
+| Pictures of key frames in the chat | The person sees the key frames without opening *Review*. Today the answer is words and a link | `ToDo` |
+| A picture of the result for the model | The model that drew a version sees it and can correct what the checks do not find | `ToDo` |
+| The guide once per conversation | Each request of the harness's own model holds the guide again. Send it only the first time | `ToDo` |
+| `answer` as an object | `submit_own_model_answer` also takes the JSON object itself, not only its text | `ToDo` |
+| Animated draft from approved key frames | Today a draft is drawn anew from the script. See *Animate approved scenes* in [Storyboard studio, later](#storyboard-studio-later) | `ToDo` |
+| CI on a newer Node | CI runs on Node 20. Move it to a newer version | `ToDo` |
 
 ## Notes on order
 

@@ -9,6 +9,8 @@ export type ReviewLayout = 'one' | 'all';
 
 export const REVIEW_TABS = [
   { id: 'notes', label: 'Notes' },
+  // Only where texts can be changed by hand.
+  { id: 'text', label: 'Text' },
   { id: 'script', label: 'Script' },
   { id: 'motion', label: 'Motion' },
   { id: 'blocks', label: 'Blocks' },

@@ -14,7 +14,7 @@ function answer(signedIn: boolean): RefreshedSession {
   return { signedIn, response };
 }
 
-const send = (address: string, method = 'GET') => proxy(new NextRequest(`${ORIGIN}${address}`, { method }));
+const send = (address: string, method = 'GET', headers: Record<string, string> = {}) => proxy(new NextRequest(`${ORIGIN}${address}`, { method, headers }));
 const goesOn = (response: NextResponse): boolean => response.headers.get('x-middleware-next') === '1';
 
 beforeEach(() => {
@@ -57,6 +57,24 @@ describe('the proxy without an account', () => {
     expect(goesOn(await send('/api/storyboards', 'POST'))).toBe(true);
     vi.stubEnv('STORY_REQUIRE_LOGIN', 'on');
     expect((await send('/api/storyboards', 'POST')).status).toBe(401);
+  });
+});
+
+describe('the proxy and the token of an app', () => {
+  const authorization = 'Bearer a.b.c';
+
+  it.each(['GET', 'POST'])('lets a %s of the MCP endpoint go on, and neither reads nor renews a session there', async (method) => {
+    const sent: Record<string, string>[] = [{}, { authorization }, { cookie: 'visual-story-auth=old' }];
+    for (const headers of sent) {
+      const response = await send('/api/mcp', method, headers);
+      expect(goesOn(response)).toBe(true);
+      expect(response.cookies.getAll()).toEqual([]);
+    }
+    expect(session.refreshSession).not.toHaveBeenCalled();
+  });
+
+  it.each(['/api/storyboards', '/api/mcp/', '/api/mcp/x'])('refuses it at %s', async (address) => {
+    expect((await send(address, 'POST', { authorization })).status).toBe(401);
   });
 });
 

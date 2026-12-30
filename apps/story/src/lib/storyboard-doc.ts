@@ -14,6 +14,7 @@ import {
   type StylePresetId,
 } from '@/lib/guide-presets';
 import { DEFAULT_STORY_FORMAT, storyFormatSchema, type StoryFormat } from '@/lib/story-format';
+import { versionTextEditsSchema, type VersionTextEdits } from '@/lib/version-text-edits';
 import { FIXED_ID_LIMIT, MAX_UPDATE_ITEMS, SCENE_ID, SCENE_LIMITS, VERSION_ID, VERSION_MODES, checkVersionFields, versionKeptSchema, versionScenesSchema, type VersionKept, type VersionMode, type VersionScene } from '@/lib/version-record';
 
 export { MAX_UPDATE_ITEMS, SCENE_ID, SCENE_LIMITS, VERSION_ID, VERSION_MODES, type VersionKept, type VersionMode, type VersionScene } from '@/lib/version-record';
@@ -47,6 +48,10 @@ export const NOTE_TEXT_LIMIT = 2000;
 export const MAX_NOTES = 2000;
 export const MAX_APPROVALS = 4000;
 const NOT_APPLIED_REASON_LIMIT = 300;
+/** The longest key of a part in the `base` of a save. */
+const PART_KEY_LIMIT = 400;
+/** The most values of a part in the `unsure` of a save. */
+export const MAX_UNSURE_VALUES = 5;
 const MAX_ANSWER_CHARS = 4_000_000;
 
 export interface PresetChoice<Id extends string> {
@@ -157,20 +162,26 @@ export interface StoryboardDoc {
   notes: StoryboardNote[];
   /** Approved key frames, each of one version. */
   approvals: StoryboardApproval[];
+  /** What the author changed by hand on the texts of versions; omitted: nothing. */
+  textEdits?: VersionTextEdits[];
 }
 
 /**
  * What PUT may change: the rest (id, createdAt, versions, currentVersionId) is the server's. The current version
  * is not here on purpose: a late autosave must never undo it. Adding a version and *Restore* set it.
  */
-export type StoryboardEdit = Pick<StoryboardDoc, 'name' | 'settings' | 'scenes' | 'notes' | 'approvals'>;
+export type StoryboardEdit = Pick<StoryboardDoc, 'name' | 'settings' | 'scenes' | 'notes' | 'approvals' | 'textEdits'>;
 
-/** The PUT body: the edit, and what the page knew when it was made. */
+/** The PUT body: the edit, and what the page knew when it was made. Without `textEdits` the stored ones stay: a page from before them never deletes any. */
 export interface StoryboardSave extends StoryboardEdit {
   /** The newest version the page had; null: none. The stored notes and approvals of later ones are kept. Absent: both lists are replaced as they are. */
   knownVersionId?: string | null;
   /** Whether the page took the look for the variant's own or for the shared one. When it is the other kind by now, the look is not written. Absent: it is written where it belongs. */
   hasOwnLook?: boolean;
+  /** The parts the page changed, each with its value before that (`storyboard-merge.ts`); null: there was none. The save is merged with what is stored then, and `knownVersionId` does not count. Only compared, never stored. Absent, from a page from before it: the save replaces everything. */
+  base?: Record<string, unknown>;
+  /** With `base`: per part of it, what earlier saves of the page sent without a clear answer; null: the part was not there. The server may hold one of them, and that is no change of somebody else. */
+  unsure?: Record<string, unknown[]>;
 }
 
 /** The POST body of a new version; the server gives id, createdAt and file names. */
@@ -315,6 +326,7 @@ const notesSchema = z.array(storyboardNoteSchema).max(MAX_NOTES);
 const uniqueApprovals = (approvals: readonly StoryboardApproval[]): boolean =>
   new Set(approvals.map((approval) => JSON.stringify([approval.versionId, approval.frameId]))).size === approvals.length;
 const approvalsSchema = z.array(storyboardApprovalSchema).max(MAX_APPROVALS).refine(uniqueApprovals, 'A frame of a version is approved once');
+export const textEditsSchema = versionTextEditsSchema(z.string().regex(VERSION_ID));
 export const nameSchema = z.string().trim().min(1).max(STORYBOARD_NAME_LIMIT);
 export const currentVersionSchema = z.string().regex(VERSION_ID).nullable();
 
@@ -332,6 +344,7 @@ export const storyboardDocSchema: z.ZodType<StoryboardDoc> = z
     notes: notesSchema,
     // Documents written before approvals existed have none.
     approvals: approvalsSchema.default([]),
+    textEdits: textEditsSchema.optional(),
   })
   .superRefine((doc, ctx) => {
     doc.versions.forEach((version, index) => {
@@ -350,8 +363,11 @@ export const storyboardSaveSchema: z.ZodType<StoryboardSave> = z.strictObject({
   scenes: scenesSchema,
   notes: notesSchema,
   approvals: approvalsSchema,
+  textEdits: textEditsSchema.optional(),
   knownVersionId: currentVersionSchema.optional(),
   hasOwnLook: z.boolean().optional(),
+  base: z.record(z.string().max(PART_KEY_LIMIT), z.unknown()).optional(),
+  unsure: z.record(z.string().max(PART_KEY_LIMIT), z.array(z.unknown()).max(MAX_UNSURE_VALUES)).optional(),
 });
 
 /** The POST body of *Restore*: which version becomes the current one. */

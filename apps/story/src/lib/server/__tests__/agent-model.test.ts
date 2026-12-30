@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { chooseModel, storedModel } from '../agent-model';
-import { providerStatus } from '../models';
+import { createChat, providerStatus } from '../models';
 import { runSettings } from '../storyboard-run';
+import { FREE_METER } from '../usage/usage-meter';
 import { newStoryboard } from '@/lib/storyboard-doc';
 
 const LUNA = { provider: 'openai', model: 'gpt-6-luna' } as const;
@@ -26,6 +27,11 @@ describe('chooseModel', () => {
     expect(chooseModel(TERRA)).toEqual(TERRA);
     expect(chooseModel(undefined)).toEqual({ provider: 'openai', model: 'gpt-6.2-sol' });
   });
+});
+
+it('says in words that the default has no key', () => {
+  vi.stubEnv('OPENAI_API_KEY', undefined);
+  expect(() => createChat({ provider: 'openai', model: 'gpt-6.2-sol' }, {}, FREE_METER)).toThrow('OpenAI has no key. Set OPENAI_API_KEY and restart the app.');
 });
 
 it('reads a stored small model as none', () => {

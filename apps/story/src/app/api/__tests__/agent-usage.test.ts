@@ -7,7 +7,7 @@ import { JUDGE_BODY, MODEL_ROUTES, type Body, type Route } from './paid-routes';
 
 const mocks = vi.hoisted(() => ({ access: vi.fn(), createBillingClient: vi.fn(), count: vi.fn(), askProvider: vi.fn() }));
 vi.mock('@emk/auth/server/create-auth-server-client', () => ({
-  createAuthServerClient: () => ({ rpc: mocks.access, auth: { getUser: async () => ({ data: { user: { id: 'person' } } }) } }),
+  createAuthServerClient: () => ({ rpc: mocks.access, auth: { getUser: async () => ({ data: { user: { id: 'person' } } }), getSession: async () => ({ data: { session: { access_token: (await import('../../../lib/auth/__tests__/tokens')).browserToken() } } }) } }),
 }));
 vi.mock('@supabase/supabase-js', () => ({ createClient: mocks.createBillingClient }));
 vi.mock('next/headers', () => ({ cookies: async () => ({ getAll: () => [], set: vi.fn() }), headers: async () => new Headers() }));

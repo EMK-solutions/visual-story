@@ -1,5 +1,5 @@
 import type { AuthSiteConfig } from '@emk/auth/core/auth-site-config';
-import { authProviders } from './settings';
+import { authProviders, botCheck } from './settings';
 
 /** Everybody may create an account. "Allow new users to sign up" of the Supabase project must say the same. */
 export const SIGN_UP_ENABLED = true;
@@ -16,6 +16,7 @@ export function storyAuthConfig(siteUrl: string): AuthSiteConfig {
     providers: authProviders(),
     emailSignIn: true,
     signUpEnabled: SIGN_UP_ENABLED,
+    botCheck: botCheck(),
     landingUrl: '/',
     paths: {
       login: LOGIN_PATH,

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { RUN_LOST, readRun } from '../read-run';
+import { RUN_LOST, readRun, runLines } from '../read-run';
 
 const NOT_READ = 'The answer of the run could not be read.';
 const START = '{"type":"start"}\n';
@@ -58,6 +58,20 @@ describe('readRun: how the lines are cut', () => {
     const { body, cancel } = streamOf([all], 'open');
     cancel.mockRejectedValue(new Error('no'));
     expect(await readRun(body, () => undefined)).toEqual(VALUE);
+  });
+});
+
+describe('runLines', () => {
+  it('gives every line in order, the error line too', async () => {
+    const error = '{"type":"error","status":502,"error":"The model did not answer.","costUsd":0.1}\n';
+    const { body, cancel } = streamOf([bytes(START + ANSWER), bytes(error)], 'open');
+    const lines = [];
+    for await (const line of runLines(body)) {
+      lines.push(line);
+      if (line.type === 'error') break;
+    }
+    expect(lines).toEqual([{ type: 'start' }, { type: 'answer', ...FIRST }, { type: 'error', status: 502, error: 'The model did not answer.', costUsd: 0.1 }]);
+    expect(cancel).toHaveBeenCalledTimes(1);
   });
 });
 

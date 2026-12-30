@@ -10,9 +10,11 @@ const mocks = vi.hoisted(() => ({ access: vi.fn(), createBillingClient: vi.fn(),
 /** A query that any step can follow. It finds the story, no earlier run, and nobody who stops the run. */
 const query = vi.hoisted(() => (table: string) => {
   const answer = { data: table === 'stories' ? { id: 'row' } : null, error: null };
+  // A write of a voice run gives its row back, as long as the run may save.
+  const rows = table === 'story_voice_runs' ? [{ stop_requested: false }] : [];
   const steps: unknown = new Proxy({}, {
     get: (_target, step) => {
-      if (step === 'then') return (resolve: (value: unknown) => void) => resolve({ data: [], error: null });
+      if (step === 'then') return (resolve: (value: unknown) => void) => resolve({ data: rows, error: null });
       return step === 'maybeSingle' ? async () => answer : () => steps;
     },
   });
@@ -20,7 +22,7 @@ const query = vi.hoisted(() => (table: string) => {
 });
 vi.mock('next/server', async (importOriginal) => ({ ...(await importOriginal<typeof import('next/server')>()), after: vi.fn() }));
 vi.mock('@emk/auth/server/create-auth-server-client', () => ({
-  createAuthServerClient: () => ({ from: query, rpc: mocks.access, auth: { getUser: async () => ({ data: { user: { id: 'person' } }, error: null }) } }),
+  createAuthServerClient: () => ({ from: query, rpc: mocks.access, auth: { getUser: async () => ({ data: { user: { id: 'person' } }, error: null }), getSession: async () => ({ data: { session: { access_token: (await import('../../../lib/auth/__tests__/tokens')).browserToken() } } }) } }),
 }));
 vi.mock('@supabase/supabase-js', () => ({ createClient: mocks.createBillingClient }));
 vi.mock('next/headers', () => ({ cookies: async () => ({ getAll: () => [], set: vi.fn() }), headers: async () => new Headers() }));

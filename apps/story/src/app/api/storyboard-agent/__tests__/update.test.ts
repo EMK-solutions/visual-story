@@ -308,6 +308,15 @@ describe('POST /api/storyboard-agent, mode update', () => {
     expect(store.addVersion).not.toHaveBeenCalled();
   });
 
+  it('gives the four turns that the model gets', async () => {
+    savedOk();
+    mocks.chat.mockResolvedValueOnce(CHANGES);
+    const { data } = await json({ ...UPDATE_BODY, run: 'prompt' });
+    await json(UPDATE_BODY);
+    expect(data.messages).toHaveLength(4);
+    expect(mocks.chat.mock.calls[0]?.[0]).toEqual(data.messages);
+  });
+
   it('lists the earlier notes that were carried out in the update text', async () => {
     const carried = { id: 'n-earlier', scope: 'frame' as const, target: 'p3', on: { frameId: 'p3' }, versionId: 'v1', text: 'Show a truck instead of the house.', at: NOW.toISOString() };
     const update = { notes: [carried], fixed: { frames: ['p1', 'p2'], approved: ['p1', 'p2'], keyVisuals: ['warehouse'] }, notApplied: [] };

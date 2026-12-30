@@ -1,7 +1,7 @@
 import { readdirSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { isOpen, loginRequired } from '../access';
+import { checksItself, isOpen, loginRequired } from '../access';
 
 const APP = path.resolve(__dirname, '../../../app');
 
@@ -14,9 +14,19 @@ function addresses(): string[] {
 }
 
 describe('what is open without an account', () => {
-  it('is the player, what it reads, and the sign-in pages', () => {
+  it('is the player, what it reads, the sign-in pages, and where an app finds the log-in', () => {
     const open = addresses().filter((address) => isOpen(address, 'GET'));
-    expect(open.sort()).toEqual(['/', '/api/frame-areas', '/api/use-cases/v2', '/api/use-cases/v2/x1', '/auth/callback', '/auth/error', '/auth/login']);
+    expect(open.sort()).toEqual([
+      '/',
+      '/.well-known/oauth-protected-resource',
+      '/.well-known/oauth-protected-resource/api/mcp',
+      '/api/frame-areas',
+      '/api/use-cases/v2',
+      '/api/use-cases/v2/x1',
+      '/auth/callback',
+      '/auth/error',
+      '/auth/login',
+    ]);
     expect(addresses().length).toBeGreaterThan(40);
   });
 
@@ -29,7 +39,7 @@ describe('what is open without an account', () => {
     expect(addresses().filter((address) => isOpen(address, method))).toEqual([]);
   });
 
-  it.each(['/create', '/create/', '//create', '/lab', '/api/storyboards/a.b', '/api/use-cases/v2/a/b', '/api/frame-areas/x', '/photos/a/b', '/not-made-yet', '/CREATE', '/%63reate'])(
+  it.each(['/create', '/create/', '//create', '/lab', '/api/storyboards/a.b', '/api/use-cases/v2/a/b', '/api/frame-areas/x', '/photos/a/b', '/not-made-yet', '/CREATE', '/%63reate', '/.well-known', '/.well-known/oauth-protected-resource/api', '/.well-known/oauth-protected-resource/api/mcp/x'])(
     'is not %s',
     (address) => expect(isOpen(address, 'GET')).toBe(false),
   );
@@ -41,6 +51,15 @@ describe('what is open without an account', () => {
   it('includes the icon that browsers ask for on every page', () => {
     expect(isOpen('/icon.svg', 'GET')).toBe(true);
   });
+});
+
+describe('what checks who asks itself', () => {
+  it('is the MCP endpoint alone, which is not open', () => {
+    expect(addresses().filter(checksItself)).toEqual(['/api/mcp']);
+    expect(isOpen('/api/mcp', 'GET')).toBe(false);
+  });
+
+  it.each(['/api/mcp/', '/api/mcp/x', '/API/mcp', '/api/%6dcp', '//api/mcp', '/api/storyboards', '/'])('is not %s', (address) => expect(checksItself(address)).toBe(false));
 });
 
 describe('when the lock is on', () => {

@@ -5,7 +5,7 @@ export default defineConfig({
   resolve: { alias: { '@': path.resolve(__dirname, 'src') } },
   test: {
     environment: 'node',
-    setupFiles: ['@visual-flow/story-maps/testing'],
+    setupFiles: ['@visual-flow/story-maps/testing', './src/testing/web-socket.ts'],
     include: ['src/**/*.test.ts'],
   },
 });

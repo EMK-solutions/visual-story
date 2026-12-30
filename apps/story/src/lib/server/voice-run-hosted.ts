@@ -42,10 +42,14 @@ async function claim(owner: StoryOwner, rowId: string, state: VoiceRunState): Pr
   return data?.length === 1;
 }
 
-/** Writes the state; whether somebody asked the run to stop. A write that fails is made up for by the next one. */
+/**
+ * Writes the state; whether the run must stop: somebody asked for it, or its place is closed to it. That is so when the
+ * person has logged out: no scene could be saved any more. A write that fails is made up for by the next one.
+ */
 async function report(owner: StoryOwner, rowId: string, state: VoiceRunState): Promise<boolean> {
   const { data } = await table(owner).update({ state, is_running: state.status !== 'done' }).eq('story_id', rowId).select('stop_requested').returns<{ stop_requested: boolean }[]>();
-  return data?.[0]?.stop_requested === true;
+  if (data === null) return false;
+  return data.length === 0 || data[0].stop_requested;
 }
 
 const isAllTried = ({ total, done, failed }: VoiceRunState): boolean => done.length + failed.length >= total;

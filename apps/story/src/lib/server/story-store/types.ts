@@ -30,6 +30,8 @@ export interface StoryStore {
   create(stored: StoredStoryboard): Promise<boolean>;
   /** Null: no such storyboard. Throws when it cannot be read. */
   read(id: string): Promise<HeldDoc | null>;
+  /** `updatedAt` of the document alone, for the look of an open page. Null: no such storyboard, or it names no time. Throws when it cannot be read. */
+  readTime(id: string): Promise<string | null>;
   /** All documents. One that cannot be read is left out. */
   readAll(): Promise<{ id: string; document: unknown }[]>;
   /** Saves the document with the content of the versions it newly lists. `oldSchema`: the older form that was read. Throws `StaleStoryError` when it was changed since `revision`. */

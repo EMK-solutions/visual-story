@@ -44,6 +44,18 @@ describe('saveStoryboard', () => {
     expect(await saveStoryboard(DOC_ID, 'e1', edit)).toEqual({ kind: 'failed', message: 'The storyboard could not be saved.' });
   });
 
+  it('says of a 4xx that nothing was written', async () => {
+    fakeApi({ [PUT]: () => jsonResponse({ error: 'Log in first.' }, 401) });
+    expect(await saveStoryboard(DOC_ID, 'e1', edit)).toEqual({ kind: 'failed', message: 'Log in first.', isNotWritten: true });
+  });
+
+  it('is a conflict on 409 with the parts, and failed on a 409 without them', async () => {
+    fakeApi({ [PUT]: () => jsonResponse({ error: 'The storyboard was changed outside this page.', parts: ['name'] }, 409) });
+    expect(await saveStoryboard(DOC_ID, 'e1', edit)).toEqual({ kind: 'conflict', parts: ['name'] });
+    fakeApi({ [PUT]: () => jsonResponse({ error: 'Something else.' }, 409) });
+    expect(await saveStoryboard(DOC_ID, 'e1', edit)).toEqual({ kind: 'failed', message: 'Something else.', isNotWritten: true });
+  });
+
   it('fails without a connection', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')));
     expect(await saveStoryboard(DOC_ID, 'e1', edit)).toEqual({ kind: 'failed', message: 'No connection to the app. Your changes are kept here.' });
