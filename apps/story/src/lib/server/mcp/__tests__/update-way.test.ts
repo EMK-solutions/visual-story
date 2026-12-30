@@ -2,7 +2,8 @@ import { DRAFT_UPDATE, KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE } from '@v
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as store from '@/lib/server/storyboards';
 import { checkV3Value } from '@/lib/server/v3-story';
-import { withNote } from '@/lib/storyboard-notes';
+import type { StoryboardDoc } from '@/lib/storyboard-doc';
+import { addNote as putNote, withNote } from '@/lib/storyboard-notes';
 import { versionKind } from '@/lib/version-kind';
 import { connectMcp, useTempStudio, type McpAnswer, type McpTestClient } from './mcp-client';
 import { keepParcel, makeParcelStory } from './parcel-story';
@@ -93,6 +94,16 @@ async function keepDraft(): Promise<void> {
   expect(kept.kind).toBe('ok');
 }
 
+/** Two notes on parts of p3 on v1, which no tool writes: the fixture answer changes the house and leaves the parcel. */
+async function notesOnParts(): Promise<void> {
+  await keepParcel(id);
+  const onPart = (notes: StoryboardDoc['notes'], noteId: string, part: string): StoryboardDoc['notes'] =>
+    putNote(notes, { id: noteId, versionId: 'v1', reach: { scope: 'frame', target: 'p3' }, on: { frameId: 'p3', part: { kind: 'element', id: part } }, text: TRUCK }, new Date());
+  await store.editStoryboard(id, ({ notes }) => ({ notes: onPart(onPart(notes, 'n-house', 'house'), 'n-parcel', 'parcel') }));
+}
+const ALL_LISTED_DONE = JSON.stringify({ ...KEY_FRAMES_UPDATE_FIXTURE.changes, notApplied: [] });
+const TO_CHECK = { state: 'done', notesToCheck: [{ noteId: 'n-parcel', note: TRUCK }], check: expect.stringContaining('with the person') };
+
 describe('an update by the own model', () => {
   afterEach(() => expect(mocks.createChat).not.toHaveBeenCalled());
 
@@ -117,6 +128,25 @@ describe('an update by the own model', () => {
     expect(doc).toMatchObject({ currentVersionId: 'v2', versions: [{ id: 'v1' }, { id: 'v2', mode: 'update', basedOn: 'v1' }] });
     expect(doc.notes.map(({ versionId }) => versionId)).toEqual(['v1', 'v1']);
     expect(doc.approvals.filter(({ versionId }) => versionId === 'v2').map(({ frameId }) => frameId)).toEqual(['p1', 'p2']);
+  });
+
+  it('says that all notes were carried out, and names the scenes whose script changed', async () => {
+    await keepParcel(id);
+    await addNote(TRUCK, { scope: 'frame', target: 'p3' });
+    await store.editStoryboard(id, ({ scenes }) => ({ scenes: scenes.map((scene, index) => (index === 1 ? { ...scene, speech: scene.speech.replace('It travels', 'It drives') } : scene)) }));
+    await request();
+    const { data } = await submit(JSON.stringify({ ...KEY_FRAMES_UPDATE_FIXTURE.changes, notApplied: [] }));
+    const changed = { scenes: [{ sceneId: 'scene-2', changed: ['words'] }], next: expect.stringContaining('mode key-frames, their ids as sceneIds, baseVersionId v2') };
+    expect(data).toMatchObject({ state: 'done', versionId: 'v2', carriedOut: 'All notes were carried out.', scriptChanged: changed });
+    expect((await done('get_version')).scriptChanged).toMatchObject(changed);
+  });
+
+  it('names a note whose part came back unchanged, and does not say that all were carried out', async () => {
+    await notesOnParts();
+    await request();
+    const { data } = await submit(ALL_LISTED_DONE);
+    expect(data).toMatchObject(TO_CHECK);
+    expect(data).not.toHaveProperty('carriedOut');
   });
 
   it('asks for a correction when an approved frame changed, then keeps the good answer', async () => {
@@ -213,6 +243,17 @@ describe("an update by our server's model", () => {
     expect(data).toMatchObject({ state: 'done', versionId: 'v2', faultsLeft: 0, link: expect.stringContaining('step=4') });
     expect(data.notApplied).toEqual([{ noteId: green, partly: false, reason: REASON, note: GREEN }]);
     expect((await readDoc()).versions[1]).toMatchObject({ mode: 'update', basedOn: 'v1', input: { made: 'model' } });
+    expect(data).not.toHaveProperty('carriedOut');
+    expect(data).not.toHaveProperty('scriptChanged');
+  });
+
+  it('names a note whose part came back unchanged', async () => {
+    await notesOnParts();
+    mocks.chat.mockResolvedValueOnce(ALL_LISTED_DONE);
+    const { runId } = await done('start_generation', UPDATE);
+    const data = await ended(runId);
+    expect(data).toMatchObject(TO_CHECK);
+    expect(data).not.toHaveProperty('carriedOut');
   });
 
   it('gives the words of the notes also when nothing was kept', async () => {

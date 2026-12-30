@@ -25,6 +25,11 @@ describe('error mapping', () => {
     expect(openAiError(new OpenAI.APIConnectionTimeoutError())).toMatchObject({ kind: 'unreachable', message: 'The model did not answer in time. Try again.' });
   });
 
+  it('tells an empty OpenAI account from a rate limit', () => {
+    expect(openAiError(new OpenAI.RateLimitError(429, { code: 'insufficient_quota' }, 'quota', headers)).message).toBe('The OpenAI account has no quota left. Check its plan and billing.');
+    expect(openAiError(new OpenAI.RateLimitError(429, { code: 'rate_limit_exceeded' }, 'slow', headers)).message).toBe('OpenAI rate limit reached. Try again in a moment.');
+  });
+
   it('maps Gemini errors by status', () => {
     expect(googleError(new ApiError({ message: 'denied', status: 403 })).kind).toBe('no-key');
     expect(googleError(new ApiError({ message: 'quota', status: 429 })).kind).toBe('rate-limit');

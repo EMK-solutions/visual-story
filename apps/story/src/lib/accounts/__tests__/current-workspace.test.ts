@@ -55,7 +55,7 @@ describe('currentWorkspace', () => {
     const send = vi.fn<typeof fetch>(async () => Response.json([ROW]));
     vi.stubGlobal('fetch', send);
     const token = appToken();
-    const answer = await withAppPerson({ token, clientId: APP_ID, userId: ANN.id, account: ANN.email }, currentWorkspace);
+    const answer = await withAppPerson({ token, clientId: APP_ID, userId: ANN.id, account: ANN.email, endsAt: 1_800_000_000_000 }, currentWorkspace);
     expect(answer).toMatchObject({ kind: 'ready', workspace: { workspaceId: ROW.workspace_id } });
     expect(new Headers(send.mock.calls[0]?.[1]?.headers).get('authorization')).toBe(`Bearer ${token}`);
     expect(mocks.createClient).not.toHaveBeenCalled();

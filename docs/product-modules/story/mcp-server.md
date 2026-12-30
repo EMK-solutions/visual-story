@@ -19,7 +19,76 @@ Built so far:
 - an open studio page and the harness can work on one storyboard at the same time (P3): see [When the studio is open too](#when-the-studio-is-open-too);
 - the log-in for the hosted site, with the pages `/oauth/consent` and `/connect` (P4): see [Signing in](#signing-in-p4).
 
-Not done yet: the settings of the hosted site ([steps](../auth/authentication.md#connect-claude-code-and-codex-hosted-settings)) and a trial with the real Claude Code and Codex (P5). Each tool below is marked with the phase that built it. Plan: [master plan](./plans/mcp-server/master-plan.md). Decision record: [ADR-027](../../technical-architecture/adr-027-mcp-server.md).
+Not done yet: the settings of the hosted site ([steps](../auth/authentication.md#connect-claude-code-and-codex-hosted-settings)) a trial with the real Claude Code, and a run of our server's model through these tools (both not tried yet). The real Codex was tried in full: [trial](./test-plans/mcp-server-trial.md). Each tool below is marked with the phase that built it. Plan: [master plan](./plans/mcp-server/master-plan.md). Decision record: [ADR-027](../../technical-architecture/adr-027-mcp-server.md).
+
+## Set it up and use it
+
+You need Claude Code or Codex. Another harness that speaks MCP can use the dev server, but the hosted site lets in only these two.
+
+### On the hosted site
+
+The hosted site offers this only after the [hosted settings](../auth/authentication.md#connect-claude-code-and-codex-hosted-settings) are made.
+
+1. Log in on app.animastory.app and open *Connect* in the left panel.
+2. Follow the part for your app, and copy with *Copy*. The page puts the client id of each app into its text. The `<client-id>` below only stands for it, so take the text from the page.
+
+**Claude Code.** Run this in your terminal:
+
+```
+claude mcp add --transport http --client-id <client-id> --callback-port 21418 animastory https://app.animastory.app/api/mcp
+```
+
+Then type `/mcp` in Claude Code, choose `animastory` and log in.
+
+**Codex.** Add this to `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.animastory]
+url = "https://app.animastory.app/api/mcp"
+
+[mcp_servers.animastory.oauth]
+client_id = "<client-id>"
+callback_port = 21419
+```
+
+Then run this in your terminal and log in:
+
+```
+codex mcp login animastory
+```
+
+3. The browser opens. Log in with the code from the email, if you are not logged in already. The next page names the app and your account. Press *Allow*.
+
+**Disconnect** an app on the page *Connect*, under *Connected apps*. It counts at once: the next call of the app is refused. See [Disconnect](#disconnect).
+
+### On the dev server
+
+No log-in is needed: see [Connect on the dev server](#connect-on-the-dev-server).
+
+### An example conversation
+
+The words are an example. Your harness will say it differently.
+
+| You say | What the harness does |
+|---|---|
+| "Make a storyboard in Animastory. Our support team now answers most questions within a day. I want to show the leads how we got there and what comes next." | Makes the storyboard with a brief and a script of a few scenes (`create_storyboard`). Then its own model draws the key frames: it reads the request (`get_own_model_request`), sends its answer (`submit_own_model_answer`) and corrects the faults that the server names. It gives you the link to *Review*. |
+| You open the link and look at the key frames. | Nothing. The pictures are in *Review*, not in the chat. |
+| "Two notes. In the second scene, show the three changes one by one. And the last frame needs less text." | Reads the ids of the version (`get_version`) and writes the two notes (`add_notes`). |
+| "Update it." | Carries out the notes with its own model, in mode `update`. The result is a new version, and the earlier one stays. It says which notes were not carried out, and why. |
+| "Now make an animated draft." | Its own model draws the draft, in mode `animated`. It tells you that the draft is drawn from the script and does not start from the key frames. |
+
+You can also write the notes on the page *Review* yourself, and then ask for the update. The studio can stay open the whole time: see [When the studio is open too](#when-the-studio-is-open-too).
+
+### Limits
+
+- **Your harness's model does the drawing.** This is the default, and it takes no credits.
+- **Our server's model works only when you ask for it.** It takes credits. The harness shows the estimate first and waits for your yes. An update has no estimate, so the harness says that.
+- **On the hosted site no key of a model is set now,** so runs of our server's model are refused there. Your harness's own model works.
+- **An animated draft is drawn from the script.** It does not start from the key frames.
+- **On the hosted site a run of our server's model is cut off after 300 seconds.** Ask for fewer scenes when a run is too long.
+- **One request gets at most three answers.** Faults that are left after the third one are named.
+- **You can disconnect an app** at any time, on the page *Connect*.
+- **Not possible through these tools:** voice and recordings, creating variants, video export, and deleting storyboards. Variants that exist can be worked on. For what is planned, see [MCP server, later](./roadmap.md#mcp-server-later).
 
 ## Problem statement
 
@@ -69,7 +138,7 @@ When the app runs on another port, use that port. The page `/connect` of the app
 | `versionId` | string: `v1` to `v9999` | From `get_storyboard`. It also says which variant is meant |
 | `sceneId` | string: `scene-` and 1 to 32 lower case letters or digits | A scene of the script, from `get_storyboard` |
 
-A scene of the script and a scene of a version have different ids. Notes use the ids of the version, from `get_version`.
+A scene of the script and a scene of a version have different ids. Notes use the ids of the version, from `get_version`. A note on a scene also takes the id of the script scene.
 
 ### What a tool answers
 
@@ -87,7 +156,7 @@ A scene of the script and a scene of a version have different ids. Notes use the
 | Several variants and no `editionId` | The storyboard has several variants: give `editionId`. The variants are listed with id and name |
 | No version with this id | "No such version." |
 | The stored storyboard cannot be read or saved | "The storyboard could not be read." or "The storyboard could not be saved." |
-| Hosted, no token, or one that was refused or ends in less than 6 minutes | The request is refused with 401: the harness logs in or renews its token, and sends the request again |
+| Hosted, no token, or one that was refused or has ended | The request is refused with 401: the harness logs in or renews its token, and sends the request again |
 | Hosted, the account cannot be checked | The request is refused with 503: "Your account could not be checked. Try again in a moment." The log-in stays |
 | Hosted, a guest changes something | "Guests cannot make anything here." |
 | Hosted, the workspace cannot be opened | "Your workspace could not be opened. Try again in a moment." |
@@ -237,6 +306,7 @@ The scenes go from the script of all variants. Versions made before keep their p
 | `storyboardId`, `editionId` | see above |
 | `sceneIds` | array of 1 to 40 different scene ids, optional: a run of these scenes only |
 | `baseVersionId` | a version id, optional, only with `sceneIds`: see [The base version](#the-base-version) |
+| `mode` | `key-frames` or `animated`, optional: only the estimate of this mode. With `sceneIds`, a mode that the base version does not fit is refused as its run would be |
 
 Answers:
 
@@ -250,7 +320,7 @@ The credits are an estimate. The credits of a finished run (`get_generation`, `g
 
 It never calls a model. The studio has no estimate for an update, and neither has this tool.
 
-Errors: "No such version."; "baseVersionId goes with sceneIds."; "The guide could not be loaded.".
+Errors: "No such version."; "baseVersionId goes with sceneIds." with the rest of the sentence in [Errors of a run](#errors-of-a-run); "The guide could not be loaded.".
 
 #### The base version
 
@@ -261,14 +331,15 @@ A run of chosen scenes builds on a version: the scenes that are not chosen are k
 | left out | The current version. A first run when there is none yet |
 | a version id | This version |
 
-A run of the whole script has no base: a version id is refused there.
+A run of the whole script has no base: a version id is refused there. It draws from the script anew, an animated draft too: it does not start from the key frames of a version. The texts of `start_generation` and `get_own_model_request` say so.
 
 #### Mode update
 
 An update carries out the notes of one version and keeps the result as a new version. It takes `baseVersionId`, left out: the current version. The base can hold key frames or an animated draft, and the new version holds the same kind. `sceneIds` is refused: the notes say what changes. There is no estimate, so the harness says this when it asks the person before `start_generation`.
 
 - An approved key frame does not change. The approvals go on to the new version, the notes stay on the base version.
-- The answer names each note that was not carried out, with its reason.
+- The answer names each note that was not carried out, with its reason. A note that was to be carried out but whose part came back unchanged is named in `notesToCheck` (its id and its words), with `check`: look at these notes with the person. The answer says `carriedOut`, "All notes were carried out.", only when a version was kept and there is no note of either kind.
+- The scenes keep the script that the base version was made from. When a scene's words, what it shows or its layout changed since, the answer and `get_version` name it: see [A changed script](#a-changed-script).
 - When an answer changes nothing and gives a reason for every note, the run ends at once: no version is kept, and the reasons are answered.
 
 ### start_generation (P2, P3)
@@ -294,12 +365,13 @@ Errors: those of [a run](#errors-of-a-run), and:
 |---|---|
 | A run works | "A run works on this storyboard already: run-… Ask get_generation how far it is." |
 | Another start at the same moment | "Another run was just starting on this storyboard. Call start_generation again." |
+| Hosted, the token of the app ends in less than 6 minutes | "No run was started and no credits were used: the log-in of this app has to be renewed first, or it could end before the run is saved. The app renews it by itself. Call start_generation again in N minutes." See [Signing in](#signing-in-p4) |
 
 ### get_generation (P2)
 
 Fields: `storyboardId`, `runId` (string, from `start_generation`).
 
-Waits at most 40 seconds, so that a harness with a 60 second timeout does not stop it. A run takes about 3 minutes, so the harness asks again.
+Waits at most 40 seconds, so that a harness with a 60 second timeout does not stop it. A run takes about 3 minutes, so the harness asks again. When the token of the app ends sooner, the wait ends 5 seconds before it and the answer is `working` as usual.
 
 Answers by `state`:
 
@@ -308,7 +380,9 @@ Answers by `state`:
 | `working` | The seconds so far, and each checked answer: its number, the most there can be, how many faults |
 | `done` | The new version id, the number of answers, the faults left (how many, and the first 10), the warnings (at most 20), about how many credits it cost, seconds and the link to *Review*. For an update also `notApplied`: the notes that were not carried out, see [below](#notes-that-were-not-carried-out) |
 | `nothing kept` | The same without a version and a link: no answer could be built, or an update changed nothing and said why |
-| `failed` | Why, about how many credits it cost before, and the seconds |
+| `failed` | Why, about how many credits it cost before, the seconds, and `ownModel`: that a run of the harness's own model costs no credits |
+
+Faults that differ only in the ids they name are one line, with the ids behind it: `…states.<id>.opacity: Invalid input (<id>: title, parcel)`. The same holds for `next` of `submit_own_model_answer`. `faultsLeft` counts each fault.
 
 A run can end with faults left after the third answer. The credits are left out when the cost is not known.
 
@@ -335,7 +409,7 @@ With mode `update` the request holds the notes and the storyboard so far.
 
 Answers with plain text, not JSON: the part, between two marks that say which part it is of how many, and what to call next. Read all parts in order before writing. Joined they hold the guide, the request, for a run of chosen scenes the scenes that are kept, and how to send the answer.
 
-A part has at most 30,000 characters, about 10,000 tokens at worst: Codex keeps only that much of a tool answer by default. A request has about 2 to 4 parts, with a large base version up to 6.
+A part has at most 30,000 characters, about 10,000 tokens at worst: Codex keeps only that much of a tool answer by default. In its last 2,000 characters a part ends after a paragraph, an entry of the JSON, a line or a word, where there is one. A request has about 2 to 4 parts, with a large base version up to 6.
 
 Errors: those of [a run](#errors-of-a-run), except the model key and the credits; "The request has 3 parts."; the storyboard changed since the part before, see [below](#generation-by-the-harnesss-own-model).
 
@@ -372,7 +446,8 @@ These stop `start_generation` and the own-model tools before anything is paid. `
 | The speaker fills every scene of the run | "The speaker fills every scene of this run, so there is nothing to draw. Give a scene another layout, or choose one that has pictures." |
 | A scene id that the script does not have | "One of the scenes is not in the script any more." |
 | The variant has 200 versions | "This storyboard has 200 versions, the most it can keep, so no new one can be made. Start a new storyboard." |
-| `baseVersionId` without `sceneIds`, in a mode other than `update` | "baseVersionId goes with sceneIds." |
+| `baseVersionId` without `sceneIds`, in a mode other than `update` | "baseVersionId goes with sceneIds. Without them the whole script is drawn anew, an animated draft too: it does not start from the key frames of a version." |
+| `versionId` given to `estimate_generation`, `start_generation`, `get_own_model_request` or `submit_own_model_answer` | "There is no field versionId here: the version a run starts from is baseVersionId, which goes with sceneIds or with mode update." |
 | `update` with `sceneIds` | "sceneIds does not go with mode update: the notes say what changes." |
 | `update`, and there is no version | "The storyboard has no version to update yet. Make key frames first." |
 | `animated` with `sceneIds`, and no version to build on | "An animated draft of chosen scenes needs an animated draft as its base, and there is none yet." |
@@ -404,6 +479,7 @@ Answers in words. Lists that are empty are left out.
 - how it was made and from which version, whether it holds key frames or an animated draft, the model, the date, and where known the credits, the number of answers and the faults left;
 - the key visuals (id, name, role) and the building blocks (id, name), each with the places it is seen in, like `1.2`: scene 1, second key frame. An animated draft has no key visuals;
 - the warnings (words that hardly show), and for an update the notes not carried out and the notes to check;
+- `scriptChanged`, when the script of a scene changed since the version was made: see [A changed script](#a-changed-script);
 - `notes: { total, newest }`: how many notes the version has, and the newest ones first (id, scope, target, text);
 - per scene its id in the version, `scriptSceneId` (the scene of the script, where known), number, title and key frames: id, place, title, the words they cover, and the hint into the frame. The first key frame and an animated draft have no hints. An approved key frame has `isApproved: true`;
 - the link to *Review*.
@@ -422,6 +498,10 @@ Beside a list that was cut a field with `Total` in its name says how many there 
 
 Errors: "The storyboard has no version yet. Make key frames first."; "No such version."; "Version v2 has no pictures."; a `fromScene` past the last scene ("The version has 2 scenes.").
 
+#### A changed script
+
+`scriptChanged` has `scenes` (each with `sceneId`, `title` and `changed`: `words`, `shows`, `layout`, `shape`) and `next`: the version holds the earlier script of these scenes, an update keeps it, and the new one gets in by drawing them anew with their ids as `sceneIds` and this version as `baseVersionId`. `get_version` answers it with the first part, and the answer to a kept update does too.
+
 ### add_notes (P3)
 
 | Field | Type and limit |
@@ -429,7 +509,7 @@ Errors: "The storyboard has no version yet. Make key frames first."; "No such ve
 | `storyboardId`, `versionId` | see above. A note belongs to a version, and the version says which variant |
 | `notes` | array of 1 to 200 |
 | `notes[].scope` | `story`, `scene`, `frame` (a key frame), `block` (a building block) |
-| `notes[].target` | string, 1 to 200 characters: the id of the scene, key frame or building block in this version, from `get_version`. Left out for `story` |
+| `notes[].target` | string, 1 to 200 characters: the id of the scene, key frame or building block in this version, from `get_version`. A scene also takes the id of the script scene, from `get_storyboard`; the note keeps the id of the version. Left out for `story` |
 | `notes[].text` | string, 1 to 2,000 characters, not blank |
 
 The rules are those of the studio page:
@@ -473,6 +553,8 @@ Errors: "Version v2 has no note n-….". Then nothing is deleted.
 | `storyboardId`, `versionId` | see above |
 | `frameIds` | array of 1 to 200 different key frame ids of this version, from `get_version` |
 | `approved` | boolean, optional. Default `true`; `false` takes the approval back |
+
+The text of the tool says to approve only when the person says that a frame is approved or finished: "leave it as it is" is no approval.
 
 A variant holds at most 4,000 approvals. An update never changes an approved frame. A frame that is in the wanted state already is fine.
 
@@ -560,7 +642,9 @@ A request without a good token gets 401 with `WWW-Authenticate: Bearer … scope
 
 The endpoint takes only the token of an app, in the `Authorization` header. A session of the browser does not open it. The token of an app opens nothing else of the site, also not in the place of the session cookie. A request from a page of another site is refused with 403.
 
-**The token must be good for 6 more minutes** (360 seconds), for every request. A run goes on for up to 300 seconds after the answer and saves with the same token. An earlier 401 lets the harness renew the token and send the request again. A token lasts one hour.
+**A token works until it ends**, one hour after it was made. Then the endpoint answers 401 and the harness renews it. It is not refused earlier: Codex renews a token only at its end, and with an early 401 it started without any tool.
+
+**Only `start_generation` needs 6 more minutes** (360 seconds). A run goes on for up to 300 seconds after the answer and saves with the same token. With less time left the tool starts nothing, costs nothing and says in how many minutes to call again. By then the token has ended and the harness has renewed it.
 
 ### What an app reaches
 
@@ -581,28 +665,30 @@ Deleting scenes and notes is a change of a storyboard, so it works. No password 
 
 It counts at once for our server: the next call gets 401, and the renewal fails. Our server asks Supabase about the token at each request. Only the data API of Supabase, asked directly, takes the old token until it ends, at most one hour. The other app and the browser stay logged in.
 
+After it Codex only says that it has no Animastory tools. Log in again with `codex mcp login animastory`.
+
 A run of our server's model that is under way when the app is disconnected goes on to its end, at most 300 seconds: it uses its credits and saves its version.
 
 ## User stories
 
 ### US-MCP-001: Write a storyboard from my harness — `InProgress`
 
-As a business user, I connect my harness and ask for a storyboard with a brief and scenes (P1).
+As a business user, I connect my harness and ask for a storyboard with a brief and scenes (P1). Seen with the real Codex; Claude Code is not tried yet.
 
 - Claude Code on the dev server makes a storyboard with three scenes, and the studio shows the same.
 - Changing one field leaves the others as they were.
 - A wrong input is answered in words the model can act on.
 
-### US-MCP-002: Get key frames from my own model — `InProgress`
+### US-MCP-002: Get key frames from my own model — `Done`
 
-As a user of a harness, I get key frames or an animated draft written by its model, without credits (P2).
+As a user of a harness, I get key frames or an animated draft written by its model, without credits (P2). Seen with the real Codex.
 
 - A faulty answer comes back with its faults, at most three rounds.
 - The version opens in *Review* by the link.
 
 ### US-MCP-003: Get key frames from the server's model — `InProgress`
 
-As a user, I see the estimate, agree, and let our server's model do the work (P2).
+As a user, I see the estimate, agree, and let our server's model do the work (P2). Codex showed the estimate and asked; no run has gone through yet, because OpenAI refused it.
 
 - The run is started, then asked about, and works with a tool timeout of 60 seconds.
 - It happens only when I ask for it.
@@ -620,13 +706,13 @@ As an author, I keep the studio open while the harness changes the storyboard, a
 
 ### US-MCP-006: Connect to Animastory — `InProgress`
 
-As a user of the hosted site, I connect Claude Code or Codex with my log-in (P4). Built, and tried with a script that plays the harness. The real ones come in P5.
+As a user of the hosted site, I connect Claude Code or Codex with my log-in (P4). Built, and tried with the real Codex on a local trial instance. Open: Claude Code, and the hosted settings.
 
 - I allow access on a page that says who asks and for what.
 - Another account cannot read my storyboards.
 - I can disconnect.
 
-### US-MCP-007: Set it up from a guide — `ToDo`
+### US-MCP-007: Set it up from a guide — `Done`
 
 As a new user, I follow a guide with the set-up, an example conversation and the limits (P5).
 
@@ -649,7 +735,7 @@ Paths are under `apps/story/src/`.
 | Name, instructions, list of tools | `lib/server/mcp/server.ts` |
 | Form of a tool, errors in words | `lib/server/mcp/tool.ts`, `fields.ts` |
 | Tools | `lib/server/mcp/option-tools.ts`, `storyboard-tools.ts`, `brief-tools.ts`, `scene-tools.ts`, `version-tools.ts`, `own-model-tools.ts`, `generation-tools.ts`, `review-tools.ts` |
-| Behind the tools | `lib/server/mcp/open-storyboard.ts`, `answers.ts`, `scene-page.ts`, `brief-change.ts`, `script-change.ts`; `lib/server/storyboards.ts` (`editStoryboard`) |
+| Behind the tools | `lib/server/mcp/open-storyboard.ts`, `answers.ts`, `scene-page.ts`, `brief-change.ts`, `script-change.ts`, `fold-faults.ts` (faults that differ only in ids as one line), `script-behind.ts` (scenes whose script changed after a version); `lib/server/storyboards.ts` (`editStoryboard`) |
 | A version in words, in pages | `lib/server/mcp/version-page.ts`, `version-view.ts` |
 | Notes and approvals by the tools, with the rules of the page | `lib/server/mcp/review-change.ts` |
 | Saves merged part by part | `lib/storyboard-merge.ts` (pure), `lib/server/save-conflict.ts`, `lib/server/storyboards.ts` (`updateStoryboard`), `app/api/storyboards/[id]/route.ts` (`since`, 409) |

@@ -1,6 +1,6 @@
 # P4 — Hosted, with sign-in
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in review
+Master plan: [master-plan.md](./master-plan.md) · Status: done
 
 ## Context
 
@@ -114,6 +114,8 @@ export function clientIdIn(token: string): string | null;
 3. `getUser(token)` of a client without a session, inside `withinWait`. A user: `person`. No answer in time, a network error, 429 or 5xx: `failed`. Anything else: `refused`. Because the auth server checks this same token, the decoded claims are true after it.
 
 **Why 360 seconds, and why for every request:** a run goes on for up to 300 seconds after the answer and saves with this token. A tool cannot answer 401 by itself, and both clients renew after a 401 and send the request again (rows 12 and 15). So one rule for the whole endpoint is simpler and safe. The trial and P5 confirm it.
+
+**Changed in P5:** Codex does not renew after an early 401, so only `start_generation` asks for the 360 seconds. See [P5.4](./P5-trial.md).
 
 **Asking `getUser()` on each request** makes *Disconnect* count at once for our server.
 

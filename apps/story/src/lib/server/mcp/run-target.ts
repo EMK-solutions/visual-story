@@ -23,11 +23,14 @@ export interface RunTarget {
 
 const NEEDS_DRAFT = 'An animated draft of chosen scenes needs an animated draft as its base';
 
+const WHOLE_HAS_NO_BASE =
+  'baseVersionId goes with sceneIds. Without them the whole script is drawn anew, an animated draft too: it does not start from the key frames of a version.';
+
 /** The version that a run of chosen scenes builds on, null: none; undefined for a run of the whole script, which takes no base. */
 export function basedOnOf({ currentVersionId }: Pick<StoryboardDoc, 'currentVersionId'>, { sceneIds, baseVersionId }: Pick<RunAsk, 'sceneIds' | 'baseVersionId'>): string | null | undefined {
   if (sceneIds !== undefined) return baseVersionId === undefined ? currentVersionId : baseVersionId;
   // Null says "no base", which is what a run of the whole script has.
-  if (typeof baseVersionId === 'string') throw new ToolError('baseVersionId goes with sceneIds.');
+  if (typeof baseVersionId === 'string') throw new ToolError(WHOLE_HAS_NO_BASE);
   return undefined;
 }
 
@@ -40,7 +43,7 @@ function updatedVersion({ currentVersionId }: Pick<StoryboardDoc, 'currentVersio
 }
 
 /** Throws when the base holds the other kind of pictures than the mode makes. */
-function checkKind({ versions }: Pick<StoryboardDoc, 'versions'>, mode: AgentMode, basedOn: string | null): void {
+export function checkKind({ versions }: Pick<StoryboardDoc, 'versions'>, mode: AgentMode, basedOn: string | null): void {
   const base = versions.find(({ id }) => id === basedOn);
   const isDraft = base !== undefined && versionKind(base) === 'animated';
   if (mode === 'animated' && !isDraft) throw new ToolError(`${NEEDS_DRAFT}, and ${base === undefined ? 'there is none yet' : `${base.id} holds key frames`}.`);

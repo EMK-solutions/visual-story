@@ -3,6 +3,7 @@ import { keyFramesVersion } from '@/lib/story-editions';
 import { linkEdition, studioLink } from './answers';
 import { editionId, storyboardId, versionId } from './fields';
 import { openForTool } from './open-storyboard';
+import { scriptBehind } from './script-behind';
 import { studioTool, ToolError, type StudioTool } from './tool';
 import { versionHead, versionPage, versionScenes } from './version-page';
 import { readVersionView } from './version-view';
@@ -27,7 +28,7 @@ async function getVersion(args: WhichVersion, origin: string): Promise<object> {
     storyboardId: doc.id,
     versionId: wanted.id,
     isCurrent: wanted.id === doc.currentVersionId,
-    ...versionPage(versionHead(read, view, doc), versionScenes(view, read, doc), from),
+    ...versionPage({ ...versionHead(read, view, doc), ...scriptBehind(doc, read) }, versionScenes(view, read, doc), from),
     link: studioLink(origin, doc.id, 4, linkEdition(opened, args.editionId)),
   };
 }

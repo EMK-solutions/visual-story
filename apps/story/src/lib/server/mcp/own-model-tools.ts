@@ -5,12 +5,13 @@ import { createQueue } from '@/lib/server/queue';
 import type { StoryboardDoc } from '@/lib/storyboard-doc';
 import { agentPrompt, checkOwnAnswers, type AgentRequest, type RunOutcome } from './agent-call';
 import { linkEdition, studioLink } from './answers';
-import { RUN_FIELDS, runMode } from './fields';
+import { RUN_FIELDS, runInput, runMode } from './fields';
 import { outcomeAnswer } from './generation-answers';
 import { openForTool } from './open-storyboard';
 import { requestParts, requestText, textHash } from './own-request';
 import { ownRoundStore, roundsKey, type HeldRounds, type OpenRounds, type OwnRoundKey, type OwnRounds, type OwnRoundStore } from './own-rounds';
 import { runTarget, type RunAsk } from './run-target';
+import { scriptBehindOf } from './script-behind';
 import { studioTool, TextAnswer, ToolError, type StudioTool } from './tool';
 
 /** Pictures by the harness's own model: our server gives the request and calls no model (ADR-027). */
@@ -133,10 +134,11 @@ function basedOnNote({ doc }: EditionView, basedOn: string | undefined): object 
 }
 
 /** The reply to the last answer of a run. */
-function endReply(ask: RunAsk, { view }: OwnRequest, outcome: RunOutcome, origin: string): object {
+async function endReply(ask: RunAsk, { view }: OwnRequest, outcome: RunOutcome, origin: string): Promise<object> {
   const { storyboardId, editionId } = ask;
+  const behind = ask.mode === 'update' && outcome.kind === 'kept' ? await scriptBehindOf(view.doc, outcome.versionId) : {};
   const more = outcome.kind === 'kept' ? { ...basedOnNote(view, outcome.basedOn), link: studioLink(origin, storyboardId, 4, linkEdition(view, editionId)) } : {};
-  return { storyboardId, ...outcomeAnswer(outcome, view.doc.notes), ...more };
+  return { storyboardId, ...outcomeAnswer(outcome, view.doc.notes, ask.mode), ...behind, ...more };
 }
 
 async function submitOwnModelAnswer(ask: RunAsk, answer: string, model: string, origin: string): Promise<object> {
@@ -160,7 +162,7 @@ async function submitOwnModelAnswer(ask: RunAsk, answer: string, model: string, 
       await writeOpen(store, key, { state: 'open', requestHash: hash, basedOn: request.basedOn, answers, usedAt: Date.now() }, held);
       return { storyboardId, state: 'correct it', answer: round.number, most: MAX_ROUNDS, faults: round.faults, next: round.next };
     }
-    const reply = endReply(ask, made, round.outcome, origin);
+    const reply = await endReply(ask, made, round.outcome, origin);
     await writeEnd(store, key, reply, answerHash, held);
     return reply;
   });
@@ -171,9 +173,9 @@ export const OWN_MODEL_TOOLS: readonly StudioTool[] = [
     name: 'get_own_model_request',
     title: 'Get the request for your own model',
     description:
-      `This is how pictures are made by default: you write them yourself, without credits. Gives the guide and the request, in parts; read every part before you write. Then send your JSON object with submit_own_model_answer. mode key-frames makes a storyboard of key frames, animated a draft with all moves. sceneIds draws only these scenes, anew: the request does not show you their earlier pictures. Use it only for scenes that have no pictures yet or should be drawn anew. The other scenes of the base version are kept. One request makes at most 12 scenes. mode update carries out the notes of a version (see add_notes): the request then holds the storyboard so far. Use it to change pictures that are there, as in "draw scene 2 larger": write that with add_notes first.`,
+      `This is how pictures are made by default: you write them yourself, without credits. Gives the guide and the request, in parts; read every part before you write. Then send your JSON object with submit_own_model_answer. mode key-frames makes a storyboard of key frames, animated a draft with all moves, drawn anew from the script and not from the key frames of a version. sceneIds draws only these scenes, anew: the request does not show you their earlier pictures. Use it only for scenes that have no pictures yet or should be drawn anew. The other scenes of the base version are kept. One request makes at most 12 scenes. mode update carries out the notes of a version (see add_notes): the request then holds the storyboard so far. Use it to change pictures that are there, as in "draw scene 2 larger": write that with add_notes first.`,
     access: 'read',
-    input: z.strictObject({
+    input: runInput({
       ...RUN_FIELDS,
       mode: runMode,
       part: z.number().int().min(1).optional().describe('Which part to read. Left out: the first, which starts again without earlier answers'),
@@ -186,7 +188,7 @@ export const OWN_MODEL_TOOLS: readonly StudioTool[] = [
     description:
       'Sends the JSON object you wrote for get_own_model_request, with the same fields. The server checks it. While state is "correct it", nothing is kept: do what "next" says and send again, at most 3 answers in all. When a version was kept you get its id and the link to Review: give the person the link, and say it when faults are left.',
     access: 'change',
-    input: z.strictObject({
+    input: runInput({
       ...RUN_FIELDS,
       mode: runMode,
       answer: z.string().min(ANSWER_CHARS.min).max(ANSWER_CHARS.max).describe('The JSON object you wrote, as text'),

@@ -5,6 +5,7 @@ import { POST } from '@/app/api/storyboard-agent/route';
 import { runLines } from '@/components/create/read-run';
 import type { RunLine } from '@/lib/run-lines';
 import type { AgentMode } from '@/lib/storyboard-doc';
+import { foldFaults } from './fold-faults';
 import { harnessWords } from './run-words';
 import { ToolError } from './tool';
 
@@ -40,8 +41,11 @@ const checkedFields = {
   seconds: z.number(),
 };
 export const runOutcomeSchema = z.discriminatedUnion('kind', [
-  /** `basedOn`: the version it was built on (its other scenes are kept, or its notes carried out); left out when there is none. */
-  z.object({ kind: z.literal('kept'), versionId: z.string(), basedOn: z.string().optional(), ...checkedFields, warnings: z.array(z.string()).max(OUTCOME_LIMITS.warnings) }),
+  /**
+   * `basedOn`: the version it was built on (its other scenes are kept, or its notes carried out); left out when there is none.
+   * `toCheck`: the notes of an update whose part came back the same; left out when there is none.
+   */
+  z.object({ kind: z.literal('kept'), versionId: z.string(), basedOn: z.string().optional(), ...checkedFields, warnings: z.array(z.string()).max(OUTCOME_LIMITS.warnings), toCheck: z.array(z.string()).optional() }),
   z.object({ kind: z.literal('not-kept'), ...checkedFields }),
   z.object({ kind: z.literal('failed'), error: z.string(), costUsd: z.number().nullable() }),
 ]);
@@ -62,7 +66,16 @@ const resultSchema = z.object({
   costUsd: z.number().nullable(),
   seconds: z.number(),
   notApplied: notAppliedSchema.default([]),
-  saved: z.object({ version: z.object({ id: z.string(), basedOn: z.string().optional(), input: z.object({ run: z.object({ warnings: z.array(z.string()).optional() }).optional() }) }) }).nullable(),
+  saved: z
+    .object({
+      version: z.object({
+        id: z.string(),
+        basedOn: z.string().optional(),
+        input: z.object({ run: z.object({ warnings: z.array(z.string()).optional() }).optional() }),
+        update: z.object({ toCheck: z.array(z.string()).optional() }).optional(),
+      }),
+    })
+    .nullable(),
 });
 type RunResult = z.output<typeof resultSchema>;
 
@@ -90,10 +103,12 @@ function faultsOf({ attempts, projectAttempt, saved }: RunResult): string[] {
 function outcomeOf(result: RunResult): RunOutcome {
   const { attempts, notApplied, costUsd, seconds, saved } = result;
   const faults = faultsOf(result);
-  const checked = { answers: attempts.length, faultsLeft: faults.length, faults: faults.slice(0, OUTCOME_LIMITS.faults), notApplied, costUsd, seconds };
+  const checked = { answers: attempts.length, faultsLeft: faults.length, faults: foldFaults(faults).slice(0, OUTCOME_LIMITS.faults), notApplied, costUsd, seconds };
   if (saved === null) return { kind: 'not-kept', ...checked };
-  const { id, basedOn, input } = saved.version;
-  return { kind: 'kept', versionId: id, ...(basedOn === undefined ? {} : { basedOn }), ...checked, warnings: (input.run?.warnings ?? []).slice(0, OUTCOME_LIMITS.warnings) };
+  const { id, basedOn, input, update } = saved.version;
+  const warnings = (input.run?.warnings ?? []).slice(0, OUTCOME_LIMITS.warnings);
+  const toCheck = update?.toCheck === undefined ? {} : { toCheck: update.toCheck };
+  return { kind: 'kept', versionId: id, ...(basedOn === undefined ? {} : { basedOn }), ...checked, warnings, ...toCheck };
 }
 
 /** The turns of a run, as our own model gets them. Calls no model. */
@@ -107,7 +122,10 @@ export async function checkOwnAnswers(request: AgentRequest, answers: readonly s
   const response = await callAgent(request, { run: 'answers', answers, source });
   const result = readAs(resultSchema, await response.json());
   if (result.done) return { isDone: true, outcome: outcomeOf(result) };
-  return { isDone: false, number: result.attempts.length, faults: faultsOf(result).length, next: readAs(z.string(), result.next) };
+  const faults = faultsOf(result);
+  // The retry note holds the faults one per line: the harness reads them folded.
+  const next = readAs(z.string(), result.next).replace(faults.join('\n'), () => foldFaults(faults).join('\n'));
+  return { isDone: false, number: result.attempts.length, faults: faults.length, next };
 }
 
 /** Starts a run of our server's model. Throws a `ToolError` when it is refused before the first question. */

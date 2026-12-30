@@ -1,7 +1,7 @@
 # Animastory MCP server: master plan
 
 Plan folder: `docs/product-modules/story/plans/mcp-server/` (this file is `master-plan.md`)
-Status: in progress
+Status: done
 Auto-merge: all automatically (answered 2026-12-28): each pull request is merged when the merge check passes
 
 ## Context and goal
@@ -122,7 +122,7 @@ Steps:
 
 ### P4 — Hosted, with sign-in
 
-- Status: in review
+- Status: done
 - Phase file: `P4-hosted.md`
 - Delivery: branch `feat/mcp-server-p4`, plan worktree, PR "feat(auth): connect Claude Code and Codex to Animastory"
 - Detail: needed · Review: opus · Implementer: opus
@@ -131,7 +131,7 @@ Steps:
 
 Steps:
 - P4.1 Trial with local Supabase, before anything is built: a client entered by hand with a fixed callback port, log-in and renewal with Claude Code and Codex (whether each takes a client id and a port); whether RLS holds; what else the token opens (change of the account, account tables); revoking. Stop and ask when it does not hold.
-- P4.2 The bearer token as a second source in `lib/auth/server.ts`. Only tokens with a `client_id` are taken at `/api/mcp`, and only there. A token with less than 6 minutes left is refused before a run, so the client renews it. `proxy.ts` lets `/api/mcp` and `/.well-known/oauth-protected-resource` through, and the route checks the token itself.
+- P4.2 The bearer token as a second source in `lib/auth/server.ts`. Only tokens with a `client_id` are taken at `/api/mcp`, and only there. A token with less than 6 minutes left cannot start a run (first it could enter nothing; changed in P5.4). `proxy.ts` lets `/api/mcp` and `/.well-known/oauth-protected-resource` through, and the route checks the token itself.
 - P4.3 Page `/oauth/consent` (log-in first, then who asks, for what, *Allow* and *Deny*) and the metadata route. `config.toml`: `[auth.oauth_server]` without dynamic registration, and a script or written steps that enter the two clients.
 - P4.4 Migration: table `story_generation_runs` with the rules of `story_voice_runs`, and a place for the earlier answers of the harness's own model; the work goes on with `after()`, within the 300 seconds of the host. Restrictive policies so that a token of an outside client reaches only stories and what they need. Tests in `packages/db/test-database/`.
 - P4.5 Page `/connect` in the left panel: commands for Claude Code and Codex to copy, with client id and port, connected apps with *Disconnect* (`listGrants`, `revokeGrant`). Preview for the user before the commit.
@@ -139,9 +139,9 @@ Steps:
 
 ### P5 — Trial and guide
 
-- Status: todo
+- Status: done
 - Phase file: `P5-trial.md`
-- Delivery: branch `feat/mcp-server-p5`, plan worktree, PR "docs(story): guide and trial of the MCP server"
+- Delivery: branch `feat/mcp-server-p5`, plan worktree, PR "fix(story): MCP server after the trial with Codex, and a guide"
 - Detail: ready · Review: verify-only · Implementer: sonnet
 - Blocking questions:
   1. Budget for the trial with paid model calls? **Answered 2026-12-28: up to USD 3**: one storyboard, one update and one animated draft by the server's model, the rest by the harness's own model.
@@ -184,3 +184,8 @@ None that block the whole plan.
 - 2026-12-29 · P4 · in progress · phase file written; the trial P4.1 runs
 - 2026-12-29 · P4.1 · done · the sign-in for outside apps holds in all points but the password (row i). The user decided: the database refuses all passwords, as a fix of its own first; the other deviations of the phase file are technical
 - 2026-12-29 · P4 · in review · two Opus rounds: one blocking finding (a second factor gave an app a token without its mark) and the nits, all fixed; the user approved the page *Connect*. P4.6b (hosted settings) stays with the user
+- 2026-12-29 · P4 · done · #131 merged (dded6812). CI failed once: the Node 20 of CI has no WebSocket, the tests got a stand-in
+- 2026-12-29 · P5 · in progress · Claude Code 2.1.358 and Codex 0.167 are on the computer
+- 2026-12-29 · P5 · Codex tried in full with its own model and with the log-in. Found: no tools in the last 6 minutes of an hour, fixed (P5.4, a step added by the lead). Because of it the phase got a review by Opus: two blocking findings, fixed. Open: Claude Code (no log-in), the paid run (OpenAI refused it)
+- 2026-12-30 · P5 · in review · the user finishes without Claude Code and the paid run; both are in the roadmap
+- 2026-12-30 · P5 · done with #132 · the plan is done. Left: the hosted settings and the release (P4.6b), and in the roadmap the trial with Claude Code and a run of our server's model

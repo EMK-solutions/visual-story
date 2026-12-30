@@ -8,13 +8,14 @@ export const ANN = { id: '3f0c2f0e-7a3b-4c57-9d0e-0a4b7a1c5d11', email: 'ann@exa
 
 const HOUR = 3600;
 const encoded = (value: unknown): string => Buffer.from(typeof value === 'string' ? value : JSON.stringify(value)).toString('base64url');
-const inAnHour = (): number => Math.floor(Date.now() / 1000) + HOUR;
+const endIn = (seconds: number): number => Math.floor(Date.now() / 1000) + seconds;
+const inAnHour = (): number => endIn(HOUR);
 
 /** A token with this payload, a string as it is. */
 export const tokenWith = (payload: unknown): string => `${encoded({ alg: 'HS256', typ: 'JWT' })}.${encoded(payload)}.${encoded('no signature')}`;
 
-/** The token of an app that this person allowed. */
-export const appToken = (userId: string = ANN.id): string => tokenWith({ sub: userId, role: 'authenticated', exp: inAnHour(), client_id: APP_ID });
+/** The token of an app that this person allowed. `seconds`: until its end. */
+export const appToken = (userId: string = ANN.id, seconds: number = HOUR): string => tokenWith({ sub: userId, role: 'authenticated', exp: endIn(seconds), client_id: APP_ID });
 /** The token of a log-in in the browser. */
 export const browserToken = (userId: string = ANN.id): string => tokenWith({ sub: userId, role: 'authenticated', exp: inAnHour() });
 

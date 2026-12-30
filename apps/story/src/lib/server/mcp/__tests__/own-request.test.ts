@@ -34,6 +34,15 @@ describe('requestParts', () => {
     expect(parts.every((part) => part.length <= REQUEST_PART_CHARS && part.endsWith('.\n'))).toBe(true);
   });
 
+  it('cuts after an entry of a JSON object that is one line, and else after a word', () => {
+    const json = `[${'{"id":"a","title":"The warehouse of the company"},'.repeat(1_500)}]`;
+    const parts = requestParts(json);
+    expect(parts.join('')).toBe(json);
+    expect(parts.slice(0, -1).every((part) => part.endsWith('},'))).toBe(true);
+    const words = requestParts('parcel '.repeat(6_000));
+    expect(words.slice(0, -1).every((part) => part.endsWith('parcel '))).toBe(true);
+  });
+
   it('cuts inside a line that is longer than the limit', () => {
     const text = `Short.\n${'x'.repeat(REQUEST_PART_CHARS * 2)}`;
     const parts = requestParts(text);

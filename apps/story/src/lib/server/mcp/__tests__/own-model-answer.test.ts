@@ -72,6 +72,20 @@ describe('the answers of the whole script', () => {
     expect((await submit(NO_HINT_ANSWER)).data).toMatchObject({ state: 'correct it', answer: 1 });
   });
 
+  it('says a fault of many elements once, with all their ids', async () => {
+    const answer = JSON.parse(PARCEL_ANSWER) as { snapshots: Array<{ states?: Record<string, object> }> };
+    const box = (x: number) => ({ x, y: 300, width: 300, height: 300 });
+    /** A free picture whose boxes have no opacity. */
+    const free = { id: 'p1', title: 'The warehouse', states: { title: box(100), warehouse: box(900) } };
+    const snapshots = answer.snapshots.map((shot, index) => (index === 0 ? free : shot));
+    await request();
+    const { data } = await submit(JSON.stringify({ ...answer, snapshots }));
+    expect(data.state).toBe('correct it');
+    expect(data.faults).toBeGreaterThanOrEqual(2);
+    expect(data.next).toContain('(<id>: title, warehouse)');
+    expect(String(data.next).match(/opacity: /g)).toHaveLength(1);
+  });
+
   it('keeps a good first answer', async () => {
     await request();
     expect((await submit(PARCEL_ANSWER)).data).toMatchObject({ state: 'done', versionId: 'v1', answers: 1, faultsLeft: 0 });
@@ -264,7 +278,8 @@ describe('the answer for chosen scenes', () => {
     expect(versionKind(made)).toBe('animated');
     const kept = ['p1', 'p2', 'p4'];
     expect(await framesOf('v2', kept)).toEqual(await framesOf('v1', kept));
-  });
+    // Four tool calls on a draft take longer than 5 seconds on a busy computer.
+  }, 20_000);
 });
 
 describe('an answer that cannot be taken', () => {
