@@ -359,6 +359,8 @@ Not in the [MCP server plan](./plans/mcp-server/master-plan.md). Product doc: [A
 
 | Item | What | Status |
 |---|---|---|
+| Trial with Claude Code | The tasks of the [trial](./test-plans/mcp-server-trial.md) and the log-in, before the hosted site offers it | `ToDo` |
+| A run of our server's model through the tools | Needs an OpenAI account that accepts runs. Never seen on the hosted site either | `ToDo` |
 | Voice and recordings | Generated voice and own recordings through the tools, as in [studio voice](./studio-voice.md) | `ToDo` |
 | Creating variants | A tool that makes a [variant](./story-variants.md). Today the tools work only on variants that exist | `ToDo` |
 | Video export | A video of the story, asked for in the chat. Waits for video export itself (see [Notes on order](#notes-on-order)) | `ToDo` |

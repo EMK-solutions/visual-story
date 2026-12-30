@@ -139,9 +139,9 @@ Steps:
 
 ### P5 — Trial and guide
 
-- Status: in progress
+- Status: in review
 - Phase file: `P5-trial.md`
-- Delivery: branch `feat/mcp-server-p5`, plan worktree, PR "docs(story): guide and trial of the MCP server"
+- Delivery: branch `feat/mcp-server-p5`, plan worktree, PR "fix(story): MCP server after the trial with Codex, and a guide"
 - Detail: ready · Review: verify-only · Implementer: sonnet
 - Blocking questions:
   1. Budget for the trial with paid model calls? **Answered 2026-12-28: up to USD 3**: one storyboard, one update and one animated draft by the server's model, the rest by the harness's own model.
@@ -187,3 +187,4 @@ None that block the whole plan.
 - 2026-12-29 · P4 · done · #131 merged (dded6812). CI failed once: the Node 20 of CI has no WebSocket, the tests got a stand-in
 - 2026-12-29 · P5 · in progress · Claude Code 2.1.358 and Codex 0.167 are on the computer
 - 2026-12-29 · P5 · Codex tried in full with its own model and with the log-in. Found: no tools in the last 6 minutes of an hour, fixed (P5.4, a step added by the lead). Because of it the phase got a review by Opus: two blocking findings, fixed. Open: Claude Code (no log-in), the paid run (OpenAI refused it)
+- 2026-12-30 · P5 · in review · the user finishes without Claude Code and the paid run; both are in the roadmap

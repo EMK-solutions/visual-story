@@ -19,7 +19,7 @@ Built so far:
 - an open studio page and the harness can work on one storyboard at the same time (P3): see [When the studio is open too](#when-the-studio-is-open-too);
 - the log-in for the hosted site, with the pages `/oauth/consent` and `/connect` (P4): see [Signing in](#signing-in-p4).
 
-Not done yet: the settings of the hosted site ([steps](../auth/authentication.md#connect-claude-code-and-codex-hosted-settings)) and a trial with the real Claude Code and Codex (P5). Each tool below is marked with the phase that built it. Plan: [master plan](./plans/mcp-server/master-plan.md). Decision record: [ADR-027](../../technical-architecture/adr-027-mcp-server.md).
+Not done yet: the settings of the hosted site ([steps](../auth/authentication.md#connect-claude-code-and-codex-hosted-settings)) a trial with the real Claude Code, and a run of our server's model through these tools (both not tried yet). The real Codex was tried in full: [trial](./test-plans/mcp-server-trial.md). Each tool below is marked with the phase that built it. Plan: [master plan](./plans/mcp-server/master-plan.md). Decision record: [ADR-027](../../technical-architecture/adr-027-mcp-server.md).
 
 ## Set it up and use it
 
@@ -673,22 +673,22 @@ A run of our server's model that is under way when the app is disconnected goes 
 
 ### US-MCP-001: Write a storyboard from my harness — `InProgress`
 
-As a business user, I connect my harness and ask for a storyboard with a brief and scenes (P1).
+As a business user, I connect my harness and ask for a storyboard with a brief and scenes (P1). Seen with the real Codex; Claude Code is not tried yet.
 
 - Claude Code on the dev server makes a storyboard with three scenes, and the studio shows the same.
 - Changing one field leaves the others as they were.
 - A wrong input is answered in words the model can act on.
 
-### US-MCP-002: Get key frames from my own model — `InProgress`
+### US-MCP-002: Get key frames from my own model — `Done`
 
-As a user of a harness, I get key frames or an animated draft written by its model, without credits (P2).
+As a user of a harness, I get key frames or an animated draft written by its model, without credits (P2). Seen with the real Codex.
 
 - A faulty answer comes back with its faults, at most three rounds.
 - The version opens in *Review* by the link.
 
 ### US-MCP-003: Get key frames from the server's model — `InProgress`
 
-As a user, I see the estimate, agree, and let our server's model do the work (P2).
+As a user, I see the estimate, agree, and let our server's model do the work (P2). Codex showed the estimate and asked; no run has gone through yet, because OpenAI refused it.
 
 - The run is started, then asked about, and works with a tool timeout of 60 seconds.
 - It happens only when I ask for it.
@@ -706,13 +706,13 @@ As an author, I keep the studio open while the harness changes the storyboard, a
 
 ### US-MCP-006: Connect to Animastory — `InProgress`
 
-As a user of the hosted site, I connect Claude Code or Codex with my log-in (P4). Built, and tried with a script that plays the harness. The real ones come in P5.
+As a user of the hosted site, I connect Claude Code or Codex with my log-in (P4). Built, and tried with the real Codex on a local trial instance. Open: Claude Code, and the hosted settings.
 
 - I allow access on a page that says who asks and for what.
 - Another account cannot read my storyboards.
 - I can disconnect.
 
-### US-MCP-007: Set it up from a guide — `ToDo`
+### US-MCP-007: Set it up from a guide — `Done`
 
 As a new user, I follow a guide with the set-up, an example conversation and the limits (P5).
 

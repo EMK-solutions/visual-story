@@ -1,6 +1,6 @@
 # Trial of the MCP server with real programs
 
-Phase P5 of the [MCP server plan](../plans/mcp-server/master-plan.md) · 2026-12-29 · Status: `InProgress`
+Phase P5 of the [MCP server plan](../plans/mcp-server/master-plan.md) · 2026-12-29 · Status: `Done` for Codex; Claude Code and a paid run not tried
 
 The question: can Codex and Claude Code make a storyboard from an idea, knowing only what our tools tell them?
 
@@ -58,8 +58,8 @@ Not tried: access that runs out in the middle of a conversation of Codex, and a 
 
 ## Claude Code
 
-Open.
+Not tried: the program had no log-in outside the desktop app. The person decided on 2026-12-30 to finish without it. To try before the hosted site offers it: the log-in with a client id and a port, what it does in the last minutes of its access and after it has run out, and the same tasks as Codex.
 
 ## Paid runs
 
-Open. Two starts failed after 6 and 7 seconds: OpenAI answered with a rate limit or a used-up quota. Cost: USD 0. The estimate was USD 0.09 for one answer and USD 0.29 at most.
+Not tried, for the same decision. Two starts failed after 6 and 7 seconds: OpenAI answered with a rate limit or a used-up quota. Cost: USD 0. The estimate was USD 0.09 for one answer and USD 0.29 at most.

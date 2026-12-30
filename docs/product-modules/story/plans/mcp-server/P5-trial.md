@@ -1,6 +1,6 @@
 # P5 — Trial and guide
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in progress
+Master plan: [master-plan.md](./master-plan.md) · Status: in review
 
 ## Context
 
@@ -18,7 +18,8 @@ Decided: up to USD 3 for runs of our server's model. The two programs use the ac
 
 ## Steps
 
-### [ ] P5.1 The same task in Claude Code and in Codex
+### [x] P5.1 The same task in Claude Code and in Codex
+- Done with Codex. Claude Code and the paid runs were not tried: decided by the user on 2026-12-30.
 - Files: `docs/product-modules/story/test-plans/mcp-server-trial.md` (create): per program and step the time, calls, rounds, cost, and where a tool was used wrongly.
 - Also: the log-in of both with a client id and a port, the callback address of Codex, the renewal, *Disconnect*.
 - Acceptance: the studio shows each result; the sum of the paid runs is under USD 3.
@@ -45,7 +46,7 @@ Not taken: `answer` as an object (Codex wrote the JSON text without an error); a
 - Docs: `docs/product-modules/story/mcp-server.md`, where a field, an answer or an error changes.
 - Acceptance: typecheck, lint and the tests of `apps/story/src/lib/server/mcp`, `models` and `app/api/mcp`.
 
-### [ ] P5.3 Guide for people
+### [x] P5.3 Guide for people
 - Files: `docs/product-modules/story/mcp-server.md`: set-up, an example conversation, limits. The commands are those of `lib/connect-commands.ts`, word for word. Status `Done` where the trial has shown it. Roadmap entries for the later items.
 
 ## Risks and edge cases
@@ -56,6 +57,8 @@ Not taken: `answer` as an object (Codex wrote the JSON text without an error); a
 
 ## Deviations from the master plan
 
+- Claude Code and the runs by our server's model are not tried (the user, 2026-12-30). They are in the roadmap.
+- Step P5.4 and a review by Opus were added, because the trial found a fault in the log-in.
 - The hosted check (verification 4) waits for the hosted settings, which the user makes for the release. The trial instance stands in for it.
 
 ## Review
