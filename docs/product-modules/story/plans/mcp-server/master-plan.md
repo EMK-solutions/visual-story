@@ -1,7 +1,7 @@
 # Animastory MCP server: master plan
 
 Plan folder: `docs/product-modules/story/plans/mcp-server/` (this file is `master-plan.md`)
-Status: in progress
+Status: done
 Auto-merge: all automatically (answered 2026-12-28): each pull request is merged when the merge check passes
 
 ## Context and goal
@@ -139,7 +139,7 @@ Steps:
 
 ### P5 — Trial and guide
 
-- Status: in review
+- Status: done
 - Phase file: `P5-trial.md`
 - Delivery: branch `feat/mcp-server-p5`, plan worktree, PR "fix(story): MCP server after the trial with Codex, and a guide"
 - Detail: ready · Review: verify-only · Implementer: sonnet
@@ -188,3 +188,4 @@ None that block the whole plan.
 - 2026-12-29 · P5 · in progress · Claude Code 2.1.358 and Codex 0.167 are on the computer
 - 2026-12-29 · P5 · Codex tried in full with its own model and with the log-in. Found: no tools in the last 6 minutes of an hour, fixed (P5.4, a step added by the lead). Because of it the phase got a review by Opus: two blocking findings, fixed. Open: Claude Code (no log-in), the paid run (OpenAI refused it)
 - 2026-12-30 · P5 · in review · the user finishes without Claude Code and the paid run; both are in the roadmap
+- 2026-12-30 · P5 · done with #132 · the plan is done. Left: the hosted settings and the release (P4.6b), and in the roadmap the trial with Claude Code and a run of our server's model
